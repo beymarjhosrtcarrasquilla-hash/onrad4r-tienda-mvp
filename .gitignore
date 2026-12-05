@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+*_raw.jpg
+.DS_Store

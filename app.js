@@ -1,0 +1,776 @@
+(function () {
+  const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+
+  const state = {
+    view: "catalog",
+    internalMode: Boolean(STORE_CONFIG.privatePreviewMode),
+    editionFilter: "all",
+    stampFilter: "all",
+    cart: [],
+    activeDesignId: null,
+    cfg: {
+      garmentId: "oversize_280",
+      cutId: "unisex",
+      size: "M",
+      color: "Negro",
+      showAllColors: false,
+      previewMode: "mockup" // "mockup" | "color"
+    },
+    activeGuideKey: "oversize_280",
+    whatsappNumber: ""
+  };
+
+  // Load saved WhatsApp number & cart from localStorage safely
+  try {
+    const savedWa = localStorage.getItem("onrad4r_wa_number");
+    state.whatsappNumber = savedWa !== null ? savedWa : STORE_CONFIG.whatsappNumber;
+    const savedCart = localStorage.getItem("onrad4r_cart_v1");
+    if (savedCart) {
+      const parsed = JSON.parse(savedCart);
+      if (Array.isArray(parsed)) state.cart = parsed;
+    }
+  } catch (_) {
+    state.whatsappNumber = STORE_CONFIG.whatsappNumber;
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem("onrad4r_cart_v1", JSON.stringify(state.cart));
+    } catch (_) {}
+  }
+
+  function formatCOP(amount) {
+    return "$" + Number(amount).toLocaleString("es-CO");
+  }
+
+  function getGarment(id) {
+    return GARMENTS.find((g) => g.id === id) || GARMENTS[0];
+  }
+
+  function getDesign(id) {
+    return DESIGNS.find((d) => d.id === id) || DESIGNS[0];
+  }
+
+  function getDesignPrice(design, garment) {
+    return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // Color shading helpers for realistic SVG garment preview
+  function shadeHex(hex, delta) {
+    const clean = (hex || "#111116").replace("#", "");
+    const num = parseInt(clean, 16);
+    const r = Math.max(0, Math.min(255, ((num >> 16) & 255) + delta));
+    const g = Math.max(0, Math.min(255, ((num >> 8) & 255) + delta));
+    const b = Math.max(0, Math.min(255, (num & 255) + delta));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function isLightColor(hex) {
+    const clean = (hex || "#111116").replace("#", "");
+    const num = parseInt(clean, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 175;
+  }
+
+  function renderTeeSimulator(design, garment, colorName) {
+    const baseHex = COLORS_HEX[colorName] || "#111116";
+    const darkFold = shadeHex(baseHex, isLightColor(baseHex) ? -22 : -10);
+    const seamStroke = isLightColor(baseHex) ? "rgba(15, 23, 42, 0.18)" : "rgba(255, 255, 255, 0.14)";
+    const isOversize = garment.id === "oversize_280" || garment.id === "algodon_310";
+    const isDama = state.cfg.cutId === "dama";
+
+    // Distinct silhouette paths: Boxy Oversize vs Classic vs Fitted Dama
+    let bodyPath;
+    let collarPath;
+    if (isOversize) {
+      bodyPath = "M68,26 L98,20 Q120,33 142,20 L172,26 L224,78 L198,112 L180,96 L180,234 L60,234 L60,96 L42,112 L16,78 Z";
+      collarPath = "M96,20 Q120,38 144,20 L147,26 Q120,46 93,26 Z";
+    } else if (isDama) {
+      bodyPath = "M76,28 L100,22 Q120,37 140,22 L164,28 L206,68 L188,96 L172,84 L167,154 L173,230 L67,230 L73,154 L68,84 L52,96 L34,68 Z";
+      collarPath = "M98,22 Q120,41 142,22 L144,27 Q120,47 96,27 Z";
+    } else {
+      bodyPath = "M74,26 L100,20 Q120,34 140,20 L166,26 L212,72 L191,102 L174,88 L174,232 L66,232 L66,88 L49,102 L28,72 Z";
+      collarPath = "M98,20 Q120,37 142,20 L144,25 Q120,43 96,25 Z";
+    }
+
+    let artClass = "is-full";
+    if (design.tipo_estampado === "sencillo") {
+      artClass = (design.id === "aldous-huxley" || design.id === "solo-barras")
+        ? "is-sencillo-center"
+        : "is-sencillo-chest";
+    }
+
+    return `
+      <div class="tee-sim">
+        <svg class="tee-svg" viewBox="0 0 240 250" aria-label="Vista previa prenda color ${colorName}">
+          <defs>
+            <linearGradient id="teeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${baseHex}" />
+              <stop offset="68%" stop-color="${baseHex}" />
+              <stop offset="100%" stop-color="${darkFold}" />
+            </linearGradient>
+          </defs>
+          <path d="${bodyPath}" fill="url(#teeGrad)" stroke="${seamStroke}" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="${collarPath}" fill="${darkFold}" stroke="${seamStroke}" stroke-width="1.2" />
+          <path d="M66,225 L174,225" stroke="${seamStroke}" stroke-width="1" stroke-dasharray="3 2" opacity="0.7" />
+        </svg>
+        <img class="tee-sim-art ${artClass}" src="${design.artUrl}" alt="${design.title}" />
+      </div>
+    `;
+  }
+
+  // Render Top Bases Strip
+  function renderBasesStrip() {
+    const container = document.getElementById("bases-strip");
+    container.innerHTML = GARMENTS.map((g) => `
+      <button class="base-chip ${g.featured ? "featured" : ""}" data-jump-prices="1" type="button">
+        <div class="base-chip-name">${g.shortName}</div>
+        <div class="num base-chip-price">${formatCOP(g.priceSencilla)}</div>
+      </button>
+    `).join("");
+
+    container.querySelectorAll("[data-jump-prices]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView("prices"));
+    });
+  }
+
+  // Render Catalog Grid
+  function renderCatalog() {
+    const filtered = DESIGNS.filter((d) => {
+      const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
+      const matchSt = state.stampFilter === "all" || d.tipo_estampado === state.stampFilter;
+      return matchEd && matchSt;
+    });
+
+    document.getElementById("results-count").textContent =
+      `${filtered.length} ${filtered.length === 1 ? "diseño" : "diseños"}`;
+
+    const grid = document.getElementById("catalog-grid");
+    grid.innerHTML = filtered.map((d) => {
+      const minBase = GARMENTS[0];
+      const minPrice = getDesignPrice(d, minBase);
+      const stampBadge = d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA";
+      const stampClass = d.tipo_estampado === "sencillo" ? "is-sencillo" : "";
+
+      return `
+        <button class="product-card" data-design-id="${d.id}" type="button">
+          <div class="card-media">
+            <img src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
+            <span class="mono card-badge-top">${d.code} · ${d.editionLabel.toUpperCase()}</span>
+            <span class="mono card-badge-stamp ${stampClass}">${stampBadge}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">${d.subcollection}</div>
+            <div class="card-title">${d.title}</div>
+            <div class="card-footer">
+              <div class="num card-price"><span>Desde</span> ${formatCOP(minPrice)}</div>
+              <span class="mono card-cta">ARMAR →</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    grid.querySelectorAll(".product-card").forEach((card) => {
+      card.addEventListener("click", () => openConfigurator(card.dataset.designId));
+    });
+  }
+
+  // Render Price Card View
+  function renderPricesView() {
+    const container = document.getElementById("price-cards-stack");
+    container.innerHTML = GARMENTS.map((g, idx) => `
+      <div class="price-tier-card ${g.featured ? "featured" : ""}">
+        <div class="pt-top">
+          <div class="pt-name"><span class="mono" style="color:var(--lavender);">0${idx + 1} · </span>${g.name}</div>
+          <span class="mono pt-badge">${g.badge}</span>
+        </div>
+        <div class="pt-desc">${g.fabric} — ${g.description}</div>
+        <div class="pt-grid">
+          <div class="pt-box">
+            <div class="mono pt-lbl">SENCILLA · PECHO / FRASE</div>
+            <div class="num pt-val">${formatCOP(g.priceSencilla)}</div>
+          </div>
+          <div class="pt-box full">
+            <div class="mono pt-lbl">FULL · ESPALDA GRANDE</div>
+            <div class="num pt-val">${formatCOP(g.priceFull)}</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // Render Media Kit & Internal Config
+  function renderMediaKitView() {
+    const input = document.getElementById("wa-number-input");
+    const status = document.getElementById("wa-status-text");
+    input.value = state.whatsappNumber || "";
+    status.textContent = state.whatsappNumber
+      ? `Número activo para pruebas/ventas: +${state.whatsappNumber}`
+      : "Modo sin SIM: el botón WhatsApp abre wa.me/?text=... para validar el resumen o copiarlo.";
+
+    const grid = document.getElementById("media-kit-grid");
+    grid.innerHTML = MEDIA_KIT.map((m) => `
+      <div class="media-card">
+        <img src="${m.thumbUrl || m.url}" alt="${m.title}" />
+        <div class="media-card-body">
+          <div class="mono" style="font-size:10px; color:var(--lavender);">${m.category.toUpperCase()}</div>
+          <div class="media-card-title">${m.title}</div>
+          <div class="media-card-sub">${m.sizeLabel}</div>
+          <a class="download-btn" href="${m.url}" download="${m.filename}">Descargar PNG</a>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // Switch active view
+  function switchView(viewName) {
+    if (viewName === "kit" && !state.internalMode) {
+      viewName = "catalog";
+    }
+    state.view = viewName;
+    document.querySelectorAll(".view-panel").forEach((el) => {
+      el.classList.toggle("active", el.id === `view-${viewName}`);
+    });
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.classList.toggle("active", tab.dataset.view === viewName);
+    });
+  }
+
+  function syncInternalModeUI() {
+    const btn = document.getElementById("toggle-internal-btn");
+    const kitTab = document.getElementById("tab-kit");
+    btn.classList.toggle("is-internal", state.internalMode);
+    btn.setAttribute("aria-pressed", String(state.internalMode));
+    btn.textContent = state.internalMode ? "PRIVADO: ON" : "VISTA CLIENTE";
+    kitTab.style.display = state.internalMode ? "inline-flex" : "none";
+    if (!state.internalMode && state.view === "kit") {
+      switchView("catalog");
+    }
+    if (state.activeDesignId) {
+      renderConfigurator();
+    }
+  }
+
+  // Configurator logic (Capa 2)
+  function syncSelectionsForGarment(design, garment) {
+    // Cut
+    if (!garment.cuts.some((c) => c.id === state.cfg.cutId)) {
+      state.cfg.cutId = garment.cuts[0].id;
+    }
+    const activeCut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
+    // Size
+    if (!activeCut.sizes.includes(state.cfg.size)) {
+      state.cfg.size = activeCut.sizes.includes("M") ? "M" : activeCut.sizes[0];
+    }
+    // Color
+    if (!garment.colors.includes(state.cfg.color)) {
+      const recValid = design.recommendedColors.find((c) => garment.colors.includes(c));
+      state.cfg.color = recValid || garment.colors[0];
+    }
+  }
+
+  function openConfigurator(designId) {
+    const design = getDesign(designId);
+    state.activeDesignId = design.id;
+    state.cfg.garmentId = design.defaultBase || "oversize_280";
+    state.cfg.showAllColors = false;
+    state.cfg.previewMode = "mockup";
+    const garment = getGarment(state.cfg.garmentId);
+    state.cfg.cutId = garment.cuts[0].id;
+    state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
+    const recValid = design.recommendedColors.find((c) => garment.colors.includes(c));
+    state.cfg.color = recValid || garment.colors[0];
+
+    renderConfigurator();
+    document.getElementById("config-modal").classList.add("open");
+  }
+
+  function renderConfigurator() {
+    const design = getDesign(state.activeDesignId);
+    const garment = getGarment(state.cfg.garmentId);
+    syncSelectionsForGarment(design, garment);
+
+    const activeCut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
+    const price = getDesignPrice(design, garment);
+
+    document.getElementById("cfg-kicker").textContent = `${design.code} · ${design.editionLabel.toUpperCase()} · ${design.subcollection.toUpperCase()}`;
+    document.getElementById("cfg-title").textContent = design.title;
+    document.getElementById("cfg-live-price").textContent = formatCOP(price);
+    document.getElementById("cfg-stamp-badge").textContent =
+      design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA";
+    document.getElementById("cfg-design-story").textContent = design.story;
+
+    // Preview stage
+    document.getElementById("preview-btn-mockup").classList.toggle("active", state.cfg.previewMode === "mockup");
+    document.getElementById("preview-btn-color").classList.toggle("active", state.cfg.previewMode === "color");
+    const previewVisual = document.getElementById("cfg-preview-visual");
+    if (state.cfg.previewMode === "mockup") {
+      previewVisual.innerHTML = `<img class="mockup-img" src="${design.mockupUrl}" alt="${design.title}" />`;
+    } else {
+      previewVisual.innerHTML = renderTeeSimulator(design, garment, state.cfg.color);
+    }
+
+    // 1. Garments
+    const garmentGrid = document.getElementById("cfg-garment-grid");
+    garmentGrid.innerHTML = GARMENTS.map((g) => {
+      const gp = getDesignPrice(design, g);
+      const isActive = g.id === garment.id;
+      return `
+        <button class="garment-opt ${isActive ? "active" : ""}" data-garment-id="${g.id}" type="button">
+          <div class="g-opt-top">
+            <span class="g-opt-name">${g.name}</span>
+            <span class="mono g-opt-badge">${g.featured ? "RAD" : g.code}</span>
+          </div>
+          <div class="g-opt-spec">${g.fabric}</div>
+          <div class="num g-opt-price">${formatCOP(gp)}</div>
+        </button>
+      `;
+    }).join("");
+
+    garmentGrid.querySelectorAll("[data-garment-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cfg.garmentId = btn.dataset.garmentId;
+        state.cfg.showAllColors = false;
+        renderConfigurator();
+      });
+    });
+
+    // 2. Cuts
+    const cutBlock = document.getElementById("cfg-cut-block");
+    const cutRow = document.getElementById("cfg-cut-row");
+    if (garment.cuts.length > 1) {
+      cutBlock.style.display = "flex";
+      cutRow.innerHTML = garment.cuts.map((c) => `
+        <button class="choice-chip ${c.id === activeCut.id ? "active" : ""}" data-cut-id="${c.id}" type="button">
+          ${c.label}
+        </button>
+      `).join("");
+      cutRow.querySelectorAll("[data-cut-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cfg.cutId = btn.dataset.cutId;
+          renderConfigurator();
+        });
+      });
+    } else {
+      cutBlock.style.display = "none";
+    }
+
+    // 3. Sizes
+    const sizeRow = document.getElementById("cfg-size-row");
+    sizeRow.innerHTML = activeCut.sizes.map((s) => `
+      <button class="choice-chip ${s === state.cfg.size ? "active" : ""}" data-size="${s}" type="button">
+        ${s}
+      </button>
+    `).join("");
+    sizeRow.querySelectorAll("[data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cfg.size = btn.dataset.size;
+        renderConfigurator();
+      });
+    });
+
+    const xxlNote = document.getElementById("cfg-xxl-internal-note");
+    if (state.internalMode && state.cfg.size === "XXL" && garment.xxlInternalCostNote) {
+      xxlNote.style.display = "block";
+      xxlNote.textContent = `Nota interna 4R: ${garment.xxlInternalCostNote} (precio público unificado).`;
+    } else {
+      xxlNote.style.display = "none";
+    }
+
+    // 4. Colors
+    document.getElementById("cfg-color-name").textContent = state.cfg.color;
+    document.getElementById("cfg-color-note").textContent = garment.colorNote;
+
+    const toggleAllBtn = document.getElementById("toggle-all-colors-btn");
+    const recInGarment = design.recommendedColors.filter((c) => garment.colors.includes(c));
+    const hasMoreColors = garment.colors.length > 8;
+    let visibleColors;
+    if (hasMoreColors && !state.cfg.showAllColors) {
+      // Recommended + guarantee active color is shown
+      const baseList = recInGarment.length ? [...recInGarment] : garment.colors.slice(0, 6);
+      if (!baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
+      visibleColors = Array.from(new Set(baseList));
+      toggleAllBtn.style.display = "inline-flex";
+      toggleAllBtn.textContent = `Ver los ${garment.colors.length} colores`;
+    } else if (hasMoreColors && state.cfg.showAllColors) {
+      visibleColors = garment.colors;
+      toggleAllBtn.style.display = "inline-flex";
+      toggleAllBtn.textContent = "Ver solo recomendados";
+    } else {
+      visibleColors = garment.colors;
+      toggleAllBtn.style.display = "none";
+    }
+
+    const swatchBox = document.getElementById("cfg-color-swatches");
+    swatchBox.innerHTML = visibleColors.map((cName) => {
+      const hex = COLORS_HEX[cName] || "#111116";
+      const isRec = recInGarment.includes(cName);
+      return `
+        <button class="swatch-btn ${cName === state.cfg.color ? "active" : ""}" data-color-name="${cName}" type="button">
+          <span class="swatch-dot" style="background:${hex};"></span>
+          <span>${cName}${isRec && hasMoreColors && state.cfg.showAllColors ? " ★" : ""}</span>
+        </button>
+      `;
+    }).join("");
+
+    swatchBox.querySelectorAll("[data-color-name]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.cfg.color = btn.dataset.colorName;
+        state.cfg.previewMode = "color";
+        renderConfigurator();
+      });
+    });
+
+    // CTA
+    document.getElementById("add-to-cart-btn").textContent = `Agregar al carrito — ${formatCOP(price)}`;
+  }
+
+  // Size Guide Modal
+  function openSizeGuide(initialGuideKey) {
+    state.activeGuideKey = initialGuideKey || "oversize_280";
+    renderSizeGuideModal();
+    document.getElementById("guide-modal").classList.add("open");
+  }
+
+  function renderSizeGuideModal() {
+    const keys = [
+      { key: "basica_hombre", label: "Básica Hombre / Durazno" },
+      { key: "basica_dama", label: "Básica Dama" },
+      { key: "oversize_280", label: "Oversize 280g" },
+      { key: "algodon_310", label: "Algodón 310g" }
+    ];
+    const tabsEl = document.getElementById("guide-tabs");
+    tabsEl.innerHTML = keys.map((k) => `
+      <button class="pill-btn ${k.key === state.activeGuideKey ? "active" : ""}" data-guide-key="${k.key}" type="button">
+        ${k.label}
+      </button>
+    `).join("");
+
+    tabsEl.querySelectorAll("[data-guide-key]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeGuideKey = btn.dataset.guideKey;
+        renderSizeGuideModal();
+      });
+    });
+
+    const guide = SIZE_GUIDES[state.activeGuideKey] || SIZE_GUIDES.oversize_280;
+    const headHtml = guide.columns.map((c) => `<th>${c}</th>`).join("");
+    const rowsHtml = guide.rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("");
+
+    document.getElementById("guide-content").innerHTML = `
+      <div class="guide-card">
+        <div style="font-size:15px; font-weight:900; margin-bottom:4px;">${guide.title}</div>
+        <div class="guide-sub">${guide.subtitle}</div>
+        <div class="table-scroll">
+          <table class="size-table">
+            <thead><tr>${headHtml}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // Cart & WhatsApp Order Text
+  function getCartTotals() {
+    const qty = state.cart.reduce((acc, item) => acc + item.qty, 0);
+    const subtotal = state.cart.reduce((acc, item) => acc + item.unitPrice * item.qty, 0);
+    const freeShipping = qty >= STORE_CONFIG.freeShippingMinQty;
+    return { qty, subtotal, freeShipping };
+  }
+
+  function buildWhatsAppMessage() {
+    const { qty, subtotal, freeShipping } = getCartTotals();
+    const lines = [
+      "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
+      ""
+    ];
+    state.cart.forEach((item, idx) => {
+      lines.push(
+        `${idx + 1}. ${item.designCode} · ${item.designTitle} (${item.editionLabel})`,
+        `   - Estampado: ${item.stampLabel}`,
+        `   - Prenda base: ${item.garmentName} | Corte: ${item.cutLabel}`,
+        `   - Talla: ${item.size} | Color: ${item.color} | Cant: ${item.qty} | Total ítem: ${formatCOP(item.unitPrice * item.qty)}`
+      );
+    });
+    lines.push(
+      "",
+      `Prendas totales: ${qty}`,
+      `Subtotal: ${formatCOP(subtotal)}`,
+      freeShipping
+        ? "Envío en Cali: ¡Envío GRATIS en Cali desbloqueado! (2+ prendas)"
+        : `Envío en Cali: A cargo del cliente (${STORE_CONFIG.shippingSingleRange})`,
+      "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
+    );
+    return lines.join("\n");
+  }
+
+  function buildWhatsAppUrl() {
+    const cleanNum = (state.whatsappNumber || "").replace(/\D/g, "");
+    const encoded = encodeURIComponent(buildWhatsAppMessage());
+    return cleanNum ? `https://wa.me/${cleanNum}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  }
+
+  function updateCartBadge() {
+    const { qty } = getCartTotals();
+    document.getElementById("cart-count-badge").textContent = String(qty);
+  }
+
+  function renderCartModal() {
+    const { qty, subtotal, freeShipping } = getCartTotals();
+    updateCartBadge();
+
+    const shipBox = document.getElementById("cart-shipping-box");
+    const shipTitle = document.getElementById("cart-ship-title");
+    const shipSub = document.getElementById("cart-ship-sub");
+    const shipFill = document.getElementById("cart-ship-fill");
+    const listEl = document.getElementById("cart-items-list");
+    const footEl = document.getElementById("cart-foot");
+
+    shipBox.classList.toggle("unlocked", freeShipping);
+    if (qty === 0) {
+      shipTitle.textContent = "Tu carrito está vacío";
+      shipSub.textContent = "Agrega 2 o más prendas para desbloquear ENVÍO GRATIS en Cali.";
+      shipFill.style.width = "0%";
+      listEl.innerHTML = `
+        <div class="guide-card" style="text-align:center; padding:24px 14px;">
+          <div style="font-weight:800; margin-bottom:6px;">Todavía no has armado ninguna prenda</div>
+          <div style="font-size:13px; color:var(--muted);">Elige un diseño del catálogo y selecciona tu tela Bocatto.</div>
+        </div>
+      `;
+      footEl.style.display = "none";
+      return;
+    }
+
+    if (qty === 1) {
+      shipTitle.textContent = "Envío a cargo del cliente ($10.000 – $15.000 en Cali)";
+      shipSub.textContent = "Agrega 1 prenda más y lleva ENVÍO GRATIS en Cali.";
+      shipFill.style.width = "50%";
+    } else {
+      shipTitle.textContent = "¡Envío GRATIS en Cali desbloqueado!";
+      shipSub.textContent = `Llevas ${qty} prendas: el domicilio en Cali corre por cuenta de ON RAD4R.`;
+      shipFill.style.width = "100%";
+    }
+
+    listEl.innerHTML = state.cart.map((item, idx) => `
+      <div class="cart-item">
+        <img class="cart-item-img" src="${item.mockupUrl}" alt="${item.designTitle}" />
+        <div class="cart-item-info">
+          <div class="cart-item-title">${item.designTitle}</div>
+          <div class="cart-item-meta">
+            ${item.garmentName} · ${item.cutLabel} · Talla ${item.size} · ${item.color} · ${item.stampLabel}
+          </div>
+          <div class="cart-item-row">
+            <div class="qty-ctrl">
+              <button class="qty-btn" data-cart-dec="${idx}" type="button" aria-label="Disminuir cantidad">−</button>
+              <span class="mono num qty-val">${item.qty}</span>
+              <button class="qty-btn" data-cart-inc="${idx}" type="button" aria-label="Aumentar cantidad">+</button>
+            </div>
+            <div class="num cart-item-price">${formatCOP(item.unitPrice * item.qty)}</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-cart-dec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.cartDec);
+        if (state.cart[i].qty > 1) {
+          state.cart[i].qty -= 1;
+        } else {
+          state.cart.splice(i, 1);
+        }
+        saveCart();
+        renderCartModal();
+      });
+    });
+
+    listEl.querySelectorAll("[data-cart-inc]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.cartInc);
+        state.cart[i].qty += 1;
+        saveCart();
+        renderCartModal();
+      });
+    });
+
+    footEl.style.display = "block";
+    document.getElementById("cart-qty-total").textContent = String(qty);
+    document.getElementById("cart-ship-summary").textContent = freeShipping
+      ? "GRATIS ($0)"
+      : `Cliente (${STORE_CONFIG.shippingSingleRange})`;
+    document.getElementById("cart-ship-summary").style.color = freeShipping ? "var(--success)" : "var(--text-soft)";
+    document.getElementById("cart-subtotal-val").textContent = formatCOP(subtotal);
+    document.getElementById("wa-checkout-btn").setAttribute("href", buildWhatsAppUrl());
+  }
+
+  // Wire Event Listeners
+  function bindEvents() {
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => switchView(tab.dataset.view));
+    });
+
+    document.getElementById("hero-open-prices").addEventListener("click", () => switchView("prices"));
+
+    document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_280"));
+
+    document.getElementById("toggle-internal-btn").addEventListener("click", () => {
+      state.internalMode = !state.internalMode;
+      syncInternalModeUI();
+      showToast(state.internalMode ? "Modo privado activo" : "Vista previa cliente");
+    });
+
+    document.getElementById("edition-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-edition]");
+      if (!btn) return;
+      state.editionFilter = btn.dataset.edition;
+      document.querySelectorAll("#edition-filters .pill-btn").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      renderCatalog();
+    });
+
+    document.getElementById("stamp-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-stamp]");
+      if (!btn) return;
+      state.stampFilter = btn.dataset.stamp;
+      document.querySelectorAll("#stamp-filters .mini-pill").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      renderCatalog();
+    });
+
+    // Configurator controls
+    document.getElementById("close-config-btn").addEventListener("click", () => {
+      document.getElementById("config-modal").classList.remove("open");
+    });
+    document.getElementById("config-modal").addEventListener("click", (e) => {
+      if (e.target.id === "config-modal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("preview-btn-mockup").addEventListener("click", () => {
+      state.cfg.previewMode = "mockup";
+      renderConfigurator();
+    });
+    document.getElementById("preview-btn-color").addEventListener("click", () => {
+      state.cfg.previewMode = "color";
+      renderConfigurator();
+    });
+
+    document.getElementById("toggle-all-colors-btn").addEventListener("click", () => {
+      state.cfg.showAllColors = !state.cfg.showAllColors;
+      renderConfigurator();
+    });
+
+    document.getElementById("open-size-guide-btn").addEventListener("click", () => {
+      const garment = getGarment(state.cfg.garmentId);
+      const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
+      openSizeGuide(cut.guideKey);
+    });
+
+    document.getElementById("add-to-cart-btn").addEventListener("click", () => {
+      const design = getDesign(state.activeDesignId);
+      const garment = getGarment(state.cfg.garmentId);
+      const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
+      const unitPrice = getDesignPrice(design, garment);
+      const stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
+
+      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}`;
+      const existing = state.cart.find((item) => item.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          key,
+          designId: design.id,
+          designCode: design.code,
+          designTitle: design.title,
+          editionLabel: design.editionLabel,
+          stampLabel,
+          garmentId: garment.id,
+          garmentName: garment.name,
+          cutLabel: cut.label,
+          size: state.cfg.size,
+          color: state.cfg.color,
+          unitPrice,
+          mockupUrl: design.mockupUrl,
+          qty: 1
+        });
+      }
+      saveCart();
+      updateCartBadge();
+      document.getElementById("config-modal").classList.remove("open");
+      showToast("Agregado al carrito");
+      renderCartModal();
+      document.getElementById("cart-modal").classList.add("open");
+    });
+
+    // Guide modal
+    document.getElementById("close-guide-btn").addEventListener("click", () => {
+      document.getElementById("guide-modal").classList.remove("open");
+    });
+    document.getElementById("guide-modal").addEventListener("click", (e) => {
+      if (e.target.id === "guide-modal") e.target.classList.remove("open");
+    });
+
+    // Cart modal
+    document.getElementById("open-cart-btn").addEventListener("click", () => {
+      renderCartModal();
+      document.getElementById("cart-modal").classList.add("open");
+    });
+    document.getElementById("close-cart-btn").addEventListener("click", () => {
+      document.getElementById("cart-modal").classList.remove("open");
+    });
+    document.getElementById("cart-modal").addEventListener("click", (e) => {
+      if (e.target.id === "cart-modal") e.target.classList.remove("open");
+    });
+
+    document.getElementById("copy-order-btn").addEventListener("click", async () => {
+      const txt = buildWhatsAppMessage();
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Pedido copiado al portapapeles");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        showToast("Pedido copiado al portapapeles");
+      }
+    });
+
+    // Save WhatsApp number in private config
+    document.getElementById("save-wa-btn").addEventListener("click", () => {
+      const raw = document.getElementById("wa-number-input").value.replace(/\D/g, "");
+      state.whatsappNumber = raw;
+      try {
+        localStorage.setItem("onrad4r_wa_number", raw);
+      } catch (_) {}
+      renderMediaKitView();
+      renderCartModal();
+      showToast(raw ? "Número WhatsApp guardado" : "Modo sin SIM activado");
+    });
+  }
+
+  // Init
+  renderBasesStrip();
+  renderCatalog();
+  renderPricesView();
+  renderMediaKitView();
+  syncInternalModeUI();
+  updateCartBadge();
+  bindEvents();
+})();
