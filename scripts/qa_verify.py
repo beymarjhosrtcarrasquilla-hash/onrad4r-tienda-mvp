@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from playwright.sync_api import sync_playwright
 
-ROOT = Path("/home/antigravity/onrad4r-tienda-mvp")
+ROOT = Path(__file__).resolve().parent.parent
 SCREENSHOTS_DIR = Path("/tmp/qa_screenshots")
 SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from PIL import Image
 
-ROOT = Path("/home/antigravity/onrad4r-tienda-mvp")
+ROOT = Path(__file__).resolve().parent.parent
 OUT_STANDALONE = ROOT / "on_rad4r_catalogo_mvp.html"
 
 
