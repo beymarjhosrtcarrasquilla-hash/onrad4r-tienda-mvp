@@ -159,8 +159,12 @@
     grid.innerHTML = filtered.map((d) => {
       const minBase = GARMENTS[0];
       const minPrice = getDesignPrice(d, minBase);
-      const stampBadge = d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA";
-      const stampClass = d.tipo_estampado === "sencillo" ? "is-sencillo" : "";
+      const stampBadge = d.specialEdition
+        ? "★ ESPECIAL"
+        : (d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA");
+      const stampClass = d.specialEdition
+        ? "is-sencillo"
+        : (d.tipo_estampado === "sencillo" ? "is-sencillo" : "");
 
       return `
         <button class="product-card" data-design-id="${d.id}" type="button">
@@ -262,6 +266,14 @@
     }
   }
 
+  function getAllowedColors(design, garment) {
+    if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
+      const valid = design.curatedColors.filter((c) => garment.colors.includes(c));
+      if (valid.length) return valid;
+    }
+    return garment.colors;
+  }
+
   // Configurator logic (Capa 2)
   function syncSelectionsForGarment(design, garment) {
     // Cut
@@ -273,10 +285,13 @@
     if (!activeCut.sizes.includes(state.cfg.size)) {
       state.cfg.size = activeCut.sizes.includes("M") ? "M" : activeCut.sizes[0];
     }
-    // Color
-    if (!garment.colors.includes(state.cfg.color)) {
-      const recValid = design.recommendedColors.find((c) => garment.colors.includes(c));
-      state.cfg.color = recValid || garment.colors[0];
+    // Color (respecting Special Edition curated colors)
+    const allowedColors = getAllowedColors(design, garment);
+    if (!allowedColors.includes(state.cfg.color)) {
+      const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
+        ? design.defaultColor
+        : design.recommendedColors.find((c) => allowedColors.includes(c));
+      state.cfg.color = pref || allowedColors[0];
     }
   }
 
@@ -285,12 +300,15 @@
     state.activeDesignId = design.id;
     state.cfg.garmentId = design.defaultBase || "oversize_280";
     state.cfg.showAllColors = false;
-    state.cfg.previewMode = "mockup";
+    state.cfg.previewMode = design.specialEdition ? "color" : "mockup";
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
     state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
-    const recValid = design.recommendedColors.find((c) => garment.colors.includes(c));
-    state.cfg.color = recValid || garment.colors[0];
+    const allowedColors = getAllowedColors(design, garment);
+    const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
+      ? design.defaultColor
+      : design.recommendedColors.find((c) => allowedColors.includes(c));
+    state.cfg.color = pref || allowedColors[0];
 
     renderConfigurator();
     document.getElementById("config-modal").classList.add("open");
@@ -389,26 +407,29 @@
     }
 
     // 4. Colors
+    const allowedColors = getAllowedColors(design, garment);
     document.getElementById("cfg-color-name").textContent = state.cfg.color;
-    document.getElementById("cfg-color-note").textContent = garment.colorNote;
+    document.getElementById("cfg-color-note").textContent = design.specialEdition
+      ? "★ Diseño Especial ON RAD4R: curado exclusivamente en colores que maximizan este arte."
+      : garment.colorNote;
 
     const toggleAllBtn = document.getElementById("toggle-all-colors-btn");
-    const recInGarment = design.recommendedColors.filter((c) => garment.colors.includes(c));
-    const hasMoreColors = garment.colors.length > 8;
+    const recInGarment = design.recommendedColors.filter((c) => allowedColors.includes(c));
+    const hasMoreColors = !design.specialEdition && allowedColors.length > 8;
     let visibleColors;
     if (hasMoreColors && !state.cfg.showAllColors) {
       // Recommended + guarantee active color is shown
-      const baseList = recInGarment.length ? [...recInGarment] : garment.colors.slice(0, 6);
+      const baseList = recInGarment.length ? [...recInGarment] : allowedColors.slice(0, 6);
       if (!baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
       visibleColors = Array.from(new Set(baseList));
       toggleAllBtn.style.display = "inline-flex";
-      toggleAllBtn.textContent = `Ver los ${garment.colors.length} colores`;
+      toggleAllBtn.textContent = `Ver los ${allowedColors.length} colores`;
     } else if (hasMoreColors && state.cfg.showAllColors) {
-      visibleColors = garment.colors;
+      visibleColors = allowedColors;
       toggleAllBtn.style.display = "inline-flex";
       toggleAllBtn.textContent = "Ver solo recomendados";
     } else {
-      visibleColors = garment.colors;
+      visibleColors = allowedColors;
       toggleAllBtn.style.display = "none";
     }
 

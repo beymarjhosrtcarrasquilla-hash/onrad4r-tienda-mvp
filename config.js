@@ -173,15 +173,18 @@ window.ON_RAD4R_DATA = {
       code: "4R-01",
       edition: "anime",
       editionLabel: "Anime",
-      subcollection: "Naruto",
+      subcollection: "Naruto · Edición Especial",
       title: "Valle del Fin — Duelo",
-      story: "Escena icónica entre Hashirama y Madara en paisaje azul vintage con acabado DTF mate.",
+      story: "Escena icónica entre Hashirama y Madara en paisaje azul vintage. Edición Especial curada en Azul Celeste y tonos claros para máximo contraste.",
+      specialEdition: true,
+      curatedColors: ["Azul Celeste", "Blanco", "Beige"],
+      defaultColor: "Azul Celeste",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
       mockupUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
       artUrl: "./assets/artes_web/arte_08_valle_del_fin.png",
-      recommendedColors: ["Negro", "Azul Oscuro", "Gris Oscuro", "Blanco", "Beige"],
-      defaultBase: "oversize_280"
+      recommendedColors: ["Azul Celeste", "Blanco", "Beige"],
+      defaultBase: "basica_190"
     },
     {
       id: "rei-ayanami",
