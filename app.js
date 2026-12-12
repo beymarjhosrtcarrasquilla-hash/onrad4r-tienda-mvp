@@ -300,7 +300,8 @@
     state.activeDesignId = design.id;
     state.cfg.garmentId = design.defaultBase || "oversize_280";
     state.cfg.showAllColors = false;
-    state.cfg.previewMode = design.specialEdition ? "color" : "mockup";
+    state.cfg.previewMode = "mockup";
+    state.cfg.customLayers = [];
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
     state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
@@ -326,17 +327,39 @@
     document.getElementById("cfg-title").textContent = design.title;
     document.getElementById("cfg-live-price").textContent = formatCOP(price);
     document.getElementById("cfg-stamp-badge").textContent =
-      design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA";
+      (state.cfg.customLayers && state.cfg.customLayers.length > 1)
+        ? `${state.cfg.customLayers.length} ESTAMPADOS 3D`
+        : (design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA");
     document.getElementById("cfg-design-story").textContent = design.story;
 
-    // Preview stage
-    document.getElementById("preview-btn-mockup").classList.toggle("active", state.cfg.previewMode === "mockup");
-    document.getElementById("preview-btn-color").classList.toggle("active", state.cfg.previewMode === "color");
+    // Preview stage: Fotos vs Vista 3D en vivo
+    const is3D = state.cfg.previewMode === "3d" || state.cfg.previewMode === "color";
+    document.getElementById("preview-btn-mockup").classList.toggle("active", !is3D);
+    document.getElementById("preview-btn-color").classList.toggle("active", is3D);
     const previewVisual = document.getElementById("cfg-preview-visual");
-    if (state.cfg.previewMode === "mockup") {
+    previewVisual.classList.toggle("mode-3d", is3D);
+    if (!is3D) {
       previewVisual.innerHTML = `<img class="mockup-img" src="${design.mockupUrl}" alt="${design.title}" />`;
     } else {
-      previewVisual.innerHTML = renderTeeSimulator(design, garment, state.cfg.color);
+      let frame = document.getElementById("cfg-studio-iframe");
+      if (frame && frame.dataset.designId === design.id) {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({
+            type: "sync",
+            designId: design.id,
+            garmentId: garment.id,
+            color: state.cfg.color
+          }, "*");
+        }
+      } else {
+        const qs = new URLSearchParams({
+          embed: "1",
+          design: design.id,
+          garment: garment.id,
+          color: state.cfg.color
+        }).toString();
+        previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" src="./studio3d.html?${qs}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:14px;background:#07050e;"></iframe>`;
+      }
     }
 
     // 1. Garments
@@ -685,8 +708,17 @@
       renderConfigurator();
     });
     document.getElementById("preview-btn-color").addEventListener("click", () => {
-      state.cfg.previewMode = "color";
+      state.cfg.previewMode = "3d";
       renderConfigurator();
+    });
+
+    window.addEventListener("message", (ev) => {
+      if (!ev.data || ev.data.type !== "studioLayers" || !Array.isArray(ev.data.layers)) return;
+      state.cfg.customLayers = ev.data.layers;
+      const badge = document.getElementById("cfg-stamp-badge");
+      if (badge && state.cfg.customLayers.length > 1) {
+        badge.textContent = `${state.cfg.customLayers.length} ESTAMPADOS 3D`;
+      }
     });
 
     document.getElementById("toggle-all-colors-btn").addEventListener("click", () => {
@@ -705,9 +737,14 @@
       const garment = getGarment(state.cfg.garmentId);
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
       const unitPrice = getDesignPrice(design, garment);
-      const stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
+      let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
+      if (state.cfg.customLayers && state.cfg.customLayers.length > 1) {
+        stampLabel = state.cfg.customLayers
+          .map((l) => `${l.side === "front" ? "Frente" : "Espalda"}: ${l.name}`)
+          .join(" + ");
+      }
 
-      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}`;
+      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${stampLabel}`;
       const existing = state.cart.find((item) => item.key === key);
       if (existing) {
         existing.qty += 1;

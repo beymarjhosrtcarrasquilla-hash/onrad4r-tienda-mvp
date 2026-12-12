@@ -671,6 +671,12 @@ img {
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  transition: height 0.22s ease;
+}
+
+.preview-visual.mode-3d {
+  height: 410px;
+  background: #07050e;
 }
 
 .preview-visual img.mockup-img {
