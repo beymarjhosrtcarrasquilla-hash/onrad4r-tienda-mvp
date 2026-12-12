@@ -92,7 +92,7 @@ img {
 }
 
 .brand-lockup img {
-  height: 22px;
+  height: 26px;
   width: auto;
   flex-shrink: 0;
 }
@@ -112,7 +112,7 @@ img {
 
 @media (min-width: 480px) {
   .brand-lockup img {
-    height: 26px;
+    height: 30px;
   }
   .brand-tag {
     display: inline-block;
@@ -122,17 +122,37 @@ img {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
+}
+
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--border-strong);
 }
 
 .mode-toggle {
   min-height: 34px;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: 999px;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-soft);
@@ -1435,4 +1455,77 @@ img {
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ==================== EDITORIAL DARK MODE (NOIR BOUTIQUE) ==================== */
+html[data-theme="dark"] {
+  --bg: #0C0C0E;
+  --surface: #151518;
+  --surface-2: #1E1E22;
+  --surface-3: #27272C;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: #F4F4F5;
+  --ink: #F4F4F5;
+  --purple: #A78BFA;
+  --purple-deep: #7C3AED;
+  --lavender: #A78BFA;
+  --neon: #A78BFA;
+  --text: #F4F4F5;
+  --text-soft: #A1A1AA;
+  --muted: #71717A;
+  --success: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.12);
+}
+
+html[data-theme="dark"] .topbar {
+  background: rgba(12, 12, 14, 0.92);
+}
+
+html[data-theme="dark"] .cart-btn,
+html[data-theme="dark"] .nav-tab.active,
+html[data-theme="dark"] .pill-btn.active,
+html[data-theme="dark"] .preview-mode-btn.active,
+html[data-theme="dark"] .choice-chip.active,
+html[data-theme="dark"] .primary-btn,
+html[data-theme="dark"] .save-small-btn,
+html[data-theme="dark"] .download-btn {
+  background: #F4F4F5;
+  border-color: #F4F4F5;
+  color: #0C0C0E;
+}
+
+html[data-theme="dark"] .cart-badge {
+  background: #0C0C0E;
+  color: #F4F4F5;
+}
+
+html[data-theme="dark"] .nav-tab.active .priv-dot {
+  color: #6D28D9;
+}
+
+html[data-theme="dark"] .product-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .card-badge-top {
+  background: rgba(12, 12, 14, 0.82);
+  color: #F4F4F5;
+}
+
+html[data-theme="dark"] .card-badge-stamp.is-sencillo {
+  background: rgba(124, 58, 237, 0.88);
+}
+
+html[data-theme="dark"] .swatch-dot {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-theme="dark"] .pt-box.full {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="dark"] .toast {
+  background: #F4F4F5;
+  color: #0C0C0E;
 }

@@ -46,7 +46,7 @@ window.ON_RAD4R_DATA = {
   GARMENTS: [
     {
       id: "piel_durazno",
-      code: "4R-01",
+      code: "01",
       name: "Piel Durazno",
       shortName: "Durazno",
       badge: "CLIMA CALI",
@@ -63,7 +63,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "basica_190",
-      code: "4R-02",
+      code: "02",
       name: "Básica 190 g",
       shortName: "Básica 190g",
       badge: "23 COLORES",
@@ -86,7 +86,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "oversize_280",
-      code: "RAD-03",
+      code: "03",
       name: "Oversize 280 g",
       shortName: "Oversize 280g",
       badge: "★ RAD FIT CORE",
@@ -103,7 +103,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "algodon_310",
-      code: "4R-04",
+      code: "04",
       name: "100% Algodón 310 g",
       shortName: "Algodón 310g",
       badge: "PREMIUM 310g",
@@ -170,7 +170,7 @@ window.ON_RAD4R_DATA = {
   DESIGNS: [
     {
       id: "valle-del-fin",
-      code: "4R-01",
+      code: "01",
       edition: "anime",
       editionLabel: "Anime",
       subcollection: "Naruto · Edición Especial",
@@ -189,7 +189,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "rei-ayanami",
-      code: "4R-02",
+      code: "02",
       edition: "anime",
       editionLabel: "Anime",
       subcollection: "Evangelion",
@@ -205,7 +205,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "luffy-gear5",
-      code: "4R-03",
+      code: "03",
       edition: "anime",
       editionLabel: "Anime",
       subcollection: "One Piece",
@@ -221,7 +221,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "koi-dual",
-      code: "4R-04",
+      code: "04",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Japón / Sumi-e",
@@ -238,7 +238,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "dragon-oriental",
-      code: "4R-05",
+      code: "05",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Japón / Calle",
@@ -254,7 +254,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "yakuza-samurai",
-      code: "4R-06",
+      code: "06",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Japón / Dark",
@@ -270,7 +270,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "sakura-flores",
-      code: "4R-07",
+      code: "07",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Japón / Editorial",
@@ -286,7 +286,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "tokyo-grulla",
-      code: "4R-08",
+      code: "08",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Tokyo Street",
@@ -302,7 +302,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "bonsai-neon",
-      code: "4R-09",
+      code: "09",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Cyber Tokyo",
@@ -318,7 +318,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "valid-rave",
-      code: "4R-10",
+      code: "10",
       edition: "urbano",
       editionLabel: "Urbano / Oriental",
       subcollection: "Acid / Rave",
@@ -334,7 +334,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "snoopy-samurai",
-      code: "4R-11",
+      code: "11",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Tokyo Ronin",
@@ -350,7 +350,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "south-park-pop",
-      code: "4R-12",
+      code: "12",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Retro Pop",
@@ -366,7 +366,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "coraje-maradona",
-      code: "4R-13",
+      code: "13",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Culto / Fútbol",
@@ -382,7 +382,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "mr-sparkle",
-      code: "4R-14",
+      code: "14",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Retro / Japón",
@@ -398,7 +398,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "homer-isotopes",
-      code: "4R-15",
+      code: "15",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Vintage 92",
@@ -414,7 +414,7 @@ window.ON_RAD4R_DATA = {
     },
     {
       id: "kirby-star",
-      code: "4R-16",
+      code: "16",
       edition: "pop",
       editionLabel: "Cultura Pop",
       subcollection: "Retro Gaming",

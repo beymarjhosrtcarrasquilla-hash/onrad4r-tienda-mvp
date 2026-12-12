@@ -835,9 +835,35 @@
       renderCartModal();
       showToast(raw ? "Número WhatsApp guardado" : "Modo sin SIM activado");
     });
+
+    const themeBtn = document.getElementById("toggle-theme-btn");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(next);
+        try {
+          localStorage.setItem("onrad4r_theme", next);
+        } catch (_) {}
+        showToast(next === "dark" ? "Modo oscuro activado" : "Modo claro activado");
+      });
+    }
+  }
+
+  function applyTheme(mode) {
+    const isDark = mode === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    const btn = document.getElementById("toggle-theme-btn");
+    if (btn) btn.textContent = isDark ? "☀" : "☾";
+    const logo = document.getElementById("brand-logo");
+    if (logo) logo.src = isDark ? "./assets/logos/logo_negativo.png" : "./assets/logos/logo_negro.png";
   }
 
   // Init
+  let savedTheme = "light";
+  try {
+    savedTheme = localStorage.getItem("onrad4r_theme") || "light";
+  } catch (_) {}
+  applyTheme(savedTheme);
   renderBasesStrip();
   renderCatalog();
   renderPricesView();
