@@ -455,6 +455,9 @@ void main() {
   float underSleeve = smoothstep(0.09, -0.04, p.y) * sleeveMask;
   p.y -= underSleeve * uMorph.y * 0.018;
 
+  float hemK = smoothstep(-0.262, -0.290, aPos.y);
+  p.y = mix(p.y, -0.296 - uMorph.x * 0.024, hemK);
+
   vObjPos = aPos;
   vObjNorm = normalize(aNorm);
   vWorldNorm = normalize(uNMat * aNorm);
@@ -496,6 +499,10 @@ vec3 acesFilm(vec3 x) {
 }
 
 void main() {
+  // Clean laser-crisp cuff & bottom hem (removes jagged mesh boundary teeth & inner-lip poke-through)
+  float cuffLine = 0.039 + (abs(vObjPos.x) - 0.18) * 0.35;
+  if (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine && vObjPos.y > -0.02) discard;
+  if (!gl_FrontFacing && (vObjPos.y < -0.268 || (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine + 0.024))) discard;
   vec3 N0 = normalize(vWorldNorm) * (gl_FrontFacing ? 1.0 : -1.0);
 
   // 1. ZERO-MOIRE ANTI-ALIASED ORGANIC COTTON WEAVE (multi-scale noise, no aliasing bands!)
@@ -596,6 +603,16 @@ void main() {
   lit += vec3(0.68, 0.60, 0.88) * backRim * fresnel * (gl_FrontFacing ? 0.14 : 0.0);
   lit += vec3(1.0, 0.99, 0.98) * specBase * specAmp * (gl_FrontFacing ? 1.0 : 0.0);
 
+  // Subtle double-needle coverstitch along bottom hem & sleeve cuffs (real cotton garment finish)
+  if (gl_FrontFacing) {
+    float hemDist = vObjPos.y - (-0.294);
+    float hemStitch = (exp(-pow((hemDist - 0.014) / 0.0022, 2.0)) + exp(-pow((hemDist - 0.019) / 0.0022, 2.0))) * 0.045;
+    float cuffDist = vObjPos.y - cuffLine;
+    float inSleeve = smoothstep(0.164, 0.178, abs(vObjPos.x));
+    float cuffStitch = inSleeve * (exp(-pow((cuffDist - 0.012) / 0.0022, 2.0)) + exp(-pow((cuffDist - 0.017) / 0.0022, 2.0))) * 0.045;
+    float edgeLip = (smoothstep(0.004, 0.0, hemDist) + inSleeve * smoothstep(0.004, 0.0, cuffDist)) * 0.07;
+    lit *= 1.0 - clamp(hemStitch + cuffStitch + edgeLip, 0.0, 0.12);
+  }
   if (!gl_FrontFacing) lit *= (vObjPos.y > 0.16 && abs(vObjPos.x) < 0.12) ? 0.38 : 0.78;
   // Gentle ACES filmic roll-off mixed with linear so brand colors stay accurate & rich
   lit = mix(lit, acesFilm(lit * 1.12), 0.45);
