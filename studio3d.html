@@ -866,14 +866,49 @@ function addLayerFromDesign(d, side, opts) {
 }
 
 // Load complete shirt: BACK main art + FRONT chest logo automatically!
+
+const CUSTOM_FRONTS = {
+  "koi-dual": [
+    { id:"koi-pecho", name:"Bonsái Pecho", img:"./assets/artes_frente/arte_27_bonsai_pecho.png", x:0.064, y:0.088, scale:0.30 },
+    { id:"koi-olas",  name:"Olas Frente",  img:"./assets/artes_frente/arte_27_olas_frente.png",  x:-0.092, y:-0.172, scale:0.44 }
+  ],
+  "luffy-gear5": [
+    { id:"luffy-jp",   name:"One Piece JP", img:"./assets/artes_frente/front_21_onepiece_jp.png", x:0.0,    y:0.095,  scale:0.36 },
+    { id:"luffy-hem",  name:"Sello Hanko",  img:"./assets/artes_frente/hem_21_hanko_jp.png",      x:-0.100, y:-0.195, scale:0.17 }
+  ],
+  "rei-ayanami": [
+    { id:"rei-front", name:"Evangelion JP", img:"./assets/artes_frente/front_24_evangelion_jp.png", x:0.0, y:0.095, scale:0.50 }
+  ],
+  "dragon-oriental": [
+    { id:"dragon-front", name:"Kanji Dragón", img:"./assets/artes_frente/front_22_dragon_jp.png", x:0.0, y:0.075, scale:0.30 }
+  ],
+  "yakuza-samurai": [
+    { id:"yakuza-front", name:"Yakuza Pecho", img:"./assets/artes_frente/front_23_yakuza_txt.png", x:0.0, y:0.092, scale:0.58 }
+  ],
+  "sakura-flores": [
+    { id:"sakura-front", name:"Flor Sakura", img:"./assets/artes_frente/front_26_sakura_flor.png", x:0.0, y:0.085, scale:0.36 }
+  ]
+};
+
 function loadCompleteShirt(d) {
   activeDesign = d;
   layers = [];
   activeLayerUid = null;
-  const frontLogoId = LIGHT_COLORS.has(activeColor) ? "logo-4r-negro" : "logo-4r-blanco";
-  const frontLogo = DESIGNS.find(x => x.id === frontLogoId) || DESIGNS[DESIGNS.length - 2];
   addLayerFromDesign(d, "back", {});
-  addLayerFromDesign(frontLogo, "front", { keepFocus: true, silent: true, isAutoFront: true });
+  const customF = CUSTOM_FRONTS[d.id];
+  if (customF && customF.length) {
+    customF.forEach(cf => {
+      addLayerFromDesign(
+        { id: cf.id, name: cf.name, img: cf.img, special: false, curated: activeGarment.colors },
+        "front",
+        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale }
+      );
+    });
+  } else {
+    const frontLogoId = LIGHT_COLORS.has(activeColor) ? "logo-4r-negro" : "logo-4r-blanco";
+    const frontLogo = DESIGNS.find(x => x.id === frontLogoId) || DESIGNS[DESIGNS.length - 2];
+    addLayerFromDesign(frontLogo, "front", { keepFocus: true, silent: true, isAutoFront: true });
+  }
 }
 
 // Auto-update contrast of auto-placed front logo when color switches between light & dark!
