@@ -27,6 +27,7 @@
 
     <nav class="nav-tabs" aria-label="Secciones de la tienda">
       <button id="tab-catalog" class="nav-tab active" data-view="catalog" type="button">Catálogo</button>
+      <button id="tab-studio" class="nav-tab" data-view="studio" type="button">Vitrina 3D</button>
       <button id="tab-prices" class="nav-tab" data-view="prices" type="button">Carta de Precios</button>
       <button id="tab-kit" class="nav-tab" data-view="kit" type="button">
         <span>Kit Historias &amp; Config</span>
@@ -72,6 +73,10 @@
     </section>
 
     <!-- VISTA 2: CARTA DE PRECIOS -->
+    <section id="view-studio" class="view-panel">
+      <iframe id="studio-frame" data-src="./studio3d.html" title="Vitrina 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:80vh;min-height:520px;border:0;border-radius:14px;background:#08060f"></iframe>
+    </section>
+
     <section id="view-prices" class="view-panel">
       <h2 class="section-title">Carta Oficial de Precios · Cali 2026</h2>
       <p class="section-sub">
@@ -264,5 +269,6 @@
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>
+  <script>document.getElementById("tab-studio").addEventListener("click",function(){var f=document.getElementById("studio-frame");if(!f.src)f.src=f.dataset.src;});</script>
 </body>
 </html>
