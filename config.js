@@ -181,7 +181,8 @@ window.ON_RAD4R_DATA = {
       defaultColor: "Azul Celeste",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
+      mockupUrl: "./assets/flatlays/flat_01_valle_del_fin.jpg",
+      modelUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
       artUrl: "./assets/artes_web/arte_08_valle_del_fin.png",
       recommendedColors: ["Azul Celeste", "Blanco", "Beige"],
       defaultBase: "basica_190"
@@ -196,7 +197,8 @@ window.ON_RAD4R_DATA = {
       story: "Estética anime noventera en carmesí y blanco con tipografía kanji en espalda completa.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_02_rei_ayanami.jpg",
+      mockupUrl: "./assets/flatlays/flat_02_rei_ayanami.jpg",
+      modelUrl: "./assets/mockups/top_02_rei_ayanami.jpg",
       artUrl: "./assets/artes_web/arte_24_rei_ayanami.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Rojo", "Blanco"],
       defaultBase: "oversize_280"
@@ -211,7 +213,8 @@ window.ON_RAD4R_DATA = {
       story: "Ilustración de alto impacto en espalda completa con contraste dorado y blanco mate.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_03_luffy_gear5.jpg",
+      mockupUrl: "./assets/flatlays/flat_03_luffy_gear5.jpg",
+      modelUrl: "./assets/mockups/top_03_luffy_gear5.jpg",
       artUrl: "./assets/artes_web/arte_21_luffy_gear5.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Tabaco", "Beige"],
       defaultBase: "oversize_280"
@@ -226,7 +229,8 @@ window.ON_RAD4R_DATA = {
       story: "Pez Koi tradicional con sol carmesí y olas en alto contraste sobre tonos claros.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_04_koi_dual.jpg",
+      mockupUrl: "./assets/flatlays/flat_04_koi_dual.jpg",
+      modelUrl: "./assets/mockups/top_04_koi_dual.jpg",
       artUrl: "./assets/artes_web/arte_27_koi_espalda.png",
       recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
       defaultBase: "oversize_280"
@@ -241,7 +245,8 @@ window.ON_RAD4R_DATA = {
       story: "Dragón tradicional rojo y negro entrelazado con caligrafía blanca de alto impacto.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_05_dragon_oriental.jpg",
+      mockupUrl: "./assets/flatlays/flat_05_dragon_oriental.jpg",
+      modelUrl: "./assets/mockups/top_05_dragon_oriental.jpg",
       artUrl: "./assets/artes_web/arte_22_dragon_oriental.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Beige"],
       defaultBase: "oversize_280"
@@ -256,7 +261,8 @@ window.ON_RAD4R_DATA = {
       story: "Yelmo samurái y dragón en tinta oscura con pétalos carmesí y tipografía streetwear.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_06_yakuza_samurai.jpg",
+      mockupUrl: "./assets/flatlays/flat_06_yakuza_samurai.jpg",
+      modelUrl: "./assets/mockups/top_06_yakuza_samurai.jpg",
       artUrl: "./assets/artes_web/arte_23_yakuza_samurai.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"],
       defaultBase: "oversize_280"
@@ -271,7 +277,8 @@ window.ON_RAD4R_DATA = {
       story: "Composición editorial en paneles con flores de cerezo y kanji sobre base clara.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_07_sakura_flores.jpg",
+      mockupUrl: "./assets/flatlays/flat_07_sakura_flores.jpg",
+      modelUrl: "./assets/mockups/top_07_sakura_flores.jpg",
       artUrl: "./assets/artes_web/arte_26_sakura_flores.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Palo de Rosa"],
       defaultBase: "oversize_280"
@@ -286,7 +293,8 @@ window.ON_RAD4R_DATA = {
       story: "Grulla japonesa sobre ola tradicional con nubes fucsia y tipografía Tokyo Japan.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_08_tokyo_grulla.jpg",
+      mockupUrl: "./assets/flatlays/flat_08_tokyo_grulla.jpg",
+      modelUrl: "./assets/mockups/top_08_tokyo_grulla.jpg",
       artUrl: "./assets/artes_web/arte_10_tokyo_grulla.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Gris Jaspe"],
       defaultBase: "oversize_280"
@@ -301,7 +309,8 @@ window.ON_RAD4R_DATA = {
       story: "Bonsái en paleta psicodélica púrpura y lima con katakana neón sobre base oscura.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_09_bonsai_neon.jpg",
+      mockupUrl: "./assets/flatlays/flat_09_bonsai_neon.jpg",
+      modelUrl: "./assets/mockups/top_09_bonsai_neon.jpg",
       artUrl: "./assets/artes_web/arte_11_bonsai_neon.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"],
       defaultBase: "oversize_280"
@@ -316,7 +325,8 @@ window.ON_RAD4R_DATA = {
       story: "Gráfica underground rave en fucsia y violeta eléctrico con estética acid street.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_10_valid_rave.jpg",
+      mockupUrl: "./assets/flatlays/flat_10_valid_rave.jpg",
+      modelUrl: "./assets/mockups/top_10_valid_rave.jpg",
       artUrl: "./assets/artes_web/arte_19_valid_rave.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Lila", "Blanco"],
       defaultBase: "oversize_280"
@@ -331,7 +341,8 @@ window.ON_RAD4R_DATA = {
       story: "Clásico intervenido en estética ronin japonesa con sol carmesí y kanji vertical.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_11_snoopy_samurai.jpg",
+      mockupUrl: "./assets/flatlays/flat_11_snoopy_samurai.jpg",
+      modelUrl: "./assets/mockups/top_11_snoopy_samurai.jpg",
       artUrl: "./assets/artes_web/arte_16_snoopy_samurai.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Verde Botella"],
       defaultBase: "oversize_280"
@@ -346,7 +357,8 @@ window.ON_RAD4R_DATA = {
       story: "Cuadrícula pop art en colores primarios vibrantes con tipografía retro de alto contraste.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_12_south_park_pop.jpg",
+      mockupUrl: "./assets/flatlays/flat_12_south_park_pop.jpg",
+      modelUrl: "./assets/mockups/top_12_south_park_pop.jpg",
       artUrl: "./assets/artes_web/arte_15_south_park_pop.png",
       recommendedColors: ["Negro", "Blanco", "Gris Oscuro", "Beige"],
       defaultBase: "oversize_280"
@@ -361,7 +373,8 @@ window.ON_RAD4R_DATA = {
       story: "Póster vintage latinoamericano de culto con acabado DTF mate de textura editorial.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_13_coraje_maradona.jpg",
+      mockupUrl: "./assets/flatlays/flat_13_coraje_maradona.jpg",
+      modelUrl: "./assets/mockups/top_13_coraje_maradona.jpg",
       artUrl: "./assets/artes_web/arte_12_coraje_maradona.png",
       recommendedColors: ["Negro", "Blanco", "Beige", "Azul Oscuro"],
       defaultBase: "oversize_280"
@@ -376,7 +389,8 @@ window.ON_RAD4R_DATA = {
       story: "Ícono pop japonés noventero en rosa y cian con contraste perfecto sobre tonos hueso.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_14_mr_sparkle.jpg",
+      mockupUrl: "./assets/flatlays/flat_14_mr_sparkle.jpg",
+      modelUrl: "./assets/mockups/top_14_mr_sparkle.jpg",
       artUrl: "./assets/artes_web/arte_13_mr_sparkle.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Azul Celeste"],
       defaultBase: "oversize_280"
@@ -391,7 +405,8 @@ window.ON_RAD4R_DATA = {
       story: "Gráfica deportiva retro de béisbol 1992 con efecto desgastado sobre algodón claro.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_15_homer_isotopes.jpg",
+      mockupUrl: "./assets/flatlays/flat_15_homer_isotopes.jpg",
+      modelUrl: "./assets/mockups/top_15_homer_isotopes.jpg",
       artUrl: "./assets/artes_web/arte_14_homer_isotopes.png",
       recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
       defaultBase: "oversize_280"
@@ -406,7 +421,8 @@ window.ON_RAD4R_DATA = {
       story: "Estética arcade japonesa noventera en colores vivos con acabado mate suave.",
       tipo_estampado: "full",
       placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/mockups/top_16_kirby_star.jpg",
+      mockupUrl: "./assets/flatlays/flat_16_kirby_star.jpg",
+      modelUrl: "./assets/mockups/top_16_kirby_star.jpg",
       artUrl: "./assets/artes_web/arte_17_kirby_star.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Lila"],
       defaultBase: "oversize_280"

@@ -425,7 +425,7 @@ img {
 .card-media {
   position: relative;
   aspect-ratio: 4 / 5;
-  background: #0e0b18;
+  background: #b9babd;
   overflow: hidden;
 }
 
@@ -433,6 +433,7 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 62%;
 }
 
 .card-badge-top {

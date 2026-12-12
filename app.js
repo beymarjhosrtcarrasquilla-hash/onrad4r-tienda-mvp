@@ -332,14 +332,18 @@
         : (design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA");
     document.getElementById("cfg-design-story").textContent = design.story;
 
-    // Preview stage: Fotos vs Vista 3D en vivo
+    // Preview stage: Prenda (Flat-lay) vs En Modelo vs Vista 3D
     const is3D = state.cfg.previewMode === "3d" || state.cfg.previewMode === "color";
-    document.getElementById("preview-btn-mockup").classList.toggle("active", !is3D);
+    const isModel = state.cfg.previewMode === "model";
+    document.getElementById("preview-btn-mockup").classList.toggle("active", !is3D && !isModel);
+    const modelBtn = document.getElementById("preview-btn-model");
+    if (modelBtn) modelBtn.classList.toggle("active", isModel);
     document.getElementById("preview-btn-color").classList.toggle("active", is3D);
     const previewVisual = document.getElementById("cfg-preview-visual");
     previewVisual.classList.toggle("mode-3d", is3D);
     if (!is3D) {
-      previewVisual.innerHTML = `<img class="mockup-img" src="${design.mockupUrl}" alt="${design.title}" />`;
+      const imgSrc = (isModel && design.modelUrl) ? design.modelUrl : design.mockupUrl;
+      previewVisual.innerHTML = `<img class="mockup-img" src="${imgSrc}" alt="${design.title}" />`;
     } else {
       let frame = document.getElementById("cfg-studio-iframe");
       if (frame && frame.dataset.designId === design.id) {
@@ -707,6 +711,13 @@
       state.cfg.previewMode = "mockup";
       renderConfigurator();
     });
+    const previewModelBtn = document.getElementById("preview-btn-model");
+    if (previewModelBtn) {
+      previewModelBtn.addEventListener("click", () => {
+        state.cfg.previewMode = "model";
+        renderConfigurator();
+      });
+    }
     document.getElementById("preview-btn-color").addEventListener("click", () => {
       state.cfg.previewMode = "3d";
       renderConfigurator();
