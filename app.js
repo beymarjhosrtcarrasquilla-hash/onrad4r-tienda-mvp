@@ -170,7 +170,7 @@
         <button class="product-card" data-design-id="${d.id}" type="button">
           <div class="card-media">
             <img src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
-            <span class="mono card-badge-top">${d.code} · ${d.editionLabel.toUpperCase()}</span>
+            <span class="mono card-badge-top">${d.code}</span>
             <span class="mono card-badge-stamp ${stampClass}">${stampBadge}</span>
           </div>
           <div class="card-body">
@@ -364,7 +364,7 @@
           garment: garment.id,
           color: state.cfg.color
         }).toString();
-        previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" src="./studio3d.html?${qs}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:14px;background:#07050e;"></iframe>`;
+        previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" src="./studio3d.html?${qs}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:10px;background:#141518;"></iframe>`;
       }
     }
 
