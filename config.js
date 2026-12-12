@@ -232,7 +232,8 @@ window.ON_RAD4R_DATA = {
       mockupUrl: "./assets/flatlays/flat_04_koi_dual.jpg",
       modelUrl: "./assets/mockups/top_04_koi_dual.jpg",
       artUrl: "./assets/artes_web/arte_27_koi_espalda.png",
-      recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
+      defaultColor: "Blanco",
+      recommendedColors: ["Blanco", "Beige", "Gris Jaspe", "Negro"],
       defaultBase: "oversize_280"
     },
     {
