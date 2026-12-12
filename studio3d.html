@@ -358,12 +358,67 @@ void main() {
   gl_Position = uMVP * vec4(aPos, 1.0);
 }`;
 const boxFS = `
-precision mediump float;
+precision highp float;
 varying vec3 vCol;
 varying vec3 vPos;
+
+float h21(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
+  return fract(p.x * p.y);
+}
+float n2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
+             mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void main() {
-  float fade = smoothstep(-1.8, 0.35, vPos.z);
-  gl_FragColor = vec4(vCol * (0.45 + 0.75 * fade), 1.0);
+  // Neon architectural ribs (brighter vertex color) keep glowing crisp
+  float isRibbon = step(0.28, vCol.b);
+  if (isRibbon > 0.5) {
+    float zFade = smoothstep(-1.25, 0.38, vPos.z);
+    gl_FragColor = vec4(vCol * (0.55 + 0.65 * zFade), 1.0);
+    return;
+  }
+
+  // Visible architectural matte concrete/slate showroom chamber!
+  float zNorm = clamp((vPos.z + 1.05) / 1.47, 0.0, 1.0); // 0=deep back, 1=front opening
+  vec2 texCoord = abs(vPos.y) > 0.74 ? vPos.xz * 7.0 : (abs(vPos.x) > 0.49 ? vPos.zy * 7.0 : vPos.xy * 7.0);
+  float concrete = n2(texCoord * 2.2) * 0.6 + n2(texCoord * 6.5) * 0.4;
+
+  // Base slate-violet studio walls (clearly visible, never pitch black!)
+  vec3 wallNear = vec3(0.21, 0.18, 0.29);
+  vec3 wallFar  = vec3(0.09, 0.075, 0.145);
+  vec3 col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm);
+  col *= (0.86 + 0.24 * concrete);
+
+  // Overhead studio softbox light pool on ceiling & upper back wall
+  float ceilMask = smoothstep(0.70, 0.77, vPos.y);
+  float softbox = (1.0 - smoothstep(0.14, 0.38, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.55, abs(vPos.z + 0.15)));
+  col += vec3(0.42, 0.36, 0.58) * ceilMask * softbox * 0.85;
+
+  // Lit studio floor pool + subtle soft contact shadow directly under the mannequin
+  float floorMask = smoothstep(-0.70, -0.77, vPos.y);
+  float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
+  float floorSpot = exp(-floorDist * floorDist * 4.5);
+  float contactShadow = 1.0 - 0.52 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
+  col = mix(col, (col + vec3(0.16, 0.12, 0.26) * floorSpot) * contactShadow, floorMask);
+
+  // Back wall radial studio backlight halo behind the t-shirt (dramatic depth separation!)
+  float backMask = smoothstep(-0.98, -1.04, vPos.z);
+  float halo = exp(-length(vec2(vPos.x * 1.6, (vPos.y - 0.05) * 1.25)) * 2.2);
+  col += vec3(0.24, 0.15, 0.38) * backMask * halo;
+
+  // Crisp subtle architectural depth grid lines on walls, floor, ceiling & back wall
+  float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
+  float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
+  float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
+  float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
+  col += vec3(0.45, 0.28, 0.72) * grid * (0.14 + 0.18 * zNorm);
+
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
@@ -428,39 +483,43 @@ float vnoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
+vec3 acesFilm(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
 void main() {
   vec3 N0 = normalize(vWorldNorm) * (gl_FrontFacing ? 1.0 : -1.0);
 
-  // 1. REALISTIC COMBED COTTON JERSEY KNIT MICRO-WEAVE
-  vec2 wp = vUV * 440.0;
-  float wale   = sin(wp.x * 6.2831 + sin(wp.y * 3.1415) * 0.45);
-  float course = sin(wp.y * 4.8);
-  float knit   = wale * 0.65 + course * 0.35;
-  float slub   = vnoise(vUV * 95.0) - 0.5;
-  float micro  = hash21(floor(vUV * 1100.0)) - 0.5;
+  // 1. ZERO-MOIRE ANTI-ALIASED ORGANIC COTTON WEAVE (multi-scale noise, no aliasing bands!)
+  float yarnA = vnoise(vUV * vec2(260.0, 180.0)) - 0.5;
+  float yarnB = vnoise(vUV * vec2(115.0, 115.0)) - 0.5;
+  float slub  = vnoise(vUV * vec2(42.0, 58.0)) - 0.5;
+  float micro = (hash21(floor(vUV * 680.0)) - 0.5) * 0.55;
+  float cottonGrain = yarnA * 0.45 + yarnB * 0.35 + slub * 0.20;
 
-  // Collar rib strictly on neckband
-  float isCollar = smoothstep(0.215, 0.238, vObjPos.y) * (1.0 - smoothstep(0.082, 0.105, abs(vObjPos.x)));
-  float collarRib = sin(atan(vObjPos.x, vObjPos.z) * 120.0) * isCollar;
+  // Collar rib strictly on neckband (cleanly tapered)
+  float isCollar = smoothstep(0.218, 0.242, vObjPos.y) * (1.0 - smoothstep(0.080, 0.102, abs(vObjPos.x)));
+  float collarRib = sin(atan(vObjPos.x, vObjPos.z) * 95.0) * isCollar;
 
-  float bumpAmp = mix(0.020, 0.052, uFabricRough);
+  // Soft natural cotton normal micro-bump
+  float bumpAmp = mix(0.016, 0.044, uFabricRough);
   vec3 T = normalize(cross(vec3(0.0, 1.0, 0.001), N0));
   vec3 B = normalize(cross(N0, T));
-  vec3 N = normalize(N0 + T * ((knit + collarRib * 1.2) * bumpAmp + slub * 0.030) + B * (course * bumpAmp * 0.65 + micro * 0.018));
+  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.045) + B * ((yarnB + micro * 0.5) * bumpAmp));
 
+  // Natural garment occlusion (underarms, subtle collar recess, soft lower drape)
   float ao = texture2D(uAO, vUV).r;
-  // Subtle natural underarm / torso volume shading for richer 3D realism
-  float underarmAO = 1.0 - 0.12 * smoothstep(0.11, 0.18, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.16, 0.07, vObjPos.y);
-  float clothAO = mix(0.80, 1.04, ao) * underarmAO;
+  float underarmAO = 1.0 - 0.16 * smoothstep(0.105, 0.185, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.17, 0.07, vObjPos.y);
+  float collarShadow = 1.0 - 0.10 * smoothstep(0.014, 0.0, abs(vObjPos.y - 0.214)) * (1.0 - smoothstep(0.082, 0.108, abs(vObjPos.x)));
+  float clothAO = mix(0.82, 1.03, ao) * underarmAO * collarShadow;
 
-  float weaveShade = 1.0 + knit * (0.024 * uFabricRough) + slub * 0.038 + micro * 0.024 + collarRib * 0.034;
+  float weaveShade = 1.0 + cottonGrain * (0.042 * uFabricRough) + micro * 0.022 + collarRib * 0.032;
   vec3 fabric = uBaseCol * weaveShade;
 
   // 2. 4-ZONE 360-DEGREE DTF MATTE PRINT ATLAS (Front, Back, Left Side, Right Side)
   float inkMask = 0.0;
   float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.52;
   if (vy >= 0.0 && vy <= 1.0) {
-    // Front & Back quadrants (top row of 2x2 atlas)
     float ux = (vObjPos.x + 0.21) / 0.42;
     if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.208) {
       if (vObjNorm.z > 0.28) {
@@ -477,18 +536,15 @@ void main() {
         inkMask = max(inkMask, a);
       }
     }
-    // Left & Right Side (Costados & Mangas) quadrants (bottom row of 2x2 atlas)
     float uz = (vObjPos.z + 0.16) / 0.32;
     if (uz >= 0.0 && uz <= 1.0) {
       if (vObjNorm.x < -0.35 && vObjPos.x < -0.08) {
-        // Looking at left side (yaw=+90deg): screen left is -Z, screen right is +Z
         vec2 auv = vec2(uz * 0.5, 0.5 + vy * 0.5);
         vec4 lArt = texture2D(uAtlas, auv);
         float a = lArt.a * smoothstep(0.35, 0.58, -vObjNorm.x);
         fabric = mix(fabric, lArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
         inkMask = max(inkMask, a);
       } else if (vObjNorm.x > 0.35 && vObjPos.x > 0.08) {
-        // Looking at right side (yaw=-90deg): screen left is +Z, screen right is -Z
         vec2 auv = vec2(0.5 + (1.0 - uz) * 0.5, 0.5 + vy * 0.5);
         vec4 rArt = texture2D(uAtlas, auv);
         float a = rArt.a * smoothstep(0.35, 0.58, vObjNorm.x);
@@ -498,35 +554,43 @@ void main() {
     }
   }
 
-  // 3. STUDIO 3-POINT LIGHTING WITH RICHER DEPTH & COTTON VELVET SHEEN
-  vec3 Lkey  = normalize(vec3(0.46, 0.76, 0.72));
-  vec3 Lfill = normalize(vec3(-0.72, 0.18, 0.52));
-  vec3 Lrim  = normalize(vec3(0.0, 0.68, -0.74));
+  // 3. PHOTOGRAPHIC STUDIO HEMISPHERE + 3-POINT SOFTBOX LIGHTING + COTTON VELVET SHEEN
+  vec3 Lkey  = normalize(vec3(0.48, 0.78, 0.68));  // Overhead-right softbox
+  vec3 Lfill = normalize(vec3(-0.74, 0.18, 0.55)); // Soft left studio bounce
+  vec3 Lrim  = normalize(vec3(-0.15, 0.65, -0.74));// Subtle edge separation rim
   vec3 V     = normalize(vec3(0.0, 0.05, 1.0));
 
-  float diff1 = max((dot(N, Lkey) + 0.24) / 1.24, 0.0);
-  float diff2 = max((dot(N, Lfill) + 0.22) / 1.22, 0.0);
+  // Hemisphere studio bounce (warm overhead softbox vs cool slate floor bounce)
+  float hemiT = N.y * 0.5 + 0.5;
+  vec3 hemiAmb = mix(vec3(0.14, 0.13, 0.19), vec3(0.28, 0.27, 0.30), hemiT);
+
+  // Oren-Nayar-like soft wrap diffuse for matte combed cotton
+  float diff1 = max((dot(N, Lkey) + 0.22) / 1.22, 0.0);
+  float diff2 = max((dot(N, Lfill) + 0.25) / 1.25, 0.0);
   float backRim = max(dot(N, Lrim), 0.0);
 
+  // Authentic cotton-fiber grazing sheen (Charlie velvet scatter)
   float ndotv = max(dot(N, V), 0.0);
-  float fresnel = pow(1.0 - ndotv, 2.9);
-  vec3 cottonFuzz = uBaseCol * 0.95 + vec3(0.068, 0.064, 0.078);
-  float fuzzStrength = mix(0.25, 0.10, inkMask) * (gl_FrontFacing ? 1.0 : 0.0);
+  float fresnel = pow(1.0 - ndotv, 2.8);
+  vec3 cottonFuzz = uBaseCol * 0.90 + vec3(0.06, 0.058, 0.072);
+  float fuzzStrength = mix(0.24, 0.10, inkMask) * (gl_FrontFacing ? 1.0 : 0.0);
 
+  // Soft matte DTF specular response on printed ink
   vec3 H = normalize(Lkey + V);
-  float specBase = pow(max(dot(N, H), 0.0), mix(16.0, 28.0, inkMask));
-  float specAmp  = mix(0.045 * (1.0 - uFabricRough * 0.75), 0.05, inkMask);
+  float specBase = pow(max(dot(N, H), 0.0), mix(18.0, 32.0, inkMask));
+  float specAmp  = mix(0.04 * (1.0 - uFabricRough * 0.75), 0.055, inkMask);
 
-  vec3 keyLight  = vec3(1.00, 0.99, 0.97) * (0.72 * diff1);
-  vec3 fillLight = vec3(0.88, 0.91, 1.00) * (0.20 * diff2);
-  vec3 ambLight  = vec3(0.18, 0.18, 0.20);
+  vec3 keyLight  = vec3(1.00, 0.98, 0.95) * (0.76 * diff1);
+  vec3 fillLight = vec3(0.84, 0.88, 1.00) * (0.22 * diff2);
 
-  vec3 lit = fabric * (ambLight + keyLight + fillLight) * clothAO;
+  vec3 lit = fabric * (hemiAmb + keyLight + fillLight) * clothAO;
   lit += cottonFuzz * fresnel * fuzzStrength;
-  lit += vec3(0.62, 0.55, 0.78) * backRim * fresnel * (gl_FrontFacing ? 0.12 : 0.0);
+  lit += vec3(0.68, 0.60, 0.88) * backRim * fresnel * (gl_FrontFacing ? 0.14 : 0.0);
   lit += vec3(1.0, 0.99, 0.98) * specBase * specAmp * (gl_FrontFacing ? 1.0 : 0.0);
 
-  if (!gl_FrontFacing) lit *= 0.40;
+  if (!gl_FrontFacing) lit *= 0.36;
+  // Gentle ACES filmic roll-off mixed with linear so brand colors stay accurate & rich
+  lit = mix(lit, acesFilm(lit * 1.12), 0.45);
   gl_FragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);
 }`;
 
@@ -1019,7 +1083,7 @@ function render() {
   for (let i=0;i<3;i++) morphCur[i] += (morphTarget[i] - morphCur[i]) * 0.14;
   roughCur += (roughTarget - roughCur) * 0.14;
 
-  gl.clearColor(0.032, 0.022, 0.062, 1.0);
+  gl.clearColor(0.07, 0.055, 0.11, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
 
