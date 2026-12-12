@@ -1617,3 +1617,38 @@ html[data-theme="dark"] .toast {
 .cat-accordion.is-open .cat-acc-body {
   display: block;
 }
+
+/* Nav tab touch reliability + dynamic base selector + studio loading */
+.topbar { z-index: 50; }
+.nav-tab {
+  min-height: 38px;
+  touch-action: manipulation;
+  position: relative;
+  z-index: 2;
+}
+.base-chip {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.base-chip.is-selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #FFFFFF;
+}
+.base-chip.is-selected .base-chip-name { color: rgba(255, 255, 255, 0.78); }
+.base-chip.is-selected .base-chip-price { color: #FFFFFF; }
+html[data-theme="dark"] .base-chip.is-selected {
+  background: #F4F4F5;
+  border-color: #F4F4F5;
+  color: #0C0C0E;
+}
+html[data-theme="dark"] .base-chip.is-selected .base-chip-name { color: rgba(12, 12, 14, 0.72); }
+html[data-theme="dark"] .base-chip.is-selected .base-chip-price { color: #0C0C0E; }
+
+.studio-loading {
+  text-align: center;
+  padding: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}

@@ -167,10 +167,71 @@
   body.embed-mode .logo,
   body.embed-mode #price-tag,
   body.embed-mode #design-pill,
-  body.embed-mode .dock { display:none !important; }
+  body.embed-mode .dock, body.embed-mode .side-rail { display:none !important; }
   body.embed-mode .quick-hud { bottom:10px; }
   body.embed-mode .layers-bar { bottom:62px; }
   body.embed-mode .popover { bottom:68px; max-height:66vh; }
+
+  .side-rail {
+    position:absolute; right:10px; top:52%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:7px; z-index:13;
+  }
+  .srail-btn {
+    min-width:52px; padding:7px 6px; border-radius:12px;
+    background:var(--glass); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(10px);
+    color:#fff; font-size:.63rem; font-weight:700; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center;
+    touch-action:manipulation;
+  }
+  .srail-btn:hover, .srail-btn.active { border-color:var(--accent2); background:rgba(124,58,237,.35); }
+  body.embed-mode .side-rail { display:none !important; }
+
+  .nav-arrow {
+    position:absolute; top:50%; transform:translateY(-50%); z-index:11;
+    width:32px; height:44px; border-radius:10px;
+    background:rgba(20,21,25,.58); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(8px);
+    color:#fff; font-size:18px; font-weight:800; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+  }
+  .nav-arrow.prev { left:8px; }
+  .nav-arrow.next { right:70px; }
+  body.embed-mode .nav-arrow { display:none !important; }
+
+  .cat-drawer-btn {
+    position:absolute; left:10px; top:48px; z-index:14;
+    padding:5px 10px; border-radius:999px;
+    background:var(--glass); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(10px);
+    color:#fff; font-size:.70rem; font-weight:700; cursor:pointer; touch-action:manipulation;
+  }
+  body.embed-mode #btn-cat-drawer { display:none !important; }
+  .cat-drawer {
+    position:absolute; top:0; left:0; bottom:0; width:min(72%, 255px); z-index:30;
+    background:rgba(16,17,21,.92); border-right:1px solid rgba(255,255,255,.16);
+    backdrop-filter:blur(16px); padding:12px 10px 76px;
+    display:flex; flex-direction:column; gap:8px;
+    transform:translateX(-105%); transition:transform .22s ease;
+  }
+  .cat-drawer.open { transform:translateX(0); }
+  .cat-drawer-head {
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:.74rem; font-weight:800; color:#fff; padding-bottom:6px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .cat-drawer-list {
+    overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:2px;
+  }
+  .drawer-item {
+    display:flex; align-items:center; gap:8px; padding:6px; border-radius:10px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+    color:#fff; text-align:left; cursor:pointer;
+  }
+  .drawer-item.active { border-color:var(--accent2); background:rgba(124,58,237,.28); }
+  .drawer-item img { width:36px; height:36px; object-fit:contain; border-radius:6px; background:rgba(255,255,255,.06); flex-shrink:0; }
+  .drawer-item-name { font-size:.73rem; font-weight:700; line-height:1.2; }
+  .drawer-item-sub { font-size:.62rem; color:var(--muted); }
+  .quick-hud { bottom:14px !important; }
+  .layers-bar { bottom:68px !important; }
+  .popover { bottom:74px !important; }
 </style>
 </head>
 <body>
@@ -184,6 +245,7 @@
       <span id="design-pill" class="pill-info">Koi Dual</span>
       <button id="gyro-pill" class="pill-info pill-gyro on" onclick="enableGyro()">⌖ Giroscopio ON</button>
       <button id="zone-pill" class="pill-info pill-zone" onclick="cycleSide()">Zona: Espalda</button>
+      <button id="btn-cat-drawer" class="pill-info" onclick="toggleCatDrawer()">☰ Catálogo</button>
     </div>
     <div id="price-tag" class="price-tag">$60.000</div>
   </div>
@@ -234,7 +296,36 @@
   <!-- Active Layers Bar -->
   <div id="layers-bar" class="layers-bar"></div>
 
-  <!-- Close-to-model Quick HUD -->
+  <!-- Left Collapsible Catalog Drawer Trigger & Panel -->
+  <aside id="cat-drawer" class="cat-drawer" aria-label="Catálogo rápido 3D">
+    <div class="cat-drawer-head">
+      <span>Catálogo ON RAD4R</span>
+      <button class="pop-close" onclick="toggleCatDrawer(false)">✕</button>
+    </div>
+    <div id="cat-drawer-list" class="cat-drawer-list"></div>
+  </aside>
+
+  <!-- Prev / Next Design Arrows -->
+  <button class="nav-arrow prev" onclick="stepDesign(-1)" title="Diseño anterior">‹</button>
+  <button class="nav-arrow next" onclick="stepDesign(1)" title="Siguiente diseño">›</button>
+
+  <!-- Right-side Vertical Controls (Prenda, Color, + Capa) -->
+  <div class="side-rail">
+    <button id="dock-garment" class="srail-btn" onclick="togglePop('pop-garment', this)">
+      <span>📐</span>
+      <span id="dock-g-lbl">Oversize</span>
+    </button>
+    <button id="dock-color" class="srail-btn" onclick="togglePop('pop-color', this)">
+      <span id="dock-dot" class="dot-mini" style="background:#E2D5BE;"></span>
+      <span>Color</span>
+    </button>
+    <button id="dock-cat" class="srail-btn" onclick="togglePop('pop-cat', this)">
+      <span>＋</span>
+      <span>Diseño</span>
+    </button>
+  </div>
+
+  <!-- Close-to-model Quick HUD (no duplicate + Diseño!) -->
   <div class="quick-hud">
     <button class="qbtn" onclick="cycleSide()" title="Girar Espalda / Frente / Costados">↻ Girar</button>
     <div class="size-wrap">
@@ -242,17 +333,7 @@
       <input id="sl-size" type="range" min="20" max="135" value="90">
     </div>
     <button id="btn-move" class="qbtn" onclick="toggleMoveMode()">✥ Mover</button>
-    <button id="btn-add-hud" class="qbtn" onclick="togglePop('pop-cat', this)" title="Agregar diseño en espalda, frente o costado">＋ Diseño</button>
-  </div>
-
-  <!-- Minimal Bottom Dock (standalone mode) -->
-  <div class="dock">
-    <button id="dock-garment" class="dbtn" onclick="togglePop('pop-garment', this)">📐 <span id="dock-g-lbl">Oversize</span></button>
-    <button id="dock-color" class="dbtn" onclick="togglePop('pop-color', this)">
-      <span id="dock-dot" class="dot-mini" style="background:#E2D5BE;"></span> Color
-    </button>
-    <button id="dock-cat" class="dbtn" onclick="togglePop('pop-cat', this)">👕 ＋ Diseño</button>
-    <label class="dbtn" style="cursor:pointer;">
+    <label class="qbtn" style="cursor:pointer;">
       ＋ Subir
       <input id="up-file" type="file" accept="image/*" style="display:none;">
     </label>
@@ -264,7 +345,7 @@ const URL_PARAMS = new URLSearchParams(window.location.search);
 const IS_EMBED = URL_PARAMS.get("embed") === "1";
 if (IS_EMBED) document.body.classList.add("embed-mode");
 
-const DESIGNS = [{"id": "valle-del-fin", "name": "Valle del Fin", "special": true, "curated": ["Azul Celeste", "Blanco", "Beige"], "defaultColor": "Azul Celeste", "defaultGarment": "basica_190", "img": "./assets/artes_web/arte_08_valle_del_fin.png"}, {"id": "rei-ayanami", "name": "Rei Ayanami", "special": false, "curated": ["Negro", "Gris Oscuro", "Rojo", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_24_rei_ayanami.png"}, {"id": "luffy-gear5", "name": "Luffy Gear 5", "special": false, "curated": ["Negro", "Gris Oscuro", "Tabaco", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_21_luffy_gear5.png"}, {"id": "koi-dual", "name": "Koi Dual", "special": false, "curated": ["Blanco", "Beige", "Gris Jaspe", "Negro"], "defaultColor": "Blanco", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_27_koi_espalda.png"}, {"id": "dragon-oriental", "name": "Dragón Oriental", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_22_dragon_oriental.png"}, {"id": "yakuza-samurai", "name": "Yakuza Samurai", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_23_yakuza_samurai.png"}, {"id": "sakura-flores", "name": "Sakura Flores", "special": false, "curated": ["Beige", "Blanco", "Negro", "Palo de Rosa"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_26_sakura_flores.png"}, {"id": "tokyo-grulla", "name": "Tokyo Grulla", "special": false, "curated": ["Beige", "Blanco", "Negro", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_10_tokyo_grulla.png"}, {"id": "bonsai-neon", "name": "Bonsái Neón", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_11_bonsai_neon.png"}, {"id": "valid-rave", "name": "Valid Rave", "special": false, "curated": ["Negro", "Gris Oscuro", "Lila", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_19_valid_rave.png"}, {"id": "snoopy-samurai", "name": "Snoopy Samurai", "special": false, "curated": ["Negro", "Beige", "Blanco", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_16_snoopy_samurai.png"}, {"id": "south-park-pop", "name": "South Park Pop", "special": false, "curated": ["Negro", "Blanco", "Gris Oscuro", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_15_south_park_pop.png"}, {"id": "coraje-maradona", "name": "Coraje Maradona", "special": false, "curated": ["Negro", "Blanco", "Beige", "Azul Oscuro"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_12_coraje_maradona.png"}, {"id": "mr-sparkle", "name": "Mr. Sparkle", "special": false, "curated": ["Beige", "Blanco", "Negro", "Azul Celeste"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_13_mr_sparkle.png"}, {"id": "homer-isotopes", "name": "Homer Isotopes", "special": false, "curated": ["Beige", "Blanco", "Gris Jaspe", "Negro"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_14_homer_isotopes.png"}, {"id": "kirby-star", "name": "Kirby Star", "special": false, "curated": ["Negro", "Beige", "Blanco", "Lila"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_17_kirby_star.png"}, {"id": "logo-4r-blanco", "name": "Logo 4R Blanco", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negativo.png", "isLogo": true}, {"id": "logo-4r-negro", "name": "Logo 4R Negro", "special": false, "curated": ["Blanco", "Beige", "Azul Celeste", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negro.png", "isLogo": true}, {"id": "logo-4r-maestro", "name": "Logo 4R Neón", "special": false, "curated": ["Negro", "Beige", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_maestro.png", "isLogo": true}];
+const DESIGNS = [{"id": "valle-del-fin", "name": "Valle del Fin", "special": true, "curated": ["Azul Celeste", "Blanco", "Beige"], "defaultColor": "Azul Celeste", "defaultGarment": "basica_190", "img": "./assets/artes_web/arte_08_valle_del_fin.png"}, {"id": "rei-ayanami", "name": "Rei Ayanami", "special": false, "curated": ["Negro", "Gris Oscuro", "Rojo", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_24_rei_ayanami.png"}, {"id": "luffy-gear5", "name": "Luffy Gear 5", "special": false, "curated": ["Negro", "Gris Oscuro", "Tabaco", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_21_luffy_gear5.png"}, {"id": "koi-dual", "name": "Koi Dual", "special": false, "curated": ["Blanco", "Beige", "Gris Jaspe", "Negro"], "defaultColor": "Blanco", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_27_koi_espalda.png"}, {"id": "dragon-oriental", "name": "Dragón Oriental", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_22_dragon_oriental.png"}, {"id": "yakuza-samurai", "name": "Yakuza Samurai", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_23_yakuza_samurai.png"}, {"id": "sakura-flores", "name": "Sakura Flores", "special": false, "curated": ["Beige", "Blanco", "Negro", "Palo de Rosa"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_26_sakura_flores.png"}, {"id": "tokyo-grulla", "name": "Tokyo Grulla", "special": false, "curated": ["Beige", "Blanco", "Negro", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_10_tokyo_grulla.png"}, {"id": "bonsai-neon", "name": "Bonsái Neón", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_11_bonsai_neon.png"}, {"id": "valid-rave", "name": "Valid Rave", "special": false, "curated": ["Negro", "Gris Oscuro", "Lila", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_19_valid_rave.png"}, {"id": "snoopy-samurai", "name": "Snoopy Samurai", "special": false, "curated": ["Negro", "Beige", "Blanco", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_16_snoopy_samurai.png"}, {"id": "south-park-pop", "name": "South Park Pop", "special": false, "curated": ["Negro", "Blanco", "Gris Oscuro", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_15_south_park_pop.png"}, {"id": "coraje-maradona", "name": "Coraje Maradona", "special": false, "curated": ["Negro", "Blanco", "Beige", "Azul Oscuro"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_12_coraje_maradona.png"}, {"id": "mr-sparkle", "name": "Mr. Sparkle", "special": false, "curated": ["Beige", "Blanco", "Negro", "Azul Celeste"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_13_mr_sparkle.png"}, {"id": "homer-isotopes", "name": "Homer Isotopes", "special": false, "curated": ["Beige", "Blanco", "Gris Jaspe", "Negro"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_14_homer_isotopes.png"}, {"id": "kirby-star", "name": "Kirby Star", "special": false, "curated": ["Negro", "Beige", "Blanco", "Lila"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_17_kirby_star.png"}, {"id": "kitsune-neon", "code": "17", "name": "Kitsune Neon", "sencillo": true, "special": true, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto"], "defaultColor": "Negro", "defaultGarment": "basica_190", "img": "./assets/artes_web/sencillo_kitsune_neon.png"}, {"id": "rad-wave", "code": "18", "name": "RAD Wave", "sencillo": true, "special": true, "curated": ["Negro", "Gris Medio", "Azul Rey", "Blanco"], "defaultColor": "Negro", "defaultGarment": "piel_durazno", "img": "./assets/artes_web/sencillo_rad_wave.png"}, {"id": "solo-barras", "code": "19", "name": "Solo Barras", "sencillo": true, "center": true, "special": true, "curated": ["Negro", "Gris Medio", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/sencillo_barras_cali.png"}, {"id": "logo-4r-blanco", "name": "Logo 4R Blanco", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negativo.png", "isLogo": true}, {"id": "logo-4r-negro", "name": "Logo 4R Negro", "special": false, "curated": ["Blanco", "Beige", "Azul Celeste", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negro.png", "isLogo": true}, {"id": "logo-4r-maestro", "name": "Logo 4R Neón", "special": false, "curated": ["Negro", "Beige", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_maestro.png", "isLogo": true}];
 
 const GARMENTS = [
   { id:"oversize_280", name:"Oversize 280g", tag:"★ RAD FIT", pSimple:54000, pFull:60000, morph:[1.0, 1.0, 1.0], fabricRough:0.86,
@@ -292,7 +373,7 @@ const LIGHT_COLORS = new Set(["Blanco","Beige","Azul Celeste","Gris Jaspe","Verd
 
 const SIDE_LABELS = { back:"Espalda", front:"Frente", left:"Cost. Izq", right:"Cost. Der" };
 const SIDE_SHORT  = { back:"ESP", front:"FRE", left:"IZQ", right:"DER" };
-const SIDE_YAW    = { front:0, right:-Math.PI/2, back:Math.PI, left:Math.PI/2 };
+const SIDE_YAW    = { front:0, left:-Math.PI/2, back:Math.PI, right:Math.PI/2 };
 const SIDE_ORDER  = ["back", "front", "left", "right"];
 
 const MESH_B64 = {
@@ -553,16 +634,16 @@ void main() {
     }
     float uz = (vObjPos.z + 0.16) / 0.32;
     if (uz >= 0.0 && uz <= 1.0) {
-      if (vObjNorm.x < -0.35 && vObjPos.x < -0.08) {
-        vec2 auv = vec2(uz * 0.5, 0.5 + vy * 0.5);
+      if (vObjNorm.x > 0.35 && vObjPos.x > 0.08) {
+        vec2 auv = vec2((1.0 - uz) * 0.5, 0.5 + vy * 0.5);
         vec4 lArt = texture2D(uAtlas, auv);
-        float a = lArt.a * smoothstep(0.35, 0.58, -vObjNorm.x);
+        float a = lArt.a * smoothstep(0.35, 0.58, vObjNorm.x);
         fabric = mix(fabric, lArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
         inkMask = max(inkMask, a);
-      } else if (vObjNorm.x > 0.35 && vObjPos.x > 0.08) {
-        vec2 auv = vec2(0.5 + (1.0 - uz) * 0.5, 0.5 + vy * 0.5);
+      } else if (vObjNorm.x < -0.35 && vObjPos.x < -0.08) {
+        vec2 auv = vec2(0.5 + uz * 0.5, 0.5 + vy * 0.5);
         vec4 rArt = texture2D(uAtlas, auv);
-        float a = rArt.a * smoothstep(0.35, 0.58, vObjNorm.x);
+        float a = rArt.a * smoothstep(0.35, 0.58, -vObjNorm.x);
         fabric = mix(fabric, rArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
         inkMask = max(inkMask, a);
       }
@@ -891,11 +972,33 @@ function recompositeAll() {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasComp);
 }
 
+function computeLayerCm(l) {
+  const isSide = (l.side === "left" || l.side === "right");
+  const zoneWidthCm = isSide ? 32 : 44;
+  const wCm = Math.max(4, Math.round(l.scale * zoneWidthCm));
+  const hCm = Math.max(4, Math.round(wCm * (l.aspect || 1)));
+  const fromCollarCm = Math.max(2, Math.round((0.22 - l.y) * 130 - hCm * 0.5));
+  const offCm = Math.round(l.x * 100);
+  const horiz = Math.abs(offCm) <= 2 ? "centrado" : (offCm > 0 ? `${offCm} cm izq.` : `${Math.abs(offCm)} cm der.`);
+  return { wCm, hCm, fromCollarCm, horiz };
+}
+
 function notifyParentLayers() {
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({
       type: "studioLayers",
-      layers: layers.map(l => ({ name: l.name, side: l.side, scale: Math.round(l.scale * 100) }))
+      layers: layers.map(l => {
+        const cm = computeLayerCm(l);
+        return {
+          name: l.name,
+          side: l.side,
+          scale: Math.round(l.scale * 100),
+          wCm: cm.wCm,
+          hCm: cm.hCm,
+          fromCollarCm: cm.fromCollarCm,
+          horiz: cm.horiz
+        };
+      })
     }, "*");
   }
 }
@@ -985,6 +1088,13 @@ function loadCompleteShirt(d) {
   activeDesign = d;
   layers = [];
   activeLayerUid = null;
+  if (d.sencillo) {
+    const xPos = d.center ? 0.0 : 0.088;
+    const yPos = d.center ? 0.055 : 0.082;
+    const sc = d.center ? 0.56 : 0.28;
+    addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc });
+    return;
+  }
   addLayerFromDesign(d, "back", {});
   const customF = CUSTOM_FRONTS[d.id];
   if (customF && customF.length) {
@@ -1022,6 +1132,53 @@ function updateAutoFrontLogoColor() {
   };
   im.src = d.img;
 }
+
+
+function toggleCatDrawer(force) {
+  const dr = document.getElementById("cat-drawer");
+  if (!dr) return;
+  const open = typeof force === "boolean" ? force : !dr.classList.contains("open");
+  dr.classList.toggle("open", open);
+}
+
+function stepDesign(dir) {
+  const realDesigns = DESIGNS.filter(d => !d.isLogo);
+  const idx = realDesigns.findIndex(d => activeDesign && d.id === activeDesign.id);
+  const nextIdx = (idx + dir + realDesigns.length) % realDesigns.length;
+  const next = realDesigns[nextIdx];
+  if (next) selectMainDesign(next);
+}
+
+function selectMainDesign(d) {
+  if (d.defaultGarment) {
+    const g = GARMENTS.find(x => x.id === d.defaultGarment);
+    if (g) {
+      activeGarment = g;
+      morphTarget = [...g.morph];
+      roughTarget = g.fabricRough;
+    }
+  }
+  const nextCol = d.defaultColor || (d.curated && d.curated[0]) || activeColor;
+  if (activeGarment.colors.includes(nextCol)) activeColor = nextCol;
+  loadCompleteShirt(d);
+  renderDrawer();
+  syncUI();
+}
+
+function renderDrawer() {
+  const list = document.getElementById("cat-drawer-list");
+  if (!list) return;
+  list.innerHTML = DESIGNS.filter(d => !d.isLogo).map((d, i) => `
+    <button class="drawer-item ${activeDesign && activeDesign.id === d.id ? "active" : ""}" onclick="selectMainDesign(DESIGNS.find(x=>x.id==='${d.id}'));">
+      <img src="${d.img}" alt="${d.name}">
+      <div>
+        <div class="drawer-item-name">${d.code || String(i+1).padStart(2,'0')} · ${d.name}</div>
+        <div class="drawer-item-sub">${d.sencillo ? "Sencillo Frontal" : "Full Espalda"}</div>
+      </div>
+    </button>
+  `).join("");
+}
+renderDrawer();
 
 function setViewSide(side, skipClose) {
   viewSide = side;
@@ -1274,9 +1431,9 @@ canvas.addEventListener("pointermove", e => {
     // Auto-detect which of the 4 zones faces camera!
     const a = ((targetYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let nextSide = "front";
-    if (a >= Math.PI * 0.25 && a < Math.PI * 0.75) nextSide = "left";
+    if (a >= Math.PI * 0.25 && a < Math.PI * 0.75) nextSide = "right";
     else if (a >= Math.PI * 0.75 && a < Math.PI * 1.25) nextSide = "back";
-    else if (a >= Math.PI * 1.25 && a < Math.PI * 1.75) nextSide = "right";
+    else if (a >= Math.PI * 1.25 && a < Math.PI * 1.75) nextSide = "left";
     if (nextSide !== viewSide) {
       viewSide = nextSide;
       document.getElementById("zone-pill").textContent = "Zona: " + SIDE_LABELS[viewSide];

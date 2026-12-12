@@ -5,6 +5,7 @@
     view: "catalog",
     editionFilter: "all",
     stampFilter: "all",
+    selectedBaseId: null,
     expandedSections: { anime: true, urbano: false, pop: false },
     cart: [],
     activeDesignId: null,
@@ -129,28 +130,45 @@
     `;
   }
 
-  // Render Top Bases Strip
+  // Render Top Bases Strip (optional dynamic price/fit filter)
   function renderBasesStrip() {
     const container = document.getElementById("bases-strip");
-    container.innerHTML = GARMENTS.map((g) => `
-      <button class="base-chip ${g.featured ? "featured" : ""}" data-jump-prices="1" type="button">
-        <div class="base-chip-name">${g.shortName}</div>
-        <div class="num base-chip-price">${formatCOP(g.priceSencilla)}</div>
-      </button>
-    `).join("");
+    container.innerHTML = GARMENTS.map((g) => {
+      const sel = state.selectedBaseId === g.id;
+      return `
+        <button class="base-chip ${g.featured ? "featured" : ""} ${sel ? "is-selected" : ""}" data-base-id="${g.id}" type="button" aria-pressed="${sel}">
+          <div class="base-chip-name">${g.shortName}</div>
+          <div class="num base-chip-price">${formatCOP(g.priceSencilla)}</div>
+        </button>
+      `;
+    }).join("");
 
-    container.querySelectorAll("[data-jump-prices]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView("prices"));
+    container.querySelectorAll("[data-base-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.baseId;
+        state.selectedBaseId = state.selectedBaseId === id ? null : id;
+        renderBasesStrip();
+        renderFeatured();
+        renderCatalog();
+        if (state.selectedBaseId) {
+          const g = getGarment(state.selectedBaseId);
+          showToast(`Precios actualizados: ${g.shortName}`);
+        } else {
+          showToast("Mostrando todas las telas");
+        }
+      });
     });
   }
 
   function renderDesignCard(d) {
-    const minBase = GARMENTS[0];
-    const minPrice = getDesignPrice(d, minBase);
+    const activeBase = state.selectedBaseId ? getGarment(state.selectedBaseId) : GARMENTS[0];
+    const price = getDesignPrice(d, activeBase);
+    const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const stampBadge = d.specialEdition
-      ? "★ ESPECIAL"
+      ? (d.tipo_estampado === "sencillo" ? "★ SENCILLO" : "★ ESPECIAL")
       : (d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA");
     const stampClass = d.specialEdition || d.tipo_estampado === "sencillo" ? "is-sencillo" : "";
+    const metaLine = state.selectedBaseId ? `${activeBase.shortName} · ${d.subcollection}` : d.subcollection;
 
     return `
       <button class="product-card" data-design-id="${d.id}" type="button">
@@ -160,10 +178,10 @@
           <span class="mono card-badge-stamp ${stampClass}">${stampBadge}</span>
         </div>
         <div class="card-body">
-          <div class="card-meta">${d.subcollection}</div>
+          <div class="card-meta">${metaLine}</div>
           <div class="card-title">${d.title}</div>
           <div class="card-footer">
-            <div class="num card-price"><span>Desde </span>${formatCOP(minPrice)}</div>
+            <div class="num card-price">${pricePrefix}${formatCOP(price)}</div>
             <span class="mono card-cta">ARMAR →</span>
           </div>
         </div>
@@ -180,8 +198,15 @@
   function renderFeatured() {
     const featContainer = document.getElementById("featured-grid");
     if (!featContainer) return;
-    const featuredIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
-    const featured = featuredIds.map((id) => DESIGNS.find((d) => d.id === id)).filter(Boolean);
+    let featured;
+    if (state.selectedBaseId) {
+      const matching = DESIGNS.filter((d) => d.defaultBase === state.selectedBaseId);
+      const rest = DESIGNS.filter((d) => d.defaultBase !== state.selectedBaseId);
+      featured = [...matching, ...rest].slice(0, 4);
+    } else {
+      const featuredIds = ["valle-del-fin", "kitsune-neon", "koi-dual", "solo-barras"];
+      featured = featuredIds.map((id) => DESIGNS.find((d) => d.id === id)).filter(Boolean);
+    }
     featContainer.innerHTML = featured.map(renderDesignCard).join("");
     wireDesignCards(featContainer);
   }
@@ -276,9 +301,17 @@
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.view === viewName);
     });
+    window.scrollTo({ top: 0, behavior: "instant" });
     if (viewName === "studio") {
       const sf = document.getElementById("studio-frame");
-      if (sf && !sf.src && sf.dataset.src) sf.src = sf.dataset.src;
+      const loader = document.getElementById("studio-loading");
+      if (sf && !sf.getAttribute("src") && sf.dataset.src) {
+        if (loader) loader.style.display = "block";
+        sf.addEventListener("load", () => {
+          if (loader) loader.style.display = "none";
+        }, { once: true });
+        sf.src = sf.dataset.src;
+      }
     }
   }
 
@@ -314,7 +347,7 @@
   function openConfigurator(designId) {
     const design = getDesign(designId);
     state.activeDesignId = design.id;
-    state.cfg.garmentId = design.defaultBase || "oversize_280";
+    state.cfg.garmentId = state.selectedBaseId || design.defaultBase || "oversize_280";
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
@@ -561,6 +594,7 @@
       lines.push(
         `${idx + 1}. ${item.designCode} · ${item.designTitle} (${item.editionLabel})`,
         `   - Estampado: ${item.stampLabel}`,
+        item.cmSpecs ? `   - Medidas DTF (cm): ${item.cmSpecs}` : null,
         `   - Prenda base: ${item.garmentName} | Corte: ${item.cutLabel}`,
         `   - Talla: ${item.size} | Color: ${item.color} | Cant: ${item.qty} | Total ítem: ${formatCOP(item.unitPrice * item.qty)}`
       );
@@ -574,7 +608,7 @@
         : `Envío en Cali: A cargo del cliente (${STORE_CONFIG.shippingSingleRange})`,
       "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
     );
-    return lines.join("\n");
+    return lines.filter((l) => l !== null).join("\n");
   }
 
   function buildWhatsAppUrl() {
@@ -788,14 +822,20 @@
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
       const unitPrice = getDesignPrice(design, garment);
       let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
-      if (state.cfg.customLayers && state.cfg.customLayers.length > 1) {
+      let cmSpecs = "";
+      if (state.cfg.customLayers && state.cfg.customLayers.length >= 1) {
         const sideMap = { front: "Frente", back: "Espalda", left: "Costado Izq", right: "Costado Der" };
         stampLabel = state.cfg.customLayers
           .map((l) => `${sideMap[l.side] || l.side}: ${l.name}`)
           .join(" + ");
+        cmSpecs = state.cfg.customLayers
+          .map((l) => l.wCm
+            ? `${sideMap[l.side] || l.side} (${l.name}): ${l.wCm}×${l.hCm} cm · a ${l.fromCollarCm} cm del cuello, ${l.horiz}`
+            : `${sideMap[l.side] || l.side}: ${l.name} (${l.scale || 90}%)`)
+          .join(" | ");
       }
 
-      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${stampLabel}`;
+      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${stampLabel}__${cmSpecs}`;
       const existing = state.cart.find((item) => item.key === key);
       if (existing) {
         existing.qty += 1;
@@ -807,6 +847,7 @@
           designTitle: design.title,
           editionLabel: design.editionLabel,
           stampLabel,
+          cmSpecs,
           garmentId: garment.id,
           garmentName: garment.name,
           cutLabel: cut.label,
