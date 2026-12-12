@@ -341,6 +341,8 @@
     document.getElementById("preview-btn-color").classList.toggle("active", is3D);
     const previewVisual = document.getElementById("cfg-preview-visual");
     previewVisual.classList.toggle("mode-3d", is3D);
+    previewVisual.classList.toggle("mode-model", !is3D && isModel);
+    previewVisual.classList.toggle("mode-flatlay", !is3D && !isModel);
     if (!is3D) {
       const imgSrc = (isModel && design.modelUrl) ? design.modelUrl : design.mockupUrl;
       previewVisual.innerHTML = `<img class="mockup-img" src="${imgSrc}" alt="${design.title}" />`;
@@ -750,8 +752,9 @@
       const unitPrice = getDesignPrice(design, garment);
       let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
       if (state.cfg.customLayers && state.cfg.customLayers.length > 1) {
+        const sideMap = { front: "Frente", back: "Espalda", left: "Costado Izq", right: "Costado Der" };
         stampLabel = state.cfg.customLayers
-          .map((l) => `${l.side === "front" ? "Frente" : "Espalda"}: ${l.name}`)
+          .map((l) => `${sideMap[l.side] || l.side}: ${l.name}`)
           .join(" + ");
       }
 
