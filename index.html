@@ -18,9 +18,6 @@
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">
           ☾
         </button>
-        <button id="toggle-internal-btn" class="mono mode-toggle is-internal" type="button" aria-pressed="true">
-          PRIVADO: ON
-        </button>
         <button id="open-cart-btn" class="cart-btn" type="button" aria-label="Abrir carrito">
           <span>Carrito</span>
           <span id="cart-count-badge" class="mono num cart-badge">0</span>
@@ -32,10 +29,6 @@
       <button id="tab-catalog" class="nav-tab active" data-view="catalog" type="button">Catálogo</button>
       <button id="tab-studio" class="nav-tab" data-view="studio" type="button">Vitrina 3D</button>
       <button id="tab-prices" class="nav-tab" data-view="prices" type="button">Carta de Precios</button>
-      <button id="tab-kit" class="nav-tab" data-view="kit" type="button">
-        <span>Kit Historias &amp; Config</span>
-        <span class="mono priv-dot">4R</span>
-      </button>
     </nav>
   </header>
 
@@ -100,32 +93,6 @@
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
         <button id="prices-open-guides" class="secondary-btn" type="button">Ver Guía Completa de Tallas (cm)</button>
       </div>
-    </section>
-
-    <!-- VISTA 3: KIT HISTORIAS & CONFIG INTERNA -->
-    <section id="view-kit" class="view-panel">
-      <h2 class="section-title">Panel Privado · Kit Historias &amp; WhatsApp</h2>
-      <p class="section-sub">
-        Espacio de trabajo interno (solo nosotros). Apaga el botón <strong>PRIVADO</strong> arriba para probar la tienda exactamente como la verá un cliente.
-      </p>
-
-      <div class="config-box">
-        <div class="mono opt-label">WhatsApp de Cierre (Opcional hasta tener SIM/eSIM)</div>
-        <p style="font-size:12.5px; color:var(--text-soft);">
-          Sin número configurado, el carrito abre <code>wa.me/?text=...</code> para probar el mensaje exacto o copiarlo al portapapeles sin exponer tu número personal. Cuando actives tu línea comercial, guárdala aquí (ej. <code>573001234567</code>):
-        </p>
-        <div class="input-row">
-          <input id="wa-number-input" class="mono text-input" type="tel" placeholder="573001234567" autocomplete="off" />
-          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar</button>
-        </div>
-        <div id="wa-status-text" class="mono" style="font-size:11.5px; color:var(--lavender);"></div>
-      </div>
-
-      <h3 class="section-title" style="font-size:16px;">Piezas Listas para Descargar (Carta + 5 Historias)</h3>
-      <p class="section-sub" style="margin-bottom:10px;">
-        Todas incluyen los precios y especificaciones reales de Bocatto 2026 con las variantes ON RAD4R / RAD4R / RAD / 4R.
-      </p>
-      <div id="media-kit-grid" class="media-grid"></div>
     </section>
   </main>
 

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ON RAD4R · Panel de Negocio (Admin)</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .admin-badge {
+      display: none;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(109, 40, 217, 0.10);
+      color: var(--purple);
+      border: 1px solid rgba(109, 40, 217, 0.28);
+      white-space: nowrap;
+    }
+    @media (min-width: 480px) {
+      .admin-badge { display: inline-block; }
+    }
+    .portal-btn {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .portal-btn {
+      background: #F4F4F5;
+      color: #0C0C0E;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+    .kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .kpi-val {
+      margin-top: 4px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .admin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field.full { grid-column: 1 / -1; }
+    .field-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+    .field-ctrl {
+      min-height: 40px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+      width: 100%;
+    }
+    .calc-summary {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      text-align: center;
+    }
+    .calc-cell-lbl {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .calc-cell-val {
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .calc-cell-val.accent { color: var(--purple); }
+    .btn-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .order-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .order-main { min-width: 0; flex: 1; }
+    .order-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .order-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .order-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .status-pill.s-anticipo { border-color: rgba(109,40,217,.4); color: var(--purple); background: rgba(109,40,217,.08); }
+    .status-pill.s-estampado { border-color: #D97706; color: #B45309; background: rgba(245,158,11,.12); }
+    .status-pill.s-entregado { border-color: rgba(4,120,87,.4); color: var(--success); background: var(--success-bg); }
+    .del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .inv-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .inv-thumb {
+      width: 50px;
+      height: 62px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #C9CACD;
+      flex-shrink: 0;
+    }
+    .inv-info { flex: 1; min-width: 0; }
+    .inv-code { font-size: 11px; font-weight: 800; color: var(--purple); }
+    .inv-title { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inv-meta { font-size: 11px; color: var(--muted); }
+    .inv-links { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-link {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <img id="brand-logo" src="./assets/logos/logo_negro.png" alt="ON RAD4R" />
+        <span class="mono admin-badge">ADMIN</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">☾</button>
+        <button id="copy-store-link-btn" class="mode-toggle" type="button">Copiar Link</button>
+        <a class="portal-btn" href="./index.html" target="_blank" rel="noopener">Portal Cliente ↗</a>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Secciones de administración">
+      <button class="nav-tab active" data-view="orders" type="button">Pedidos &amp; 50%</button>
+      <button class="nav-tab" data-view="inventory" type="button">Inventario (16)</button>
+      <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
+      <button class="nav-tab" data-view="config" type="button">Config WA</button>
+    </nav>
+  </header>
+
+  <main class="app-shell">
+    <!-- TAB 1: PEDIDOS Y CALCULADORA 50% -->
+    <section id="view-orders" class="view-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Diseños Activos</div>
+          <div id="kpi-designs" class="num kpi-val">16</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Pedidos Activos</div>
+          <div id="kpi-active" class="num kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Anticipos 50%</div>
+          <div id="kpi-advance" class="num kpi-val">$0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Total Facturado</div>
+          <div id="kpi-total" class="num kpi-val">$0</div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="mono opt-label">Calculadora Rápida · Preorden 50% &amp; Bocatto</div>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="field-lbl" for="ord-client">Cliente (Nombre / IG / Tel)</label>
+            <input id="ord-client" class="field-ctrl" type="text" placeholder="Ej: Camilo · @camilo_cali" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-design">Diseño (Código)</label>
+            <select id="ord-design" class="field-ctrl"></select>
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-garment">Prenda Base Bocatto</label>
+            <select id="ord-garment" class="field-ctrl"></select>
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-size">Talla</label>
+            <select id="ord-size" class="field-ctrl">
+              <option value="S">S</option>
+              <option value="M" selected>M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL (+$2k prov.)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-color">Color</label>
+            <select id="ord-color" class="field-ctrl"></select>
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-qty">Cantidad</label>
+            <input id="ord-qty" class="field-ctrl num" type="number" min="1" max="20" value="1" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="ord-ship">Domicilio Cali</label>
+            <select id="ord-ship" class="field-ctrl">
+              <option value="auto">Auto (Gratis ≥2 prendas)</option>
+              <option value="12000">1 prenda (+$12.000)</option>
+              <option value="0">Sin envío / Recoge ($0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="calc-xxl-note" class="internal-note" style="display:none; margin-top:10px;"></div>
+
+        <div class="calc-summary">
+          <div>
+            <div class="calc-cell-lbl">Total Pedido</div>
+            <div id="calc-total" class="num calc-cell-val">$60.000</div>
+          </div>
+          <div>
+            <div class="calc-cell-lbl">Anticipo 50%</div>
+            <div id="calc-adv" class="num calc-cell-val accent">$30.000</div>
+          </div>
+          <div>
+            <div class="calc-cell-lbl">Saldo Entrega</div>
+            <div id="calc-bal" class="num calc-cell-val">$30.000</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="copy-quote-btn" class="secondary-btn" type="button">Copiar Cobro 50%</button>
+          <button id="save-order-btn" class="primary-btn" type="button">+ Registrar Pedido</button>
+        </div>
+      </div>
+
+      <h3 class="section-title" style="font-size:16px; margin-bottom:8px;">Pedidos Registrados</h3>
+      <div id="orders-list"></div>
+    </section>
+
+    <!-- TAB 2: INVENTARIO -->
+    <section id="view-inventory" class="view-panel">
+      <div class="admin-card" style="padding:12px;">
+        <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..16), nombre o edición..." />
+      </div>
+      <div id="inventory-list"></div>
+    </section>
+
+    <!-- TAB 3: KIT HISTORIAS -->
+    <section id="view-kit" class="view-panel">
+      <h2 class="section-title">Kit Historias &amp; Carta de Precios</h2>
+      <p class="section-sub">Piezas listas para publicar en estados de WhatsApp e Instagram con precios Bocatto 2026.</p>
+      <div id="media-kit-grid" class="media-grid"></div>
+    </section>
+
+    <!-- TAB 4: CONFIGURACIÓN WHATSAPP -->
+    <section id="view-config" class="view-panel">
+      <h2 class="section-title">Configuración del Negocio</h2>
+      <p class="section-sub">Los cambios aquí se sincronizan en este navegador con tu Portal del Cliente.</p>
+
+      <div class="config-box">
+        <div class="mono opt-label">WhatsApp de Ventas (SIM / eSIM +57)</div>
+        <p style="font-size:12.5px; color:var(--text-soft);">
+          Cuando tengas tu línea comercial activa, guárdala aquí (ej. <code>573001234567</code>). Si lo dejas vacío, el carrito abre <code>wa.me/?text=...</code>.
+        </p>
+        <div class="input-row">
+          <input id="wa-number-input" class="mono text-input" type="tel" placeholder="573001234567" autocomplete="off" />
+          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar</button>
+        </div>
+        <div id="wa-status-text" class="mono" style="font-size:11.5px; color:var(--purple);"></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="mono opt-label" style="margin-bottom:8px;">Reglas Operativas ON RAD4R</div>
+        <p style="font-size:13px; color:var(--text-soft); line-height:1.55;">
+          • <strong>Proveedor:</strong> Bocatto Básicos (CC Shangai, Cali).<br />
+          • <strong>Modelo de trabajo:</strong> Bajo pedido con anticipo del <strong>50%</strong>.<br />
+          • <strong>Pagos:</strong> Nequi, Bancolombia y Llave Bre-B sin recargo.<br />
+          • <strong>Envíos Cali:</strong> Gratis desde 2 prendas; 1 prenda $10.000 – $15.000.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script>
+  (function () {
+    const { STORE_CONFIG, GARMENTS, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+    const STATUSES = [
+      { id: "cotizado", label: "Cotizado", cls: "" },
+      { id: "anticipo", label: "Anticipo 50%", cls: "s-anticipo" },
+      { id: "estampado", label: "En Estampado", cls: "s-estampado" },
+      { id: "entregado", label: "Entregado", cls: "s-entregado" }
+    ];
+
+    const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Theme sync with storefront
+    function applyTheme(mode) {
+      const isDark = mode === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      document.getElementById("toggle-theme-btn").textContent = isDark ? "☀" : "☾";
+      document.getElementById("brand-logo").src = isDark ? "./assets/logos/logo_negativo.png" : "./assets/logos/logo_negro.png";
+    }
+    let theme = "light";
+    try { theme = localStorage.getItem("onrad4r_theme") || "light"; } catch (_) {}
+    applyTheme(theme);
+    document.getElementById("toggle-theme-btn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("onrad4r_theme", next); } catch (_) {}
+    });
+
+    // Copy storefront URL
+    document.getElementById("copy-store-link-btn").addEventListener("click", async () => {
+      const url = new URL("./index.html", window.location.href).href;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      toast("Link del Portal Cliente copiado");
+    });
+
+    // Tabs
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const v = tab.dataset.view;
+        document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        document.querySelectorAll(".view-panel").forEach((p) => p.classList.toggle("active", p.id === `view-${v}`));
+      });
+    });
+
+    // Populate Calculator selects
+    const selDesign = document.getElementById("ord-design");
+    const selGarment = document.getElementById("ord-garment");
+    const selSize = document.getElementById("ord-size");
+    const selColor = document.getElementById("ord-color");
+    const inpQty = document.getElementById("ord-qty");
+    const selShip = document.getElementById("ord-ship");
+
+    selDesign.innerHTML = DESIGNS.map((d) =>
+      `<option value="${d.id}">${d.code} · ${d.title} (${d.tipo_estampado === "sencillo" ? "Sencillo" : "Full"})</option>`
+    ).join("");
+    selGarment.innerHTML = GARMENTS.map((g) =>
+      `<option value="${g.id}" ${g.id === "oversize_280" ? "selected" : ""}>${g.name}</option>`
+    ).join("");
+
+    function syncColorOptions() {
+      const g = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
+      selColor.innerHTML = g.colors.map((c) => `<option value="${c}">${c}</option>`).join("");
+    }
+    syncColorOptions();
+
+    function getCalc() {
+      const d = DESIGNS.find((x) => x.id === selDesign.value) || DESIGNS[0];
+      const g = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
+      const qty = Math.max(1, parseInt(inpQty.value, 10) || 1);
+      const unit = d.tipo_estampado === "sencillo" ? g.priceSencilla : g.priceFull;
+      let ship = 0;
+      if (selShip.value === "auto") ship = qty >= 2 ? 0 : 12000;
+      else ship = parseInt(selShip.value, 10) || 0;
+      const total = unit * qty + ship;
+      const adv = Math.round((unit * qty) * 0.5);
+      const bal = total - adv;
+      return { d, g, qty, size: selSize.value, color: selColor.value, unit, ship, total, adv, bal };
+    }
+
+    function renderCalc() {
+      const c = getCalc();
+      document.getElementById("calc-total").textContent = fmt(c.total);
+      document.getElementById("calc-adv").textContent = fmt(c.adv);
+      document.getElementById("calc-bal").textContent = fmt(c.bal);
+      const xxlNote = document.getElementById("calc-xxl-note");
+      if (c.size === "XXL" && c.g.xxlInternalCostNote) {
+        xxlNote.style.display = "block";
+        xxlNote.textContent = `Nota proveedor: ${c.g.xxlInternalCostNote} por prenda (precio cliente unificado).`;
+      } else {
+        xxlNote.style.display = "none";
+      }
+    }
+    selGarment.addEventListener("change", () => { syncColorOptions(); renderCalc(); });
+    [selDesign, selSize, selColor, inpQty, selShip].forEach((el) => el.addEventListener("change", renderCalc));
+    inpQty.addEventListener("input", renderCalc);
+    renderCalc();
+
+    document.getElementById("copy-quote-btn").addEventListener("click", async () => {
+      const c = getCalc();
+      const client = (document.getElementById("ord-client").value || "").trim();
+      const msg = [
+        `🔥 *ON RAD4R · Confirmación de Preorden*`,
+        client ? `Cliente: ${client}` : null,
+        `Diseño: #${c.d.code} ${c.d.title}`,
+        `Prenda: ${c.g.name} · Talla ${c.size} · Color ${c.color} × ${c.qty}`,
+        `Envío Cali: ${c.ship === 0 ? "GRATIS" : fmt(c.ship)}`,
+        `*Total:* ${fmt(c.total)}`,
+        `✅ *Anticipo 50% para iniciar:* ${fmt(c.adv)}`,
+        `📦 *Saldo contra entrega:* ${fmt(c.bal)}`,
+        `Medios: Nequi / Bancolombia / Bre-B (sin recargo).`
+      ].filter(Boolean).join("\n");
+      try { await navigator.clipboard.writeText(msg); } catch (_) {}
+      toast("Mensaje de cobro 50% copiado");
+    });
+
+    // Orders persistence
+    let orders = [];
+    try {
+      const raw = localStorage.getItem("onrad4r_orders_v1");
+      if (raw) orders = JSON.parse(raw) || [];
+    } catch (_) {}
+    function saveOrders() {
+      try { localStorage.setItem("onrad4r_orders_v1", JSON.stringify(orders)); } catch (_) {}
+    }
+
+    function renderOrders() {
+      const list = document.getElementById("orders-list");
+      const activeOrders = orders.filter((o) => o.status !== "entregado");
+      const advSum = orders.filter((o) => o.status !== "cotizado").reduce((s, o) => s + o.adv, 0);
+      const totSum = orders.reduce((s, o) => s + o.total, 0);
+
+      document.getElementById("kpi-active").textContent = String(activeOrders.length);
+      document.getElementById("kpi-advance").textContent = fmt(advSum);
+      document.getElementById("kpi-total").textContent = fmt(totSum);
+
+      if (!orders.length) {
+        list.innerHTML = `<div class="guide-card" style="text-align:center;color:var(--muted);font-size:13px;">Aún no hay pedidos registrados. Usa la calculadora arriba para crear uno.</div>`;
+        return;
+      }
+
+      list.innerHTML = orders.map((o, idx) => {
+        const st = STATUSES.find((s) => s.id === o.status) || STATUSES[0];
+        return `
+          <div class="order-item">
+            <div class="order-main">
+              <div class="order-title">#${o.code} ${o.title} × ${o.qty} <span style="color:var(--muted);font-weight:500;">· ${o.client || "Sin nombre"}</span></div>
+              <div class="order-sub">${o.garment} · ${o.size} · ${o.color} · Total ${fmt(o.total)} (50%: ${fmt(o.adv)})</div>
+            </div>
+            <div class="order-actions">
+              <button class="status-pill ${st.cls}" data-cycle="${idx}" type="button">${st.label}</button>
+              <button class="del-btn" data-del="${idx}" type="button" title="Eliminar">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-cycle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.cycle);
+          const cur = STATUSES.findIndex((s) => s.id === orders[i].status);
+          orders[i].status = STATUSES[(cur + 1) % STATUSES.length].id;
+          saveOrders();
+          renderOrders();
+        });
+      });
+      list.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          orders.splice(Number(btn.dataset.del), 1);
+          saveOrders();
+          renderOrders();
+        });
+      });
+    }
+
+    document.getElementById("save-order-btn").addEventListener("click", () => {
+      const c = getCalc();
+      const client = (document.getElementById("ord-client").value || "").trim();
+      orders.unshift({
+        id: Date.now(),
+        client: client || "Cliente Cali",
+        code: c.d.code,
+        title: c.d.title,
+        garment: c.g.shortName,
+        size: c.size,
+        color: c.color,
+        qty: c.qty,
+        total: c.total,
+        adv: c.adv,
+        status: "cotizado"
+      });
+      saveOrders();
+      renderOrders();
+      toast("Pedido registrado");
+    });
+    renderOrders();
+
+    // Inventory list (01-16)
+    function renderInventory(q = "") {
+      const term = q.trim().toLowerCase();
+      const items = DESIGNS.filter((d) =>
+        !term || d.code.includes(term) || d.title.toLowerCase().includes(term) || d.editionLabel.toLowerCase().includes(term)
+      );
+      document.getElementById("inventory-list").innerHTML = items.map((d) => `
+        <div class="inv-row">
+          <img class="inv-thumb" src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
+          <div class="inv-info">
+            <div class="mono inv-code">CÓDIGO ${d.code} · ${d.tipo_estampado.toUpperCase()}</div>
+            <div class="inv-title">${d.title}</div>
+            <div class="inv-meta">${d.editionLabel} · ${d.recommendedColors.slice(0, 3).join(", ")}</div>
+          </div>
+          <div class="inv-links">
+            <a class="mini-link" href="./studio3d.html?design=${d.id}" target="_blank" rel="noopener">3D</a>
+            <a class="mini-link" href="./index.html" target="_blank" rel="noopener">Tienda</a>
+          </div>
+        </div>
+      `).join("");
+    }
+    document.getElementById("inv-search").addEventListener("input", (e) => renderInventory(e.target.value));
+    renderInventory();
+
+    // Media Kit
+    document.getElementById("media-kit-grid").innerHTML = MEDIA_KIT.map((m) => `
+      <div class="media-card">
+        <img src="${m.thumbUrl || m.url}" alt="${m.title}" loading="lazy" />
+        <div class="media-card-body">
+          <div class="mono" style="font-size:10px; color:var(--purple);">${m.category.toUpperCase()}</div>
+          <div class="media-card-title">${m.title}</div>
+          <div class="media-card-sub">${m.sizeLabel}</div>
+          <a class="download-btn" href="${m.url}" download="${m.filename}">Descargar PNG</a>
+        </div>
+      </div>
+    `).join("");
+
+    // WhatsApp Config
+    const waInput = document.getElementById("wa-number-input");
+    const waStatus = document.getElementById("wa-status-text");
+    function loadWa() {
+      let wa = STORE_CONFIG.whatsappNumber || "";
+      try {
+        const s = localStorage.getItem("onrad4r_wa_number");
+        if (s !== null) wa = s;
+      } catch (_) {}
+      waInput.value = wa;
+      waStatus.textContent = wa
+        ? `WhatsApp activo: +${wa} (sincronizado con Portal Cliente)`
+        : "Sin número fijo: el carrito abre wa.me/?text=... para pruebas.";
+    }
+    loadWa();
+    document.getElementById("save-wa-btn").addEventListener("click", () => {
+      const raw = waInput.value.replace(/\D/g, "");
+      try { localStorage.setItem("onrad4r_wa_number", raw); } catch (_) {}
+      loadWa();
+      toast(raw ? "WhatsApp comercial guardado" : "Modo sin SIM activado");
+    });
+  })();
+  </script>
+</body>
+</html>

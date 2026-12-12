@@ -1,9 +1,8 @@
 (function () {
-  const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+  const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
   const state = {
     view: "catalog",
-    internalMode: Boolean(STORE_CONFIG.privatePreviewMode),
     editionFilter: "all",
     stampFilter: "all",
     cart: [],
@@ -214,34 +213,8 @@
     `).join("");
   }
 
-  // Render Media Kit & Internal Config
-  function renderMediaKitView() {
-    const input = document.getElementById("wa-number-input");
-    const status = document.getElementById("wa-status-text");
-    input.value = state.whatsappNumber || "";
-    status.textContent = state.whatsappNumber
-      ? `Número activo para pruebas/ventas: +${state.whatsappNumber}`
-      : "Modo sin SIM: el botón WhatsApp abre wa.me/?text=... para validar el resumen o copiarlo.";
-
-    const grid = document.getElementById("media-kit-grid");
-    grid.innerHTML = MEDIA_KIT.map((m) => `
-      <div class="media-card">
-        <img src="${m.thumbUrl || m.url}" alt="${m.title}" />
-        <div class="media-card-body">
-          <div class="mono" style="font-size:10px; color:var(--lavender);">${m.category.toUpperCase()}</div>
-          <div class="media-card-title">${m.title}</div>
-          <div class="media-card-sub">${m.sizeLabel}</div>
-          <a class="download-btn" href="${m.url}" download="${m.filename}">Descargar PNG</a>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  // Switch active view
+  // Switch active view (pure customer storefront)
   function switchView(viewName) {
-    if (viewName === "kit" && !state.internalMode) {
-      viewName = "catalog";
-    }
     state.view = viewName;
     document.querySelectorAll(".view-panel").forEach((el) => {
       el.classList.toggle("active", el.id === `view-${viewName}`);
@@ -249,20 +222,9 @@
     document.querySelectorAll(".nav-tab").forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.view === viewName);
     });
-  }
-
-  function syncInternalModeUI() {
-    const btn = document.getElementById("toggle-internal-btn");
-    const kitTab = document.getElementById("tab-kit");
-    btn.classList.toggle("is-internal", state.internalMode);
-    btn.setAttribute("aria-pressed", String(state.internalMode));
-    btn.textContent = state.internalMode ? "PRIVADO: ON" : "VISTA CLIENTE";
-    kitTab.style.display = state.internalMode ? "inline-flex" : "none";
-    if (!state.internalMode && state.view === "kit") {
-      switchView("catalog");
-    }
-    if (state.activeDesignId) {
-      renderConfigurator();
+    if (viewName === "studio") {
+      const sf = document.getElementById("studio-frame");
+      if (sf && !sf.src && sf.dataset.src) sf.src = sf.dataset.src;
     }
   }
 
@@ -428,12 +390,7 @@
     });
 
     const xxlNote = document.getElementById("cfg-xxl-internal-note");
-    if (state.internalMode && state.cfg.size === "XXL" && garment.xxlInternalCostNote) {
-      xxlNote.style.display = "block";
-      xxlNote.textContent = `Nota interna 4R: ${garment.xxlInternalCostNote} (precio público unificado).`;
-    } else {
-      xxlNote.style.display = "none";
-    }
+    if (xxlNote) xxlNote.style.display = "none";
 
     // 4. Colors
     const allowedColors = getAllowedColors(design, garment);
@@ -675,12 +632,6 @@
 
     document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_280"));
 
-    document.getElementById("toggle-internal-btn").addEventListener("click", () => {
-      state.internalMode = !state.internalMode;
-      syncInternalModeUI();
-      showToast(state.internalMode ? "Modo privado activo" : "Vista previa cliente");
-    });
-
     document.getElementById("edition-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-edition]");
       if (!btn) return;
@@ -824,18 +775,6 @@
       }
     });
 
-    // Save WhatsApp number in private config
-    document.getElementById("save-wa-btn").addEventListener("click", () => {
-      const raw = document.getElementById("wa-number-input").value.replace(/\D/g, "");
-      state.whatsappNumber = raw;
-      try {
-        localStorage.setItem("onrad4r_wa_number", raw);
-      } catch (_) {}
-      renderMediaKitView();
-      renderCartModal();
-      showToast(raw ? "Número WhatsApp guardado" : "Modo sin SIM activado");
-    });
-
     const themeBtn = document.getElementById("toggle-theme-btn");
     if (themeBtn) {
       themeBtn.addEventListener("click", () => {
@@ -867,8 +806,6 @@
   renderBasesStrip();
   renderCatalog();
   renderPricesView();
-  renderMediaKitView();
-  syncInternalModeUI();
   updateCartBadge();
   bindEvents();
 })();
