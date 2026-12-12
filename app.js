@@ -5,6 +5,7 @@
     view: "catalog",
     editionFilter: "all",
     stampFilter: "all",
+    expandedSections: { anime: true, urbano: false, pop: false },
     cart: [],
     activeDesignId: null,
     cfg: {
@@ -143,7 +144,49 @@
     });
   }
 
-  // Render Catalog Grid
+  function renderDesignCard(d) {
+    const minBase = GARMENTS[0];
+    const minPrice = getDesignPrice(d, minBase);
+    const stampBadge = d.specialEdition
+      ? "★ ESPECIAL"
+      : (d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA");
+    const stampClass = d.specialEdition || d.tipo_estampado === "sencillo" ? "is-sencillo" : "";
+
+    return `
+      <button class="product-card" data-design-id="${d.id}" type="button">
+        <div class="card-media">
+          <img src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
+          <span class="mono card-badge-top">${d.code}</span>
+          <span class="mono card-badge-stamp ${stampClass}">${stampBadge}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">${d.subcollection}</div>
+          <div class="card-title">${d.title}</div>
+          <div class="card-footer">
+            <div class="num card-price"><span>Desde </span>${formatCOP(minPrice)}</div>
+            <span class="mono card-cta">ARMAR →</span>
+          </div>
+        </div>
+      </button>
+    `;
+  }
+
+  function wireDesignCards(container) {
+    container.querySelectorAll("[data-design-id]").forEach((card) => {
+      card.addEventListener("click", () => openConfigurator(card.dataset.designId));
+    });
+  }
+
+  function renderFeatured() {
+    const featContainer = document.getElementById("featured-grid");
+    if (!featContainer) return;
+    const featuredIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
+    const featured = featuredIds.map((id) => DESIGNS.find((d) => d.id === id)).filter(Boolean);
+    featContainer.innerHTML = featured.map(renderDesignCard).join("");
+    wireDesignCards(featContainer);
+  }
+
+  // Render Expandable Catalog Sections (at bottom, below Destacados)
   function renderCatalog() {
     const filtered = DESIGNS.filter((d) => {
       const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
@@ -154,39 +197,50 @@
     document.getElementById("results-count").textContent =
       `${filtered.length} ${filtered.length === 1 ? "diseño" : "diseños"}`;
 
-    const grid = document.getElementById("catalog-grid");
-    grid.innerHTML = filtered.map((d) => {
-      const minBase = GARMENTS[0];
-      const minPrice = getDesignPrice(d, minBase);
-      const stampBadge = d.specialEdition
-        ? "★ ESPECIAL"
-        : (d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA");
-      const stampClass = d.specialEdition
-        ? "is-sencillo"
-        : (d.tipo_estampado === "sencillo" ? "is-sencillo" : "");
+    const groups = [
+      { id: "anime", label: "Anime" },
+      { id: "urbano", label: "Urbano / Oriental" },
+      { id: "pop", label: "Cultura Pop" }
+    ].filter((g) => state.editionFilter === "all" || state.editionFilter === g.id);
 
+    const grid = document.getElementById("catalog-grid");
+    grid.innerHTML = groups.map((g) => {
+      const items = filtered.filter((d) => d.edition === g.id);
+      if (!items.length) return "";
+      const isOpen = state.editionFilter !== "all" || !!state.expandedSections[g.id];
       return `
-        <button class="product-card" data-design-id="${d.id}" type="button">
-          <div class="card-media">
-            <img src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
-            <span class="mono card-badge-top">${d.code}</span>
-            <span class="mono card-badge-stamp ${stampClass}">${stampBadge}</span>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">${d.subcollection}</div>
-            <div class="card-title">${d.title}</div>
-            <div class="card-footer">
-              <div class="num card-price"><span>Desde</span> ${formatCOP(minPrice)}</div>
-              <span class="mono card-cta">ARMAR →</span>
+        <div class="cat-accordion ${isOpen ? "is-open" : ""}" data-cat-group="${g.id}">
+          <button class="cat-acc-head" data-toggle-cat="${g.id}" type="button" aria-expanded="${isOpen}">
+            <span class="cat-acc-left">
+              <span class="cat-acc-title">${g.label}</span>
+              <span class="mono cat-acc-count">${items.length}</span>
+            </span>
+            <span class="cat-acc-arrow">▾</span>
+          </button>
+          <div class="cat-acc-body">
+            <div class="catalog-grid">
+              ${items.map(renderDesignCard).join("")}
             </div>
           </div>
-        </button>
+        </div>
       `;
-    }).join("");
+    }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
 
-    grid.querySelectorAll(".product-card").forEach((card) => {
-      card.addEventListener("click", () => openConfigurator(card.dataset.designId));
+    wireDesignCards(grid);
+
+    grid.querySelectorAll("[data-toggle-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.toggleCat;
+        state.expandedSections[id] = !state.expandedSections[id];
+        renderCatalog();
+      });
     });
+
+    const toggleAllBtn = document.getElementById("toggle-all-sections-btn");
+    if (toggleAllBtn) {
+      const allOpen = groups.every((g) => state.editionFilter !== "all" || state.expandedSections[g.id]);
+      toggleAllBtn.textContent = allOpen ? "Contraer todo" : "Desplegar todo";
+    }
   }
 
   // Render Price Card View
@@ -636,11 +690,43 @@
       const btn = e.target.closest("[data-edition]");
       if (!btn) return;
       state.editionFilter = btn.dataset.edition;
+      if (state.editionFilter !== "all") {
+        state.expandedSections[state.editionFilter] = true;
+      }
       document.querySelectorAll("#edition-filters .pill-btn").forEach((b) =>
         b.classList.toggle("active", b === btn)
       );
       renderCatalog();
     });
+
+    const toggleAllBtn = document.getElementById("toggle-all-sections-btn");
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener("click", () => {
+        const keys = ["anime", "urbano", "pop"];
+        const allOpen = keys.every((k) => state.expandedSections[k]);
+        keys.forEach((k) => { state.expandedSections[k] = !allOpen; });
+        renderCatalog();
+      });
+    }
+
+    const shareBtn = document.getElementById("share-store-btn");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", async () => {
+        const url = window.location.href.split("#")[0];
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "ON RAD4R · Tienda DTF Cali",
+              text: "Mira el catálogo oficial de camisetas DTF mate ON RAD4R en Cali:",
+              url
+            });
+            return;
+          } catch (_) {}
+        }
+        try { await navigator.clipboard.writeText(url); } catch (_) {}
+        showToast("Link de la tienda copiado");
+      });
+    }
 
     document.getElementById("stamp-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-stamp]");
@@ -804,6 +890,7 @@
   } catch (_) {}
   applyTheme(savedTheme);
   renderBasesStrip();
+  renderFeatured();
   renderCatalog();
   renderPricesView();
   updateCartBadge();
