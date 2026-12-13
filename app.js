@@ -204,7 +204,7 @@
       const rest = DESIGNS.filter((d) => d.defaultBase !== state.selectedBaseId);
       featured = [...matching, ...rest].slice(0, 4);
     } else {
-      const featuredIds = ["valle-del-fin", "kitsune-neon", "koi-dual", "solo-barras"];
+      const featuredIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
       featured = featuredIds.map((id) => DESIGNS.find((d) => d.id === id)).filter(Boolean);
     }
     featContainer.innerHTML = featured.map(renderDesignCard).join("");
