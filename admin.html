@@ -219,6 +219,8 @@
 
     <nav class="nav-tabs" aria-label="Secciones de administración">
       <button class="nav-tab active" data-view="orders" type="button">Pedidos &amp; 50%</button>
+      <button class="nav-tab" data-view="proposals" type="button">Aprobar Ideas <span id="prop-badge" class="mono priv-dot">0</span></button>
+      <button class="nav-tab" data-view="social" type="button">Redes IG/WA</button>
       <button class="nav-tab" data-view="inventory" type="button">Inventario (16)</button>
       <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
       <button class="nav-tab" data-view="config" type="button">Config WA</button>
@@ -317,7 +319,36 @@
       <div id="orders-list"></div>
     </section>
 
-    <!-- TAB 2: INVENTARIO -->
+    <!-- TAB 2: BANDEJA DE APROBACIÓN DE TENDENCIAS -->
+    <section id="view-proposals" class="view-panel">
+      <div class="section-head-row">
+        <div>
+          <div class="mono section-kicker">RADAR DE TENDENCIAS · CALI</div>
+          <h2 class="section-title" style="margin-bottom:0;">Bandeja de Aprobación</h2>
+        </div>
+        <button id="copy-approved-btn" class="mode-toggle" type="button">Copiar Aprobadas</button>
+      </div>
+      <p class="section-sub">
+        Las ideas que encuentre el agente llegan aquí primero. <strong>Nada pasa a tu tienda pública sin tu ✓ Aprobar.</strong>
+      </p>
+      <div id="proposals-list"></div>
+    </section>
+
+    <!-- TAB 3: IMÁGENES PARA REDES SOCIALES (IG / TIKTOK / WA) -->
+    <section id="view-social" class="view-panel">
+      <h2 class="section-title">Imágenes para Redes (IG · TikTok · WA)</h2>
+      <p class="section-sub">
+        Tu kit oficial de perfil, portadas y piezas de cada diseño listas para descargar y publicar.
+      </p>
+      <div id="social-filters" class="filter-row" style="margin-bottom:12px;">
+        <button class="pill-btn active" data-social="brand" type="button">Perfil &amp; Portadas (6)</button>
+        <button class="pill-btn" data-social="flatlay" type="button">Posts Flat-Lay (16)</button>
+        <button class="pill-btn" data-social="model" type="button">Lookbook Modelo (16)</button>
+      </div>
+      <div id="social-grid" class="media-grid"></div>
+    </section>
+
+    <!-- TAB 4: INVENTARIO -->
     <section id="view-inventory" class="view-panel">
       <div class="admin-card" style="padding:12px;">
         <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..16), nombre o edición..." />
@@ -625,6 +656,145 @@
       loadWa();
       toast(raw ? "WhatsApp comercial guardado" : "Modo sin SIM activado");
     });
+
+    // Proposals Approval Inbox (propuestas.json + localStorage decisions)
+    let proposalsData = [];
+    let propDecisions = {};
+    try { propDecisions = JSON.parse(localStorage.getItem("onrad4r_prop_decisions_v1") || "{}") || {}; } catch (_) {}
+    function saveDecisions() {
+      try { localStorage.setItem("onrad4r_prop_decisions_v1", JSON.stringify(propDecisions)); } catch (_) {}
+    }
+
+    function renderProposals() {
+      const list = document.getElementById("proposals-list");
+      const badge = document.getElementById("prop-badge");
+      const pending = proposalsData.filter((p) => !propDecisions[p.id]);
+      const approved = proposalsData.filter((p) => propDecisions[p.id] === "approved");
+      if (badge) badge.textContent = String(pending.length);
+
+      if (!proposalsData.length) {
+        list.innerHTML = `
+          <div class="admin-card">
+            <div class="mono opt-label" style="margin-bottom:6px;">Bandeja limpia · 0 pendientes</div>
+            <p style="font-size:13px; color:var(--text-soft); line-height:1.55;">
+              Cuando el radar automático detecte tendencias relevantes en Cali/Colombia, las depositará en <code>propuestas.json</code> para que las apruebes o descartes desde aquí con un toque.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = [
+        ...pending.map((p) => `
+          <div class="admin-card">
+            <div style="display:flex; gap:11px; align-items:flex-start;">
+              ${p.previewUrl ? `<img src="${p.previewUrl}" alt="${p.titulo}" style="width:76px;height:96px;object-fit:cover;border-radius:8px;background:#C9CACD;flex-shrink:0;" />` : ""}
+              <div style="flex:1;min-width:0;">
+                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">${(p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "sencillo").toUpperCase()} · ${p.fecha || ""}</div>
+                <div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:2px;">${p.titulo}</div>
+                <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || ""}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base: ${p.defaultBase || "oversize_280"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button class="secondary-btn" data-prop-act="discard" data-prop-id="${p.id}" type="button">✕ Descartar</button>
+              <button class="primary-btn" data-prop-act="approve" data-prop-id="${p.id}" type="button">✓ Aprobar</button>
+            </div>
+          </div>
+        `),
+        approved.length ? `<div class="mono opt-label" style="margin:12px 0 8px;">Aprobadas (${approved.length})</div>` : "",
+        ...approved.map((p) => `
+          <div class="order-item">
+            <div class="order-main">
+              <div class="order-title">✓ ${p.titulo}</div>
+              <div class="order-sub">${p.edition} · ${p.tipo_estampado} · ${p.defaultBase}</div>
+            </div>
+            <button class="del-btn" data-prop-act="reset" data-prop-id="${p.id}" type="button" title="Devolver a pendientes">↺</button>
+          </div>
+        `)
+      ].join("");
+
+      list.querySelectorAll("[data-prop-act]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.propId;
+          const act = btn.dataset.propAct;
+          if (act === "reset") delete propDecisions[id];
+          else propDecisions[id] = act === "approve" ? "approved" : "discarded";
+          saveDecisions();
+          renderProposals();
+          toast(act === "approve" ? "Diseño aprobado para tienda" : (act === "discard" ? "Idea descartada" : "Devuelto a pendientes"));
+        });
+      });
+    }
+
+    fetch("./propuestas.json?t=" + Date.now())
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data && Array.isArray(data.propuestas)) proposalsData = data.propuestas;
+        renderProposals();
+      })
+      .catch(() => renderProposals());
+
+    document.getElementById("copy-approved-btn").addEventListener("click", async () => {
+      const approved = proposalsData.filter((p) => propDecisions[p.id] === "approved");
+      if (!approved.length) { toast("No hay propuestas aprobadas aún"); return; }
+      try { await navigator.clipboard.writeText(JSON.stringify(approved, null, 2)); } catch (_) {}
+      toast(`${approved.length} aprobadas copiadas en JSON`);
+    });
+
+    // Social Media Gallery (Redes IG/WA)
+    const BRAND_SOCIAL = [
+      { title: "Foto de Perfil (IG / WA / TikTok)", sub: "1080 × 1080 px", cat: "PERFIL", url: "./assets/redes/perfil_on_rad4r_1080.jpg", file: "perfil_on_rad4r_1080.jpg" },
+      { title: "Portada Facebook ON RAD4R", sub: "Banner horizontal", cat: "PORTADA FB", url: "./assets/redes/portada_facebook_on_rad4r.jpg", file: "portada_facebook_on_rad4r.jpg" },
+      { title: "Destacada 01 · Precios", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_01_precios.jpg", file: "destacada_01_precios.jpg" },
+      { title: "Destacada 02 · Telas Bocatto", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_02_telas.jpg", file: "destacada_02_telas.jpg" },
+      { title: "Destacada 03 · Cómo Pedir", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_03_como_pedir.jpg", file: "destacada_03_como_pedir.jpg" },
+      { title: "Destacada 04 · Catálogo", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_04_catalogo.jpg", file: "destacada_04_catalogo.jpg" }
+    ];
+
+    function renderSocialGrid(mode = "brand") {
+      const grid = document.getElementById("social-grid");
+      let items = [];
+      if (mode === "brand") {
+        items = BRAND_SOCIAL;
+      } else if (mode === "flatlay") {
+        items = DESIGNS.map((d) => ({
+          title: `${d.code} · ${d.title}`,
+          sub: "Formato Flat-Lay (9:16)",
+          cat: d.editionLabel.toUpperCase(),
+          url: d.mockupUrl,
+          file: `onrad4r_${d.code}_${d.id}_flatlay.jpg`
+        }));
+      } else {
+        items = DESIGNS.map((d) => ({
+          title: `${d.code} · ${d.title}`,
+          sub: "Lookbook En Modelo",
+          cat: d.editionLabel.toUpperCase(),
+          url: d.modelUrl || d.mockupUrl,
+          file: `onrad4r_${d.code}_${d.id}_modelo.jpg`
+        }));
+      }
+
+      grid.innerHTML = items.map((m) => `
+        <div class="media-card">
+          <img src="${m.url}" alt="${m.title}" style="aspect-ratio:${mode === "brand" ? "1/1" : "4/5"};" loading="lazy" />
+          <div class="media-card-body">
+            <div class="mono" style="font-size:10px; color:var(--purple);">${m.cat}</div>
+            <div class="media-card-title">${m.title}</div>
+            <div class="media-card-sub">${m.sub}</div>
+            <a class="download-btn" href="${m.url}" download="${m.file}">Descargar JPG</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("social-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-social]");
+      if (!btn) return;
+      document.querySelectorAll("#social-filters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderSocialGrid(btn.dataset.social);
+    });
+    renderSocialGrid("brand");
   })();
   </script>
 </body>

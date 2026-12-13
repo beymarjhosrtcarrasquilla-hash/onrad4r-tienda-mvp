@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-12T23:55:00Z",
+  "note": "Bandeja de propuestas de tendencias Cali/Streetwear generadas por agente. Nada pasa a la tienda sin aprobación manual de Beymar en admin.html.",
+  "schema": {
+    "id": "slug-unico",
+    "fecha": "YYYY-MM-DD",
+    "titulo": "Nombre del diseño",
+    "tendenciaCali": "Por qué está pegando hoy en Cali / redes",
+    "edition": "anime | urbano | pop",
+    "tipo_estampado": "sencillo | full",
+    "defaultBase": "piel_durazno | basica_190 | oversize_280 | algodon_310",
+    "curatedColors": ["Negro", "Blanco"],
+    "previewUrl": "./assets/...",
+    "artUrl": "./assets/..."
+  },
+  "propuestas": []
+}
