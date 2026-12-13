@@ -884,29 +884,33 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), 38.0) * 0.60;
 
   // Semi-translucent smoked frosted-acrylic boutique mannequin (clear physical presence)
-  vec3 glassCore = vec3(0.40, 0.41, 0.46) * (0.48 + diff * 0.65);
-  vec3 rimGlow   = vec3(0.86, 0.87, 0.92) * fresnel * 0.68;
-  vec3 col = glassCore + rimGlow + vec3(1.0, 0.99, 0.98) * spec * 0.82;
+  vec3 glassCore = vec3(0.52, 0.53, 0.57) * (0.46 + diff * 0.68);
+  vec3 rimGlow   = vec3(0.92, 0.93, 0.96) * fresnel * 0.62;
+  vec3 col = glassCore + rimGlow + vec3(1.0, 0.99, 0.98) * spec * 0.72;
 
-  float alpha = clamp((0.48 + fresnel * 0.38 + spec * 0.16) * vFade, 0.0, 0.86);
+  float alpha = clamp((0.56 + fresnel * 0.32 + spec * 0.12) * vFade, 0.0, 0.88);
   gl_FragColor = vec4(col, alpha);
 }`;
 const pMan = mkProg(manVS, manFS);
 
 function buildMannequin() {
   const pos = [], nrm = [], fade = [], idx = [];
-  // Rings MUST go top-to-bottom so outward winding is 100% consistent!
-  function addTube(rings, segs, capTop) {
+  function addTube(rings, segs, capTop, capBot) {
     const base = pos.length / 3;
     for (let r = 0; r < rings.length; r++) {
       const [cx, cy, cz, rx, rz, fVal] = rings[r];
+      const prev = rings[Math.max(0, r - 1)];
+      const next = rings[Math.min(rings.length - 1, r + 1)];
+      const dy = prev[1] - next[1] || 0.01;
+      const dr = ((next[3] + next[4]) - (prev[3] + prev[4])) * 0.5;
+      const slopeY = dr / dy;
       for (let s = 0; s <= segs; s++) {
         const a = (s / segs) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
         pos.push(cx + ca * rx, cy, cz + sa * rz);
-        let nx = ca / (rx || 1), ny = (r === 0 ? 0.35 : (r === rings.length - 1 ? -0.25 : 0)), nz = sa / (rz || 1);
+        let nx = ca / (rx || 1), ny = slopeY * 0.65, nz = sa / (rz || 1);
         const nl = Math.hypot(nx, ny, nz) || 1;
-        nrm.push(nx/nl, ny/nl, nz/nl);
+        nrm.push(nx / nl, ny / nl, nz / nl);
         fade.push(fVal);
       }
     }
@@ -923,60 +927,70 @@ function buildMannequin() {
     if (capTop) {
       const top = rings[0];
       const cIdx = pos.length / 3;
-      pos.push(top[0], top[1] + 0.012, top[2]);
+      pos.push(top[0], top[1] + 0.008, top[2]);
       nrm.push(0, 1, 0);
       fade.push(top[5]);
-      for (let s = 0; s < segs; s++) {
-        idx.push(base + s + 1, base + s, cIdx);
-      }
+      for (let s = 0; s < segs; s++) idx.push(base + s + 1, base + s, cIdx);
+    }
+    if (capBot) {
+      const bot = rings[rings.length - 1];
+      const bOff = base + (rings.length - 1) * stride;
+      const cIdx = pos.length / 3;
+      pos.push(bot[0], bot[1], bot[2]);
+      nrm.push(0, -1, 0);
+      fade.push(bot[5]);
+      for (let s = 0; s < segs; s++) idx.push(bOff + s, bOff + s + 1, cIdx);
     }
   }
 
-  // 1. Head + Neck + Anatomical Torso + Pelvis (head-to-toe boutique mannequin!)
+  // 1. Sculpted Human Head + Slender Neck + Athletic Torso + Pelvis
   addTube([
-    [0,  0.568, -0.004, 0.028, 0.032, 0.92], // crown dome
-    [0,  0.550, -0.002, 0.062, 0.072, 0.98], // upper cranium
-    [0,  0.505,  0.004, 0.074, 0.086, 1.00], // brow / cheekbones
-    [0,  0.450,  0.008, 0.064, 0.078, 1.00], // jaw
-    [0,  0.405,  0.006, 0.046, 0.056, 0.98], // chin / under-jaw
-    [0,  0.372, -0.006, 0.048, 0.048, 1.00], // upper neck
-    [0,  0.315, -0.009, 0.053, 0.051, 1.00], // mid neck
-    [0,  0.262, -0.008, 0.064, 0.060, 1.00], // collarbone
-    [0,  0.220, -0.005, 0.098, 0.074, 0.95], // trapezius
-    [0,  0.120,  0.006, 0.134, 0.089, 0.86], // chest
-    [0, -0.080,  0.000, 0.122, 0.081, 0.86], // waist
-    [0, -0.272, -0.002, 0.134, 0.092, 0.96], // hem support
-    [0, -0.345, -0.003, 0.142, 0.094, 0.98], // pelvis
-    [0, -0.388, -0.004, 0.116, 0.078, 0.95], // pelvis base
-    [0, -0.405, -0.004, 0.065, 0.045, 0.00]  // smooth merge into legs
-  ], 44, true);
+    [0,  0.552, -0.012, 0.018, 0.022, 0.96],
+    [0,  0.542, -0.010, 0.044, 0.056, 1.00],
+    [0,  0.515, -0.004, 0.060, 0.074, 1.00],
+    [0,  0.482,  0.008, 0.063, 0.078, 1.00],
+    [0,  0.448,  0.012, 0.056, 0.072, 1.00],
+    [0,  0.415,  0.015, 0.043, 0.058, 1.00],
+    [0,  0.392, -0.002, 0.036, 0.042, 1.00],
+    [0,  0.352, -0.012, 0.042, 0.042, 1.00],
+    [0,  0.305, -0.012, 0.045, 0.045, 1.00],
+    [0,  0.262, -0.008, 0.056, 0.052, 1.00],
+    [0,  0.222, -0.004, 0.094, 0.068, 0.95],
+    [0,  0.125,  0.008, 0.132, 0.086, 0.88],
+    [0, -0.060,  0.002, 0.118, 0.078, 0.88],
+    [0, -0.240,  0.000, 0.126, 0.084, 0.96],
+    [0, -0.330, -0.002, 0.134, 0.088, 1.00],
+    [0, -0.378, -0.004, 0.105, 0.072, 0.95],
+    [0, -0.398, -0.004, 0.050, 0.038, 0.00]
+  ], 48, true, false);
 
-  // 2. Full Arms + Forearms + Stylized Hands
+  // 2. Natural Human Arms (relaxed deltoid, slight elbow bend forward, slender wrist & hand)
   [-1, 1].forEach(side => {
     addTube([
-      [side * 0.142,  0.168, -0.014, 0.046, 0.044, 0.86],
-      [side * 0.194,  0.112, -0.016, 0.044, 0.042, 0.95],
-      [side * 0.224,  0.038, -0.016, 0.042, 0.040, 1.00],
-      [side * 0.240, -0.036, -0.013, 0.037, 0.036, 1.00], // elbow
-      [side * 0.252, -0.120, -0.004, 0.033, 0.032, 1.00], // upper forearm
-      [side * 0.258, -0.205,  0.008, 0.026, 0.024, 1.00], // wrist
-      [side * 0.260, -0.245,  0.014, 0.028, 0.018, 0.96], // palm
-      [side * 0.258, -0.285,  0.018, 0.020, 0.012, 0.88]  // fingertips
-    ], 24, false);
+      [side * 0.138,  0.172, -0.012, 0.044, 0.042, 0.88],
+      [side * 0.184,  0.118, -0.014, 0.041, 0.040, 0.96],
+      [side * 0.212,  0.045, -0.014, 0.038, 0.037, 1.00],
+      [side * 0.226, -0.032, -0.008, 0.033, 0.033, 1.00],
+      [side * 0.232, -0.118,  0.010, 0.031, 0.030, 1.00],
+      [side * 0.228, -0.205,  0.030, 0.024, 0.022, 1.00],
+      [side * 0.224, -0.242,  0.038, 0.025, 0.015, 0.98],
+      [side * 0.218, -0.282,  0.044, 0.017, 0.010, 0.92]
+    ], 28, false, true);
   });
 
-  // 3. Full Legs + Calves + Feet standing on studio floor (y = -0.78)
+  // 3. Natural Human Legs (contrapposto stance, thigh, knee, calf, ankle & sleek foot)
   [-1, 1].forEach(side => {
+    const zOff = side > 0 ? 0.012 : -0.012;
     addTube([
-      [side * 0.076, -0.320, -0.002, 0.074, 0.074, 0.92], // hip joint
-      [side * 0.078, -0.410,  0.002, 0.068, 0.068, 1.00], // upper thigh
-      [side * 0.078, -0.515,  0.004, 0.056, 0.056, 1.00], // lower thigh
-      [side * 0.078, -0.565,  0.006, 0.048, 0.048, 1.00], // knee
-      [side * 0.078, -0.640, -0.002, 0.050, 0.052, 1.00], // calf
-      [side * 0.078, -0.725, -0.004, 0.035, 0.036, 1.00], // ankle
-      [side * 0.078, -0.758,  0.018, 0.038, 0.064, 1.00], // foot arch
-      [side * 0.078, -0.778,  0.026, 0.040, 0.072, 1.00]  // sole on floor
-    ], 24, false);
+      [side * 0.072, -0.315, -0.002 + zOff * 0.2, 0.070, 0.072, 0.94],
+      [side * 0.076, -0.400,  0.004 + zOff * 0.4, 0.064, 0.066, 1.00],
+      [side * 0.078, -0.500,  0.008 + zOff * 0.6, 0.052, 0.054, 1.00],
+      [side * 0.078, -0.558,  0.012 + zOff * 0.7, 0.043, 0.045, 1.00],
+      [side * 0.078, -0.630, -0.004 + zOff * 0.9, 0.046, 0.050, 1.00],
+      [side * 0.078, -0.718, -0.008 + zOff,       0.030, 0.032, 1.00],
+      [side * 0.078, -0.752,  0.016 + zOff,       0.032, 0.058, 1.00],
+      [side * 0.078, -0.776,  0.026 + zOff,       0.034, 0.068, 1.00]
+    ], 28, false, true);
   });
 
   return {
