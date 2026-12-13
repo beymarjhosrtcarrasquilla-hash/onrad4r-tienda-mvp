@@ -586,12 +586,12 @@ void main() {
   float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
   float floorSpot = exp(-floorDist * floorDist * 4.5);
   float contactShadow = 1.0 - 0.48 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
-  vec3 spotCol = uScene > 1.5 ? vec3(0.22, 0.14, 0.36) : (uScene > 0.5 ? vec3(0.14, 0.14, 0.13) : vec3(0.18, 0.185, 0.20));
+  vec3 spotCol = uScene > 1.5 ? vec3(0.24, 0.16, 0.40) : (uScene > 0.5 ? vec3(0.16, 0.16, 0.15) : vec3(0.24, 0.245, 0.27));
   col = mix(col, (col + spotCol * floorSpot) * contactShadow, floorMask);
 
   float backMask = smoothstep(-1.22, -1.29, vPos.z);
-  float halo = exp(-length(vec2(vPos.x * 1.6, (vPos.y - 0.05) * 1.25)) * 2.2);
-  vec3 haloCol = uScene > 1.5 ? vec3(0.28, 0.16, 0.48) : (uScene > 0.5 ? vec3(0.18, 0.18, 0.17) : vec3(0.18, 0.185, 0.21));
+  float halo = exp(-length(vec2(vPos.x * 1.45, (vPos.y - 0.02) * 1.10)) * 1.85);
+  vec3 haloCol = uScene > 1.5 ? vec3(0.34, 0.20, 0.56) : (uScene > 0.5 ? vec3(0.22, 0.22, 0.21) : vec3(0.26, 0.27, 0.31));
   col += haloCol * backMask * halo;
 
   float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
@@ -712,11 +712,13 @@ void main() {
   float isCollar = smoothstep(0.232, 0.252, vObjPos.y) * (1.0 - smoothstep(0.078, 0.098, abs(vObjPos.x)));
   float collarRib = sin(atan(vObjPos.x, vObjPos.z) * 95.0) * isCollar;
 
-  // Soft natural cotton normal micro-bump
+  // Soft natural cotton normal micro-bump + subtle gravity drape folds on torso
+  float drapeZone = smoothstep(0.15, -0.24, vObjPos.y) * (1.0 - smoothstep(0.13, 0.18, abs(vObjPos.x)));
+  float drapeWave = cos(vObjPos.x * 42.0 + sin(vObjPos.y * 8.5) * 1.3) * 0.075 * drapeZone;
   float bumpAmp = mix(0.016, 0.044, uFabricRough);
   vec3 T = normalize(cross(vec3(0.0, 1.0, 0.001), N0));
   vec3 B = normalize(cross(N0, T));
-  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.045) + B * ((yarnB + micro * 0.5) * bumpAmp));
+  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.045 + drapeWave) + B * ((yarnB + micro * 0.5) * bumpAmp));
 
   // Natural garment occlusion (underarms, subtle collar recess, soft lower drape)
   float ao = texture2D(uAO, vUV).r;
@@ -910,18 +912,20 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), specPow) * specStr;
 
   vec3 bodyCol = uFinish > 1.5 ? vec3(0.15, 0.16, 0.18) : (uFinish > 0.5 ? vec3(0.84, 0.85, 0.87) : vec3(0.28, 0.30, 0.34));
-  vec3 pantCol = uFinish > 1.5 ? vec3(0.09, 0.095, 0.115) : (uFinish > 0.5 ? vec3(0.18, 0.20, 0.24) : vec3(0.115, 0.125, 0.155));
+  vec3 pantCol = uFinish > 1.5 ? vec3(0.13, 0.14, 0.165) : (uFinish > 0.5 ? vec3(0.20, 0.22, 0.26) : vec3(0.165, 0.180, 0.210));
   vec3 hairCol = uFinish > 1.5 ? vec3(0.08, 0.08, 0.10) : (uFinish > 0.5 ? vec3(0.15, 0.15, 0.18) : vec3(0.11, 0.11, 0.14));
   vec3 pedCol  = vec3(0.105, 0.11, 0.125);
 
-  // Heavyweight twill weave & subtle outer-seam structure on pants
+  // Heavyweight twill weave, cargo pocket/knee-dart structure & crisp cuff shadow on pants
   if (wPant > 0.01) {
     float twill = sin((vObjPos.x * 260.0 + vObjPos.y * 190.0)) * 0.5 + 0.5;
     float slub  = sin(vObjPos.y * 85.0 + vObjPos.z * 60.0) * 0.5 + 0.5;
-    pantCol *= 0.94 + 0.08 * twill + 0.03 * slub;
-    // Crisp trouser cuff shadow right above sneaker
-    float cuffLip = exp(-pow((vObjPos.y + 0.896) / 0.012, 2.0));
-    pantCol *= 1.0 - 0.18 * cuffLip;
+    float sideSeam = exp(-pow((abs(vObjPos.x) - 0.138) / 0.006, 2.0)) * 0.12;
+    float cargoFlap = smoothstep(-0.56, -0.53, vObjPos.y) * (1.0 - smoothstep(-0.44, -0.41, vObjPos.y)) * smoothstep(0.10, 0.135, abs(vObjPos.x));
+    float kneePleat = exp(-pow((vObjPos.y + 0.62) / 0.018, 2.0)) * 0.08;
+    pantCol *= (0.94 + 0.08 * twill + 0.03 * slub) * (1.0 - sideSeam - kneePleat + cargoFlap * 0.06);
+    float cuffLip = exp(-pow((vObjPos.y + 0.895) / 0.012, 2.0));
+    pantCol *= 1.0 - 0.20 * cuffLip;
   }
 
   // Two-tone chunky streetwear sneaker (bone/white leather upper + midsole seam + dark rubber outsole)
