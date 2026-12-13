@@ -620,26 +620,31 @@ varying vec2 vUV;
 
 void main() {
   vec3 p = aPos;
-  // Structured heavyweight Oversize 280g boxy fit (broad clean shoulders, straight torso, crisp sleeves)
-  float lowerMask = smoothstep(0.14, -0.26, p.y);
-  p.x *= 1.0 + uMorph.x * 0.105;
-  p.z *= 1.0 + uMorph.z * 0.075;
-  p.y -= uMorph.x * 0.020 * lowerMask;
+  // Tailored anatomical drape: collar hugs traps, shoulders slope naturally onto deltoids, torso keeps clean streetwear fall
+  float lowerMask = smoothstep(0.16, -0.26, p.y);
+  p.x *= 1.0 + uMorph.x * 0.048;
+  p.z *= 1.0 + uMorph.z * 0.042;
+  p.y -= uMorph.x * 0.022 * lowerMask;
 
-  // Subtle natural shoulder contour (keeps structured boxy shoulder without drooping)
-  float shoulderEase = smoothstep(0.11, 0.24, abs(p.x)) * smoothstep(0.10, 0.23, p.y);
-  p.y -= shoulderEase * 0.007;
+  // Collar & trapezius hug (eliminates neck gap on sculpted mannequins)
+  float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
+  p.xz *= 1.0 - collarHug * 0.075;
+  p.y -= collarHug * 0.006;
 
-  // Structured streetwear boxy sleeves (clean width & relaxed drop, not flared or droopy)
-  float sleeveMask = smoothstep(0.15, 0.24, abs(p.x));
-  p.x += sign(p.x) * sleeveMask * uMorph.y * 0.032;
-  p.y -= sleeveMask * uMorph.y * 0.026;
+  // Natural shoulder slope & deltoid wrap (replaces stiff boxy shoulder pads)
+  float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
+  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012);
+
+  // Sleeves follow M03's natural A-pose arms (drape downward/inward around biceps instead of flaring out)
+  float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
+  p.x -= sign(p.x) * sleeveMask * (0.020 - uMorph.y * 0.008);
+  p.y -= sleeveMask * (0.018 + uMorph.y * 0.024);
   float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
-  p.y -= underSleeve * uMorph.y * 0.014;
+  p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
 
   // Keep bottom hem razor-straight & natural
   float hemK = smoothstep(-0.262, -0.290, aPos.y);
-  p.y = mix(p.y, -0.296 - uMorph.x * 0.020, hemK);
+  p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
