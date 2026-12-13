@@ -1,0 +1,21 @@
+{
+  "id": "m03",
+  "verts": 12187,
+  "indices": 56388,
+  "posOffset": 0,
+  "nrmOffset": 73124,
+  "uvOffset": 109688,
+  "zoneOffset": 158436,
+  "idxOffset": 170624,
+  "posScale": 10000.0,
+  "minY": -0.993,
+  "maxY": 0.4901,
+  "boundsX": [
+    -0.3349,
+    0.338
+  ],
+  "boundsZ": [
+    -0.1122,
+    0.1526
+  ]
+}
