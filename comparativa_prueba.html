@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ON RAD4R · Comparativa M03 vs M04</title>
+<style>
+  :root {
+    --bg: #0f1014;
+    --card: #17181f;
+    --border: rgba(255,255,255,.10);
+    --text: #f3f4f8;
+    --muted: #a1a6b8;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 16px 12px 40px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .head {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  p { margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.45; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 9px 14px; border-radius: 999px; text-decoration: none;
+    font-size: .80rem; font-weight: 800; color: #fff;
+    background: var(--accent); border: 1px solid rgba(255,255,255,.16);
+  }
+  .btn.sec { background: #232530; }
+  .plate {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .plate h2 { margin: 2px 4px 0; font-size: .90rem; font-weight: 700; color: #e5e7ef; }
+  .plate img {
+    width: 100%; height: auto; display: block;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>ON RAD4R · Comparativa 3D: M03 vs M04</h1>
+    <p>Tu tienda oficial sigue intacta. Aquí puedes ver las fotos lado a lado y también abrir el visor 3D interactivo para girarlos en tu celular.</p>
+    <div class="btns">
+      <a class="btn" href="./studio3d_prueba.html?zoom=body&model=m03">Probar M03 en 3D</a>
+      <a class="btn sec" href="./studio3d_prueba.html?zoom=body&model=m04">Probar M04 en 3D</a>
+    </div>
+  </div>
+
+  <div class="plate">
+    <h2>1. Frente — Cuerpo Completo (Grafito)</h2>
+    <img src="./assets/mannequins/cmp_cuerpo_frente.jpg" alt="M03 vs M04 Frente" loading="eager">
+  </div>
+
+  <div class="plate">
+    <h2>2. Ángulo 3/4 — Cuerpo Completo (Grafito)</h2>
+    <img src="./assets/mannequins/cmp_cuerpo_34.jpg" alt="M03 vs M04 3/4" loading="lazy">
+  </div>
+
+  <div class="plate">
+    <h2>3. Espalda — Koi Dual Oversize</h2>
+    <img src="./assets/mannequins/cmp_cuerpo_espalda.jpg" alt="M03 vs M04 Espalda" loading="lazy">
+  </div>
+
+  <div class="plate">
+    <h2>4. Acabado Blanco Boutique — Escena Galería</h2>
+    <img src="./assets/mannequins/cmp_blanco_y_ajuste.jpg" alt="M03 vs M04 Blanco Galería" loading="lazy">
+  </div>
+
+  <div class="plate">
+    <h2>5. Horma Ajustada — Piel Durazno (Zoom 1.0×)</h2>
+    <img src="./assets/mannequins/cmp_piel_durazno.jpg" alt="M03 vs M04 Piel Durazno" loading="lazy">
+  </div>
+</div>
+</body>
+</html>
