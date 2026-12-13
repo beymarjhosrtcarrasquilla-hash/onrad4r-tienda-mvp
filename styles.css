@@ -1697,3 +1697,17 @@ html[data-theme="dark"] .base-chip.is-selected .base-chip-hook {
   color: var(--purple);
   white-space: nowrap;
 }
+
+/* Fullscreen Vitrina 3D overlay mode */
+#view-studio.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: #141518;
+  padding: 0;
+  margin: 0;
+}
+#view-studio.is-fullscreen #studio-frame {
+  height: 100vh !important;
+  border-radius: 0 !important;
+}

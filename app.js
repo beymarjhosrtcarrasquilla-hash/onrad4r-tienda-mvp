@@ -836,7 +836,13 @@
     });
 
     window.addEventListener("message", (ev) => {
-      if (!ev.data || ev.data.type !== "studioLayers" || !Array.isArray(ev.data.layers)) return;
+      if (!ev.data) return;
+      if (ev.data.type === "toggleStudioFullscreen") {
+        const vs = document.getElementById("view-studio");
+        if (vs) vs.classList.toggle("is-fullscreen", Boolean(ev.data.active));
+        return;
+      }
+      if (ev.data.type !== "studioLayers" || !Array.isArray(ev.data.layers)) return;
       state.cfg.customLayers = ev.data.layers;
       const badge = document.getElementById("cfg-stamp-badge");
       if (badge && state.cfg.customLayers.length > 1) {

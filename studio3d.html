@@ -259,7 +259,7 @@
       <button id="zone-pill" class="pill-info pill-zone" onclick="cycleSide()">Zona: Espalda</button>
       <button id="btn-cat-drawer" class="pill-info" onclick="toggleCatDrawer()">☰ Catálogo</button>
     </div>
-    <div id="price-tag" class="price-tag">$60.000</div>
+    <div style="display:flex;align-items:center;gap:6px;pointer-events:auto;"><div id="price-tag" class="price-tag">$60.000</div><button id="btn-fs" class="pill-info" onclick="toggleFullscreenVitrina()" title="Pantalla completa / Cerrar">⛶</button></div>
   </div>
 
   <!-- Popover: TIPO DE PRENDA -->
@@ -345,10 +345,7 @@
       <input id="sl-size" type="range" min="20" max="135" value="90">
     </div>
     <button id="btn-move" class="qbtn" onclick="toggleMoveMode()">✥ Mover</button>
-    <label class="qbtn" style="cursor:pointer;">
-      ＋ Subir
-      <input id="up-file" type="file" accept="image/*" style="display:none;">
-    </label>
+
   </div>
 </div>
 
@@ -1146,6 +1143,24 @@ function updateAutoFrontLogoColor() {
 }
 
 
+
+let isFsVitrina = false;
+function toggleFullscreenVitrina() {
+  if (window.parent && window.parent !== window) {
+    isFsVitrina = !isFsVitrina;
+    document.getElementById("btn-fs").textContent = isFsVitrina ? "✕" : "⛶";
+    window.parent.postMessage({ type: "toggleStudioFullscreen", active: isFsVitrina }, "*");
+  } else {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      document.getElementById("btn-fs").textContent = "✕";
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+      document.getElementById("btn-fs").textContent = "⛶";
+    }
+  }
+}
+
 function toggleCatDrawer(force) {
   const dr = document.getElementById("cat-drawer");
   if (!dr) return;
@@ -1544,7 +1559,7 @@ function syncUI() {
       <span>${l.name}</span>
       <button class="layer-del" onclick="removeLayer(${l.uid}, event)" title="Quitar">✕</button>
     </div>
-  `).join("") + `<button class="layer-add-chip" onclick="togglePop('pop-cat', document.getElementById('btn-add-hud'))">＋ Agregar otro</button>`;
+  `).join("");
 
   document.getElementById("garment-grid").innerHTML = GARMENTS.map(g => `
     <button class="g-card ${g.id===activeGarment.id?'active':''}" onclick="pickGarment('${g.id}')">
@@ -1631,8 +1646,7 @@ function handleUpload(e) {
   r.readAsDataURL(f);
   e.target.value = "";
 }
-document.getElementById("up-file").addEventListener("change", handleUpload);
-document.getElementById("up-file-pop").addEventListener("change", handleUpload);
+document.getElementById("up-file-pop")?.addEventListener("change", handleUpload);
 
 // Boot with COMPLETE shirt (Back main art + Front chest logo!)
 loadCompleteShirt(activeDesign);
