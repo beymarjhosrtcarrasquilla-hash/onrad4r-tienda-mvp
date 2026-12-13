@@ -1652,3 +1652,48 @@ html[data-theme="dark"] .base-chip.is-selected .base-chip-price { color: #0C0C0E
   font-weight: 700;
   color: var(--muted);
 }
+
+/* Marketing & Value Anchoring Hooks */
+.hero-hooks {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hook-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+}
+.hook-pill strong {
+  color: var(--purple);
+  font-weight: 800;
+}
+.base-chip-hook {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--purple);
+}
+.base-chip.is-selected .base-chip-hook {
+  color: rgba(255, 255, 255, 0.85);
+}
+html[data-theme="dark"] .base-chip.is-selected .base-chip-hook {
+  color: #5B21B6;
+}
+.pt-hook {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--purple);
+}
+.live-half {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--purple);
+  white-space: nowrap;
+}

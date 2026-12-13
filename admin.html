@@ -348,10 +348,32 @@
       <div id="social-grid" class="media-grid"></div>
     </section>
 
-    <!-- TAB 4: INVENTARIO -->
+    <!-- TAB 4: INVENTARIO, PRECIOS Y STOCK COLORES -->
     <section id="view-inventory" class="view-panel">
+      <div class="admin-card">
+        <div class="section-head-row" style="margin-bottom:6px;">
+          <div class="mono opt-label">Precios por Tela (Editable)</div>
+          <div style="display:flex;gap:6px;">
+            <button id="export-ov-btn" class="mode-toggle" type="button">Copiar Cambios</button>
+            <button id="reset-ov-btn" class="mode-toggle" type="button">Restaurar</button>
+          </div>
+        </div>
+        <div id="admin-prices-editor" style="display:grid;gap:8px;"></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="mono opt-label" style="margin-bottom:6px;">Stock Global de Colores (toca para agotar/activar en todas las prendas)</div>
+        <div id="admin-global-colors" class="color-swatches"></div>
+      </div>
+
       <div class="admin-card" style="padding:12px;">
-        <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..16), nombre o edición..." />
+        <div id="inv-cat-filters" class="filter-row" style="margin-bottom:8px;">
+          <button class="pill-btn active" data-inv-cat="all" type="button">Todas (16)</button>
+          <button class="pill-btn" data-inv-cat="anime" type="button">Anime (3)</button>
+          <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental (7)</button>
+          <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop (6)</button>
+        </div>
+        <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..16) o nombre..." />
       </div>
       <div id="inventory-list"></div>
     </section>
@@ -598,28 +620,175 @@
     });
     renderOrders();
 
-    // Inventory list (01-16)
-    function renderInventory(q = "") {
-      const term = q.trim().toLowerCase();
-      const items = DESIGNS.filter((d) =>
-        !term || d.code.includes(term) || d.title.toLowerCase().includes(term) || d.editionLabel.toLowerCase().includes(term)
-      );
-      document.getElementById("inventory-list").innerHTML = items.map((d) => `
-        <div class="inv-row">
-          <img class="inv-thumb" src="${d.mockupUrl}" alt="${d.title}" loading="lazy" />
-          <div class="inv-info">
-            <div class="mono inv-code">CÓDIGO ${d.code} · ${d.tipo_estampado.toUpperCase()}</div>
-            <div class="inv-title">${d.title}</div>
-            <div class="inv-meta">${d.editionLabel} · ${d.recommendedColors.slice(0, 3).join(", ")}</div>
-          </div>
-          <div class="inv-links">
-            <a class="mini-link" href="./studio3d.html?design=${d.id}" target="_blank" rel="noopener">3D</a>
-            <a class="mini-link" href="./index.html" target="_blank" rel="noopener">Tienda</a>
-          </div>
-        </div>
-      `).join("");
+    // Admin Overrides (synced via localStorage with index.html)
+    const { COLORS_HEX } = window.ON_RAD4R_DATA;
+    let overrides = { disabledColorsGlobal: [], garments: {}, designs: {} };
+    try {
+      const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
+      if (rawOv) overrides = Object.assign(overrides, JSON.parse(rawOv) || {});
+    } catch (_) {}
+    function saveOverrides() {
+      try { localStorage.setItem("onrad4r_admin_overrides_v1", JSON.stringify(overrides)); } catch (_) {}
     }
-    document.getElementById("inv-search").addEventListener("input", (e) => renderInventory(e.target.value));
+
+    function renderPricesEditor() {
+      const box = document.getElementById("admin-prices-editor");
+      box.innerHTML = GARMENTS.map((g) => {
+        const ov = overrides.garments[g.id] || {};
+        const pS = ov.priceSencilla ?? g.priceSencilla;
+        const pF = ov.priceFull ?? g.priceFull;
+        return `
+          <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;align-items:center;">
+            <div style="font-size:12px;font-weight:700;color:var(--ink);">${g.shortName}</div>
+            <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceSencilla" value="${pS}" title="Sencilla" />
+            <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceFull" value="${pF}" title="Full" />
+          </div>
+        `;
+      }).join("");
+      box.querySelectorAll("[data-price-g]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          const gid = inp.dataset.priceG, k = inp.dataset.priceK;
+          const val = Math.max(10000, parseInt(inp.value, 10) || 0);
+          overrides.garments[gid] = overrides.garments[gid] || {};
+          overrides.garments[gid][k] = val;
+          saveOverrides();
+          toast("Precio actualizado en tienda");
+        });
+      });
+    }
+    renderPricesEditor();
+
+    function renderGlobalColors() {
+      const box = document.getElementById("admin-global-colors");
+      const dis = new Set(overrides.disabledColorsGlobal || []);
+      box.innerHTML = Object.keys(COLORS_HEX).map((c) => {
+        const off = dis.has(c);
+        return `
+          <button class="swatch-btn ${off ? "" : "active"}" data-gcol="${c}" type="button" style="${off ? "opacity:0.42;text-decoration:line-through;" : ""}">
+            <span class="swatch-dot" style="background:${COLORS_HEX[c]};"></span>
+            <span>${c}</span>
+          </button>
+        `;
+      }).join("");
+      box.querySelectorAll("[data-gcol]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = btn.dataset.gcol;
+          const set = new Set(overrides.disabledColorsGlobal || []);
+          if (set.has(c)) set.delete(c); else set.add(c);
+          overrides.disabledColorsGlobal = Array.from(set);
+          saveOverrides();
+          renderGlobalColors();
+          toast(set.has(c) ? `${c} marcado AGOTADO` : `${c} disponible`);
+        });
+      });
+    }
+    renderGlobalColors();
+
+    document.getElementById("export-ov-btn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(JSON.stringify(overrides, null, 2)); } catch (_) {}
+      toast("Cambios de inventario copiados");
+    });
+    document.getElementById("reset-ov-btn").addEventListener("click", () => {
+      overrides = { disabledColorsGlobal: [], garments: {}, designs: {} };
+      saveOverrides();
+      renderPricesEditor();
+      renderGlobalColors();
+      renderInventory();
+      toast("Precios y stock restaurados");
+    });
+
+    // Inventory list by Category (01-16) with Pause, Featured & Color/Title Editor
+    let invCat = "all";
+    let editingDesignId = null;
+    function renderInventory() {
+      const term = (document.getElementById("inv-search").value || "").trim().toLowerCase();
+      const items = DESIGNS.filter((d) => {
+        const matchCat = invCat === "all" || d.edition === invCat;
+        const matchTerm = !term || d.code.includes(term) || d.title.toLowerCase().includes(term) || d.editionLabel.toLowerCase().includes(term);
+        return matchCat && matchTerm;
+      });
+      document.getElementById("inventory-list").innerHTML = items.map((d) => {
+        const ov = overrides.designs[d.id] || {};
+        const paused = !!ov.paused;
+        const fav = !!ov.featured;
+        const curTitle = ov.title || d.title;
+        const isEditing = editingDesignId === d.id;
+        const disCols = new Set(ov.disabledColors || []);
+        return `
+          <div class="admin-card" style="padding:10px; margin-bottom:9px; ${paused ? "opacity:0.62;" : ""}">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img class="inv-thumb" src="${d.mockupUrl}" alt="${curTitle}" loading="lazy" />
+              <div class="inv-info">
+                <div class="mono inv-code">CÓDIGO ${d.code} · ${d.editionLabel.toUpperCase()}</div>
+                <div class="inv-title">${curTitle}</div>
+                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.recommendedColors || []).slice(0, 3).join(", ")}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+                <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
+                <button class="mini-link" data-inv-edit="${d.id}" type="button">${isEditing ? "Cerrar" : "Editar"}</button>
+              </div>
+            </div>
+            ${isEditing ? `
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;gap:8px;">
+                <input class="field-ctrl" style="min-height:36px;font-size:13px;" type="text" data-edit-title="${d.id}" value="${curTitle}" />
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="mini-link" data-inv-fav="${d.id}" type="button">${fav ? "★ Destacado ON" : "☆ Marcar Destacado"}</button>
+                  <a class="mini-link" href="./studio3d.html?design=${d.id}" target="_blank" rel="noopener">Abrir 3D ↗</a>
+                </div>
+                <div class="field-lbl">Colores disponibles para este diseño (toca para bloquear):</div>
+                <div class="color-swatches">
+                  ${(d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]).map((c) => {
+                    const off = disCols.has(c);
+                    return `<button class="swatch-btn ${off ? "" : "active"}" style="min-height:30px;font-size:11px;${off ? "opacity:0.4;text-decoration:line-through;" : ""}" data-dcol-id="${d.id}" data-dcol-name="${c}" type="button"><span class="swatch-dot" style="width:14px;height:14px;background:${COLORS_HEX[c] || "#111"};"></span>${c}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const box = document.getElementById("inventory-list");
+      box.querySelectorAll("[data-inv-pause]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.invPause;
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].paused = !overrides.designs[id].paused;
+        saveOverrides(); renderInventory();
+        toast(overrides.designs[id].paused ? "Prenda pausada en tienda" : "Prenda activada en tienda");
+      }));
+      box.querySelectorAll("[data-inv-edit]").forEach((b) => b.addEventListener("click", () => {
+        editingDesignId = editingDesignId === b.dataset.invEdit ? null : b.dataset.invEdit;
+        renderInventory();
+      }));
+      box.querySelectorAll("[data-edit-title]").forEach((inp) => inp.addEventListener("change", () => {
+        const id = inp.dataset.editTitle;
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].title = inp.value.trim();
+        saveOverrides(); toast("Título actualizado");
+      }));
+      box.querySelectorAll("[data-inv-fav]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.invFav;
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].featured = !overrides.designs[id].featured;
+        saveOverrides(); renderInventory();
+      }));
+      box.querySelectorAll("[data-dcol-id]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.dcolId, c = b.dataset.dcolName;
+        overrides.designs[id] = overrides.designs[id] || {};
+        const set = new Set(overrides.designs[id].disabledColors || []);
+        if (set.has(c)) set.delete(c); else set.add(c);
+        overrides.designs[id].disabledColors = Array.from(set);
+        saveOverrides(); renderInventory();
+      }));
+    }
+    document.getElementById("inv-cat-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-inv-cat]");
+      if (!btn) return;
+      invCat = btn.dataset.invCat;
+      document.querySelectorAll("#inv-cat-filters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderInventory();
+    });
+    document.getElementById("inv-search").addEventListener("input", renderInventory);
     renderInventory();
 
     // Media Kit

@@ -1,6 +1,19 @@
 (function () {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
+  let ADMIN_OVERRIDES = { disabledColorsGlobal: [], garments: {}, designs: {} };
+  try {
+    const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
+    if (rawOv) ADMIN_OVERRIDES = Object.assign(ADMIN_OVERRIDES, JSON.parse(rawOv) || {});
+  } catch (_) {}
+
+  function getActiveDesigns() {
+    return DESIGNS.filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
+      const ov = ADMIN_OVERRIDES.designs?.[d.id];
+      return ov ? Object.assign({}, d, ov) : d;
+    });
+  }
+
   const state = {
     view: "catalog",
     editionFilter: "all",
@@ -45,11 +58,14 @@
   }
 
   function getGarment(id) {
-    return GARMENTS.find((g) => g.id === id) || GARMENTS[0];
+    const base = GARMENTS.find((g) => g.id === id) || GARMENTS[0];
+    const ov = ADMIN_OVERRIDES.garments?.[base.id];
+    return ov ? Object.assign({}, base, ov) : base;
   }
 
   function getDesign(id) {
-    return DESIGNS.find((d) => d.id === id) || DESIGNS[0];
+    const list = getActiveDesigns();
+    return list.find((d) => d.id === id) || list[0] || DESIGNS[0];
   }
 
   function getDesignPrice(design, garment) {
@@ -133,12 +149,20 @@
   // Render Top Bases Strip (optional dynamic price/fit filter)
   function renderBasesStrip() {
     const container = document.getElementById("bases-strip");
-    container.innerHTML = GARMENTS.map((g) => {
+    const hookMap = {
+      piel_durazno: "Separas con $15k",
+      basica_190: "23 tonos · 190g",
+      oversize_280: "★ Top Ventas",
+      algodon_310: "310g Premium"
+    };
+    container.innerHTML = GARMENTS.map((rawG) => {
+      const g = getGarment(rawG.id);
       const sel = state.selectedBaseId === g.id;
       return `
         <button class="base-chip ${g.featured ? "featured" : ""} ${sel ? "is-selected" : ""}" data-base-id="${g.id}" type="button" aria-pressed="${sel}">
           <div class="base-chip-name">${g.shortName}</div>
           <div class="num base-chip-price">${formatCOP(g.priceSencilla)}</div>
+          <div class="base-chip-hook">${hookMap[g.id] || ""}</div>
         </button>
       `;
     }).join("");
@@ -161,7 +185,7 @@
   }
 
   function renderDesignCard(d) {
-    const activeBase = state.selectedBaseId ? getGarment(state.selectedBaseId) : GARMENTS[0];
+    const activeBase = getGarment(state.selectedBaseId || GARMENTS[0].id);
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const stampBadge = d.specialEdition
@@ -198,14 +222,19 @@
   function renderFeatured() {
     const featContainer = document.getElementById("featured-grid");
     if (!featContainer) return;
+    const activeList = getActiveDesigns();
     let featured;
+    const customFavs = activeList.filter((d) => d.featured);
     if (state.selectedBaseId) {
-      const matching = DESIGNS.filter((d) => d.defaultBase === state.selectedBaseId);
-      const rest = DESIGNS.filter((d) => d.defaultBase !== state.selectedBaseId);
+      const matching = activeList.filter((d) => d.defaultBase === state.selectedBaseId);
+      const rest = activeList.filter((d) => d.defaultBase !== state.selectedBaseId);
       featured = [...matching, ...rest].slice(0, 4);
+    } else if (customFavs.length >= 2) {
+      featured = customFavs.slice(0, 4);
     } else {
       const featuredIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
-      featured = featuredIds.map((id) => DESIGNS.find((d) => d.id === id)).filter(Boolean);
+      featured = featuredIds.map((id) => activeList.find((d) => d.id === id)).filter(Boolean);
+      if (featured.length < 4) featured = activeList.slice(0, 4);
     }
     featContainer.innerHTML = featured.map(renderDesignCard).join("");
     wireDesignCards(featContainer);
@@ -213,7 +242,7 @@
 
   // Render Expandable Catalog Sections (at bottom, below Destacados)
   function renderCatalog() {
-    const filtered = DESIGNS.filter((d) => {
+    const filtered = getActiveDesigns().filter((d) => {
       const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
       const matchSt = state.stampFilter === "all" || d.tipo_estampado === state.stampFilter;
       return matchEd && matchSt;
@@ -271,25 +300,30 @@
   // Render Price Card View
   function renderPricesView() {
     const container = document.getElementById("price-cards-stack");
-    container.innerHTML = GARMENTS.map((g, idx) => `
-      <div class="price-tier-card ${g.featured ? "featured" : ""}">
-        <div class="pt-top">
-          <div class="pt-name"><span class="mono" style="color:var(--lavender);">0${idx + 1} · </span>${g.name}</div>
-          <span class="mono pt-badge">${g.badge}</span>
-        </div>
-        <div class="pt-desc">${g.fabric} — ${g.description}</div>
-        <div class="pt-grid">
-          <div class="pt-box">
-            <div class="mono pt-lbl">SENCILLA · PECHO / FRASE</div>
-            <div class="num pt-val">${formatCOP(g.priceSencilla)}</div>
+    container.innerHTML = GARMENTS.map((rawG, idx) => {
+      const g = getGarment(rawG.id);
+      return `
+        <div class="price-tier-card ${g.featured ? "featured" : ""}">
+          <div class="pt-top">
+            <div class="pt-name"><span class="mono" style="color:var(--lavender);">0${idx + 1} · </span>${g.name}</div>
+            <span class="mono pt-badge">${g.badge}</span>
           </div>
-          <div class="pt-box full">
-            <div class="mono pt-lbl">FULL · ESPALDA GRANDE</div>
-            <div class="num pt-val">${formatCOP(g.priceFull)}</div>
+          <div class="pt-desc">${g.fabric} — ${g.description}</div>
+          <div class="pt-grid">
+            <div class="pt-box">
+              <div class="mono pt-lbl">SENCILLA · PECHO</div>
+              <div class="num pt-val">${formatCOP(g.priceSencilla)}</div>
+              <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceSencilla / 2))} (50%)</div>
+            </div>
+            <div class="pt-box full">
+              <div class="mono pt-lbl">FULL · ESPALDA</div>
+              <div class="num pt-val">${formatCOP(g.priceFull)}</div>
+              <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceFull / 2))} (50%)</div>
+            </div>
           </div>
         </div>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   // Switch active view (pure customer storefront)
@@ -316,11 +350,16 @@
   }
 
   function getAllowedColors(design, garment) {
+    const blockedGlobal = new Set(ADMIN_OVERRIDES.disabledColorsGlobal || []);
+    const blockedGarment = new Set(ADMIN_OVERRIDES.garments?.[garment.id]?.disabledColors || []);
+    const blockedDesign = new Set(ADMIN_OVERRIDES.designs?.[design.id]?.disabledColors || []);
+    const avail = garment.colors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
+    const pool = avail.length ? avail : garment.colors;
     if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
-      const valid = design.curatedColors.filter((c) => garment.colors.includes(c));
+      const valid = design.curatedColors.filter((c) => pool.includes(c));
       if (valid.length) return valid;
     }
-    return garment.colors;
+    return pool;
   }
 
   // Configurator logic (Capa 2)
@@ -374,7 +413,7 @@
 
     document.getElementById("cfg-kicker").textContent = `${design.code} · ${design.editionLabel.toUpperCase()} · ${design.subcollection.toUpperCase()}`;
     document.getElementById("cfg-title").textContent = design.title;
-    document.getElementById("cfg-live-price").textContent = formatCOP(price);
+    document.getElementById("cfg-live-price").innerHTML = `${formatCOP(price)} <span class="live-half">· Separa con ${formatCOP(Math.round(price/2))}</span>`;
     document.getElementById("cfg-stamp-badge").textContent =
       (state.cfg.customLayers && state.cfg.customLayers.length > 1)
         ? `${state.cfg.customLayers.length} ESTAMPADOS 3D`
