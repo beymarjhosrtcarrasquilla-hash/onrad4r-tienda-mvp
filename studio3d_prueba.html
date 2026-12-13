@@ -1041,8 +1041,8 @@ async function loadMannequinModel(id) {
 
   if (!manCache[id]) {
     const [meta, binBuf] = await Promise.all([
-      fetch(`./assets/mannequins/${id}.json`).then(r => r.json()),
-      fetch(`./assets/mannequins/${id}.bin`).then(r => r.arrayBuffer())
+      fetch(`./assets/mannequins/${id}.json?v=20261213d`).then(r => r.json()),
+      fetch(`./assets/mannequins/${id}.bin?v=20261213d`).then(r => r.arrayBuffer())
     ]);
     const V = meta.verts, sc = meta.posScale || 10000.0;
     const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
@@ -1087,7 +1087,7 @@ async function loadMannequinModel(id) {
     gl.bindTexture(gl.TEXTURE_2D, texManAO);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   };
-  img.src = `./assets/mannequins/${id}_ao.png`;
+  img.src = `./assets/mannequins/${id}_ao.png?v=20261213d`;
   manReady = true;
 }
 
