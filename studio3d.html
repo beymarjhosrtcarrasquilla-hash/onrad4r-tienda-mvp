@@ -452,11 +452,11 @@ let paraX = 0, paraY = 0, targetParaX = 0, targetParaY = 0;
 let gyroActive = true;
 
 let zoomCur = 1.0, zoomTarget = 1.0;
-const ZOOM_MIN = 0.54, ZOOM_MAX = 1.36;
+const ZOOM_MIN = 0.84, ZOOM_MAX = 1.38;
 const ZOOM_STEPS = [
   { z: 1.00, lbl: "1.0×" },
-  { z: 1.32, lbl: "Detalle" },
-  { z: 0.55, lbl: "Cuerpo" }
+  { z: 1.32, lbl: "1.3×" },
+  { z: 0.86, lbl: "0.9×" }
 ];
 let zoomStepIdx = 0;
 function cycleZoom() {
@@ -465,7 +465,7 @@ function cycleZoom() {
   document.getElementById("lbl-zoom").textContent = ZOOM_STEPS[zoomStepIdx].lbl;
 }
 
-const SCENES = ["Estudio", "Calle Día", "Noche"];
+const SCENES = ["Estudio", "Galería", "Nocturno"];
 let sceneIdx = 0;
 function cycleScene() {
   sceneIdx = (sceneIdx + 1) % SCENES.length;
@@ -554,66 +554,39 @@ void main() {
   }
 
   // Visible architectural matte concrete/slate showroom chamber!
-  float zNorm = clamp((vPos.z + 1.30) / 1.86, 0.0, 1.0); // 0=deep back, 1=front opening
-  vec2 texCoord = abs(vPos.y) > 0.98 ? vPos.xz * 5.5 : (abs(vPos.x) > 0.64 ? vPos.zy * 5.5 : vPos.xy * 5.5);
+  float zNorm = clamp((vPos.z + 1.05) / 1.47, 0.0, 1.0); // 0=deep back, 1=front opening
+  vec2 texCoord = abs(vPos.y) > 0.74 ? vPos.xz * 7.0 : (abs(vPos.x) > 0.49 ? vPos.zy * 7.0 : vPos.xy * 7.0);
   float concrete = n2(texCoord * 2.2) * 0.6 + n2(texCoord * 6.5) * 0.4;
 
   // Base slate-violet studio walls (clearly visible, never pitch black!)
-  float ceilMask = smoothstep(0.94, 1.02, vPos.y);
-  float floorMask = smoothstep(-0.94, -1.02, vPos.y);
-  float backMask = smoothstep(-1.22, -1.29, vPos.z);
-  vec3 col = vec3(0.15);
+  vec3 wallNear = uScene > 1.5 ? vec3(0.14, 0.11, 0.20) : (uScene > 0.5 ? vec3(0.76, 0.75, 0.72) : vec3(0.22, 0.225, 0.24));
+  vec3 wallFar  = uScene > 1.5 ? vec3(0.05, 0.04, 0.09) : (uScene > 0.5 ? vec3(0.56, 0.55, 0.52) : vec3(0.10, 0.105, 0.115));
+  vec3 col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm);
+  col *= (0.86 + 0.22 * concrete);
 
-  if (uScene > 0.5 && uScene < 1.5) {
-    // SCENE 1: CALLE DÍA (Cali daylight urban plaza + warm sunlit sky + concrete sidewalk)
-    float skyT = clamp((vPos.y + 0.35) / 1.15, 0.0, 1.0);
-    vec3 skyCol = mix(vec3(0.86, 0.84, 0.79), vec3(0.54, 0.72, 0.90), skyT);
-    vec3 wallCol = mix(vec3(0.72, 0.70, 0.66), vec3(0.84, 0.82, 0.77), zNorm) * (0.90 + 0.14 * concrete);
-    col = mix(wallCol, skyCol, clamp(ceilMask + backMask * smoothstep(-0.18, 0.38, vPos.y), 0.0, 1.0));
-    // Distant urban building silhouette on back horizon
-    float bldgH = -0.10 + 0.24 * step(0.35, fract(floor((vPos.x + 1.0) * 5.5) * 0.37));
-    float bldg = backMask * (1.0 - smoothstep(bldgH - 0.02, bldgH + 0.02, vPos.y)) * smoothstep(-0.78, -0.72, vPos.y);
-    col = mix(col, vec3(0.48, 0.47, 0.45) * (0.92 + 0.12 * concrete), bldg * 0.72);
-    // Warm sunlit concrete sidewalk + grounding shadow under feet
-    float sidewalk = (1.0 - smoothstep(0.0, 0.025, abs(fract(vPos.x * 2.5) - 0.5))) + (1.0 - smoothstep(0.0, 0.025, abs(fract(vPos.z * 2.5) - 0.5)));
-    float shadow = 1.0 - 0.42 * exp(-length(vec2(vPos.x * 3.5, (vPos.z + 0.02) * 3.8)) * 2.4);
-    col = mix(col, (vec3(0.76, 0.74, 0.70) * (0.92 + 0.12 * concrete) - vec3(0.06) * clamp(sidewalk, 0.0, 1.0)) * shadow, floorMask);
-  } else if (uScene > 1.5) {
-    // SCENE 2: NOCHE URBANA (Night street + city window lights + wet asphalt reflection)
-    float skyT = clamp((vPos.y + 0.4) / 1.2, 0.0, 1.0);
-    vec3 nightSky = mix(vec3(0.11, 0.09, 0.18), vec3(0.03, 0.03, 0.06), skyT);
-    vec3 darkWall = mix(vec3(0.07, 0.07, 0.11), vec3(0.14, 0.13, 0.19), zNorm) * (0.88 + 0.2 * concrete);
-    col = mix(darkWall, nightSky, clamp(ceilMask + backMask * 0.8, 0.0, 1.0));
-    // Distant city building skyline + lit windows
-    float bx = floor((vPos.x + 1.0) * 6.0);
-    float bH = -0.15 + 0.34 * fract(sin(bx * 19.3) * 43.1);
-    float inBldg = backMask * (1.0 - step(bH, vPos.y)) * step(-0.77, vPos.y);
-    float win = step(0.68, fract(vPos.x * 22.0)) * step(0.62, fract(vPos.y * 24.0)) * step(0.45, h21(floor(vec2(vPos.x * 22.0, vPos.y * 24.0))));
-    col = mix(col, vec3(0.05, 0.05, 0.08) + vec3(0.95, 0.78, 0.45) * win * 0.65 + vec3(0.45, 0.25, 0.85) * win * 0.25, inBldg);
-    // Wet asphalt reflection + streetlamp pool + feet shadow
-    float roadLine = (1.0 - smoothstep(0.0, 0.03, abs(vPos.x))) * step(0.45, fract(vPos.z * 3.0));
-    float lampPool = exp(-length(vec2(vPos.x * 1.2, vPos.z * 0.9)) * 2.6);
-    float shadow = 1.0 - 0.55 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.0)) * 2.5);
-    col = mix(col, (vec3(0.08, 0.08, 0.11) + vec3(0.22, 0.18, 0.36) * lampPool + vec3(0.45, 0.44, 0.38) * roadLine * 0.22) * shadow, floorMask);
-  } else {
-    // SCENE 0: ESTUDIO (Clean architectural slate concrete studio)
-    vec3 wallNear = vec3(0.22, 0.225, 0.24);
-    vec3 wallFar  = vec3(0.10, 0.105, 0.115);
-    col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm) * (0.86 + 0.22 * concrete);
-    float softbox = (1.0 - smoothstep(0.14, 0.38, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.55, abs(vPos.z + 0.15)));
-    col += vec3(0.55, 0.56, 0.59) * ceilMask * softbox * 0.85;
-    float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
-    float floorSpot = exp(-floorDist * floorDist * 4.5);
-    float contactShadow = 1.0 - 0.48 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
-    col = mix(col, (col + vec3(0.18, 0.185, 0.20) * floorSpot) * contactShadow, floorMask);
-    float halo = exp(-length(vec2(vPos.x * 1.6, (vPos.y - 0.05) * 1.25)) * 2.2);
-    col += vec3(0.18, 0.185, 0.21) * backMask * halo;
-    float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
-    float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
-    float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
-    float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
-    col += vec3(0.42, 0.43, 0.47) * grid * (0.12 + 0.16 * zNorm);
-  }
+  float ceilMask = smoothstep(0.70, 0.77, vPos.y);
+  float softbox = (1.0 - smoothstep(0.14, 0.38, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.55, abs(vPos.z + 0.15)));
+  vec3 sbCol = uScene > 1.5 ? vec3(0.45, 0.32, 0.72) : (uScene > 0.5 ? vec3(0.28, 0.28, 0.26) : vec3(0.55, 0.56, 0.59));
+  col += sbCol * ceilMask * softbox * 0.85;
+
+  float floorMask = smoothstep(-0.70, -0.77, vPos.y);
+  float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
+  float floorSpot = exp(-floorDist * floorDist * 4.5);
+  float contactShadow = 1.0 - 0.48 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
+  vec3 spotCol = uScene > 1.5 ? vec3(0.22, 0.14, 0.36) : (uScene > 0.5 ? vec3(0.14, 0.14, 0.13) : vec3(0.18, 0.185, 0.20));
+  col = mix(col, (col + spotCol * floorSpot) * contactShadow, floorMask);
+
+  float backMask = smoothstep(-0.98, -1.04, vPos.z);
+  float halo = exp(-length(vec2(vPos.x * 1.6, (vPos.y - 0.05) * 1.25)) * 2.2);
+  vec3 haloCol = uScene > 1.5 ? vec3(0.28, 0.16, 0.48) : (uScene > 0.5 ? vec3(0.18, 0.18, 0.17) : vec3(0.18, 0.185, 0.21));
+  col += haloCol * backMask * halo;
+
+  float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
+  float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
+  float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
+  float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
+  vec3 gridCol = uScene > 0.5 && uScene < 1.5 ? vec3(-0.14, -0.14, -0.14) : vec3(0.42, 0.43, 0.47);
+  col += gridCol * grid * (0.12 + 0.16 * zNorm);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -845,7 +818,6 @@ uniform mat3 uNMat;
 uniform vec3 uMorph;
 uniform vec3 uPose;
 varying vec3 vWorldNorm;
-varying vec3 vObjPos;
 varying float vFade;
 void main() {
   vec3 p = aPos;
@@ -863,7 +835,6 @@ void main() {
   p.x += uPose.y * hNorm * 0.022;
   p.z += uPose.z * hNorm * 0.026;
   p.y -= uPose.x * p.x * 0.06;
-  vObjPos = aPos;
   vWorldNorm = normalize(uNMat * aNorm);
   vFade = aFade;
   gl_Position = uMVP * vec4(p, 1.0);
@@ -872,51 +843,43 @@ void main() {
 const manFS = `
 precision mediump float;
 varying vec3 vWorldNorm;
-varying vec3 vObjPos;
 varying float vFade;
 void main() {
   vec3 N = normalize(vWorldNorm) * (gl_FrontFacing ? 1.0 : -1.0);
   vec3 V = normalize(vec3(0.0, 0.05, 1.0));
-  vec3 L1 = normalize(vec3(0.45, 0.82, 0.72));
-  vec3 L2 = normalize(vec3(-0.70, 0.25, 0.55));
+  vec3 L1 = normalize(vec3(0.45, 0.80, 0.75));
+  vec3 L2 = normalize(vec3(-0.65, 0.25, 0.60));
 
   float ndotv = max(dot(N, V), 0.0);
-  float fresnel = pow(1.0 - ndotv, 3.0);
-  float diff = max(dot(N, L1), 0.0) * 0.62 + max(dot(N, L2), 0.0) * 0.26;
-  float hemi = (N.y * 0.5 + 0.5) * 0.22 + 0.18;
+  float fresnel = pow(1.0 - ndotv, 2.2);
+  float diff = max(dot(N, L1), 0.0) * 0.55 + max(dot(N, L2), 0.0) * 0.25;
   vec3 H = normalize(L1 + V);
-  float spec = pow(max(dot(N, H), 0.0), 32.0) * 0.24;
+  float spec = pow(max(dot(N, H), 0.0), 38.0) * 0.60;
 
-  float chinAO = 1.0 - 0.22 * exp(-pow((vObjPos.y - 0.335) / 0.032, 2.0));
-  float isPlinth = step(vObjPos.y, -0.995);
+  // Semi-translucent smoked frosted-acrylic boutique mannequin (clear physical presence)
+  vec3 glassCore = vec3(0.40, 0.41, 0.46) * (0.48 + diff * 0.65);
+  vec3 rimGlow   = vec3(0.86, 0.87, 0.92) * fresnel * 0.68;
+  vec3 col = glassCore + rimGlow + vec3(1.0, 0.99, 0.98) * spec * 0.82;
 
-  vec3 baseTone = mix(vec3(0.28, 0.285, 0.305), vec3(0.14, 0.145, 0.16), isPlinth);
-  vec3 col = baseTone * (hemi + diff) * chinAO;
-  col += vec3(0.62, 0.64, 0.68) * fresnel * 0.28;
-  col += vec3(0.95, 0.96, 0.98) * spec;
-
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  float alpha = clamp((0.48 + fresnel * 0.38 + spec * 0.16) * vFade, 0.0, 0.86);
+  gl_FragColor = vec4(col, alpha);
 }`;
 const pMan = mkProg(manVS, manFS);
 
 function buildMannequin() {
   const pos = [], nrm = [], fade = [], idx = [];
-  function addTube(rings, segs, capTop, capBot) {
+  // Rings MUST go top-to-bottom so outward winding is 100% consistent!
+  function addTube(rings, segs, capTop) {
     const base = pos.length / 3;
     for (let r = 0; r < rings.length; r++) {
       const [cx, cy, cz, rx, rz, fVal] = rings[r];
-      const prev = rings[Math.max(0, r - 1)];
-      const next = rings[Math.min(rings.length - 1, r + 1)];
-      const dy = prev[1] - next[1] || 0.01;
-      const dr = ((next[3] + next[4]) - (prev[3] + prev[4])) * 0.5;
-      const slopeY = dr / dy;
       for (let s = 0; s <= segs; s++) {
         const a = (s / segs) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
         pos.push(cx + ca * rx, cy, cz + sa * rz);
-        let nx = ca / (rx || 1), ny = slopeY * 0.65, nz = sa / (rz || 1);
+        let nx = ca / (rx || 1), ny = (r === 0 ? 0.35 : (r === rings.length - 1 ? -0.25 : 0)), nz = sa / (rz || 1);
         const nl = Math.hypot(nx, ny, nz) || 1;
-        nrm.push(nx / nl, ny / nl, nz / nl);
+        nrm.push(nx/nl, ny/nl, nz/nl);
         fade.push(fVal);
       }
     }
@@ -933,78 +896,43 @@ function buildMannequin() {
     if (capTop) {
       const top = rings[0];
       const cIdx = pos.length / 3;
-      pos.push(top[0], top[1] + 0.0025, top[2]);
+      pos.push(top[0], top[1] + 0.012, top[2]);
       nrm.push(0, 1, 0);
       fade.push(top[5]);
-      for (let s = 0; s < segs; s++) idx.push(base + s + 1, base + s, cIdx);
-    }
-    if (capBot) {
-      const bot = rings[rings.length - 1];
-      const bOff = base + (rings.length - 1) * stride;
-      const cIdx = pos.length / 3;
-      pos.push(bot[0], bot[1], bot[2]);
-      nrm.push(0, -1, 0);
-      fade.push(bot[5]);
-      for (let s = 0; s < segs; s++) idx.push(bOff + s, bOff + s + 1, cIdx);
+      for (let s = 0; s < segs; s++) {
+        idx.push(base + s + 1, base + s, cIdx);
+      }
     }
   }
 
-  // 1. Sculpted Human Head (18cm smooth cranium + jawline) + Natural Neck + Traps + Inner Torso + Pelvis
+  // 1. Central Torso + Sculpted Neck + Lower Waist/Hips (snug to garment silhouette!)
   addTube([
-    [0,  0.514, -0.009, 0.022, 0.028, 1.0],
-    [0,  0.506, -0.007, 0.040, 0.050, 1.0],
-    [0,  0.486, -0.003, 0.055, 0.069, 1.0],
-    [0,  0.456,  0.004, 0.060, 0.075, 1.0],
-    [0,  0.422,  0.010, 0.057, 0.073, 1.0],
-    [0,  0.392,  0.014, 0.046, 0.062, 1.0],
-    [0,  0.366,  0.014, 0.035, 0.049, 1.0],
-    [0,  0.346, -0.005, 0.038, 0.040, 1.0],
-    [0,  0.302, -0.010, 0.043, 0.043, 1.0],
-    [0,  0.258, -0.007, 0.056, 0.049, 1.0],
-    [0,  0.220, -0.003, 0.094, 0.065, 1.0],
-    [0,  0.125,  0.004, 0.116, 0.074, 1.0],
-    [0, -0.060,  0.000, 0.106, 0.068, 1.0],
-    [0, -0.240,  0.000, 0.114, 0.072, 1.0],
-    [0, -0.325, -0.002, 0.126, 0.082, 1.0],
-    [0, -0.375, -0.004, 0.096, 0.066, 1.0],
-    [0, -0.392, -0.004, 0.045, 0.035, 1.0]
-  ], 44, true, true);
+    [0,  0.384, -0.009, 0.022, 0.021, 0.82], // polished studio bust dome
+    [0,  0.377, -0.009, 0.044, 0.042, 0.92], // dome bevel
+    [0,  0.362, -0.009, 0.056, 0.053, 0.98], // upper neck
+    [0,  0.315, -0.010, 0.057, 0.054, 1.00], // mid neck
+    [0,  0.262, -0.008, 0.066, 0.062, 1.00], // collarbone / neck base
+    [0,  0.220, -0.005, 0.098, 0.074, 0.95], // trapezius
+    [0,  0.120,  0.006, 0.134, 0.089, 0.85], // sculpted chest
+    [0, -0.080,  0.000, 0.124, 0.082, 0.85], // athletic waist taper
+    [0, -0.272, -0.002, 0.134, 0.092, 0.96], // hem support
+    [0, -0.338, -0.003, 0.142, 0.096, 0.92], // hip curve
+    [0, -0.390, -0.004, 0.143, 0.097, 0.52], // lower hip
+    [0, -0.432, -0.005, 0.132, 0.088, 0.00]  // soft fade out
+  ], 48, true);
 
-  // 2. Full Natural Arms + Hands
+  // 2. Left & Right Upper Arms (fuller biceps centered cleanly inside sleeves!)
   [-1, 1].forEach(side => {
-    addTube([
-      [side * 0.132,  0.172, -0.012, 0.040, 0.038, 1.0],
-      [side * 0.178,  0.116, -0.014, 0.038, 0.037, 1.0],
-      [side * 0.208,  0.042, -0.014, 0.035, 0.035, 1.0],
-      [side * 0.224, -0.042, -0.008, 0.032, 0.031, 1.0],
-      [side * 0.231, -0.135,  0.008, 0.029, 0.028, 1.0],
-      [side * 0.227, -0.248,  0.028, 0.021, 0.018, 1.0],
-      [side * 0.223, -0.288,  0.036, 0.024, 0.013, 1.0],
-      [side * 0.219, -0.326,  0.041, 0.019, 0.010, 1.0],
-      [side * 0.215, -0.348,  0.044, 0.012, 0.007, 1.0]
-    ], 24, false, true);
+    const armRings = [
+      [side * 0.142,  0.168, -0.016, 0.046, 0.044, 0.85],
+      [side * 0.194,  0.112, -0.018, 0.045, 0.043, 0.95],
+      [side * 0.224,  0.038, -0.018, 0.043, 0.041, 1.00],
+      [side * 0.240, -0.036, -0.015, 0.039, 0.038, 0.92],
+      [side * 0.250, -0.098, -0.012, 0.035, 0.034, 0.48],
+      [side * 0.256, -0.138, -0.010, 0.031, 0.030, 0.00]
+    ];
+    addTube(armRings, 28, false);
   });
-
-  // 3. Full 1.80m Proportioned Legs (y=-0.31 down to -1.00)
-  [-1, 1].forEach(side => {
-    const zOff = side > 0 ? 0.016 : -0.016;
-    addTube([
-      [side * 0.070, -0.310, -0.002 + zOff * 0.2, 0.068, 0.070, 1.0],
-      [side * 0.074, -0.430,  0.004 + zOff * 0.4, 0.062, 0.064, 1.0],
-      [side * 0.076, -0.560,  0.008 + zOff * 0.6, 0.050, 0.052, 1.0],
-      [side * 0.076, -0.635,  0.012 + zOff * 0.7, 0.042, 0.044, 1.0],
-      [side * 0.076, -0.735, -0.004 + zOff * 0.9, 0.047, 0.050, 1.0],
-      [side * 0.076, -0.902, -0.008 + zOff,       0.028, 0.030, 1.0],
-      [side * 0.076, -0.958,  0.016 + zOff,       0.031, 0.056, 1.0],
-      [side * 0.076, -0.998,  0.028 + zOff,       0.034, 0.068, 1.0]
-    ], 24, false, true);
-  });
-
-  // 4. Sleek Boutique Display Plinth resting flush on box floor (y=-1.03)
-  addTube([
-    [0, -0.998, 0.006, 0.215, 0.195, 1.0],
-    [0, -1.028, 0.006, 0.222, 0.202, 1.0]
-  ], 40, true, true);
 
   return {
     v: new Float32Array(pos),
@@ -1023,7 +951,7 @@ const bManIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bManId
 // ==================== 3D RECESSED SHOWCASE CHAMBER ====================
 function buildBoxLines() {
   const verts = [], cols = [];
-  const W = 0.68, H = 1.03, zNear = 0.56, zFar = -1.30;
+  const W = 0.52, H = 0.78, zNear = 0.42, zFar = -1.05;
   const pushQuad = (a, b, c, d, ca, cb, cc, cd) => {
     verts.push(...a, ...b, ...c, ...a, ...c, ...d);
     cols.push(...ca, ...cb, ...cc, ...ca, ...cc, ...cd);
@@ -1515,7 +1443,7 @@ function render() {
   roughCur += (roughTarget - roughCur) * 0.14;
   zoomCur += (zoomTarget - zoomCur) * 0.14;
 
-  if (sceneIdx === 1) gl.clearColor(0.66, 0.74, 0.84, 1.0);
+  if (sceneIdx === 1) gl.clearColor(0.68, 0.67, 0.64, 1.0);
   else if (sceneIdx === 2) gl.clearColor(0.06, 0.045, 0.10, 1.0);
   else gl.clearColor(0.08, 0.082, 0.094, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1524,8 +1452,7 @@ function render() {
   const aspect = canvas.width / (canvas.height || 1);
   const baseCamDist = aspect < 0.85 ? (1.26 / Math.max(0.52, aspect)) : 1.38;
   const camDist = baseCamDist / zoomCur;
-  const fullT = Math.max(0, Math.min(1, (1.0 - zoomCur) / 0.30));
-  const shiftY  = (aspect < 0.85 ? 0.06 : 0.04) - fullT * 0.14;
+  const shiftY  = aspect < 0.85 ? 0.06 : 0.04;
 
   const eyeX = paraX * 0.30;
   const eyeY = paraY * 0.22 + shiftY;
@@ -1545,7 +1472,7 @@ function render() {
 
   // 2. Realistic Cotton 3D T-Shirt (4-zone printable atlas)
   gl.useProgram(pShirt);
-  const M = mat4RotXY(pitch, yaw, 0.0);
+  const M = mat4RotXY(pitch, yaw, shiftY);
   const MVP = mul4(PV, M);
   const n3 = new Float32Array([M[0],M[1],M[2], M[4],M[5],M[6], M[8],M[9],M[10]]);
 
@@ -1571,9 +1498,10 @@ function render() {
   gl.disable(gl.CULL_FACE);
   gl.drawElements(gl.TRIANGLES, idxU16.length, gl.UNSIGNED_SHORT, 0);
 
-  // 3. Solid Satin-Matte Boutique Mannequin (opaque depth-tested, zero collar bleed!)
-  gl.disable(gl.BLEND);
-  gl.depthMask(true);
+  // 3. Translucent Frosted-Glass Ghost Mannequin
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
   gl.enable(gl.CULL_FACE);
   gl.cullFace(gl.BACK);
   gl.useProgram(pMan);
