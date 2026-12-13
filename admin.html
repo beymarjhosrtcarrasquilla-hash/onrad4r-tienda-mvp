@@ -723,9 +723,12 @@
                 <div class="inv-title">${curTitle}</div>
                 <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.recommendedColors || []).slice(0, 3).join(", ")}</div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end;">
                 <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
-                <button class="mini-link" data-inv-edit="${d.id}" type="button">${isEditing ? "Cerrar" : "Editar"}</button>
+                <div style="display:flex;gap:4px;">
+                  <a class="mini-link" href="./index.html" target="_blank" rel="noopener">Tienda</a>
+                  <button class="mini-link" data-inv-edit="${d.id}" type="button">${isEditing ? "Cerrar" : "Editar"}</button>
+                </div>
               </div>
             </div>
             ${isEditing ? `

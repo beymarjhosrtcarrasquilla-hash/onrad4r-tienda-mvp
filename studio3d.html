@@ -173,8 +173,8 @@
   body.embed-mode .popover { bottom:68px; max-height:66vh; }
 
   .side-rail {
-    position:absolute; right:10px; top:52%; transform:translateY(-50%);
-    display:flex; flex-direction:column; gap:7px; z-index:13;
+    position:absolute; right:8px; top:68%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:6px; z-index:13;
   }
   .srail-btn {
     min-width:52px; padding:7px 6px; border-radius:12px;
@@ -193,8 +193,8 @@
     color:#fff; font-size:18px; font-weight:800; cursor:pointer;
     display:flex; align-items:center; justify-content:center; touch-action:manipulation;
   }
-  .nav-arrow.prev { left:8px; }
-  .nav-arrow.next { right:70px; }
+  .nav-arrow.prev { left:8px; top:42%; }
+  .nav-arrow.next { right:8px; top:38%; }
   body.embed-mode .nav-arrow { display:none !important; }
 
   .cat-drawer-btn {
@@ -226,7 +226,19 @@
     color:#fff; text-align:left; cursor:pointer;
   }
   .drawer-item.active { border-color:var(--accent2); background:rgba(124,58,237,.28); }
-  .drawer-item img { width:36px; height:36px; object-fit:contain; border-radius:6px; background:rgba(255,255,255,.06); flex-shrink:0; }
+.drawer-sec-lbl {
+    font-size:.63rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--accent2); margin:6px 0 3px;
+  }
+  .drawer-cat-btn {
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:7px 8px; border-radius:9px; background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.10); color:#fff; font-size:.72rem; font-weight:800;
+    cursor:pointer; margin-top:4px;
+  }
+  .drawer-cat-items { display:none; flex-direction:column; gap:5px; margin-top:5px; }
+  .drawer-cat-items.open { display:flex; }
+  .drawer-item img { width:40px; height:48px; object-fit:cover; border-radius:6px; background:#C9CACD; flex-shrink:0; }
   .drawer-item-name { font-size:.73rem; font-weight:700; line-height:1.2; }
   .drawer-item-sub { font-size:.62rem; color:var(--muted); }
   .quick-hud { bottom:14px !important; }
@@ -1165,18 +1177,56 @@ function selectMainDesign(d) {
   syncUI();
 }
 
+const DRAWER_META = {"valle-del-fin": ["01", "anime", "./assets/flatlays/flat_01_valle_del_fin.jpg"], "rei-ayanami": ["02", "anime", "./assets/flatlays/flat_02_rei_ayanami.jpg"], "luffy-gear5": ["03", "anime", "./assets/flatlays/flat_03_luffy_gear5.jpg"], "koi-dual": ["04", "urbano", "./assets/flatlays/flat_04_koi_dual.jpg"], "dragon-oriental": ["05", "urbano", "./assets/flatlays/flat_05_dragon_oriental.jpg"], "yakuza-samurai": ["06", "urbano", "./assets/flatlays/flat_06_yakuza_samurai.jpg"], "sakura-flores": ["07", "urbano", "./assets/flatlays/flat_07_sakura_flores.jpg"], "tokyo-grulla": ["08", "urbano", "./assets/flatlays/flat_08_tokyo_grulla.jpg"], "bonsai-neon": ["09", "urbano", "./assets/flatlays/flat_09_bonsai_neon.jpg"], "valid-rave": ["10", "urbano", "./assets/flatlays/flat_10_valid_rave.jpg"], "snoopy-samurai": ["11", "pop", "./assets/flatlays/flat_11_snoopy_samurai.jpg"], "south-park-pop": ["12", "pop", "./assets/flatlays/flat_12_south_park_pop.jpg"], "coraje-maradona": ["13", "pop", "./assets/flatlays/flat_13_coraje_maradona.jpg"], "mr-sparkle": ["14", "pop", "./assets/flatlays/flat_14_mr_sparkle.jpg"], "homer-isotopes": ["15", "pop", "./assets/flatlays/flat_15_homer_isotopes.jpg"], "kirby-star": ["16", "pop", "./assets/flatlays/flat_16_kirby_star.jpg"]};
+let drawerOpenCats = { anime: false, urbano: false, pop: false };
+function toggleDrawerCat(cat) {
+  drawerOpenCats[cat] = !drawerOpenCats[cat];
+  renderDrawer();
+}
+function drawerCardHTML(d) {
+  const m = DRAWER_META[d.id] || ["", "urbano", d.img];
+  const isAct = activeDesign && activeDesign.id === d.id;
+  return `
+    <button class="drawer-item ${isAct ? "active" : ""}" onclick="selectMainDesign(DESIGNS.find(x=>x.id==='${d.id}'));">
+      <img src="${m[2]}" alt="${d.name}">
+      <div>
+        <div class="drawer-item-name">${m[0]} · ${d.name}</div>
+        <div class="drawer-item-sub">Prenda completa</div>
+      </div>
+    </button>
+  `;
+}
 function renderDrawer() {
   const list = document.getElementById("cat-drawer-list");
   if (!list) return;
-  list.innerHTML = DESIGNS.filter(d => !d.isLogo).map((d, i) => `
-    <button class="drawer-item ${activeDesign && activeDesign.id === d.id ? "active" : ""}" onclick="selectMainDesign(DESIGNS.find(x=>x.id==='${d.id}'));">
-      <img src="${d.img}" alt="${d.name}">
-      <div>
-        <div class="drawer-item-name">${d.code || String(i+1).padStart(2,'0')} · ${d.name}</div>
-        <div class="drawer-item-sub">${d.sencillo ? "Sencillo Frontal" : "Full Espalda"}</div>
-      </div>
-    </button>
-  `).join("");
+  const real = DESIGNS.filter(d => !d.isLogo);
+  const featIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
+  const feat = featIds.map(id => real.find(d => d.id === id)).filter(Boolean);
+  const cats = [
+    { id: "anime", label: "Anime" },
+    { id: "urbano", label: "Urbano / Oriental" },
+    { id: "pop", label: "Cultura Pop" }
+  ];
+  list.innerHTML = `
+    <div class="drawer-sec-lbl">★ Lo Destacado</div>
+    ${feat.map(drawerCardHTML).join("")}
+    <div class="drawer-sec-lbl" style="margin-top:10px;">Categorías</div>
+    ${cats.map(c => {
+      const items = real.filter(d => (DRAWER_META[d.id]?.[1] || "urbano") === c.id);
+      const isOpen = !!drawerOpenCats[c.id];
+      return `
+        <div>
+          <button class="drawer-cat-btn" onclick="toggleDrawerCat('${c.id}')">
+            <span>${c.label} (${items.length})</span>
+            <span>${isOpen ? "▴" : "▾"}</span>
+          </button>
+          <div class="drawer-cat-items ${isOpen ? "open" : ""}">
+            ${items.map(drawerCardHTML).join("")}
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
 }
 renderDrawer();
 
