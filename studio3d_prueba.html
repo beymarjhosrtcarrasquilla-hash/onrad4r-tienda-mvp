@@ -621,13 +621,52 @@ varying vec2 vUV;
 
 void main() {
   vec3 p = aPos;
-  // Subtle garment cut morph (Piel Durazno -> Básica -> Oversize -> Algodón 310g) on top of 3D-fitted shirt mesh
+  // Tailored anatomical drape: collar hugs traps, shoulders slope naturally onto deltoids, torso keeps clean streetwear fall
   float lowerMask = smoothstep(0.16, -0.26, p.y);
-  p.x *= 1.0 + uMorph.x * 0.045;
-  p.z *= 1.0 + uMorph.z * 0.040;
-  p.y -= uMorph.x * 0.020 * lowerMask;
-  float sleeveEase = smoothstep(0.145, 0.235, abs(aPos.x));
-  p.y -= sleeveEase * (uMorph.y * 0.016);
+  p.x *= 1.0 + uMorph.x * 0.048;
+  p.z *= 1.0 + uMorph.z * 0.042;
+  p.y -= uMorph.x * 0.022 * lowerMask;
+
+  // Feminine silhouette adaptation when Maniquí: Mujer (F03) is active
+  if (uFemale > 0.5) {
+    float fem = uFemale;
+    float torsoOnly = 1.0 - smoothstep(0.140, 0.190, abs(aPos.x));
+    p.x *= 1.0 - fem * 0.08 * torsoOnly;
+    // Gentle hourglass waist + close hip drape in Z without clipping outer hip bones
+    float waistMask = exp(-pow((aPos.y + 0.03) / 0.11, 2.0)) * torsoOnly;
+    p.x *= 1.0 - fem * 0.08 * waistMask;
+    float backWaist = waistMask * smoothstep(0.0, -0.05, aPos.z);
+    p.z += fem * 0.024 * backWaist;
+    float lowerClose = smoothstep(-0.08, -0.26, aPos.y) * torsoOnly;
+    p.z *= 1.0 - fem * 0.05 * lowerClose;
+    p.x *= 1.0 + fem * 0.11 * lowerClose;
+    float bustMask = exp(-pow((aPos.y - 0.115) / 0.075, 2.0)) * smoothstep(0.0, 0.08, aPos.z) * (1.0 - smoothstep(0.08, 0.15, abs(aPos.x)));
+    p.z += fem * 0.030 * bustMask;
+    p.y += fem * 0.026 * smoothstep(0.0, -0.29, aPos.y);
+  }
+
+  // Collar & trapezius hug (eliminates neck gap on sculpted mannequins)
+  float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
+  p.xz *= 1.0 - collarHug * (0.075 + uFemale * 0.075);
+  p.y -= collarHug * (0.006 + uFemale * 0.004);
+
+  // Natural shoulder slope & deltoid wrap (replaces stiff boxy shoulder pads)
+  float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
+  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012 + uFemale * 0.010);
+
+  // Sleeves hug natural A-pose arms cleanly without flaring out like wings
+  float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
+  p.x -= sign(p.x) * sleeveMask * (uFemale > 0.5 ? 0.030 : (0.020 - uMorph.y * 0.008));
+  p.y -= sleeveMask * (0.018 + uMorph.y * 0.024 + uFemale * 0.010);
+  if (uFemale > 0.5) {
+    p.z = mix(p.z, -0.006, sleeveMask * 0.26);
+  }
+  float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
+  p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
+
+  // Keep bottom hem razor-straight & natural
+  float hemK = smoothstep(-0.262, -0.290, aPos.y);
+  p.y = mix(p.y, (-0.296 + uFemale * 0.026) - uMorph.x * 0.022, hemK);
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
@@ -1023,10 +1062,9 @@ async function loadMannequinModel(id) {
   if (mb) mb.textContent = entry.lbl;
 
   if (!manCache[id]) {
-    const [meta, binBuf, shirtBuf] = await Promise.all([
-      fetch(`./assets/mannequins/${id}.json?v=20261213j`).then(r => r.json()),
-      fetch(`./assets/mannequins/${id}.bin?v=20261213j`).then(r => r.arrayBuffer()),
-      fetch(`./assets/mannequins/shirt_${id}.bin?v=20261213j`).then(r => r.arrayBuffer())
+    const [meta, binBuf] = await Promise.all([
+      fetch(`./assets/mannequins/${id}.json?v=20261213i`).then(r => r.json()),
+      fetch(`./assets/mannequins/${id}.bin?v=20261213i`).then(r => r.arrayBuffer())
     ]);
     const V = meta.verts, sc = meta.posScale || 10000.0;
     const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
@@ -1044,22 +1082,11 @@ async function loadMannequinModel(id) {
     const zF = new Float32Array(V);
     for (let i = 0; i < V; i++) zF[i] = zB[i] / 255.0;
 
-    const SV = posQ.length / 3;
-    const spQ = new Int16Array(shirtBuf, 0, SV * 3);
-    const snQ = new Int8Array(shirtBuf, SV * 6, SV * 3);
-    const spF = new Float32Array(SV * 3);
-    for (let i = 0; i < SV * 3; i++) spF[i] = spQ[i] / 30000.0;
-    const snF = new Float32Array(SV * 3);
-    for (let i = 0; i < SV * 3; i++) snF[i] = snQ[i] / 127.0;
-
     const ped = buildPedestal(meta.minY + 0.006, -BOX_H + 0.001);
-    manCache[id] = { meta, pF, nF, uF, zF, iU, ped, spF, snF };
+    manCache[id] = { meta, pF, nF, uF, zF, iU, ped };
   }
   const d = manCache[id];
   if (activeManId !== id) return;
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, bSPos); gl.bufferData(gl.ARRAY_BUFFER, d.spF, gl.STATIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, bSNrm); gl.bufferData(gl.ARRAY_BUFFER, d.snF, gl.STATIC_DRAW);
 
   gl.bindBuffer(gl.ARRAY_BUFFER, bManPos);  gl.bufferData(gl.ARRAY_BUFFER, d.pF, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, bManNrm);  gl.bufferData(gl.ARRAY_BUFFER, d.nF, gl.STATIC_DRAW);
@@ -1082,7 +1109,7 @@ async function loadMannequinModel(id) {
     gl.bindTexture(gl.TEXTURE_2D, texManAO);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   };
-  img.src = `./assets/mannequins/${id}_ao.png?v=20261213j`;
+  img.src = `./assets/mannequins/${id}_ao.png?v=20261213i`;
   manReady = true;
 }
 
