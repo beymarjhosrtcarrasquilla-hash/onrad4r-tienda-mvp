@@ -1,0 +1,21 @@
+{
+  "id": "m06",
+  "verts": 13192,
+  "indices": 49758,
+  "posOffset": 0,
+  "nrmOffset": 79152,
+  "uvOffset": 118728,
+  "zoneOffset": 171496,
+  "idxOffset": 184688,
+  "posScale": 10000.0,
+  "minY": -1.012,
+  "maxY": 0.489,
+  "boundsX": [
+    -0.2433,
+    0.245
+  ],
+  "boundsZ": [
+    -0.1921,
+    0.2323
+  ]
+}
