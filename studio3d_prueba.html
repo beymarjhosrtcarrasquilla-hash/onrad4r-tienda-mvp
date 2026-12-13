@@ -849,14 +849,14 @@ const BOX_W = 0.68, BOX_H = 1.038, BOX_Z_NEAR = 0.56, BOX_Z_FAR = -1.30;
 
 const MAN_MODELS = [
   { id: "m03", lbl: "Maniquí: Hombre" },
-  { id: "m06", lbl: "Maniquí: Mujer" }
+  { id: "f03", lbl: "Maniquí: Mujer" }
 ];
 const MAN_FINISHES = [
   { id: "grafito", lbl: "Acabado: Grafito", idx: 0 },
   { id: "blanco",  lbl: "Acabado: Blanco",  idx: 1 },
   { id: "negro",   lbl: "Acabado: Negro",   idx: 2 }
 ];
-let manModelIdx = (URL_PARAMS.get("model") === "m06" || URL_PARAMS.get("model") === "mujer") ? 1 : 0;
+let manModelIdx = (URL_PARAMS.get("model") === "f03" || URL_PARAMS.get("model") === "m06" || URL_PARAMS.get("model") === "mujer") ? 1 : 0;
 let manFinishIdx = Math.max(0, MAN_FINISHES.findIndex(f => f.id === URL_PARAMS.get("finish")));
 if (URL_PARAMS.get("zoom") === "body") {
   zoomStepIdx = 2; zoomCur = zoomTarget = ZOOM_STEPS[2].z;
@@ -1057,8 +1057,8 @@ async function loadMannequinModel(id) {
 
   if (!manCache[id]) {
     const [meta, binBuf] = await Promise.all([
-      fetch(`./assets/mannequins/${id}.json?v=20261213f`).then(r => r.json()),
-      fetch(`./assets/mannequins/${id}.bin?v=20261213f`).then(r => r.arrayBuffer())
+      fetch(`./assets/mannequins/${id}.json?v=20261213g`).then(r => r.json()),
+      fetch(`./assets/mannequins/${id}.bin?v=20261213g`).then(r => r.arrayBuffer())
     ]);
     const V = meta.verts, sc = meta.posScale || 10000.0;
     const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
@@ -1103,7 +1103,7 @@ async function loadMannequinModel(id) {
     gl.bindTexture(gl.TEXTURE_2D, texManAO);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   };
-  img.src = `./assets/mannequins/${id}_ao.png?v=20261213f`;
+  img.src = `./assets/mannequins/${id}_ao.png?v=20261213g`;
   manReady = true;
 }
 
@@ -1655,7 +1655,7 @@ function render() {
   gl.uniformMatrix3fv(gl.getUniformLocation(pShirt, "uNMat"), false, n3);
   gl.uniform3f(gl.getUniformLocation(pShirt, "uMorph"), morphCur[0], morphCur[1], morphCur[2]);
   gl.uniform3f(gl.getUniformLocation(pShirt, "uPose"), poseCur[0], poseCur[1], poseCur[2]);
-  gl.uniform1f(gl.getUniformLocation(pShirt, "uFemale"), activeManId === "m06" ? 1.0 : 0.0);
+  gl.uniform1f(gl.getUniformLocation(pShirt, "uFemale"), activeManId === "f03" ? 1.0 : 0.0);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFabricRough"), roughCur);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAO"), 0);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAtlas"), 1);
