@@ -630,31 +630,37 @@ void main() {
   // Feminine silhouette adaptation when Maniquí: Mujer (F03) is active
   if (uFemale > 0.5) {
     float fem = uFemale;
-    // Slimmer feminine torso (keep sleeves aligned to F03 natural A-pose arms!)
-    float torsoOnly = 1.0 - smoothstep(0.145, 0.195, abs(aPos.x));
-    p.x *= 1.0 - fem * 0.09 * torsoOnly;
-    float waistMask = exp(-pow((aPos.y + 0.04) / 0.10, 2.0)) * torsoOnly;
-    p.x *= 1.0 - fem * 0.09 * waistMask;
-    float hipMask = smoothstep(-0.12, -0.26, aPos.y) * torsoOnly;
-    p.xz *= 1.0 + fem * 0.07 * hipMask;
+    float torsoOnly = 1.0 - smoothstep(0.140, 0.190, abs(aPos.x));
+    p.x *= 1.0 - fem * 0.08 * torsoOnly;
+    // Gentle hourglass waist + close hip drape in Z without clipping outer hip bones
+    float waistMask = exp(-pow((aPos.y + 0.03) / 0.11, 2.0)) * torsoOnly;
+    p.x *= 1.0 - fem * 0.08 * waistMask;
+    float backWaist = waistMask * smoothstep(0.0, -0.05, aPos.z);
+    p.z += fem * 0.024 * backWaist;
+    float lowerClose = smoothstep(-0.08, -0.26, aPos.y) * torsoOnly;
+    p.z *= 1.0 - fem * 0.05 * lowerClose;
+    p.x *= 1.0 + fem * 0.11 * lowerClose;
     float bustMask = exp(-pow((aPos.y - 0.115) / 0.075, 2.0)) * smoothstep(0.0, 0.08, aPos.z) * (1.0 - smoothstep(0.08, 0.15, abs(aPos.x)));
-    p.z += fem * 0.032 * bustMask;
+    p.z += fem * 0.030 * bustMask;
     p.y += fem * 0.026 * smoothstep(0.0, -0.29, aPos.y);
   }
 
   // Collar & trapezius hug (eliminates neck gap on sculpted mannequins)
   float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
-  p.xz *= 1.0 - collarHug * (0.075 + uFemale * 0.065);
+  p.xz *= 1.0 - collarHug * (0.075 + uFemale * 0.075);
   p.y -= collarHug * (0.006 + uFemale * 0.004);
 
   // Natural shoulder slope & deltoid wrap (replaces stiff boxy shoulder pads)
   float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
-  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012);
+  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012 + uFemale * 0.010);
 
-  // Sleeves follow natural A-pose arms (tailored drape along F03's arms when uFemale=1)
+  // Sleeves hug natural A-pose arms cleanly without flaring out like wings
   float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
-  p.x -= sign(p.x) * sleeveMask * (uFemale > 0.5 ? 0.004 : (0.020 - uMorph.y * 0.008));
-  p.y -= sleeveMask * (0.018 + uMorph.y * 0.024) * (1.0 - uFemale * 0.35);
+  p.x -= sign(p.x) * sleeveMask * (uFemale > 0.5 ? 0.030 : (0.020 - uMorph.y * 0.008));
+  p.y -= sleeveMask * (0.018 + uMorph.y * 0.024 + uFemale * 0.010);
+  if (uFemale > 0.5) {
+    p.z = mix(p.z, -0.006, sleeveMask * 0.26);
+  }
   float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
   p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
 
@@ -713,8 +719,8 @@ vec3 acesFilm(vec3 x) {
 void main() {
   // Clean laser-crisp cuff & bottom hem (removes jagged mesh boundary teeth & inner-lip poke-through)
   float cuffLine = 0.039 + (abs(vObjPos.x) - 0.18) * 0.35;
-  if (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine && vObjPos.y > -0.02) discard;
-  if (!gl_FrontFacing && (vObjPos.y < -0.268 || (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine + 0.024))) discard;
+  if (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine && vObjPos.y > -0.06) discard;
+  if (!gl_FrontFacing && (vObjPos.y < -0.262 || (abs(vObjPos.x) > 0.164 && vObjPos.y < cuffLine + 0.028))) discard;
   vec3 N0 = normalize(vWorldNorm) * (gl_FrontFacing ? 1.0 : -1.0);
 
   // 1. ZERO-MOIRE ANTI-ALIASED ORGANIC COTTON WEAVE (multi-scale noise, no aliasing bands!)
