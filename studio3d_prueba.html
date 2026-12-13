@@ -613,6 +613,7 @@ uniform mat4 uMVP;
 uniform mat3 uNMat;
 uniform vec3 uMorph;
 uniform vec3 uPose;
+uniform float uFemale;
 varying vec3 vObjPos;
 varying vec3 vObjNorm;
 varying vec3 vWorldNorm;
@@ -626,25 +627,36 @@ void main() {
   p.z *= 1.0 + uMorph.z * 0.042;
   p.y -= uMorph.x * 0.022 * lowerMask;
 
+  // Feminine silhouette adaptation when Maniquí: Mujer (M06) is active
+  if (uFemale > 0.5) {
+    float fem = uFemale;
+    p.x *= 1.0 - fem * 0.085;
+    float waistMask = exp(-pow((aPos.y + 0.06) / 0.11, 2.0));
+    p.xz *= 1.0 - fem * 0.11 * waistMask;
+    float bustMask = exp(-pow((aPos.y - 0.105) / 0.075, 2.0)) * smoothstep(0.0, 0.08, aPos.z) * (1.0 - smoothstep(0.08, 0.15, abs(aPos.x)));
+    p.z += fem * 0.020 * bustMask;
+    p.y += fem * 0.026 * smoothstep(0.0, -0.29, aPos.y);
+  }
+
   // Collar & trapezius hug (eliminates neck gap on sculpted mannequins)
   float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
-  p.xz *= 1.0 - collarHug * 0.075;
+  p.xz *= 1.0 - collarHug * (0.075 + uFemale * 0.040);
   p.y -= collarHug * 0.006;
 
   // Natural shoulder slope & deltoid wrap (replaces stiff boxy shoulder pads)
   float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
-  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012);
+  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012 + uFemale * 0.010);
 
-  // Sleeves follow M03's natural A-pose arms (drape downward/inward around biceps instead of flaring out)
+  // Sleeves follow natural A-pose arms (drape downward/inward around biceps instead of flaring out)
   float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
-  p.x -= sign(p.x) * sleeveMask * (0.020 - uMorph.y * 0.008);
+  p.x -= sign(p.x) * sleeveMask * (0.020 - uMorph.y * 0.008 + uFemale * 0.012);
   p.y -= sleeveMask * (0.018 + uMorph.y * 0.024);
   float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
   p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
 
   // Keep bottom hem razor-straight & natural
   float hemK = smoothstep(-0.262, -0.290, aPos.y);
-  p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
+  p.y = mix(p.y, (-0.296 + uFemale * 0.026) - uMorph.x * 0.022, hemK);
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
@@ -1041,8 +1053,8 @@ async function loadMannequinModel(id) {
 
   if (!manCache[id]) {
     const [meta, binBuf] = await Promise.all([
-      fetch(`./assets/mannequins/${id}.json?v=20261213d`).then(r => r.json()),
-      fetch(`./assets/mannequins/${id}.bin?v=20261213d`).then(r => r.arrayBuffer())
+      fetch(`./assets/mannequins/${id}.json?v=20261213e`).then(r => r.json()),
+      fetch(`./assets/mannequins/${id}.bin?v=20261213e`).then(r => r.arrayBuffer())
     ]);
     const V = meta.verts, sc = meta.posScale || 10000.0;
     const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
@@ -1087,7 +1099,7 @@ async function loadMannequinModel(id) {
     gl.bindTexture(gl.TEXTURE_2D, texManAO);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   };
-  img.src = `./assets/mannequins/${id}_ao.png?v=20261213d`;
+  img.src = `./assets/mannequins/${id}_ao.png?v=20261213e`;
   manReady = true;
 }
 
@@ -1639,6 +1651,7 @@ function render() {
   gl.uniformMatrix3fv(gl.getUniformLocation(pShirt, "uNMat"), false, n3);
   gl.uniform3f(gl.getUniformLocation(pShirt, "uMorph"), morphCur[0], morphCur[1], morphCur[2]);
   gl.uniform3f(gl.getUniformLocation(pShirt, "uPose"), poseCur[0], poseCur[1], poseCur[2]);
+  gl.uniform1f(gl.getUniformLocation(pShirt, "uFemale"), activeManId === "m06" ? 1.0 : 0.0);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFabricRough"), roughCur);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAO"), 0);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAtlas"), 1);
