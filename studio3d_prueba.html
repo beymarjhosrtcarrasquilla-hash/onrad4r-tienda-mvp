@@ -627,46 +627,28 @@ void main() {
   p.z *= 1.0 + uMorph.z * 0.042;
   p.y -= uMorph.x * 0.022 * lowerMask;
 
-  // Feminine silhouette adaptation when Maniquí: Mujer (F03) is active
-  if (uFemale > 0.5) {
-    float fem = uFemale;
-    float torsoOnly = 1.0 - smoothstep(0.140, 0.190, abs(aPos.x));
-    p.x *= 1.0 - fem * 0.08 * torsoOnly;
-    // Gentle hourglass waist + close hip drape in Z without clipping outer hip bones
-    float waistMask = exp(-pow((aPos.y + 0.03) / 0.11, 2.0)) * torsoOnly;
-    p.x *= 1.0 - fem * 0.08 * waistMask;
-    float backWaist = waistMask * smoothstep(0.0, -0.05, aPos.z);
-    p.z += fem * 0.024 * backWaist;
-    float lowerClose = smoothstep(-0.08, -0.26, aPos.y) * torsoOnly;
-    p.z *= 1.0 - fem * 0.05 * lowerClose;
-    p.x *= 1.0 + fem * 0.11 * lowerClose;
-    float bustMask = exp(-pow((aPos.y - 0.115) / 0.075, 2.0)) * smoothstep(0.0, 0.08, aPos.z) * (1.0 - smoothstep(0.08, 0.15, abs(aPos.x)));
-    p.z += fem * 0.030 * bustMask;
-    p.y += fem * 0.026 * smoothstep(0.0, -0.29, aPos.y);
+  // Feminine native mesh (F03): already sculpted to female torso, only apply subtle cut morph
+  if (uFemale < 0.5) {
+    // Collar & trapezius hug (eliminates neck gap on sculpted M03 mannequin)
+    float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
+    p.xz *= 1.0 - collarHug * 0.075;
+    p.y -= collarHug * 0.006;
+
+    // Natural shoulder slope & deltoid wrap
+    float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
+    p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012);
+
+    // Sleeves hug arms cleanly
+    float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
+    p.x -= sign(p.x) * sleeveMask * (0.020 - uMorph.y * 0.008);
+    p.y -= sleeveMask * (0.018 + uMorph.y * 0.024);
+    float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
+    p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
+
+    // Keep bottom hem razor-straight & natural
+    float hemK = smoothstep(-0.262, -0.290, aPos.y);
+    p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
   }
-
-  // Collar & trapezius hug (eliminates neck gap on sculpted mannequins)
-  float collarHug = smoothstep(0.220, 0.275, aPos.y) * (1.0 - smoothstep(0.08, 0.14, abs(aPos.x)));
-  p.xz *= 1.0 - collarHug * (0.075 + uFemale * 0.075);
-  p.y -= collarHug * (0.006 + uFemale * 0.004);
-
-  // Natural shoulder slope & deltoid wrap (replaces stiff boxy shoulder pads)
-  float shoulderSlope = smoothstep(0.085, 0.235, abs(aPos.x)) * smoothstep(0.04, 0.26, aPos.y);
-  p.y -= shoulderSlope * (0.032 + uMorph.y * 0.012 + uFemale * 0.010);
-
-  // Sleeves hug natural A-pose arms cleanly without flaring out like wings
-  float sleeveMask = smoothstep(0.145, 0.235, abs(aPos.x));
-  p.x -= sign(p.x) * sleeveMask * (uFemale > 0.5 ? 0.030 : (0.020 - uMorph.y * 0.008));
-  p.y -= sleeveMask * (0.018 + uMorph.y * 0.024 + uFemale * 0.010);
-  if (uFemale > 0.5) {
-    p.z = mix(p.z, -0.006, sleeveMask * 0.26);
-  }
-  float underSleeve = smoothstep(0.08, -0.04, p.y) * sleeveMask;
-  p.y -= underSleeve * (0.008 + uMorph.y * 0.012);
-
-  // Keep bottom hem razor-straight & natural
-  float hemK = smoothstep(-0.262, -0.290, aPos.y);
-  p.y = mix(p.y, (-0.296 + uFemale * 0.026) - uMorph.x * 0.022, hemK);
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
@@ -676,7 +658,7 @@ void main() {
   p.x += uPose.y * hNorm * 0.022;
   p.z += uPose.z * hNorm * 0.026;
   p.y -= uPose.x * p.x * 0.06;
-  vObjPos = aPos;
+  vObjPos = aPos + vec3(0.0, uFemale * 0.042, 0.0);
   vObjNorm = normalize(aNorm);
   vWorldNorm = normalize(uNMat * aNorm);
   vUV = aUV;
@@ -754,16 +736,16 @@ void main() {
   // 2. 4-ZONE 360-DEGREE DTF MATTE PRINT ATLAS (Front, Back, Left Side, Right Side)
   float inkMask = 0.0;
   float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.52;
-  if (vy >= 0.0 && vy <= 1.0) {
+  if (gl_FrontFacing && vy >= 0.0 && vy <= 1.0) {
     float ux = (vObjPos.x + 0.21) / 0.42;
     if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.208) {
-      if (vObjNorm.z > 0.28) {
+      if (vObjNorm.z > 0.28 && vObjPos.z > 0.025) {
         vec2 auv = vec2(ux * 0.5, vy * 0.5);
         vec4 fArt = texture2D(uAtlas, auv);
         float a = fArt.a * smoothstep(0.28, 0.50, vObjNorm.z);
         fabric = mix(fabric, fArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
         inkMask = max(inkMask, a);
-      } else if (vObjNorm.z < -0.28) {
+      } else if (vObjNorm.z < -0.28 && vObjPos.z < 0.01) {
         vec2 auv = vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5);
         vec4 bArt = texture2D(uAtlas, auv);
         float a = bArt.a * smoothstep(0.28, 0.50, -vObjNorm.z);
@@ -1062,10 +1044,15 @@ async function loadMannequinModel(id) {
   if (mb) mb.textContent = entry.lbl;
 
   if (!manCache[id]) {
-    const [meta, binBuf] = await Promise.all([
-      fetch(`./assets/mannequins/${id}.json?v=20261213i`).then(r => r.json()),
-      fetch(`./assets/mannequins/${id}.bin?v=20261213i`).then(r => r.arrayBuffer())
-    ]);
+    const reqs = [
+      fetch(`./assets/mannequins/${id}.json?v=20261213k`).then(r => r.json()),
+      fetch(`./assets/mannequins/${id}.bin?v=20261213k`).then(r => r.arrayBuffer())
+    ];
+    if (id === "f03") {
+      reqs.push(fetch(`./assets/mannequins/shirt_f03_native.json?v=20261213k`).then(r => r.json()));
+      reqs.push(fetch(`./assets/mannequins/shirt_f03_native.bin?v=20261213k`).then(r => r.arrayBuffer()));
+    }
+    const [meta, binBuf, shMeta, shBuf] = await Promise.all(reqs);
     const V = meta.verts, sc = meta.posScale || 10000.0;
     const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
     const nQ = new Int8Array(binBuf, meta.nrmOffset, V * 3);
@@ -1082,11 +1069,40 @@ async function loadMannequinModel(id) {
     const zF = new Float32Array(V);
     for (let i = 0; i < V; i++) zF[i] = zB[i] / 255.0;
 
+    let shirtMesh = null;
+    if (shMeta && shBuf) {
+      const SV = shMeta.verts, ST = shMeta.tris, ssc = shMeta.posScale || 30000.0;
+      const spQ = new Int16Array(shBuf, 0, SV * 3);
+      const siU = new Uint16Array(shBuf, SV * 6, ST * 3);
+      const snQ = new Int8Array(shBuf, SV * 6 + ST * 6, SV * 3);
+      const spF = new Float32Array(SV * 3);
+      for (let i = 0; i < SV * 3; i++) spF[i] = spQ[i] / ssc;
+      const snF = new Float32Array(SV * 3);
+      for (let i = 0; i < SV * 3; i++) snF[i] = snQ[i] / 127.0;
+      const suF = new Float32Array(SV * 2);
+      suF.fill(0.5);
+      shirtMesh = { spF, snF, suF, siU };
+    }
+
     const ped = buildPedestal(meta.minY + 0.006, -BOX_H + 0.001);
-    manCache[id] = { meta, pF, nF, uF, zF, iU, ped };
+    manCache[id] = { meta, pF, nF, uF, zF, iU, ped, shirtMesh };
   }
   const d = manCache[id];
   if (activeManId !== id) return;
+
+  if (d.shirtMesh) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSPos); gl.bufferData(gl.ARRAY_BUFFER, d.shirtMesh.spF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSNrm); gl.bufferData(gl.ARRAY_BUFFER, d.shirtMesh.snF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSUV);  gl.bufferData(gl.ARRAY_BUFFER, d.shirtMesh.suF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bSIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d.shirtMesh.siU, gl.STATIC_DRAW);
+    shirtGeoCount = d.shirtMesh.siU.length;
+  } else {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSPos); gl.bufferData(gl.ARRAY_BUFFER, posF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSNrm); gl.bufferData(gl.ARRAY_BUFFER, nrmF, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bSUV);  gl.bufferData(gl.ARRAY_BUFFER, uvF,  gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bSIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxU16, gl.STATIC_DRAW);
+    shirtGeoCount = idxU16.length;
+  }
 
   gl.bindBuffer(gl.ARRAY_BUFFER, bManPos);  gl.bufferData(gl.ARRAY_BUFFER, d.pF, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, bManNrm);  gl.bufferData(gl.ARRAY_BUFFER, d.nF, gl.STATIC_DRAW);
@@ -1178,6 +1194,7 @@ const uvQ = new Uint16Array(b64ToBytes(MESH_B64.uv));
 const uvF = new Float32Array(uvQ.length);
 for (let i = 0; i < uvQ.length; i++) uvF[i] = uvQ[i] / 65535.0;
 const idxU16 = new Uint16Array(b64ToBytes(MESH_B64.idx));
+let shirtGeoCount = idxU16.length;
 
 const bSPos = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bSPos); gl.bufferData(gl.ARRAY_BUFFER, posF, gl.STATIC_DRAW);
 const bSNrm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bSNrm); gl.bufferData(gl.ARRAY_BUFFER, nrmF, gl.STATIC_DRAW);
@@ -1678,7 +1695,7 @@ function render() {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bSIdx);
 
   gl.disable(gl.CULL_FACE);
-  gl.drawElements(gl.TRIANGLES, idxU16.length, gl.UNSIGNED_SHORT, 0);
+  gl.drawElements(gl.TRIANGLES, shirtGeoCount, gl.UNSIGNED_SHORT, 0);
 
   // 3. Solid Sculpted Boutique Mannequin (M03 / M04) + Pedestal
   if (manReady) {
