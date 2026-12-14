@@ -6,24 +6,24 @@
 <title>ON RAD4R · Ropero 3D (Prueba)</title>
 <style>
   :root {
-    --bg0: #eef0f4;
-    --bg1: #d4d8e0;
-    --ink: #111318;
-    --muted: rgba(17,19,24,.62);
-    --pill: rgba(255,255,255,.78);
-    --pill-b: rgba(17,19,24,.12);
-    --accent: #10b981;
-    --accent-ink: #042f2e;
-  }
-  body.dark {
-    --bg0: #16181f;
-    --bg1: #0b0c10;
+    --bg0: #181920;
+    --bg1: #0e0f14;
     --ink: #f4f4f6;
     --muted: rgba(244,244,246,.65);
     --pill: rgba(24,26,34,.82);
     --pill-b: rgba(255,255,255,.14);
     --accent: #a78bfa;
     --accent-ink: #0f0a1e;
+  }
+  body.light {
+    --bg0: #eef0f4;
+    --bg1: #d4d8e0;
+    --ink: #111318;
+    --muted: rgba(17,19,24,.62);
+    --pill: rgba(255,255,255,.82);
+    --pill-b: rgba(17,19,24,.12);
+    --accent: #7c3aed;
+    --accent-ink: #ffffff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -34,6 +34,7 @@
     transition: background .25s ease, color .25s ease;
   }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  body.embed-mode .brand { display: none; }
 
   /* Minimal Header */
   .hdr {
@@ -51,7 +52,7 @@
     padding: 7px 13px; color: var(--ink); text-decoration: none;
   }
   .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .pill-btn {
     background: var(--pill); backdrop-filter: blur(12px);
     border: 1px solid var(--pill-b); border-radius: 999px;
@@ -60,11 +61,12 @@
     display: inline-flex; align-items: center; gap: 5px;
     transition: transform .15s ease, background .2s ease;
   }
+  .pill-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .pill-btn:active { transform: scale(.96); }
 
   /* Rack Quick Selector Dots / Chips */
   .rack-strip {
-    position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 18;
+    position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 18;
     display: flex; gap: 6px; padding: 5px 8px;
     background: var(--pill); backdrop-filter: blur(12px);
     border: 1px solid var(--pill-b); border-radius: 999px;
@@ -88,14 +90,14 @@
     border: 1px solid var(--pill-b); color: var(--ink);
     font-size: 18px; font-weight: 700; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 6px 20px rgba(0,0,0,.10);
+    box-shadow: 0 6px 20px rgba(0,0,0,.16);
   }
   .nav-arrow.prev { left: 10px; }
   .nav-arrow.next { right: 10px; }
 
   /* Bottom Info + Controls */
   .dock {
-    position: fixed; left: 0; right: 0; bottom: 32px; z-index: 20;
+    position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20;
     display: flex; flex-direction: column; align-items: center; gap: 9px;
     padding: 0 14px; pointer-events: none;
   }
@@ -112,7 +114,7 @@
     border: none; border-radius: 999px; padding: 10px 20px;
     background: var(--ink); color: var(--bg0);
     font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
-    cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.16);
+    cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.20);
   }
   .cta-sec {
     border: 1px solid var(--pill-b); border-radius: 999px; padding: 9px 15px;
@@ -126,7 +128,7 @@
     width: 100%; max-width: 440px;
     background: var(--pill); backdrop-filter: blur(14px);
     border: 1px solid var(--pill-b); border-radius: 18px;
-    padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+    padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
   }
   body.focus .focus-panel { display: flex; }
   .row-scroll {
@@ -143,19 +145,6 @@
     cursor: pointer; transition: transform .15s ease;
   }
   .swatch.active { transform: scale(1.18); border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg0); }
-
-  /* Bottom Ticker */
-  .ticker {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 26px; z-index: 25;
-    background: var(--accent); color: var(--accent-ink);
-    display: flex; align-items: center; overflow: hidden;
-    font-size: 10.5px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
-  }
-  .ticker-track {
-    display: flex; white-space: nowrap; animation: tick 22s linear infinite;
-  }
-  .ticker-track span { padding-right: 28px; }
-  @keyframes tick { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 </style>
 </head>
 <body>
@@ -164,8 +153,8 @@
 <div class="hdr">
   <a class="brand" href="./index.html"><span class="brand-dot"></span>ON RAD4R · ROPERO</a>
   <div class="hdr-actions">
-    <button class="pill-btn" id="btn-flip" onclick="flipSelected()">Ver Espalda</button>
-    <button class="pill-btn" id="btn-theme" onclick="toggleTheme()">Oscuro</button>
+    <button class="pill-btn active" id="btn-side" onclick="toggleRackSide()">Vista: Espalda</button>
+    <button class="pill-btn" id="btn-theme" onclick="toggleTheme()">Claro</button>
   </div>
 </div>
 
@@ -191,14 +180,8 @@
   </div>
 </div>
 
-<div class="ticker">
-  <div class="ticker-track">
-    <span>ON RAD4R • CALI • OVERSIZE 280G • ALGODÓN 310G • BÁSICA 190G • PIEL DURAZNO • ESTAMPADO DTF HD •</span>
-    <span>ON RAD4R • CALI • OVERSIZE 280G • ALGODÓN 310G • BÁSICA 190G • PIEL DURAZNO • ESTAMPADO DTF HD •</span>
-  </div>
-</div>
-
 <script>
+if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed-mode");
 const DESIGNS = [{"id": "valle-del-fin", "name": "Valle del Fin", "special": true, "curated": ["Azul Celeste", "Blanco", "Beige"], "defaultColor": "Azul Celeste", "defaultGarment": "basica_190", "img": "./assets/artes_web/arte_08_valle_del_fin.png"}, {"id": "rei-ayanami", "name": "Rei Ayanami", "special": false, "curated": ["Negro", "Gris Oscuro", "Rojo", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_24_rei_ayanami.png"}, {"id": "luffy-gear5", "name": "Luffy Gear 5", "special": false, "curated": ["Negro", "Gris Oscuro", "Tabaco", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_21_luffy_gear5.png"}, {"id": "koi-dual", "name": "Koi Dual", "special": false, "curated": ["Blanco", "Beige", "Gris Jaspe", "Negro"], "defaultColor": "Blanco", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_27_koi_espalda.png"}, {"id": "dragon-oriental", "name": "Dragón Oriental", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_22_dragon_oriental.png"}, {"id": "yakuza-samurai", "name": "Yakuza Samurai", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_23_yakuza_samurai.png"}, {"id": "sakura-flores", "name": "Sakura Flores", "special": false, "curated": ["Beige", "Blanco", "Negro", "Palo de Rosa"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_26_sakura_flores.png"}, {"id": "tokyo-grulla", "name": "Tokyo Grulla", "special": false, "curated": ["Beige", "Blanco", "Negro", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_10_tokyo_grulla.png"}, {"id": "bonsai-neon", "name": "Bonsái Neón", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_11_bonsai_neon.png"}, {"id": "valid-rave", "name": "Valid Rave", "special": false, "curated": ["Negro", "Gris Oscuro", "Lila", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_19_valid_rave.png"}, {"id": "snoopy-samurai", "name": "Snoopy Samurai", "special": false, "curated": ["Negro", "Beige", "Blanco", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_16_snoopy_samurai.png"}, {"id": "south-park-pop", "name": "South Park Pop", "special": false, "curated": ["Negro", "Blanco", "Gris Oscuro", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_15_south_park_pop.png"}, {"id": "coraje-maradona", "name": "Coraje Maradona", "special": false, "curated": ["Negro", "Blanco", "Beige", "Azul Oscuro"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_12_coraje_maradona.png"}, {"id": "mr-sparkle", "name": "Mr. Sparkle", "special": false, "curated": ["Beige", "Blanco", "Negro", "Azul Celeste"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_13_mr_sparkle.png"}, {"id": "homer-isotopes", "name": "Homer Isotopes", "special": false, "curated": ["Beige", "Blanco", "Gris Jaspe", "Negro"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_14_homer_isotopes.png"}, {"id": "kirby-star", "name": "Kirby Star", "special": false, "curated": ["Negro", "Beige", "Blanco", "Lila"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_17_kirby_star.png"}, {"id": "logo-4r-blanco", "name": "Logo 4R Blanco", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negativo.png", "isLogo": true}, {"id": "logo-4r-negro", "name": "Logo 4R Negro", "special": false, "curated": ["Blanco", "Beige", "Azul Celeste", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negro.png", "isLogo": true}, {"id": "logo-4r-maestro", "name": "Logo 4R Neón", "special": false, "curated": ["Negro", "Beige", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_maestro.png", "isLogo": true}];
 const GARMENTS = [
   { id:"oversize_280", name:"Oversize 280g", tag:"RAD FIT", pSimple:54000, pFull:60000, morph:[1.0, 1.0, 1.0], fabricRough:0.86,
@@ -241,17 +224,18 @@ const RACK = RACK_IDS.map((id, i) => {
     color: d.defaultColor || g.colors[0],
     backMain,
     atlasTex: null,
-    xCur: 0, zCur: 0, yawCur: 1.05, dimCur: 0.72,
-    heroYaw: backMain ? Math.PI : 0.0
+    xCur: 0, zCur: 0, yawCur: 1.05, dimCur: 0.72
   };
 });
 
 let activeIdx = 3; // Koi Dual centered
 let focusMode = false;
-let focusYaw = RACK[activeIdx].heroYaw;
+let rackSideMode = "back"; // "back" (Espaldar) or "front" (Frontal)
+let focusYaw = Math.PI;
 let focusPitch = 0.04;
 let camDistCur = 2.45;
 let rackScrollCur = activeIdx;
+let rackDragging = false;
 
 // ==================== WEBGL SETUP ====================
 const canvas = document.getElementById("gl");
@@ -578,8 +562,10 @@ function renderUI() {
   document.getElementById("btn-mode").textContent = focusMode ? "Volver al Ropero" : "Ver en Gancho 360°";
   document.getElementById("btn-studio").href = `./studio3d.html?design=${item.design.id}&color=${encodeURIComponent(item.color)}&garment=${item.garment.id}`;
   document.body.classList.toggle("focus", focusMode);
-  const yawCheck = focusMode ? focusYaw : item.heroYaw;
-  document.getElementById("btn-flip").textContent = Math.abs(Math.sin(yawCheck/2)) > 0.5 ? "Ver Frente" : "Ver Espalda";
+  const sideBtn = document.getElementById("btn-side");
+  if (sideBtn) {
+    sideBtn.textContent = rackSideMode === "back" ? "Vista: Espalda" : "Vista: Frente";
+  }
 
   const strip = document.getElementById("rack-strip");
   strip.innerHTML = RACK.map((it, idx) =>
@@ -605,7 +591,7 @@ function selectRack(idx) {
     return;
   }
   activeIdx = (idx + RACK.length) % RACK.length;
-  focusYaw = RACK[activeIdx].heroYaw;
+  focusYaw = rackSideMode === "back" ? Math.PI : 0.0;
   renderUI();
 }
 function stepRack(delta) {
@@ -613,19 +599,14 @@ function stepRack(delta) {
 }
 function toggleFocus() {
   focusMode = !focusMode;
-  focusYaw = RACK[activeIdx].heroYaw;
+  focusYaw = rackSideMode === "back" ? Math.PI : 0.0;
   focusPitch = 0.04;
   renderUI();
 }
-function flipSelected() {
-  if (!focusMode) {
-    RACK[activeIdx].heroYaw = (Math.abs(RACK[activeIdx].heroYaw) < 0.5) ? Math.PI : 0.0;
-  } else {
-    focusYaw = (Math.abs(Math.sin(focusYaw/2)) < 0.5) ? Math.PI : 0.0;
-  }
-  const btn = document.getElementById("btn-flip");
-  const yawCheck = focusMode ? focusYaw : RACK[activeIdx].heroYaw;
-  btn.textContent = Math.abs(Math.sin(yawCheck/2)) > 0.5 ? "Ver Frente" : "Ver Espalda";
+function toggleRackSide() {
+  rackSideMode = (rackSideMode === "back") ? "front" : "back";
+  focusYaw = rackSideMode === "back" ? Math.PI : 0.0;
+  renderUI();
 }
 function setFocusGarment(gid) {
   const g = GARMENTS.find(x => x.id === gid);
@@ -640,13 +621,16 @@ function setFocusColor(c) {
   renderUI();
 }
 function toggleTheme() {
-  document.body.classList.toggle("dark");
-  document.getElementById("btn-theme").textContent = document.body.classList.contains("dark") ? "Claro" : "Oscuro";
+  document.body.classList.toggle("light");
+  document.getElementById("btn-theme").textContent = document.body.classList.contains("light") ? "Oscuro" : "Claro";
 }
 
-// Pointer interaction: swipe rack horizontally in rack mode, orbit 360 in focus mode
+// Pointer interaction: 1:1 finger swipe/drag along the rack in rack mode, orbit 360 in focus mode
 let drag = false, px = 0, py = 0, moved = false;
-canvas.addEventListener("pointerdown", e => { drag = true; moved = false; px = e.clientX; py = e.clientY; });
+canvas.addEventListener("pointerdown", e => {
+  drag = true; moved = false; px = e.clientX; py = e.clientY;
+  if (!focusMode) rackDragging = true;
+});
 window.addEventListener("pointermove", e => {
   if (!drag) return;
   const dx = e.clientX - px, dy = e.clientY - py;
@@ -655,13 +639,21 @@ window.addEventListener("pointermove", e => {
   if (focusMode) {
     focusYaw += dx * 0.011;
     focusPitch = Math.max(-0.35, Math.min(0.45, focusPitch + dy * 0.006));
+  } else {
+    const pxPerItem = window.innerWidth < 600 ? 115 : 145;
+    rackScrollCur = Math.max(-0.35, Math.min(RACK.length - 0.65, rackScrollCur - dx / pxPerItem));
+    const nearest = Math.max(0, Math.min(RACK.length - 1, Math.round(rackScrollCur)));
+    if (nearest !== activeIdx) {
+      activeIdx = nearest;
+      renderUI();
+    }
   }
 });
 window.addEventListener("pointerup", e => {
   if (!drag) return;
   drag = false;
+  rackDragging = false;
   if (!focusMode && !moved) {
-    // Tap left/right half or center
     const nx = e.clientX / window.innerWidth;
     if (nx < 0.30) stepRack(-1);
     else if (nx > 0.70) stepRack(1);
@@ -706,7 +698,7 @@ function frame() {
   const isMobile = asp < 0.85;
   const tgtDist = focusMode ? (isMobile ? 1.88 : 1.38) : (isMobile ? 2.55 : 2.05);
   camDistCur += (tgtDist - camDistCur) * 0.12;
-  rackScrollCur += (activeIdx - rackScrollCur) * 0.14;
+  if (!rackDragging) rackScrollCur += (activeIdx - rackScrollCur) * 0.16;
 
   const proj = persp(0.68, asp, 0.1, 20.0);
   const camY = focusMode ? (isMobile ? -0.05 : -0.02) : -0.03;
@@ -716,15 +708,17 @@ function frame() {
   const rodModel = tr4(0, 0.0, focusMode ? -0.22 : 0.0);
   drawProp(bRod, mul4(proj, mul4(view, rodModel)), rodModel, [0.78, 0.80, 0.84], 0.88, focusMode ? 0.55 : 1.0);
 
-  // 2. Draw Hangers + 3D Shirts (back-to-front or depth-tested)
+  // 2. Draw Hangers + 3D Shirts
   const spacing = isMobile ? 0.23 : 0.27;
+  const rackFaceYaw = rackSideMode === "back" ? Math.PI : 0.0;
+  const rackSideYaw = rackSideMode === "back" ? 2.15 : 1.06;
   for (let i = 0; i < RACK.length; i++) {
     const it = RACK[i];
     const isSel = (i === activeIdx);
     const offset = i - rackScrollCur;
     const tgtX = focusMode ? (isSel ? 0.0 : offset * 0.52) : offset * spacing;
     const tgtZ = focusMode ? (isSel ? 0.25 : -0.55) : (isSel ? 0.14 : -0.04);
-    const tgtYaw = isSel ? (focusMode ? focusYaw : it.heroYaw) : 1.06;
+    const tgtYaw = isSel ? (focusMode ? focusYaw : rackFaceYaw) : rackSideYaw;
     const tgtDim = focusMode ? (isSel ? 1.0 : 0.42) : (isSel ? 1.0 : 0.76);
 
     it.xCur += (tgtX - it.xCur) * 0.14;
