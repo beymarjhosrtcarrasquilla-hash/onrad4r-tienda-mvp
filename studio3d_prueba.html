@@ -54,17 +54,17 @@
   .layers-bar::-webkit-scrollbar { display:none; }
   .layer-chip {
     display:inline-flex; align-items:center; gap:5px; flex-shrink:0;
-    background:rgba(16,11,30,.85); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(10px);
+    background:rgba(24,26,34,.88); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(10px);
     color:var(--muted); border-radius:999px; padding:4px 8px 4px 10px; font-size:.69rem; font-weight:700; cursor:pointer;
     transition:.15s;
   }
   .layer-chip.active {
-    color:#fff; border-color:var(--accent2); background:rgba(168,85,247,.32);
-    box-shadow:0 0 12px rgba(168,85,247,.32);
+    color:#fff; border-color:var(--accent2); background:rgba(124,58,237,.32);
+    box-shadow:0 0 12px rgba(167,139,250,.28);
   }
   .layer-side {
     font-size:.60rem; text-transform:uppercase; padding:1px 5px; border-radius:999px;
-    background:rgba(255,255,255,.12); color:#E9D5FF;
+    background:rgba(255,255,255,.12); color:#E4E4E7;
   }
   .layer-del {
     background:rgba(255,255,255,.1); border:none; color:#fff; width:16px; height:16px;
@@ -73,8 +73,8 @@
   .layer-del:hover { background:#ef4444; }
   .layer-add-chip {
     display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
-    background:rgba(168,85,247,.25); border:1px dashed rgba(232,121,249,.65);
-    color:#F5D0FE; border-radius:999px; padding:4px 10px; font-size:.69rem; font-weight:800; cursor:pointer;
+    background:rgba(167,139,250,.20); border:1px dashed rgba(167,139,250,.55);
+    color:#E4E4E7; border-radius:999px; padding:4px 10px; font-size:.69rem; font-weight:800; cursor:pointer;
   }
 
   /* Quick HUD near model */
@@ -87,7 +87,7 @@
     box-shadow:0 12px 32px rgba(0,0,0,.58); z-index:12;
   }
   .qbtn {
-    background:rgba(168,85,247,.22); color:#fff; border:1px solid rgba(168,85,247,.5);
+    background:rgba(167,139,250,.18); color:#fff; border:1px solid rgba(167,139,250,.45);
     border-radius:10px; padding:6px 9px; font-size:.73rem; font-weight:800; cursor:pointer;
     white-space:nowrap; transition:.15s;
   }
@@ -108,13 +108,13 @@
     padding:6px 10px; border-radius:999px; font-size:.74rem; font-weight:700;
     cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:.15s; white-space:nowrap;
   }
-  .dbtn:hover, .dbtn.active { background:rgba(168,85,247,.26); border-color:var(--accent); }
+  .dbtn:hover, .dbtn.active { background:rgba(167,139,250,.22); border-color:var(--accent); }
   .dot-mini { width:10px; height:10px; border-radius:50%; border:1px solid rgba(255,255,255,.5); display:inline-block; }
 
   .popover {
     position:absolute; bottom:132px; left:50%; transform:translateX(-50%);
     width:min(94%, 440px); max-height:58vh; overflow-y:auto;
-    background:rgba(13,9,26,.97); border:1px solid var(--border); backdrop-filter:blur(16px);
+    background:rgba(20,22,28,.96); border:1px solid var(--border); backdrop-filter:blur(16px);
     border-radius:16px; padding:11px; display:none; flex-direction:column; gap:9px;
     box-shadow:0 18px 44px rgba(0,0,0,.82); z-index:25;
   }
@@ -478,7 +478,7 @@ function cycleZoom() {
   document.getElementById("lbl-zoom").textContent = ZOOM_STEPS[zoomStepIdx].lbl;
 }
 
-const SCENES = ["Estudio", "Galería", "Nocturno"];
+const SCENES = ["Estudio", "Calle Día", "Calle Noche", "Fiesta Neón"];
 let sceneIdx = 0;
 function cycleScene() {
   sceneIdx = (sceneIdx + 1) % SCENES.length;
@@ -571,38 +571,43 @@ void main() {
   vec2 texCoord = abs(vPos.y) > 0.99 ? vPos.xz * 5.2 : (abs(vPos.x) > 0.64 ? vPos.zy * 5.2 : vPos.xy * 5.2);
   float concrete = n2(texCoord * 2.2) * 0.6 + n2(texCoord * 6.5) * 0.4;
 
-  // Base slate-violet studio walls (clearly visible, never pitch black!)
-  vec3 wallNear = uScene > 1.5 ? vec3(0.14, 0.11, 0.20) : (uScene > 0.5 ? vec3(0.76, 0.75, 0.72) : vec3(0.22, 0.225, 0.24));
-  vec3 wallFar  = uScene > 1.5 ? vec3(0.05, 0.04, 0.09) : (uScene > 0.5 ? vec3(0.56, 0.55, 0.52) : vec3(0.10, 0.105, 0.115));
+  // 0=Estudio grafito, 1=Calle Día, 2=Calle Noche, 3=Fiesta Neón
+  vec3 wallNear = uScene > 2.5 ? vec3(0.08, 0.06, 0.14) : (uScene > 1.5 ? vec3(0.09, 0.11, 0.17) : (uScene > 0.5 ? vec3(0.68, 0.78, 0.90) : vec3(0.145, 0.152, 0.185)));
+  vec3 wallFar  = uScene > 2.5 ? vec3(0.03, 0.02, 0.07) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.08) : (uScene > 0.5 ? vec3(0.46, 0.62, 0.80) : vec3(0.055, 0.058, 0.078)));
   vec3 col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm);
-  col *= (0.86 + 0.22 * concrete);
+  col *= (0.88 + 0.18 * concrete);
 
   float ceilMask = smoothstep(0.95, 1.03, vPos.y);
-  float softbox = (1.0 - smoothstep(0.14, 0.38, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.55, abs(vPos.z + 0.15)));
-  vec3 sbCol = uScene > 1.5 ? vec3(0.45, 0.32, 0.72) : (uScene > 0.5 ? vec3(0.28, 0.28, 0.26) : vec3(0.55, 0.56, 0.59));
-  col += sbCol * ceilMask * softbox * 0.85;
+  float softbox = (1.0 - smoothstep(0.14, 0.42, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.58, abs(vPos.z + 0.15)));
+  vec3 sbCol = uScene > 2.5 ? vec3(0.72, 0.18, 0.78) : (uScene > 1.5 ? vec3(0.75, 0.48, 0.18) : (uScene > 0.5 ? vec3(0.42, 0.40, 0.34) : vec3(0.48, 0.50, 0.58)));
+  col += sbCol * ceilMask * softbox * (uScene > 0.5 && uScene < 1.5 ? 0.55 : 0.85);
 
   float floorMask = smoothstep(-0.95, -1.03, vPos.y);
   float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
   float floorSpot = exp(-floorDist * floorDist * 4.5);
   float contactShadow = 1.0 - 0.48 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
-  vec3 spotCol = uScene > 1.5 ? vec3(0.24, 0.16, 0.40) : (uScene > 0.5 ? vec3(0.16, 0.16, 0.15) : vec3(0.24, 0.245, 0.27));
-  col = mix(col, (col + spotCol * floorSpot) * contactShadow, floorMask);
+  vec3 floorBase = uScene > 2.5 ? vec3(0.06, 0.05, 0.10) : (uScene > 1.5 ? vec3(0.08, 0.09, 0.12) : (uScene > 0.5 ? vec3(0.46, 0.45, 0.43) : col));
+  vec3 spotCol = uScene > 2.5 ? vec3(0.12, 0.58, 0.72) : (uScene > 1.5 ? vec3(0.46, 0.30, 0.10) : (uScene > 0.5 ? vec3(0.22, 0.21, 0.18) : vec3(0.20, 0.21, 0.26)));
+  col = mix(col, (mix(col, floorBase, 0.55) + spotCol * floorSpot) * contactShadow, floorMask);
 
   float backMask = smoothstep(-1.22, -1.29, vPos.z);
   float halo = exp(-length(vec2(vPos.x * 1.45, (vPos.y - 0.02) * 1.10)) * 1.85);
-  vec3 haloCol = uScene > 1.5 ? vec3(0.34, 0.20, 0.56) : (uScene > 0.5 ? vec3(0.22, 0.22, 0.21) : vec3(0.26, 0.27, 0.31));
+  vec3 haloCol = uScene > 2.5 ? vec3(0.55, 0.14, 0.65) : (uScene > 1.5 ? vec3(0.32, 0.22, 0.10) : (uScene > 0.5 ? vec3(0.24, 0.28, 0.32) : vec3(0.22, 0.23, 0.28)));
+  if (uScene > 2.5) {
+    // Fiesta Neón: magenta left + cyan right ambient club glow
+    haloCol = mix(vec3(0.68, 0.14, 0.62), vec3(0.08, 0.65, 0.78), smoothstep(-0.35, 0.35, vPos.x));
+  }
   col += haloCol * backMask * halo;
 
   float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
   float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
   float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
   float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
-  vec3 gridCol = uScene > 0.5 && uScene < 1.5 ? vec3(-0.14, -0.14, -0.14) : vec3(0.42, 0.43, 0.47);
-  col += gridCol * grid * (0.12 + 0.16 * zNorm);
+  vec3 gridCol = uScene > 2.5 ? vec3(0.35, 0.18, 0.55) : (uScene > 0.5 && uScene < 1.5 ? vec3(-0.10, -0.10, -0.10) : vec3(0.34, 0.36, 0.42));
+  col += gridCol * grid * (0.10 + 0.14 * zNorm);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-}`;
+} `;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
 const shirtVS = `
@@ -676,6 +681,7 @@ uniform sampler2D uAO;
 uniform sampler2D uAtlas;
 uniform vec3 uBaseCol;
 uniform float uFabricRough;
+uniform float uScene;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -797,12 +803,15 @@ void main() {
   float specBase = pow(max(dot(N, H), 0.0), mix(18.0, 32.0, inkMask));
   float specAmp  = mix(0.04 * (1.0 - uFabricRough * 0.75), 0.055, inkMask);
 
-  vec3 keyLight  = vec3(1.00, 0.98, 0.95) * (0.76 * diff1);
-  vec3 fillLight = vec3(0.84, 0.88, 1.00) * (0.22 * diff2);
+  vec3 keyTint  = uScene > 2.5 ? vec3(1.10, 0.58, 1.05) : (uScene > 1.5 ? vec3(1.15, 0.84, 0.52) : (uScene > 0.5 ? vec3(1.10, 1.04, 0.94) : vec3(1.00, 0.98, 0.95)));
+  vec3 fillTint = uScene > 2.5 ? vec3(0.32, 0.95, 1.10) : (uScene > 1.5 ? vec3(0.45, 0.58, 0.95) : (uScene > 0.5 ? vec3(0.78, 0.90, 1.12) : vec3(0.84, 0.88, 1.00)));
+  vec3 keyLight  = keyTint * ((uScene > 0.5 && uScene < 1.5 ? 0.88 : 0.76) * diff1);
+  vec3 fillLight = fillTint * ((uScene > 2.5 ? 0.42 : 0.24) * diff2);
 
   vec3 lit = fabric * (hemiAmb + keyLight + fillLight) * clothAO;
   lit += cottonFuzz * fresnel * fuzzStrength;
-  lit += vec3(0.68, 0.60, 0.88) * backRim * fresnel * (gl_FrontFacing ? 0.14 : 0.0);
+  vec3 rimTint = uScene > 2.5 ? vec3(0.95, 0.30, 0.90) : vec3(0.68, 0.60, 0.88);
+  lit += rimTint * backRim * fresnel * (gl_FrontFacing ? 0.16 : 0.0);
   lit += vec3(1.0, 0.99, 0.98) * specBase * specAmp * (gl_FrontFacing ? 1.0 : 0.0);
 
   // Subtle double-needle coverstitch along bottom hem & sleeve cuffs (real cotton garment finish)
@@ -1680,6 +1689,7 @@ function render() {
   gl.uniform3f(gl.getUniformLocation(pShirt, "uPose"), poseCur[0], poseCur[1], poseCur[2]);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFemale"), activeManId === "f03" ? 1.0 : 0.0);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFabricRough"), roughCur);
+  gl.uniform1f(gl.getUniformLocation(pShirt, "uScene"), sceneIdx);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAO"), 0);
   gl.uniform1i(gl.getUniformLocation(pShirt, "uAtlas"), 1);
 
