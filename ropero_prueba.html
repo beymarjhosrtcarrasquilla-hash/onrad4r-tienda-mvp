@@ -157,26 +157,26 @@
   }
   .cat-backdrop.open { opacity: 1; pointer-events: auto; }
   .cat-drawer {
-    position: fixed; top: 0; left: 0; bottom: 0; width: min(300px, 84vw); z-index: 45;
-    background: var(--bg0); border-right: 1px solid var(--pill-b);
-    transform: translateX(-104%); transition: transform .24s ease;
-    display: flex; flex-direction: column; padding: 14px;
-    box-shadow: 12px 0 36px rgba(0,0,0,.35);
+    position: fixed; left: 0; right: 0; bottom: 0; height: 48vh; z-index: 45;
+    background: var(--bg0); border-top: 1px solid var(--pill-b); border-radius: 20px 20px 0 0;
+    transform: translateY(105%); transition: transform .24s ease;
+    display: flex; flex-direction: column; padding: 14px 14px 10px;
+    box-shadow: 0 -12px 36px rgba(0,0,0,.38);
   }
-  .cat-drawer.open { transform: translateX(0); }
-  .cat-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cat-drawer.open { transform: translateY(0); }
+  .cat-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
   .cat-hdr h3 { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .cat-grid {
-    flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
     padding-bottom: 16px;
   }
   .cat-card {
     background: var(--pill); border: 1px solid var(--pill-b); border-radius: 12px;
-    padding: 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px;
     color: var(--ink); text-align: center;
   }
   .cat-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .cat-card img { width: 100%; height: 74px; object-fit: contain; border-radius: 6px; background: rgba(128,128,128,.08); }
+  .cat-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; background: rgba(128,128,128,.12); }
   .cat-card span { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
 </style>
 </head>
@@ -622,7 +622,8 @@ function renderUI() {
   document.getElementById("g-title").textContent = item.design.name;
   document.getElementById("g-sub").textContent = `${item.garment.name} · ${item.color} · $${price}`;
   document.getElementById("lbl-mode").textContent = focusMode ? "Ropero" : "Ver";
-  document.getElementById("btn-studio").href = `./studio3d_prueba.html?zoom=body&design=${item.design.id}&color=${encodeURIComponent(item.color)}&garment=${item.garment.id}`;
+  const curTheme = document.body.classList.contains("light") ? "light" : "dark";
+  document.getElementById("btn-studio").href = `./studio3d_prueba.html?zoom=body&full=1&theme=${curTheme}&design=${item.design.id}&color=${encodeURIComponent(item.color)}&garment=${item.garment.id}`;
   document.body.classList.toggle("focus", focusMode);
   const lblSide = document.getElementById("lbl-side");
   if (lblSide) lblSide.textContent = rackSideMode === "back" ? "Espalda" : "Frente";
@@ -645,6 +646,25 @@ function renderUI() {
   }
 }
 
+const FLATLAY_MAP = {
+  "valle-del-fin": "./assets/flatlays/flat_01_valle_del_fin.jpg",
+  "rei-ayanami": "./assets/flatlays/flat_02_rei_ayanami.jpg",
+  "luffy-gear5": "./assets/flatlays/flat_03_luffy_gear5.jpg",
+  "koi-dual": "./assets/flatlays/flat_04_koi_dual.jpg",
+  "dragon-oriental": "./assets/flatlays/flat_05_dragon_oriental.jpg",
+  "yakuza-samurai": "./assets/flatlays/flat_06_yakuza_samurai.jpg",
+  "sakura-flores": "./assets/flatlays/flat_07_sakura_flores.jpg",
+  "tokyo-grulla": "./assets/flatlays/flat_08_tokyo_grulla.jpg",
+  "bonsai-neon": "./assets/flatlays/flat_09_bonsai_neon.jpg",
+  "valid-rave": "./assets/flatlays/flat_10_valid_rave.jpg",
+  "snoopy-samurai": "./assets/flatlays/flat_11_snoopy_samurai.jpg",
+  "south-park-pop": "./assets/flatlays/flat_12_south_park_pop.jpg",
+  "coraje-maradona": "./assets/flatlays/flat_13_coraje_maradona.jpg",
+  "mr-sparkle": "./assets/flatlays/flat_14_mr_sparkle.jpg",
+  "homer-isotopes": "./assets/flatlays/flat_15_homer_isotopes.jpg",
+  "kirby-star": "./assets/flatlays/flat_16_kirby_star.jpg"
+};
+
 function toggleCatalog(open) {
   document.getElementById("cat-backdrop").classList.toggle("open", open);
   document.getElementById("cat-drawer").classList.toggle("open", open);
@@ -652,7 +672,7 @@ function toggleCatalog(open) {
     const curId = RACK[activeIdx].design.id;
     const real = DESIGNS.filter(d => !d.isLogo);
     document.getElementById("cat-grid").innerHTML = real.map(d =>
-      `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${d.id}')"><img src="${d.img}" alt="${d.name}"><span>${d.name}</span></button>`
+      `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${d.id}')"><img src="${FLATLAY_MAP[d.id] || d.img}" alt="${d.name}" loading="lazy"><span>${d.name}</span></button>`
     ).join("");
   }
 }
@@ -676,13 +696,30 @@ function pickCatalogDesign(id) {
   renderUI();
 }
 
+let isFsRopero = false;
+function syncFullBtn(active) {
+  isFsRopero = Boolean(active);
+  const b = document.getElementById("btn-full");
+  if (!b) return;
+  b.title = isFsRopero ? "Cerrar" : "Ampliar";
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = isFsRopero
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+}
 function toggleFullscreen() {
-  if (!document.fullscreenElement) {
+  if (window.parent && window.parent !== window) {
+    syncFullBtn(!isFsRopero);
+    window.parent.postMessage({ type: "toggleStudioFullscreen", active: isFsRopero }, "*");
+  } else if (!document.fullscreenElement) {
     (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (()=>{})).call(document.documentElement);
+    syncFullBtn(true);
   } else {
     (document.exitFullscreen || document.webkitExitFullscreen || (()=>{})).call(document);
+    syncFullBtn(false);
   }
 }
+document.addEventListener("fullscreenchange", () => syncFullBtn(Boolean(document.fullscreenElement)));
 
 function selectRack(idx) {
   if (idx === activeIdx && !focusMode) {
@@ -719,9 +756,35 @@ function setFocusColor(c) {
   buildItemAtlas(RACK[activeIdx]);
   renderUI();
 }
-function toggleTheme() {
-  document.body.classList.toggle("light");
+function applyRoperoTheme(isLight, notifyParent) {
+  document.body.classList.toggle("light", Boolean(isLight));
+  const ico = document.getElementById("ico-theme");
+  if (ico) {
+    ico.innerHTML = isLight
+      ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  }
+  const item = RACK[activeIdx];
+  const sb = document.getElementById("btn-studio");
+  if (item && sb) {
+    const curTheme = isLight ? "light" : "dark";
+    sb.href = `./studio3d_prueba.html?zoom=body&full=1&theme=${curTheme}&design=${item.design.id}&color=${encodeURIComponent(item.color)}&garment=${item.garment.id}`;
+  }
+  if (notifyParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "set-theme", theme: isLight ? "light" : "dark" }, "*");
+  }
 }
+function toggleTheme() {
+  applyRoperoTheme(!document.body.classList.contains("light"), true);
+}
+(function initThemeSync() {
+  const p = new URLSearchParams(location.search);
+  const t = p.get("theme");
+  if (t === "light" || t === "dark") applyRoperoTheme(t === "light", false);
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "set-theme") applyRoperoTheme(e.data.theme === "light", false);
+  });
+})();
 
 // Pointer interaction: 1:1 finger swipe/drag along the rack in rack mode, orbit 360 in focus mode
 let drag = false, px = 0, py = 0, moved = false;

@@ -842,6 +842,11 @@
         if (vs) vs.classList.toggle("is-fullscreen", Boolean(ev.data.active));
         return;
       }
+      if (ev.data.type === "set-theme" && (ev.data.theme === "light" || ev.data.theme === "dark")) {
+        applyTheme(ev.data.theme, false);
+        try { localStorage.setItem("onrad4r_theme", ev.data.theme); } catch (_) {}
+        return;
+      }
       if (ev.data.type !== "studioLayers" || !Array.isArray(ev.data.layers)) return;
       state.cfg.customLayers = ev.data.layers;
       const badge = document.getElementById("cfg-stamp-badge");
@@ -960,13 +965,19 @@
     }
   }
 
-  function applyTheme(mode) {
+  function applyTheme(mode, notifyIframe = true) {
     const isDark = mode === "dark";
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     const btn = document.getElementById("toggle-theme-btn");
     if (btn) btn.textContent = isDark ? "☀" : "☾";
     const logo = document.getElementById("brand-logo");
     if (logo) logo.src = isDark ? "./assets/logos/logo_negativo.png" : "./assets/logos/logo_negro.png";
+    if (notifyIframe) {
+      const sf = document.getElementById("studio-frame");
+      if (sf && sf.contentWindow) {
+        sf.contentWindow.postMessage({ type: "set-theme", theme: isDark ? "dark" : "light" }, "*");
+      }
+    }
   }
 
   // Init

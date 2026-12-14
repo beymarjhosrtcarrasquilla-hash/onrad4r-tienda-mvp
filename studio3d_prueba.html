@@ -11,6 +11,15 @@
   }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   html, body { width:100%; height:100%; overflow:hidden; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; }
+  body.light {
+    --bg:#F4F4F6; --glass:rgba(255,255,255,.84); --border:rgba(17,19,24,.14);
+    --text:#111318; --muted:#525866;
+  }
+  body.light .pill-info, body.light .cmp-pill, body.light .srail-btn, body.light .qbtn, body.light .nav-arrow {
+    color:#111318; border-color:rgba(17,19,24,.16);
+  }
+  body.light .price-tag { background:rgba(255,255,255,.92); color:#111318; border-color:rgba(17,19,24,.16); }
+  body.light .box-frame { box-shadow:inset 0 0 42px rgba(0,0,0,.14), inset 0 0 1px rgba(0,0,0,.08); }
 
   .stage { position:relative; width:100%; height:100vh; min-height:360px; overflow:hidden; }
   canvas#gl { width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
@@ -282,16 +291,15 @@
     <div class="top-left">
       <img class="logo" src="data:image/webp;base64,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" alt="ON RAD4R">
       <span id="design-pill" class="pill-info">Koi Dual</span>
-      <button id="gyro-pill" class="pill-info pill-gyro on" onclick="enableGyro()">Giroscopio ON</button>
-      <button id="zone-pill" class="pill-info pill-zone" onclick="cycleSide()">Zona: Espalda</button>
-      <button id="btn-edit-embed" class="pill-info btn-edit-embed" onclick="toggleEmbedEdit()">Editar prenda</button>
+      <button id="gyro-pill" class="pill-info pill-gyro on" onclick="enableGyro()" title="Giroscopio">Giro</button>
+      <button id="zone-pill" class="pill-info pill-zone" onclick="cycleSide()">Espalda</button>
+      <button id="btn-edit-embed" class="pill-info btn-edit-embed" onclick="toggleEmbedEdit()">Editar</button>
       <div class="cmp-bar">
-        <button id="btn-cat-drawer" class="pill-info" onclick="toggleCatDrawer()">Catálogo</button>
-        <button id="btn-man-model" class="cmp-pill active-m" onclick="toggleMannequinModel()" title="Cambiar entre M03 y M04">Maniquí: M03</button>
-        <button id="btn-man-finish" class="cmp-pill" onclick="cycleMannequinFinish()" title="Cambiar acabado del maniquí">Acabado: Grafito</button>
+        <button id="btn-cat-drawer" class="pill-info" onclick="toggleCatDrawer()" title="Catálogo" style="display:inline-flex;align-items:center;gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Catálogo</span></button>
+        <button id="btn-man-model" class="cmp-pill active-m" onclick="toggleMannequinModel()" title="Cambiar maniquí Hombre / Mujer" style="display:inline-flex;align-items:center;gap:4px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span id="lbl-man-model">Hombre</span></button>
       </div>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;pointer-events:auto;"><div id="price-tag" class="price-tag">$60.000</div><button id="btn-fs" class="pill-info btn-fs" onclick="toggleFullscreenVitrina()" title="Pantalla completa / Cerrar">Ampliar</button></div>
+    <div style="display:flex;align-items:center;gap:6px;pointer-events:auto;"><div id="price-tag" class="price-tag">$60.000</div><button id="btn-theme" class="pill-info" onclick="toggleStudioTheme()" title="Modo claro / oscuro" aria-label="Modo claro / oscuro" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 7px;"><svg id="ico-studio-theme" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button id="btn-fs" class="pill-info btn-fs" onclick="toggleFullscreenVitrina()" title="Ampliar" aria-label="Ampliar" style="display:inline-flex;align-items:center;justify-content:center;padding:5px 7px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button></div>
   </div>
 
   <!-- Popover: TIPO DE PRENDA -->
@@ -558,7 +566,93 @@ float n2(vec2 p) {
 }
 
 void main() {
-  // Neon architectural ribs (brighter vertex color) keep glowing crisp
+  float floorMask = smoothstep(-0.95, -1.03, vPos.y);
+  float contactShadow = 1.0 - 0.50 * exp(-length(vec2(vPos.x * 3.6, (vPos.z + 0.02) * 4.0)) * 2.4);
+
+  if (uScene > 0.5) {
+    // Open-world street perspective: 1=Calle Día, 2=Calle Noche, 3=Fiesta Neón
+    float isNight = step(1.5, uScene);
+    float isNeon  = step(2.5, uScene);
+    float horiz = clamp((vPos.y + 0.96) / 1.98, 0.0, 1.0);
+    float px = vPos.x / max(0.32, 1.0 - 0.34 * vPos.z);
+
+    // Sky gradient
+    vec3 skyBot = isNeon > 0.5 ? vec3(0.20, 0.07, 0.28) : (isNight > 0.5 ? vec3(0.08, 0.11, 0.22) : vec3(0.72, 0.84, 0.96));
+    vec3 skyTop = isNeon > 0.5 ? vec3(0.04, 0.02, 0.10) : (isNight > 0.5 ? vec3(0.02, 0.03, 0.08) : vec3(0.28, 0.52, 0.84));
+    vec3 skyCol = mix(skyBot, skyTop, pow(horiz, 0.72));
+
+    // Soft daylight clouds or night stars
+    if (isNight < 0.5) {
+      float cld = smoothstep(0.55, 0.88, n2(vec2(px * 2.4 + 1.3, vPos.y * 3.8)));
+      skyCol = mix(skyCol, vec3(0.95, 0.97, 1.00), cld * 0.42 * smoothstep(0.15, 0.75, horiz));
+    } else {
+      float star = step(0.985, h21(floor(vec2(px * 38.0, vPos.y * 38.0))));
+      skyCol += vec3(0.85, 0.90, 1.0) * star * smoothstep(0.30, 0.85, horiz) * (1.0 - isNeon * 0.5);
+    }
+
+    // Urban skyline buildings
+    float bIdx = floor(px * 9.5 + 12.0);
+    float bRnd = h21(vec2(bIdx, 3.7));
+    float bTop = -0.58 + 0.78 * bRnd;
+    float inBldg = 1.0 - smoothstep(bTop - 0.02, bTop + 0.01, vPos.y);
+    float bShade = 0.75 + 0.35 * h21(vec2(bIdx, 9.1));
+    vec3 bDay = vec3(0.30, 0.33, 0.39) * bShade;
+    vec3 bNight = isNeon > 0.5 ? vec3(0.04, 0.03, 0.09) : vec3(0.04, 0.05, 0.09);
+    vec3 bCol = mix(bDay, bNight, isNight);
+
+    // Building windows / neon signs
+    vec2 wGrid = vec2(px * 38.0, vPos.y * 30.0);
+    vec2 wCell = floor(wGrid);
+    vec2 wFrac = fract(wGrid);
+    float wMask = step(0.22, wFrac.x) * step(wFrac.x, 0.78) * step(0.25, wFrac.y) * step(wFrac.y, 0.75);
+    float wLit = step(0.58, h21(wCell + vec2(bIdx * 0.13, 1.7)));
+    if (isNight > 0.5) {
+      vec3 winCol = isNeon > 0.5
+        ? mix(vec3(0.98, 0.18, 0.75), vec3(0.10, 0.92, 0.98), step(0.5, h21(wCell + 4.2)))
+        : mix(vec3(1.00, 0.80, 0.44), vec3(0.62, 0.82, 1.00), step(0.7, h21(wCell + 2.1)));
+      bCol += winCol * wMask * wLit * 0.82;
+    } else {
+      bCol += vec3(0.16, 0.20, 0.26) * wMask * 0.45;
+    }
+
+    // Horizon haze blend
+    float haze = exp(-max(0.0, vPos.y + 0.95) * 2.2);
+    vec3 envCol = mix(skyCol, bCol, inBldg);
+    if (isNeon > 0.5) {
+      vec3 neonHaze = mix(vec3(0.75, 0.14, 0.68), vec3(0.08, 0.72, 0.88), smoothstep(-0.5, 0.5, px));
+      envCol += neonHaze * haze * 0.34;
+    } else if (isNight > 0.5) {
+      envCol += vec3(0.32, 0.22, 0.12) * haze * 0.25;
+    } else {
+      envCol = mix(envCol, vec3(0.78, 0.85, 0.92), haze * 0.22);
+    }
+
+    // Sidewalk (center) + Asphalt street (outer) on floorMask
+    float sidewalk = 1.0 - smoothstep(0.34, 0.40, abs(vPos.x));
+    float curb = smoothstep(0.33, 0.36, abs(vPos.x)) * (1.0 - smoothstep(0.37, 0.41, abs(vPos.x)));
+    float paver = n2(vPos.xz * 6.0) * 0.08;
+    vec3 swCol = isNight > 0.5 ? vec3(0.14, 0.15, 0.18) : vec3(0.62, 0.61, 0.58);
+    vec3 roadCol = isNight > 0.5 ? vec3(0.05, 0.05, 0.07) : vec3(0.22, 0.23, 0.25);
+    float tileLine = step(0.95, fract(vPos.z * 2.4)) + step(0.96, fract(vPos.x * 2.8));
+    swCol -= vec3(0.06) * clamp(tileLine, 0.0, 1.0) * sidewalk;
+    float dash = step(0.55, fract(vPos.z * 1.4)) * (1.0 - smoothstep(0.02, 0.05, abs(abs(vPos.x) - 0.56)));
+    roadCol += (isNight > 0.5 ? vec3(0.35, 0.33, 0.26) : vec3(0.65, 0.62, 0.48)) * dash;
+
+    vec3 flrCol = mix(roadCol, swCol, sidewalk) + vec3(0.12) * curb;
+    flrCol += paver;
+    if (isNeon > 0.5) {
+      vec3 refl = mix(vec3(0.85, 0.16, 0.72), vec3(0.10, 0.85, 0.95), smoothstep(-0.4, 0.4, vPos.x));
+      flrCol += refl * (0.14 + 0.18 * n2(vPos.xz * 3.5)) * (1.0 - sidewalk * 0.5);
+    } else if (isNight > 0.5) {
+      flrCol += vec3(0.42, 0.28, 0.12) * exp(-length(vPos.xz) * 1.3) * 0.35;
+    }
+    flrCol *= contactShadow;
+    vec3 finalStreet = mix(envCol, flrCol, floorMask);
+    gl_FragColor = vec4(clamp(finalStreet, 0.0, 1.0), 1.0);
+    return;
+  }
+
+  // 0=Estudio grafito (clean architectural box)
   float isRibbon = step(0.28, vCol.b);
   if (isRibbon > 0.5) {
     float zFade = smoothstep(-1.25, 0.38, vPos.z);
@@ -566,48 +660,35 @@ void main() {
     return;
   }
 
-  // Visible architectural matte concrete/slate showroom chamber!
-  float zNorm = clamp((vPos.z + 1.30) / 1.86, 0.0, 1.0); // 0=deep back, 1=front opening
+  float zNorm = clamp((vPos.z + 1.30) / 1.86, 0.0, 1.0);
   vec2 texCoord = abs(vPos.y) > 0.99 ? vPos.xz * 5.2 : (abs(vPos.x) > 0.64 ? vPos.zy * 5.2 : vPos.xy * 5.2);
   float concrete = n2(texCoord * 2.2) * 0.6 + n2(texCoord * 6.5) * 0.4;
 
-  // 0=Estudio grafito, 1=Calle Día, 2=Calle Noche, 3=Fiesta Neón
-  vec3 wallNear = uScene > 2.5 ? vec3(0.08, 0.06, 0.14) : (uScene > 1.5 ? vec3(0.09, 0.11, 0.17) : (uScene > 0.5 ? vec3(0.68, 0.78, 0.90) : vec3(0.145, 0.152, 0.185)));
-  vec3 wallFar  = uScene > 2.5 ? vec3(0.03, 0.02, 0.07) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.08) : (uScene > 0.5 ? vec3(0.46, 0.62, 0.80) : vec3(0.055, 0.058, 0.078)));
+  vec3 wallNear = vec3(0.145, 0.152, 0.185);
+  vec3 wallFar  = vec3(0.055, 0.058, 0.078);
   vec3 col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm);
   col *= (0.88 + 0.18 * concrete);
 
   float ceilMask = smoothstep(0.95, 1.03, vPos.y);
   float softbox = (1.0 - smoothstep(0.14, 0.42, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.58, abs(vPos.z + 0.15)));
-  vec3 sbCol = uScene > 2.5 ? vec3(0.72, 0.18, 0.78) : (uScene > 1.5 ? vec3(0.75, 0.48, 0.18) : (uScene > 0.5 ? vec3(0.42, 0.40, 0.34) : vec3(0.48, 0.50, 0.58)));
-  col += sbCol * ceilMask * softbox * (uScene > 0.5 && uScene < 1.5 ? 0.55 : 0.85);
+  col += vec3(0.48, 0.50, 0.58) * ceilMask * softbox * 0.85;
 
-  float floorMask = smoothstep(-0.95, -1.03, vPos.y);
   float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
   float floorSpot = exp(-floorDist * floorDist * 4.5);
-  float contactShadow = 1.0 - 0.48 * exp(-length(vec2(vPos.x * 3.8, (vPos.z + 0.02) * 4.2)) * 2.5);
-  vec3 floorBase = uScene > 2.5 ? vec3(0.06, 0.05, 0.10) : (uScene > 1.5 ? vec3(0.08, 0.09, 0.12) : (uScene > 0.5 ? vec3(0.46, 0.45, 0.43) : col));
-  vec3 spotCol = uScene > 2.5 ? vec3(0.12, 0.58, 0.72) : (uScene > 1.5 ? vec3(0.46, 0.30, 0.10) : (uScene > 0.5 ? vec3(0.22, 0.21, 0.18) : vec3(0.20, 0.21, 0.26)));
-  col = mix(col, (mix(col, floorBase, 0.55) + spotCol * floorSpot) * contactShadow, floorMask);
+  col = mix(col, (mix(col, col, 0.55) + vec3(0.20, 0.21, 0.26) * floorSpot) * contactShadow, floorMask);
 
   float backMask = smoothstep(-1.22, -1.29, vPos.z);
   float halo = exp(-length(vec2(vPos.x * 1.45, (vPos.y - 0.02) * 1.10)) * 1.85);
-  vec3 haloCol = uScene > 2.5 ? vec3(0.55, 0.14, 0.65) : (uScene > 1.5 ? vec3(0.32, 0.22, 0.10) : (uScene > 0.5 ? vec3(0.24, 0.28, 0.32) : vec3(0.22, 0.23, 0.28)));
-  if (uScene > 2.5) {
-    // Fiesta Neón: magenta left + cyan right ambient club glow
-    haloCol = mix(vec3(0.68, 0.14, 0.62), vec3(0.08, 0.65, 0.78), smoothstep(-0.35, 0.35, vPos.x));
-  }
-  col += haloCol * backMask * halo;
+  col += vec3(0.22, 0.23, 0.28) * backMask * halo;
 
   float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
   float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
   float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
   float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
-  vec3 gridCol = uScene > 2.5 ? vec3(0.35, 0.18, 0.55) : (uScene > 0.5 && uScene < 1.5 ? vec3(-0.10, -0.10, -0.10) : vec3(0.34, 0.36, 0.42));
-  col += gridCol * grid * (0.10 + 0.14 * zNorm);
+  col += vec3(0.34, 0.36, 0.42) * grid * (0.10 + 0.14 * zNorm);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
-} `;
+}`;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
 const shirtVS = `
@@ -854,7 +935,7 @@ const MAN_FINISHES = [
   { id: "negro",   lbl: "Acabado: Negro",   idx: 2 }
 ];
 let manModelIdx = (URL_PARAMS.get("model") === "f03" || URL_PARAMS.get("model") === "m06" || URL_PARAMS.get("model") === "mujer") ? 1 : 0;
-let manFinishIdx = Math.max(0, MAN_FINISHES.findIndex(f => f.id === URL_PARAMS.get("finish")));
+let manFinishIdx = 0;
 if (URL_PARAMS.get("zoom") === "body") {
   zoomStepIdx = 2; zoomCur = zoomTarget = ZOOM_STEPS[2].z;
   const zl = document.getElementById("lbl-zoom"); if (zl) zl.textContent = ZOOM_STEPS[2].lbl;
@@ -1048,9 +1129,8 @@ let activeManId = MAN_MODELS[manModelIdx].id;
 
 async function loadMannequinModel(id) {
   activeManId = id;
-  const mb = document.getElementById("btn-man-model");
-  const entry = MAN_MODELS.find(m => m.id === id) || MAN_MODELS[0];
-  if (mb) mb.textContent = entry.lbl;
+  const mb = document.getElementById("lbl-man-model");
+  if (mb) mb.textContent = id === "f03" ? "Mujer" : "Hombre";
 
   if (!manCache[id]) {
     const reqs = [
@@ -1448,22 +1528,63 @@ function updateAutoFrontLogoColor() {
 
 
 
-let isFsVitrina = false;
+let isFsVitrina = URL_PARAMS.get("full") === "1";
+function syncStudioFsIcon(active) {
+  isFsVitrina = Boolean(active);
+  const b = document.getElementById("btn-fs");
+  if (!b) return;
+  b.title = isFsVitrina ? "Cerrar" : "Ampliar";
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = isFsVitrina
+    ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+}
 function toggleFullscreenVitrina() {
   if (window.parent && window.parent !== window) {
-    isFsVitrina = !isFsVitrina;
-    document.getElementById("btn-fs").textContent = isFsVitrina ? "Salir" : "Ampliar";
+    syncStudioFsIcon(!isFsVitrina);
     window.parent.postMessage({ type: "toggleStudioFullscreen", active: isFsVitrina }, "*");
+  } else if (URL_PARAMS.get("full") === "1" && isFsVitrina) {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    if (history.length > 1) history.back();
+    else location.href = "./ropero_prueba.html" + (document.body.classList.contains("light") ? "?theme=light" : "");
+  } else if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    syncStudioFsIcon(true);
   } else {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-      document.getElementById("btn-fs").textContent = "Salir";
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-      document.getElementById("btn-fs").textContent = "Ampliar";
-    }
+    document.exitFullscreen?.().catch(() => {});
+    syncStudioFsIcon(false);
   }
 }
+document.addEventListener("fullscreenchange", () => syncStudioFsIcon(Boolean(document.fullscreenElement)));
+
+function applyStudioTheme(isLight, notifyParent) {
+  document.body.classList.toggle("light", Boolean(isLight));
+  const ico = document.getElementById("ico-studio-theme");
+  if (ico) {
+    ico.innerHTML = isLight
+      ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+      : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+  }
+  if (notifyParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "set-theme", theme: isLight ? "light" : "dark" }, "*");
+  }
+}
+function toggleStudioTheme() {
+  applyStudioTheme(!document.body.classList.contains("light"), true);
+}
+(function initStudioThemeAndFs() {
+  const t = URL_PARAMS.get("theme");
+  if (t === "light" || t === "dark") applyStudioTheme(t === "light", false);
+  if (isFsVitrina) {
+    syncStudioFsIcon(true);
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "toggleStudioFullscreen", active: true }, "*");
+    }
+  }
+  window.addEventListener("message", e => {
+    if (e.data && e.data.type === "set-theme") applyStudioTheme(e.data.theme === "light", false);
+  });
+})();
 
 
 function toggleEmbedEdit() {
