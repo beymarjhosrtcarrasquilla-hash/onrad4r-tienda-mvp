@@ -658,7 +658,7 @@ void main() {
   p.x += uPose.y * hNorm * 0.022;
   p.z += uPose.z * hNorm * 0.026;
   p.y -= uPose.x * p.x * 0.06;
-  vObjPos = aPos + vec3(0.0, uFemale * 0.042, 0.0);
+  vObjPos = aPos + vec3(0.0, uFemale * 0.012, 0.0);
   vObjNorm = normalize(aNorm);
   vWorldNorm = normalize(uNMat * aNorm);
   vUV = aUV;
