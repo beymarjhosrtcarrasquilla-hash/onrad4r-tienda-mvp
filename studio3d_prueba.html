@@ -879,41 +879,40 @@ void main() {
     }
   }
 
-  // 3. PHOTOGRAPHIC STUDIO HEMISPHERE + 3-POINT SOFTBOX LIGHTING + COTTON VELVET SHEEN
-  vec3 Lkey  = normalize(vec3(0.48, 0.78, 0.68));  // Overhead-right softbox
-  vec3 Lfill = normalize(vec3(-0.74, 0.18, 0.55)); // Soft left studio bounce
-  vec3 Lrim  = normalize(vec3(-0.15, 0.65, -0.74));// Subtle edge separation rim
+  // 3. PHOTOGRAPHIC 360° STUDIO + OUTDOOR LIGHTING + ZERO FUZZ WASHOUT ON INK
+  vec3 Lkey  = normalize(vec3(0.48, 0.78, 0.68));   // Front-right overhead softbox
+  vec3 Lfill = normalize(vec3(-0.74, 0.28, 0.55));  // Front-left bounce
+  vec3 Lback = normalize(vec3(-0.32, 0.72, -0.74)); // Back-side overhead softbox so back prints shine!
+  vec3 Lrim  = normalize(vec3(0.25, 0.55, -0.78));
   vec3 V     = normalize(vec3(0.0, 0.05, 1.0));
 
-  // Hemisphere studio bounce (warm overhead softbox vs cool slate floor bounce)
   float hemiT = N.y * 0.5 + 0.5;
-  vec3 hemiAmb = mix(vec3(0.14, 0.13, 0.19), vec3(0.28, 0.27, 0.30), hemiT);
+  vec3 hemiAmb = mix(vec3(0.22, 0.21, 0.26), vec3(0.38, 0.37, 0.40), hemiT);
 
-  // Oren-Nayar-like soft wrap diffuse for matte combed cotton
   float diff1 = max((dot(N, Lkey) + 0.22) / 1.22, 0.0);
   float diff2 = max((dot(N, Lfill) + 0.25) / 1.25, 0.0);
+  float diffB = max((dot(N, Lback) + 0.22) / 1.22, 0.0);
   float backRim = max(dot(N, Lrim), 0.0);
 
-  // Authentic cotton-fiber grazing sheen (Charlie velvet scatter)
+  // Cotton grazing sheen ONLY on bare fabric (never wash out DTF ink!)
   float ndotv = max(dot(N, V), 0.0);
   float fresnel = pow(1.0 - ndotv, 2.8);
-  vec3 cottonFuzz = uBaseCol * 0.90 + vec3(0.06, 0.058, 0.072);
-  float fuzzStrength = mix(0.24, 0.10, inkMask) * (gl_FrontFacing ? 1.0 : 0.0);
+  vec3 cottonFuzz = uBaseCol * 0.85 + vec3(0.05, 0.05, 0.06);
+  float fuzzStrength = mix(0.20, 0.015, inkMask) * (gl_FrontFacing ? 1.0 : 0.0);
 
-  // Soft matte DTF specular response on printed ink
   vec3 H = normalize(Lkey + V);
   float specBase = pow(max(dot(N, H), 0.0), mix(18.0, 32.0, inkMask));
-  float specAmp  = mix(0.04 * (1.0 - uFabricRough * 0.75), 0.055, inkMask);
+  float specAmp  = mix(0.035 * (1.0 - uFabricRough * 0.75), 0.05, inkMask);
 
-  vec3 keyTint  = uScene > 2.5 ? vec3(1.10, 0.58, 1.05) : (uScene > 1.5 ? vec3(1.15, 0.84, 0.52) : (uScene > 0.5 ? vec3(1.10, 1.04, 0.94) : vec3(1.00, 0.98, 0.95)));
-  vec3 fillTint = uScene > 2.5 ? vec3(0.32, 0.95, 1.10) : (uScene > 1.5 ? vec3(0.45, 0.58, 0.95) : (uScene > 0.5 ? vec3(0.78, 0.90, 1.12) : vec3(0.84, 0.88, 1.00)));
-  vec3 keyLight  = keyTint * ((uScene > 0.5 && uScene < 1.5 ? 0.88 : 0.76) * diff1);
-  vec3 fillLight = fillTint * ((uScene > 2.5 ? 0.42 : 0.24) * diff2);
+  vec3 keyTint  = uScene > 3.5 ? vec3(1.14, 0.96, 0.78) : (uScene > 2.5 ? vec3(1.10, 0.58, 1.05) : (uScene > 1.5 ? vec3(1.15, 0.84, 0.52) : (uScene > 0.5 ? vec3(1.10, 1.04, 0.94) : vec3(1.00, 0.98, 0.96))));
+  vec3 fillTint = uScene > 3.5 ? vec3(0.86, 0.90, 1.04) : (uScene > 2.5 ? vec3(0.32, 0.95, 1.10) : (uScene > 1.5 ? vec3(0.45, 0.58, 0.95) : (uScene > 0.5 ? vec3(0.78, 0.90, 1.12) : vec3(0.86, 0.90, 1.00))));
+  vec3 keyLight  = keyTint * ((uScene > 0.5 && uScene < 1.5 ? 0.86 : 0.76) * max(diff1, diffB * 0.92));
+  vec3 fillLight = fillTint * ((uScene > 2.5 && uScene < 3.5 ? 0.42 : 0.28) * diff2);
 
   vec3 lit = fabric * (hemiAmb + keyLight + fillLight) * clothAO;
   lit += cottonFuzz * fresnel * fuzzStrength;
-  vec3 rimTint = uScene > 2.5 ? vec3(0.95, 0.30, 0.90) : vec3(0.68, 0.60, 0.88);
-  lit += rimTint * backRim * fresnel * (gl_FrontFacing ? 0.16 : 0.0);
+  vec3 rimTint = uScene > 2.5 && uScene < 3.5 ? vec3(0.95, 0.30, 0.90) : vec3(0.68, 0.60, 0.88);
+  lit += rimTint * backRim * fresnel * (1.0 - inkMask * 0.85) * (gl_FrontFacing ? 0.14 : 0.0);
   lit += vec3(1.0, 0.99, 0.98) * specBase * specAmp * (gl_FrontFacing ? 1.0 : 0.0);
 
   // Subtle double-needle coverstitch along bottom hem & sleeve cuffs (real cotton garment finish)
