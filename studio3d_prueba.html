@@ -619,96 +619,62 @@ void main() {
 
 const envVS = `
 attribute vec3 aPos;
+attribute vec2 aUV;
+attribute float aFace;
 uniform mat4 uMVP;
 varying vec3 vPos;
+varying vec2 vUV;
+varying float vFace;
 void main() {
   vPos = aPos;
+  vUV = aUV;
+  vFace = aFace;
   gl_Position = uMVP * vec4(aPos, 1.0);
 }`;
 const envFS = `
 precision highp float;
-uniform sampler2D uTex;
+uniform sampler2D uTexWall;
+uniform sampler2D uTexFacade;
+uniform sampler2D uTexFloor;
 uniform float uScene;
 varying vec3 vPos;
-
-float eh21(vec2 p) {
-  p = fract(p * vec2(127.1, 311.7));
-  p += dot(p, p + 34.5);
-  return fract(p.x * p.y);
-}
-float en2(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(eh21(i), eh21(i + vec2(1.0, 0.0)), f.x),
-             mix(eh21(i + vec2(0.0, 1.0)), eh21(i + vec2(1.0, 1.0)), f.x), f.y);
-}
+varying vec2 vUV;
+varying float vFace;
 
 void main() {
-  vec3 horCol = uScene > 3.5 ? vec3(0.76, 0.62, 0.44) : (uScene > 2.5 ? vec3(0.07, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.08, 0.07, 0.09) : vec3(0.54, 0.56, 0.58)));
-
-  // Floor plane (y <= -1.01): true 3D planar sidewalk & street (or Mirador stone terrace)
-  if (vPos.y <= -1.01) {
-    vec2 g = vPos.xz;
-    float r = length(g);
-    float grain = en2(g * 4.5) * 0.55 + en2(g * 14.0) * 0.45;
-
-    if (uScene > 3.5) {
-      // Mirador: warm golden-hour stone/concrete viewpoint terrace
-      float slab = max(
-        1.0 - smoothstep(0.0, 0.025, abs(fract(g.x * 0.75 + 0.5) - 0.5)),
-        1.0 - smoothstep(0.0, 0.025, abs(fract(g.y * 0.75 + 0.5) - 0.5))
-      );
-      vec3 terCol = vec3(0.56, 0.51, 0.44) * (0.86 + 0.24 * grain) - vec3(0.09) * slab;
-      float contactShadow = 1.0 - 0.60 * exp(-dot(g, g) * 3.6);
-      terCol *= contactShadow;
-      terCol = mix(terCol, horCol, smoothstep(4.5, 9.5, r) * 0.65);
-      gl_FragColor = vec4(clamp(terCol, 0.0, 1.0), 1.0);
-      return;
-    }
-
-    // Asymmetric street: close facade sidewalk (x in [-2.35, +1.35]), curb at x = +1.35, wide open street (x > +1.35)
-    float isSidewalk = 1.0 - smoothstep(1.30, 1.44, g.x);
-    float curb = smoothstep(1.28, 1.35, g.x) * (1.0 - smoothstep(1.40, 1.48, g.x));
-    float slab = max(
-      1.0 - smoothstep(0.0, 0.025, abs(fract(g.x * 0.85 + 0.5) - 0.5)),
-      1.0 - smoothstep(0.0, 0.025, abs(fract(g.y * 0.85 + 0.5) - 0.5))
-    );
-
-    vec3 swBase = uScene > 2.5 ? vec3(0.11, 0.10, 0.14) : (uScene > 1.5 ? vec3(0.16, 0.14, 0.12) : vec3(0.62, 0.60, 0.56));
-    vec3 rdBase = uScene > 2.5 ? vec3(0.05, 0.05, 0.08) : (uScene > 1.5 ? vec3(0.06, 0.06, 0.08) : vec3(0.26, 0.27, 0.29));
-    vec3 flr = mix(rdBase, swBase, isSidewalk) * (0.86 + 0.24 * grain);
-    flr -= vec3(0.08) * slab * isSidewalk;
-    flr += vec3(0.10) * curb;
-
-    if (uScene > 2.5) {
-      vec3 neonRefl = mix(vec3(0.75, 0.14, 0.65), vec3(0.08, 0.72, 0.85), clamp(g.x * 0.2 + 0.4, 0.0, 1.0));
-      flr += neonRefl * (0.12 + 0.18 * en2(g * 2.2)) * exp(-r * 0.14);
-    } else if (uScene > 1.5) {
-      flr += vec3(0.32, 0.20, 0.08) * exp(-r * 0.25) * 0.5;
-    }
-
-    float contactShadow = 1.0 - 0.62 * exp(-dot(g, g) * 3.6);
+  // Face 0: Floor (-Y) -> real top-down pavement/stone photo + contact shadow
+  if (vFace < 0.5) {
+    vec2 fuv = fract(vPos.xz * 0.52);
+    vec3 flr = texture2D(uTexFloor, fuv).rgb;
+    float r = length(vPos.xz);
+    float contactShadow = 1.0 - 0.60 * exp(-dot(vPos.xz, vPos.xz) * 3.4);
     flr *= contactShadow;
-    float distFade = smoothstep(4.5, 9.5, r);
-    flr = mix(flr, horCol, distFade);
+    // Subtle edge darkening toward walls so floor meets walls naturally
+    float edgeFade = 1.0 - 0.35 * smoothstep(4.2, 8.2, r);
+    flr *= edgeFade;
     gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
     return;
   }
 
-  // 360° Walls & Sky (+Y): true 3D spherical projection of the scene photo
-  vec3 dir = normalize(vPos - vec3(0.0, -0.35, 0.0));
-  float az = atan(dir.x, dir.z) / 3.14159265;
-  float wrapX = 1.0 - abs(mod(az * 1.5 + 1.0, 2.0) - 1.0);
-  float tEl = clamp((dir.y + 0.12) / 0.72, 0.0, 1.0);
-  float imgY = mix(0.66, 0.04, tEl);
-  vec3 col = texture2D(uTex, vec2(wrapX, imgY)).rgb;
+  // Face 1: Sky (+Y) -> clean atmospheric sky matching each scene
+  if (vFace < 1.5) {
+    vec3 sky = uScene > 3.5 ? vec3(0.55, 0.62, 0.76) : (uScene > 2.5 ? vec3(0.05, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.04, 0.05, 0.10) : vec3(0.28, 0.50, 0.80)));
+    gl_FragColor = vec4(sky, 1.0);
+    return;
+  }
 
-  float horBlend = 1.0 - smoothstep(-0.18, 0.02, dir.y);
-  col = mix(col, horCol, horBlend * 0.70);
-  float zenith = smoothstep(0.52, 0.92, dir.y);
-  vec3 skyZenith = uScene > 3.5 ? vec3(0.45, 0.55, 0.72) : (uScene > 2.5 ? vec3(0.03, 0.02, 0.08) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.09) : vec3(0.22, 0.45, 0.78)));
-  col = mix(col, skyZenith, zenith);
-  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+  // Face 4: Close Building Facade (-X) -> independent straight-on facade photo
+  if (vFace > 3.5 && vFace < 4.5) {
+    vec2 uv = vec2(clamp(vUV.x, 0.01, 0.99), clamp(vUV.y, 0.01, 0.99));
+    vec3 fac = texture2D(uTexFacade, uv).rgb;
+    gl_FragColor = vec4(fac, 1.0);
+    return;
+  }
+
+  // Faces 2, 3, 5: Street / Valley walls (-Z, +Z, +X) -> independent planar street/landscape photo
+  vec2 wuv = vec2(clamp(vUV.x, 0.01, 0.99), clamp(vUV.y, 0.01, 0.99));
+  vec3 wall = texture2D(uTexWall, wuv).rgb;
+  gl_FragColor = vec4(wall, 1.0);
 }`;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
@@ -942,41 +908,66 @@ function mkProg(vs, fs) {
 const pBox = mkProg(boxVS, boxFS);
 window._pEnv = mkProg(envVS, envFS);
 window._bEnv = gl.createBuffer();
+window._bEnvUV = gl.createBuffer();
+window._bEnvFace = gl.createBuffer();
 (function buildEnvCube() {
-  const X0 = -2.35, X1 = 8.5, Z0 = -6.5, Z1 = 6.5, Y0 = -1.038, Y1 = 8.0;
-  const q = (a,b,c,d) => [...a,...b,...c, ...a,...c,...d];
-  const v = [
-    ...q([X0,Y0,Z0],[X1,Y0,Z0],[X1,Y0,Z1],[X0,Y0,Z1]), // Floor (-Y)
-    ...q([X0,Y1,Z1],[X1,Y1,Z1],[X1,Y1,Z0],[X0,Y1,Z0]), // Sky (+Y)
-    ...q([X0,Y0,Z0],[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y0,Z0]), // Back (-Z)
-    ...q([X1,Y0,Z1],[X1,Y1,Z1],[X0,Y1,Z1],[X0,Y0,Z1]), // Front (+Z)
-    ...q([X0,Y0,Z1],[X0,Y1,Z1],[X0,Y1,Z0],[X0,Y0,Z0]), // Close facade (-X)
-    ...q([X1,Y0,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X1,Y0,Z1]), // Open street (+X)
-  ];
+  const X0 = -2.35, X1 = 8.5, Z0 = -6.5, Z1 = 6.5, Y0 = -1.038, Y1 = 5.4;
+  const v = [], u = [], f = [];
+  const pushFace = (a,b,c,d, faceId, flipU) => {
+    v.push(...a,...b,...c, ...a,...c,...d);
+    const u0 = flipU ? 1 : 0, u1 = flipU ? 0 : 1;
+    u.push(u0,1, u0,0, u1,0,  u0,1, u1,0, u1,1);
+    for (let i=0;i<6;i++) f.push(faceId);
+  };
+  // Floor (-Y) & Sky (+Y)
+  v.push(X0,Y0,Z0, X1,Y0,Z0, X1,Y0,Z1,  X0,Y0,Z0, X1,Y0,Z1, X0,Y0,Z1);
+  u.push(0,0, 1,0, 1,1,  0,0, 1,1, 0,1);
+  for (let i=0;i<6;i++) f.push(0);
+  v.push(X0,Y1,Z1, X1,Y1,Z1, X1,Y1,Z0,  X0,Y1,Z1, X1,Y1,Z0, X0,Y1,Z0);
+  u.push(0,0, 1,0, 1,1,  0,0, 1,1, 0,1);
+  for (let i=0;i<6;i++) f.push(1);
+  // 4 Vertical Walls with upright planar UVs (bottom=1.0, top=0.0)
+  pushFace([X0,Y0,Z0],[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y0,Z0], 2, false); // Back (-Z)
+  pushFace([X1,Y0,Z1],[X1,Y1,Z1],[X0,Y1,Z1],[X0,Y0,Z1], 3, false); // Front (+Z)
+  pushFace([X0,Y0,Z1],[X0,Y1,Z1],[X0,Y1,Z0],[X0,Y0,Z0], 4, false); // Close Facade (-X)
+  pushFace([X1,Y0,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X1,Y0,Z1], 5, true);  // Open Street (+X)
+
   gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnvUV);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(u), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnvFace);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW);
   window._envCount = v.length / 3;
 })();
 window._sceneBg = {};
-[
-  [1, "./assets/scenes/calle_dia.jpg"],
-  [2, "./assets/scenes/calle_noche.jpg"],
-  [3, "./assets/scenes/fiesta_neon.jpg"],
-  [4, "./assets/scenes/mirador.jpg"]
-].forEach(([idx, src]) => {
+function mkSceneTex(src, unit, cb) {
   const im = new Image();
   im.onload = () => {
     const tex = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE7);
+    gl.activeTexture(unit);
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-    window._sceneBg[idx] = { tex, aspect: im.naturalWidth / (im.naturalHeight || 1), ready: true };
+    cb(tex);
   };
   im.src = src;
+}
+[
+  [1, "./assets/scenes/calle_dia.jpg",   "./assets/scenes/facade_dia.jpg",   "./assets/scenes/floor_dia.jpg"],
+  [2, "./assets/scenes/calle_noche.jpg", "./assets/scenes/facade_noche.jpg", "./assets/scenes/floor_neon.jpg"],
+  [3, "./assets/scenes/fiesta_neon.jpg", "./assets/scenes/facade_neon.jpg",  "./assets/scenes/floor_neon.jpg"],
+  [4, "./assets/scenes/mirador.jpg",     "./assets/scenes/mirador.jpg",      "./assets/scenes/floor_mirador.jpg"]
+].forEach(([idx, wSrc, facSrc, flrSrc]) => {
+  const entry = { wall: null, facade: null, floor: null, ready: false };
+  window._sceneBg[idx] = entry;
+  const check = () => { if (entry.wall && entry.facade && entry.floor) entry.ready = true; };
+  mkSceneTex(wSrc,   gl.TEXTURE3, t => { entry.wall = t; check(); });
+  mkSceneTex(facSrc, gl.TEXTURE4, t => { entry.facade = t; check(); });
+  mkSceneTex(flrSrc, gl.TEXTURE5, t => { entry.floor = t; check(); });
 });
 const pShirt = mkProg(shirtVS, shirtFS);
 
@@ -1846,14 +1837,19 @@ function render() {
     const bgObj = window._sceneBg[sceneIdx];
     gl.useProgram(window._pEnv);
     gl.uniformMatrix4fv(gl.getUniformLocation(window._pEnv, "uMVP"), false, PV);
-    gl.activeTexture(gl.TEXTURE7);
-    gl.bindTexture(gl.TEXTURE_2D, bgObj.tex);
-    gl.uniform1i(gl.getUniformLocation(window._pEnv, "uTex"), 7);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bgObj.wall);
+    gl.uniform1i(gl.getUniformLocation(window._pEnv, "uTexWall"), 3);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, bgObj.facade);
+    gl.uniform1i(gl.getUniformLocation(window._pEnv, "uTexFacade"), 4);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bgObj.floor);
+    gl.uniform1i(gl.getUniformLocation(window._pEnv, "uTexFloor"), 5);
     gl.uniform1f(gl.getUniformLocation(window._pEnv, "uScene"), sceneIdx);
     const eLoc = gl.getAttribLocation(window._pEnv, "aPos");
-    gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv);
-    gl.enableVertexAttribArray(eLoc);
-    gl.vertexAttribPointer(eLoc, 3, gl.FLOAT, false, 0, 0);
+    const uLoc = gl.getAttribLocation(window._pEnv, "aUV");
+    const fLoc = gl.getAttribLocation(window._pEnv, "aFace");
+    gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv); gl.enableVertexAttribArray(eLoc); gl.vertexAttribPointer(eLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnvUV); gl.enableVertexAttribArray(uLoc); gl.vertexAttribPointer(uLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnvFace); gl.enableVertexAttribArray(fLoc); gl.vertexAttribPointer(fLoc, 1, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, window._envCount);
   } else {
     gl.useProgram(pBox);
