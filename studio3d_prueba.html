@@ -642,15 +642,14 @@ varying vec2 vUV;
 varying float vFace;
 
 void main() {
-  // Face 0: Floor (-Y) -> real top-down pavement/stone photo + contact shadow
+  // Face 0: Floor (-Y) -> real top-down pavement/stone photo at human scale
   if (vFace < 0.5) {
-    vec2 fuv = fract(vPos.xz * 0.52);
+    vec2 fuv = fract(vPos.xz * 1.15);
     vec3 flr = texture2D(uTexFloor, fuv).rgb;
     float r = length(vPos.xz);
-    float contactShadow = 1.0 - 0.60 * exp(-dot(vPos.xz, vPos.xz) * 3.4);
+    float contactShadow = 1.0 - 0.62 * exp(-dot(vPos.xz, vPos.xz) * 3.6);
     flr *= contactShadow;
-    // Subtle edge darkening toward walls so floor meets walls naturally
-    float edgeFade = 1.0 - 0.35 * smoothstep(4.2, 8.2, r);
+    float edgeFade = 1.0 - 0.30 * smoothstep(4.5, 8.2, r);
     flr *= edgeFade;
     gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
     return;
@@ -663,17 +662,23 @@ void main() {
     return;
   }
 
-  // Face 4: Close Building Facade (-X) -> independent straight-on facade photo
+  // Face 4: Close Building Facade (-X) -> real door height (~2.1m vs 1.62m mannequin) & natural horizontal repeat
   if (vFace > 3.5 && vFace < 4.5) {
-    vec2 uv = vec2(clamp(vUV.x, 0.01, 0.99), clamp(vUV.y, 0.01, 0.99));
-    vec3 fac = texture2D(uTexFacade, uv).rgb;
+    float rawU = vUV.x * 2.2;
+    float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
+    float vCropped = mix(0.04, 0.84, clamp(vUV.y, 0.0, 1.0));
+    vec3 fac = texture2D(uTexFacade, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb;
     gl_FragColor = vec4(fac, 1.0);
     return;
   }
 
-  // Faces 2, 3, 5: Street / Valley walls (-Z, +Z, +X) -> independent planar street/landscape photo
-  vec2 wuv = vec2(clamp(vUV.x, 0.01, 0.99), clamp(vUV.y, 0.01, 0.99));
-  vec3 wall = texture2D(uTexWall, wuv).rgb;
+  // Faces 2, 3, 5: Street / Valley walls (-Z, +Z, +X) -> natural aspect ratio + horizon aligned to floor
+  float rep = (vFace > 4.5) ? 2.6 : 2.1;
+  float rawU = vUV.x * rep;
+  float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
+  float vBot = uScene > 3.5 ? 0.68 : 0.78;
+  float vCropped = mix(0.02, vBot, clamp(vUV.y, 0.0, 1.0));
+  vec3 wall = texture2D(uTexWall, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb;
   gl_FragColor = vec4(wall, 1.0);
 }`;
 
@@ -911,7 +916,7 @@ window._bEnv = gl.createBuffer();
 window._bEnvUV = gl.createBuffer();
 window._bEnvFace = gl.createBuffer();
 (function buildEnvCube() {
-  const X0 = -2.35, X1 = 8.5, Z0 = -6.5, Z1 = 6.5, Y0 = -1.038, Y1 = 5.4;
+  const X0 = -2.35, X1 = 8.5, Z0 = -6.5, Z1 = 6.5, Y0 = -1.038, Y1 = 3.25;
   const v = [], u = [], f = [];
   const pushFace = (a,b,c,d, faceId, flipU) => {
     v.push(...a,...b,...c, ...a,...c,...d);
