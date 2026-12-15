@@ -750,9 +750,9 @@ void main() {
     float hemK = smoothstep(-0.262, -0.290, aPos.y);
     p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
   } else {
-    // Female natural drape: hugs inward (-z) below the bust toward the waist (no outward tenting)
-    float underBust = smoothstep(0.05, -0.12, p.y) * smoothstep(0.01, 0.08, p.z) * (1.0 - smoothstep(0.11, 0.20, abs(p.x)));
-    p.z -= underBust * 0.038;
+    // Female natural drape: gentle inward tuck below bust without clipping into stomach
+    float underBust = smoothstep(0.05, -0.10, p.y) * smoothstep(0.01, 0.08, p.z) * (1.0 - smoothstep(0.11, 0.20, abs(p.x)));
+    p.z -= underBust * 0.016;
   }
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
@@ -824,17 +824,17 @@ void main() {
 
   // Soft natural cotton normal micro-bump + subtle gravity drape folds on torso
   float drapeZone = smoothstep(0.15, -0.24, vObjPos.y) * (1.0 - smoothstep(0.13, 0.18, abs(vObjPos.x)));
-  float drapeWave = cos(vObjPos.x * 42.0 + sin(vObjPos.y * 8.5) * 1.3) * 0.075 * drapeZone;
-  float bumpAmp = mix(0.016, 0.044, uFabricRough);
+  float drapeWave = cos(vObjPos.x * 36.0 + sin(vObjPos.y * 7.5) * 1.1) * 0.025 * drapeZone;
+  float bumpAmp = mix(0.014, 0.032, uFabricRough);
   vec3 T = normalize(cross(vec3(0.0, 1.0, 0.001), N0));
   vec3 B = normalize(cross(N0, T));
-  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.045 + drapeWave) + B * ((yarnB + micro * 0.5) * bumpAmp));
+  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.040 + drapeWave) + B * ((yarnB + micro * 0.5) * bumpAmp));
 
   // Natural garment occlusion (underarms, subtle collar recess, soft lower drape)
   float ao = texture2D(uAO, vUV).r;
-  float underarmAO = 1.0 - 0.16 * smoothstep(0.105, 0.185, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.17, 0.07, vObjPos.y);
-  float collarShadow = 1.0 - 0.10 * smoothstep(0.014, 0.0, abs(vObjPos.y - 0.214)) * (1.0 - smoothstep(0.082, 0.108, abs(vObjPos.x)));
-  float clothAO = mix(0.82, 1.03, ao) * underarmAO * collarShadow;
+  float underarmAO = 1.0 - 0.12 * smoothstep(0.105, 0.185, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.17, 0.07, vObjPos.y);
+  float collarShadow = 1.0 - 0.08 * smoothstep(0.014, 0.0, abs(vObjPos.y - 0.214)) * (1.0 - smoothstep(0.082, 0.108, abs(vObjPos.x)));
+  float clothAO = mix(0.90, 1.02, ao) * underarmAO * collarShadow;
 
   float weaveShade = 1.0 + cottonGrain * (0.042 * uFabricRough) + micro * 0.022 + collarRib * 0.032;
   vec3 fabric = uBaseCol * weaveShade;
