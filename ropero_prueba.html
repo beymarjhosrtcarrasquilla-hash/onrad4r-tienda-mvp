@@ -546,6 +546,29 @@ const aoImg = new Image();
 aoImg.onload = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAO); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, aoImg); };
 aoImg.src = MESH_B64.ao;
 
+const CUSTOM_FRONTS = {
+  "koi-dual": [
+    { img:"./assets/artes_frente/arte_27_bonsai_pecho.png", x:0.064, y:0.088, scale:0.28 },
+    { img:"./assets/artes_frente/arte_27_olas_frente.png",  x:-0.092, y:-0.172, scale:0.26 }
+  ],
+  "luffy-gear5": [
+    { img:"./assets/artes_frente/front_21_onepiece_jp.png", x:0.0,    y:0.095,  scale:0.36 },
+    { img:"./assets/artes_frente/hem_21_hanko_jp.png",      x:-0.100, y:-0.195, scale:0.17 }
+  ],
+  "rei-ayanami": [
+    { img:"./assets/artes_frente/front_24_evangelion_jp.png", x:0.0, y:0.095, scale:0.46 }
+  ],
+  "dragon-oriental": [
+    { img:"./assets/artes_frente/front_22_dragon_jp.png", x:0.0, y:0.075, scale:0.28 }
+  ],
+  "yakuza-samurai": [
+    { img:"./assets/artes_frente/front_23_yakuza_txt.png", x:0.0, y:0.092, scale:0.52 }
+  ],
+  "sakura-flores": [
+    { img:"./assets/artes_frente/front_26_sakura_flor.png", x:0.0, y:0.085, scale:0.34 }
+  ]
+};
+
 function buildItemAtlas(item) {
   const c = document.createElement("canvas");
   c.width = 512; c.height = 512;
@@ -560,21 +583,35 @@ function buildItemAtlas(item) {
   item.atlasTex = tex;
 
   const isLight = LIGHT_COLORS.has(item.color);
-  const logoImg = new Image();
+  const customF = item.backMain ? CUSTOM_FRONTS[item.design.id] : null;
+  const frontSpecs = customF && customF.length
+    ? customF
+    : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []);
+
   const mainImg = new Image();
+  const frontImgs = frontSpecs.map(sp => ({ sp, im: new Image() }));
+  const totalNeed = 1 + frontImgs.length;
   let loaded = 0;
+
   function tryDraw() {
     loaded++;
-    if (loaded < 2) return;
+    if (loaded < totalNeed) return;
     ctx.clearRect(0, 0, 512, 512);
-    // Front quadrant (0,0,256,256): if main art is front (Valle del Fin), draw big center; else draw 4R chest logo
+    // Front quadrant (0,0,256,256)
     if (!item.backMain) {
       const asp = mainImg.height / (mainImg.width || 1);
       const w = 155, h = Math.min(200, w * asp);
       ctx.drawImage(mainImg, 128 - w/2, 118 - h/2, w, h);
     } else {
-      const w = 44, h = w * (logoImg.height / (logoImg.width || 1));
-      ctx.drawImage(logoImg, 128 + 38 - w/2, 74 - h/2, w, h);
+      frontImgs.forEach(({ sp, im }) => {
+        if (!im.naturalWidth) return;
+        const asp = im.naturalHeight / (im.naturalWidth || 1);
+        const w = 190 * (sp.scale || 0.28);
+        const h = w * asp;
+        const cx = (sp.x + 0.21) / 0.42 * 256;
+        const cy = (1.0 - (sp.y - (-0.30)) / 0.52) * 256;
+        ctx.drawImage(im, cx - w/2, cy - h/2, w, h);
+      });
     }
     // Back quadrant (256,0,256,256)
     if (item.backMain) {
@@ -585,9 +622,11 @@ function buildItemAtlas(item) {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   }
-  logoImg.onload = tryDraw; logoImg.onerror = tryDraw;
   mainImg.onload = tryDraw; mainImg.onerror = tryDraw;
-  logoImg.src = isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png";
+  frontImgs.forEach(({ sp, im }) => {
+    im.onload = tryDraw; im.onerror = tryDraw;
+    im.src = sp.img;
+  });
   mainImg.src = item.design.img;
 }
 RACK.forEach(buildItemAtlas);
