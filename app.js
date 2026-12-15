@@ -341,10 +341,13 @@
       const loader = document.getElementById("studio-loading");
       if (sf && !sf.getAttribute("src") && sf.dataset.src) {
         if (loader) loader.style.display = "block";
+        const curTheme = document.documentElement.getAttribute("data-theme") || "light";
         sf.addEventListener("load", () => {
           if (loader) loader.style.display = "none";
+          const t = document.documentElement.getAttribute("data-theme") || "light";
+          if (sf.contentWindow) sf.contentWindow.postMessage({ type: "set-theme", theme: t }, "*");
         }, { once: true });
-        sf.src = sf.dataset.src;
+        sf.src = sf.dataset.src + (sf.dataset.src.includes("?") ? "&" : "?") + "theme=" + curTheme;
       }
     }
   }

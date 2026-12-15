@@ -232,13 +232,15 @@
   .cmp-pill.active-m { border-color:var(--accent2); background:rgba(124,58,237,.38); }
   body.embed-mode #btn-cat-drawer { display:none !important; }
   .cat-drawer {
-    position:absolute; top:0; left:0; bottom:0; width:min(72%, 255px); z-index:30;
-    background:rgba(16,17,21,.92); border-right:1px solid rgba(255,255,255,.16);
-    backdrop-filter:blur(16px); padding:12px 10px 76px;
+    position:absolute; left:0; right:0; bottom:0; height:48vh; z-index:40;
+    background:rgba(16,17,21,.95); border-top:1px solid rgba(255,255,255,.16); border-radius:20px 20px 0 0;
+    backdrop-filter:blur(16px); padding:14px 14px 16px;
     display:flex; flex-direction:column; gap:8px;
-    transform:translateX(-105%); transition:transform .22s ease;
+    transform:translateY(105%); transition:transform .24s ease;
+    box-shadow:0 -12px 36px rgba(0,0,0,.38);
   }
-  .cat-drawer.open { transform:translateX(0); }
+  .cat-drawer.open { transform:translateY(0); }
+  body.light .cat-drawer { background:rgba(248,248,250,.96); border-top-color:rgba(17,19,24,.12); color:#111318; }
   .cat-drawer-backdrop {
     position:absolute; inset:0; z-index:28; background:rgba(0,0,0,.42);
     display:none;
@@ -248,35 +250,40 @@
     min-height:28px; padding:4px 10px; font-size:.70rem; font-weight:800;
     border-color:rgba(255,255,255,.28) !important; background:rgba(20,21,25,.88) !important;
   }
+  body.light .btn-fs { background:rgba(255,255,255,.88) !important; border-color:rgba(17,19,24,.18) !important; }
   .cat-drawer-head {
     display:flex; align-items:center; justify-content:space-between;
-    font-size:.74rem; font-weight:800; color:#fff; padding-bottom:6px;
+    font-size:.78rem; font-weight:800; color:#fff; padding-bottom:6px;
     border-bottom:1px solid rgba(255,255,255,.12);
   }
+  body.light .cat-drawer-head { color:#111318; border-bottom-color:rgba(17,19,24,.12); }
   .cat-drawer-list {
-    overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding-right:2px;
+    overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:8px; padding-right:2px; align-content:start;
   }
+  .cat-drawer-list > div { grid-column:1 / -1; }
   .drawer-item {
-    display:flex; align-items:center; gap:8px; padding:6px; border-radius:10px;
-    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
-    color:#fff; text-align:left; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px; border-radius:12px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+    color:#fff; text-align:center; cursor:pointer;
   }
-  .drawer-item.active { border-color:var(--accent2); background:rgba(124,58,237,.28); }
-.drawer-sec-lbl {
-    font-size:.63rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
-    color:var(--accent2); margin:6px 0 3px;
+  body.light .drawer-item { background:rgba(17,19,24,.04); border-color:rgba(17,19,24,.10); color:#111318; }
+  .drawer-item.active { border-color:var(--accent2); background:rgba(124,58,237,.22); }
+  .drawer-sec-lbl {
+    grid-column:1 / -1; font-size:.63rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--accent2); margin:6px 0 2px;
   }
   .drawer-cat-btn {
-    width:100%; display:flex; align-items:center; justify-content:space-between;
-    padding:7px 8px; border-radius:9px; background:rgba(255,255,255,.07);
-    border:1px solid rgba(255,255,255,.10); color:#fff; font-size:.72rem; font-weight:800;
-    cursor:pointer; margin-top:4px;
+    grid-column:1 / -1; width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:9px 12px; border-radius:10px; background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.10); color:#fff; font-size:.74rem; font-weight:800;
+    cursor:pointer; margin-top:2px;
   }
-  .drawer-cat-items { display:none; flex-direction:column; gap:5px; margin-top:5px; }
-  .drawer-cat-items.open { display:flex; }
-  .drawer-item img { width:40px; height:48px; object-fit:cover; border-radius:6px; background:#C9CACD; flex-shrink:0; }
-  .drawer-item-name { font-size:.73rem; font-weight:700; line-height:1.2; }
-  .drawer-item-sub { font-size:.62rem; color:var(--muted); }
+  body.light .drawer-cat-btn { background:rgba(17,19,24,.05); border-color:rgba(17,19,24,.12); color:#111318; }
+  .drawer-cat-items { grid-column:1 / -1; display:none; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:8px; margin-top:2px; }
+  .drawer-cat-items.open { display:grid; }
+  .drawer-item img { width:100%; height:88px; object-fit:cover; border-radius:8px; background:#C9CACD; flex-shrink:0; }
+  .drawer-item-name { font-size:.68rem; font-weight:700; line-height:1.2; }
+  .drawer-item-sub { display:none; }
   .quick-hud { bottom:14px !important; }
   .layers-bar { bottom:68px !important; }
   .popover { bottom:74px !important; }
@@ -550,6 +557,7 @@ void main() {
 const boxFS = `
 precision highp float;
 uniform float uScene;
+uniform float uLight;
 varying vec3 vCol;
 varying vec3 vPos;
 
@@ -569,94 +577,12 @@ void main() {
   float floorMask = smoothstep(-0.95, -1.03, vPos.y);
   float contactShadow = 1.0 - 0.50 * exp(-length(vec2(vPos.x * 3.6, (vPos.z + 0.02) * 4.0)) * 2.4);
 
-  if (uScene > 0.5) {
-    // Open-world street perspective: 1=Calle Día, 2=Calle Noche, 3=Fiesta Neón
-    float isNight = step(1.5, uScene);
-    float isNeon  = step(2.5, uScene);
-    float horiz = clamp((vPos.y + 0.96) / 1.98, 0.0, 1.0);
-    float px = vPos.x / max(0.32, 1.0 - 0.34 * vPos.z);
-
-    // Sky gradient
-    vec3 skyBot = isNeon > 0.5 ? vec3(0.20, 0.07, 0.28) : (isNight > 0.5 ? vec3(0.08, 0.11, 0.22) : vec3(0.72, 0.84, 0.96));
-    vec3 skyTop = isNeon > 0.5 ? vec3(0.04, 0.02, 0.10) : (isNight > 0.5 ? vec3(0.02, 0.03, 0.08) : vec3(0.28, 0.52, 0.84));
-    vec3 skyCol = mix(skyBot, skyTop, pow(horiz, 0.72));
-
-    // Soft daylight clouds or night stars
-    if (isNight < 0.5) {
-      float cld = smoothstep(0.55, 0.88, n2(vec2(px * 2.4 + 1.3, vPos.y * 3.8)));
-      skyCol = mix(skyCol, vec3(0.95, 0.97, 1.00), cld * 0.42 * smoothstep(0.15, 0.75, horiz));
-    } else {
-      float star = step(0.985, h21(floor(vec2(px * 38.0, vPos.y * 38.0))));
-      skyCol += vec3(0.85, 0.90, 1.0) * star * smoothstep(0.30, 0.85, horiz) * (1.0 - isNeon * 0.5);
-    }
-
-    // Urban skyline buildings
-    float bIdx = floor(px * 9.5 + 12.0);
-    float bRnd = h21(vec2(bIdx, 3.7));
-    float bTop = -0.58 + 0.78 * bRnd;
-    float inBldg = 1.0 - smoothstep(bTop - 0.02, bTop + 0.01, vPos.y);
-    float bShade = 0.75 + 0.35 * h21(vec2(bIdx, 9.1));
-    vec3 bDay = vec3(0.30, 0.33, 0.39) * bShade;
-    vec3 bNight = isNeon > 0.5 ? vec3(0.04, 0.03, 0.09) : vec3(0.04, 0.05, 0.09);
-    vec3 bCol = mix(bDay, bNight, isNight);
-
-    // Building windows / neon signs
-    vec2 wGrid = vec2(px * 38.0, vPos.y * 30.0);
-    vec2 wCell = floor(wGrid);
-    vec2 wFrac = fract(wGrid);
-    float wMask = step(0.22, wFrac.x) * step(wFrac.x, 0.78) * step(0.25, wFrac.y) * step(wFrac.y, 0.75);
-    float wLit = step(0.58, h21(wCell + vec2(bIdx * 0.13, 1.7)));
-    if (isNight > 0.5) {
-      vec3 winCol = isNeon > 0.5
-        ? mix(vec3(0.98, 0.18, 0.75), vec3(0.10, 0.92, 0.98), step(0.5, h21(wCell + 4.2)))
-        : mix(vec3(1.00, 0.80, 0.44), vec3(0.62, 0.82, 1.00), step(0.7, h21(wCell + 2.1)));
-      bCol += winCol * wMask * wLit * 0.82;
-    } else {
-      bCol += vec3(0.16, 0.20, 0.26) * wMask * 0.45;
-    }
-
-    // Horizon haze blend
-    float haze = exp(-max(0.0, vPos.y + 0.95) * 2.2);
-    vec3 envCol = mix(skyCol, bCol, inBldg);
-    if (isNeon > 0.5) {
-      vec3 neonHaze = mix(vec3(0.75, 0.14, 0.68), vec3(0.08, 0.72, 0.88), smoothstep(-0.5, 0.5, px));
-      envCol += neonHaze * haze * 0.34;
-    } else if (isNight > 0.5) {
-      envCol += vec3(0.32, 0.22, 0.12) * haze * 0.25;
-    } else {
-      envCol = mix(envCol, vec3(0.78, 0.85, 0.92), haze * 0.22);
-    }
-
-    // Sidewalk (center) + Asphalt street (outer) on floorMask
-    float sidewalk = 1.0 - smoothstep(0.34, 0.40, abs(vPos.x));
-    float curb = smoothstep(0.33, 0.36, abs(vPos.x)) * (1.0 - smoothstep(0.37, 0.41, abs(vPos.x)));
-    float paver = n2(vPos.xz * 6.0) * 0.08;
-    vec3 swCol = isNight > 0.5 ? vec3(0.14, 0.15, 0.18) : vec3(0.62, 0.61, 0.58);
-    vec3 roadCol = isNight > 0.5 ? vec3(0.05, 0.05, 0.07) : vec3(0.22, 0.23, 0.25);
-    float tileLine = step(0.95, fract(vPos.z * 2.4)) + step(0.96, fract(vPos.x * 2.8));
-    swCol -= vec3(0.06) * clamp(tileLine, 0.0, 1.0) * sidewalk;
-    float dash = step(0.55, fract(vPos.z * 1.4)) * (1.0 - smoothstep(0.02, 0.05, abs(abs(vPos.x) - 0.56)));
-    roadCol += (isNight > 0.5 ? vec3(0.35, 0.33, 0.26) : vec3(0.65, 0.62, 0.48)) * dash;
-
-    vec3 flrCol = mix(roadCol, swCol, sidewalk) + vec3(0.12) * curb;
-    flrCol += paver;
-    if (isNeon > 0.5) {
-      vec3 refl = mix(vec3(0.85, 0.16, 0.72), vec3(0.10, 0.85, 0.95), smoothstep(-0.4, 0.4, vPos.x));
-      flrCol += refl * (0.14 + 0.18 * n2(vPos.xz * 3.5)) * (1.0 - sidewalk * 0.5);
-    } else if (isNight > 0.5) {
-      flrCol += vec3(0.42, 0.28, 0.12) * exp(-length(vPos.xz) * 1.3) * 0.35;
-    }
-    flrCol *= contactShadow;
-    vec3 finalStreet = mix(envCol, flrCol, floorMask);
-    gl_FragColor = vec4(clamp(finalStreet, 0.0, 1.0), 1.0);
-    return;
-  }
-
-  // 0=Estudio grafito (clean architectural box)
+  // 0=Estudio (adapts to light/dark mode!)
   float isRibbon = step(0.28, vCol.b);
   if (isRibbon > 0.5) {
     float zFade = smoothstep(-1.25, 0.38, vPos.z);
-    gl_FragColor = vec4(vec3(0.48, 0.49, 0.53) * (0.45 + 0.55 * zFade), 1.0);
+    vec3 ribCol = mix(vec3(0.48, 0.49, 0.53), vec3(0.68, 0.70, 0.75), uLight);
+    gl_FragColor = vec4(ribCol * (0.45 + 0.55 * zFade), 1.0);
     return;
   }
 
@@ -664,30 +590,70 @@ void main() {
   vec2 texCoord = abs(vPos.y) > 0.99 ? vPos.xz * 5.2 : (abs(vPos.x) > 0.64 ? vPos.zy * 5.2 : vPos.xy * 5.2);
   float concrete = n2(texCoord * 2.2) * 0.6 + n2(texCoord * 6.5) * 0.4;
 
-  vec3 wallNear = vec3(0.145, 0.152, 0.185);
-  vec3 wallFar  = vec3(0.055, 0.058, 0.078);
+  vec3 wallNear = mix(vec3(0.145, 0.152, 0.185), vec3(0.92, 0.93, 0.96), uLight);
+  vec3 wallFar  = mix(vec3(0.055, 0.058, 0.078), vec3(0.76, 0.78, 0.83), uLight);
   vec3 col = mix(wallFar, wallNear, 0.25 + 0.75 * zNorm);
-  col *= (0.88 + 0.18 * concrete);
+  col *= (0.88 + 0.14 * concrete);
 
   float ceilMask = smoothstep(0.95, 1.03, vPos.y);
   float softbox = (1.0 - smoothstep(0.14, 0.42, abs(vPos.x))) * (1.0 - smoothstep(0.22, 0.58, abs(vPos.z + 0.15)));
-  col += vec3(0.48, 0.50, 0.58) * ceilMask * softbox * 0.85;
+  col += mix(vec3(0.48, 0.50, 0.58), vec3(0.18, 0.19, 0.22), uLight) * ceilMask * softbox * 0.65;
 
   float floorDist = length(vec2(vPos.x * 1.15, (vPos.z + 0.05) * 0.85));
   float floorSpot = exp(-floorDist * floorDist * 4.5);
-  col = mix(col, (mix(col, col, 0.55) + vec3(0.20, 0.21, 0.26) * floorSpot) * contactShadow, floorMask);
+  col = mix(col, (col + mix(vec3(0.20, 0.21, 0.26), vec3(0.08, 0.08, 0.10), uLight) * floorSpot) * contactShadow, floorMask);
 
   float backMask = smoothstep(-1.22, -1.29, vPos.z);
   float halo = exp(-length(vec2(vPos.x * 1.45, (vPos.y - 0.02) * 1.10)) * 1.85);
-  col += vec3(0.22, 0.23, 0.28) * backMask * halo;
+  col += mix(vec3(0.22, 0.23, 0.28), vec3(0.08, 0.08, 0.10), uLight) * backMask * halo;
 
   float gx = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.x * 4.0 + 0.5) - 0.5));
   float gy = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.y * 4.0 + 0.5) - 0.5));
   float gz = 1.0 - smoothstep(0.0, 0.022, abs(fract(vPos.z * 3.5 + 0.5) - 0.5));
   float grid = max(max(gx * (floorMask + ceilMask + backMask), gy * (1.0 - floorMask - ceilMask)), gz * (1.0 - backMask));
-  col += vec3(0.34, 0.36, 0.42) * grid * (0.10 + 0.14 * zNorm);
+  vec3 gridCol = mix(vec3(0.34, 0.36, 0.42), vec3(-0.10, -0.10, -0.11), uLight);
+  col += gridCol * grid * (0.10 + 0.12 * zNorm);
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+const bgVS = `
+attribute vec2 aPos;
+varying vec2 vUV;
+void main() {
+  vUV = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.999, 1.0);
+}`;
+const bgFS = `
+precision highp float;
+uniform sampler2D uTex;
+uniform float uViewAspect;
+uniform float uImgAspect;
+uniform float uScene;
+varying vec2 vUV;
+void main() {
+  // Object-fit: cover aspect ratio math
+  vec2 uv = vUV;
+  if (uViewAspect > uImgAspect) {
+    float s = uImgAspect / uViewAspect;
+    uv.y = (uv.y - 0.5) * s + 0.5;
+  } else {
+    float s = uViewAspect / uImgAspect;
+    uv.x = (uv.x - 0.5) * s + 0.5;
+  }
+  uv.y = 1.0 - uv.y;
+  vec3 img = texture2D(uTex, clamp(uv, 0.0, 1.0)).rgb;
+  // Subtle sidewalk/ground shadow & depth vignette under the mannequin
+  float floorZone = 1.0 - smoothstep(0.06, 0.34, vUV.y);
+  float footDist = length(vec2((vUV.x - 0.5) * 2.2, (vUV.y - 0.14) * 5.2));
+  float shadow = 1.0 - 0.48 * exp(-footDist * footDist * 2.4) * floorZone;
+  float subtleBlurVignette = 1.0 - 0.16 * length(vUV - 0.5);
+  img *= shadow * subtleBlurVignette;
+  if (uScene > 2.5) {
+    // Subtle neon floor reflection boost for Fiesta Neón
+    img += mix(vec3(0.18, 0.03, 0.16), vec3(0.02, 0.14, 0.18), vUV.x) * floorZone * 0.25;
+  }
+  gl_FragColor = vec4(clamp(img, 0.0, 1.0), 1.0);
 }`;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
@@ -920,6 +886,30 @@ function mkProg(vs, fs) {
   return p;
 }
 const pBox = mkProg(boxVS, boxFS);
+window._pBg = mkProg(bgVS, bgFS);
+window._bBg = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, window._bBg);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+window._sceneBg = {};
+[
+  [1, "./assets/scenes/calle_dia.jpg"],
+  [2, "./assets/scenes/calle_noche.jpg"],
+  [3, "./assets/scenes/fiesta_neon.jpg"]
+].forEach(([idx, src]) => {
+  const im = new Image();
+  im.onload = () => {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+    window._sceneBg[idx] = { tex, aspect: im.naturalWidth / (im.naturalHeight || 1), ready: true };
+  };
+  im.src = src;
+});
 const pShirt = mkProg(shirtVS, shirtFS);
 
 // ==================== SHADER 3: TRANSLUCENT FROSTED-GLASS GHOST MANNEQUIN ====================
@@ -1770,8 +1760,10 @@ function render() {
   roughCur += (roughTarget - roughCur) * 0.14;
   zoomCur += (zoomTarget - zoomCur) * 0.14;
 
+  const isLightMode = document.body.classList.contains("light");
   if (sceneIdx === 1) gl.clearColor(0.68, 0.67, 0.64, 1.0);
-  else if (sceneIdx === 2) gl.clearColor(0.06, 0.045, 0.10, 1.0);
+  else if (sceneIdx >= 2) gl.clearColor(0.06, 0.045, 0.10, 1.0);
+  else if (isLightMode) gl.clearColor(0.90, 0.91, 0.94, 1.0);
   else gl.clearColor(0.08, 0.082, 0.094, 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);
@@ -1788,15 +1780,36 @@ function render() {
   const V = mat4Look(eyeX, eyeY, camDist, 0, camY, -0.15);
   const PV = mul4(P, V);
 
-  // 1. 3D Showcase Box
-  gl.useProgram(pBox);
-  gl.uniformMatrix4fv(gl.getUniformLocation(pBox, "uMVP"), false, PV);
-  gl.uniform1f(gl.getUniformLocation(pBox, "uScene"), sceneIdx);
-  const bLocP = gl.getAttribLocation(pBox, "aPos");
-  const bLocC = gl.getAttribLocation(pBox, "aCol");
-  gl.bindBuffer(gl.ARRAY_BUFFER, bBoxPos); gl.enableVertexAttribArray(bLocP); gl.vertexAttribPointer(bLocP, 3, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, bBoxCol); gl.enableVertexAttribArray(bLocC); gl.vertexAttribPointer(bLocC, 3, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, boxGeo.count);
+  // 1. Background: Studio Box (sceneIdx 0) or Real Street Photo (sceneIdx 1..3)
+  if (sceneIdx >= 1 && window._sceneBg && window._sceneBg[sceneIdx]?.ready) {
+    const bgObj = window._sceneBg[sceneIdx];
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.useProgram(window._pBg);
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, bgObj.tex);
+    gl.uniform1i(gl.getUniformLocation(window._pBg, "uTex"), 7);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uViewAspect"), aspect);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uImgAspect"), bgObj.aspect);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uScene"), sceneIdx);
+    const bgLoc = gl.getAttribLocation(window._pBg, "aPos");
+    gl.bindBuffer(gl.ARRAY_BUFFER, window._bBg);
+    gl.enableVertexAttribArray(bgLoc);
+    gl.vertexAttribPointer(bgLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.depthMask(true);
+    gl.enable(gl.DEPTH_TEST);
+  } else {
+    gl.useProgram(pBox);
+    gl.uniformMatrix4fv(gl.getUniformLocation(pBox, "uMVP"), false, PV);
+    gl.uniform1f(gl.getUniformLocation(pBox, "uScene"), sceneIdx);
+    gl.uniform1f(gl.getUniformLocation(pBox, "uLight"), isLightMode ? 1.0 : 0.0);
+    const bLocP = gl.getAttribLocation(pBox, "aPos");
+    const bLocC = gl.getAttribLocation(pBox, "aCol");
+    gl.bindBuffer(gl.ARRAY_BUFFER, bBoxPos); gl.enableVertexAttribArray(bLocP); gl.vertexAttribPointer(bLocP, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bBoxCol); gl.enableVertexAttribArray(bLocC); gl.vertexAttribPointer(bLocC, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, boxGeo.count);
+  }
 
   // 2. Realistic Cotton 3D T-Shirt (4-zone printable atlas)
   gl.useProgram(pShirt);

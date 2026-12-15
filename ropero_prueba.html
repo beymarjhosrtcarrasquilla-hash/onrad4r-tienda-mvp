@@ -15,7 +15,7 @@
     --accent: #a78bfa;
     --accent-ink: #0f0a1e;
   }
-  body.light {
+  :root.light, body.light {
     --bg0: #eef0f4;
     --bg1: #d4d8e0;
     --ink: #111318;
@@ -178,6 +178,10 @@
   .cat-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .cat-card img { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; background: rgba(128,128,128,.12); }
   .cat-card span { font-size: 10.5px; font-weight: 700; line-height: 1.2; }
+  .cat-sec-lbl { font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); margin: 8px 0 6px; grid-column: 1 / -1; }
+  .cat-album-btn { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; background: var(--pill); border: 1px solid var(--pill-b); color: var(--ink); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .cat-album-grid { grid-column: 1 / -1; display: none; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .cat-album-grid.open { display: grid; }
 </style>
 </head>
 <body>
@@ -665,16 +669,54 @@ const FLATLAY_MAP = {
   "kirby-star": "./assets/flatlays/flat_16_kirby_star.jpg"
 };
 
+const ROPERO_CAT_META = {
+  "valle-del-fin": "anime", "rei-ayanami": "anime", "luffy-gear5": "anime",
+  "koi-dual": "urbano", "dragon-oriental": "urbano", "yakuza-samurai": "urbano",
+  "sakura-flores": "urbano", "tokyo-grulla": "urbano", "bonsai-neon": "urbano", "valid-rave": "urbano",
+  "snoopy-samurai": "pop", "south-park-pop": "pop", "coraje-maradona": "pop",
+  "mr-sparkle": "pop", "homer-isotopes": "pop", "kirby-star": "pop"
+};
+let roperoOpenCats = { anime: true, urbano: false, pop: false };
+function toggleRoperoCat(cid) {
+  roperoOpenCats[cid] = !roperoOpenCats[cid];
+  renderRoperoCatalog();
+}
+function roperoCardHTML(d, curId) {
+  return `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${d.id}')"><img src="${FLATLAY_MAP[d.id] || d.img}" alt="${d.name}" loading="lazy"><span>${d.name}</span></button>`;
+}
+function renderRoperoCatalog() {
+  const curId = RACK[activeIdx].design.id;
+  const real = DESIGNS.filter(d => !d.isLogo);
+  const featIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
+  const feat = featIds.map(id => real.find(d => d.id === id)).filter(Boolean);
+  const cats = [
+    { id: "anime", label: "Anime" },
+    { id: "urbano", label: "Urbano / Oriental" },
+    { id: "pop", label: "Cultura Pop" }
+  ];
+  document.getElementById("cat-grid").innerHTML = `
+    <div class="cat-sec-lbl">Lo Destacado</div>
+    ${feat.map(d => roperoCardHTML(d, curId)).join("")}
+    <div class="cat-sec-lbl" style="margin-top:10px;">Álbumes</div>
+    ${cats.map(c => {
+      const items = real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === c.id);
+      const isOpen = !!roperoOpenCats[c.id];
+      return `
+        <button class="cat-album-btn" onclick="toggleRoperoCat('${c.id}')">
+          <span>${c.label} (${items.length})</span>
+          <span>${isOpen ? "▴" : "▾"}</span>
+        </button>
+        <div class="cat-album-grid ${isOpen ? "open" : ""}">
+          ${items.map(d => roperoCardHTML(d, curId)).join("")}
+        </div>
+      `;
+    }).join("")}
+  `;
+}
 function toggleCatalog(open) {
   document.getElementById("cat-backdrop").classList.toggle("open", open);
   document.getElementById("cat-drawer").classList.toggle("open", open);
-  if (open) {
-    const curId = RACK[activeIdx].design.id;
-    const real = DESIGNS.filter(d => !d.isLogo);
-    document.getElementById("cat-grid").innerHTML = real.map(d =>
-      `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${d.id}')"><img src="${FLATLAY_MAP[d.id] || d.img}" alt="${d.name}" loading="lazy"><span>${d.name}</span></button>`
-    ).join("");
-  }
+  if (open) renderRoperoCatalog();
 }
 
 function pickCatalogDesign(id) {
@@ -757,6 +799,7 @@ function setFocusColor(c) {
   renderUI();
 }
 function applyRoperoTheme(isLight, notifyParent) {
+  document.documentElement.classList.toggle("light", Boolean(isLight));
   document.body.classList.toggle("light", Boolean(isLight));
   const ico = document.getElementById("ico-theme");
   if (ico) {
