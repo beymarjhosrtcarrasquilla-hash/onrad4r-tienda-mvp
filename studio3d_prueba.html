@@ -630,27 +630,43 @@ uniform sampler2D uTex;
 uniform float uViewAspect;
 uniform float uImgAspect;
 uniform float uScene;
+uniform float uYaw;
+uniform float uPitch;
+uniform float uZoom;
+uniform vec2 uPara;
 varying vec2 vUV;
 void main() {
-  // Object-fit: cover aspect ratio math
-  vec2 uv = vUV;
+  // Dynamic camera-orbit projection: pans 360° with yaw, tilts with pitch, scales with zoom
+  vec2 centered = vUV - 0.5;
+  float zoomScale = 1.0 / (1.0 + clamp(uZoom - 0.65, -0.15, 0.90) * 0.22);
+  centered *= zoomScale;
+
+  // Aspect-cover base mapping
+  vec2 uv = centered;
   if (uViewAspect > uImgAspect) {
-    float s = uImgAspect / uViewAspect;
-    uv.y = (uv.y - 0.5) * s + 0.5;
+    uv.y *= (uImgAspect / uViewAspect);
   } else {
-    float s = uViewAspect / uImgAspect;
-    uv.x = (uv.x - 0.5) * s + 0.5;
+    uv.x *= (uViewAspect / uImgAspect);
   }
-  uv.y = 1.0 - uv.y;
-  vec3 img = texture2D(uTex, clamp(uv, 0.0, 1.0)).rgb;
+
+  // Horizontal 360° orbit pan + gyro parallax
+  float panX = (uYaw / 6.2831853) * 1.35 + uPara.x * 0.08;
+  float tiltY = uPitch * 0.24 - uPara.y * 0.06;
+
+  float rawX = uv.x + 0.5 + panX;
+  // Seamless mirrored panoramic wrap so 360° rotation never shows a hard seam
+  float wrapX = 1.0 - abs(mod(rawX, 2.0) - 1.0);
+  float wrapY = clamp(1.0 - (uv.y + 0.5 + tiltY), 0.02, 0.98);
+
+  vec3 img = texture2D(uTex, vec2(wrapX, wrapY)).rgb;
+
   // Subtle sidewalk/ground shadow & depth vignette under the mannequin
   float floorZone = 1.0 - smoothstep(0.06, 0.34, vUV.y);
   float footDist = length(vec2((vUV.x - 0.5) * 2.2, (vUV.y - 0.14) * 5.2));
   float shadow = 1.0 - 0.48 * exp(-footDist * footDist * 2.4) * floorZone;
-  float subtleBlurVignette = 1.0 - 0.16 * length(vUV - 0.5);
-  img *= shadow * subtleBlurVignette;
+  float subtleVignette = 1.0 - 0.14 * length(vUV - 0.5);
+  img *= shadow * subtleVignette;
   if (uScene > 2.5) {
-    // Subtle neon floor reflection boost for Fiesta Neón
     img += mix(vec3(0.18, 0.03, 0.16), vec3(0.02, 0.14, 0.18), vUV.x) * floorZone * 0.25;
   }
   gl_FragColor = vec4(clamp(img, 0.0, 1.0), 1.0);
@@ -1792,6 +1808,10 @@ function render() {
     gl.uniform1f(gl.getUniformLocation(window._pBg, "uViewAspect"), aspect);
     gl.uniform1f(gl.getUniformLocation(window._pBg, "uImgAspect"), bgObj.aspect);
     gl.uniform1f(gl.getUniformLocation(window._pBg, "uScene"), sceneIdx);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uYaw"), yaw);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uPitch"), pitch);
+    gl.uniform1f(gl.getUniformLocation(window._pBg, "uZoom"), zoomCur);
+    gl.uniform2f(gl.getUniformLocation(window._pBg, "uPara"), paraX, paraY);
     const bgLoc = gl.getAttribLocation(window._pBg, "aPos");
     gl.bindBuffer(gl.ARRAY_BUFFER, window._bBg);
     gl.enableVertexAttribArray(bgLoc);
