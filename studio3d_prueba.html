@@ -750,9 +750,14 @@ void main() {
     float hemK = smoothstep(-0.262, -0.290, aPos.y);
     p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
   } else {
-    // Female natural drape: gentle inward tuck below bust without clipping into stomach
+    // Female natural drape: gentle inward tuck below bust + clean sleeve cuff hug
     float underBust = smoothstep(0.05, -0.10, p.y) * smoothstep(0.01, 0.08, p.z) * (1.0 - smoothstep(0.11, 0.20, abs(p.x)));
     p.z -= underBust * 0.016;
+    float fSleeve = smoothstep(0.155, 0.235, abs(aPos.x));
+    p.x -= sign(p.x) * fSleeve * 0.012;
+    p.y -= fSleeve * 0.008;
+    float fUnder = fSleeve * smoothstep(0.04, -0.05, aPos.y);
+    p.z = mix(p.z, clamp(p.z, -0.055, 0.065), fUnder * 0.75);
   }
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
@@ -824,19 +829,19 @@ void main() {
 
   // Soft natural cotton normal micro-bump + subtle gravity drape folds on torso
   float drapeZone = smoothstep(0.15, -0.24, vObjPos.y) * (1.0 - smoothstep(0.13, 0.18, abs(vObjPos.x)));
-  float drapeWave = cos(vObjPos.x * 36.0 + sin(vObjPos.y * 7.5) * 1.1) * 0.025 * drapeZone;
-  float bumpAmp = mix(0.014, 0.032, uFabricRough);
+  float drapeWave = cos(vObjPos.x * 36.0 + sin(vObjPos.y * 7.5) * 1.1) * 0.012 * drapeZone;
+  float bumpAmp = mix(0.012, 0.026, uFabricRough);
   vec3 T = normalize(cross(vec3(0.0, 1.0, 0.001), N0));
   vec3 B = normalize(cross(N0, T));
-  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.040 + drapeWave) + B * ((yarnB + micro * 0.5) * bumpAmp));
+  vec3 N = normalize(N0 + T * (cottonGrain * bumpAmp + collarRib * 0.032 + drapeWave) + B * ((yarnB + micro * 0.5) * bumpAmp));
 
   // Natural garment occlusion (underarms, subtle collar recess, soft lower drape)
   float ao = texture2D(uAO, vUV).r;
-  float underarmAO = 1.0 - 0.12 * smoothstep(0.105, 0.185, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.17, 0.07, vObjPos.y);
-  float collarShadow = 1.0 - 0.08 * smoothstep(0.014, 0.0, abs(vObjPos.y - 0.214)) * (1.0 - smoothstep(0.082, 0.108, abs(vObjPos.x)));
-  float clothAO = mix(0.90, 1.02, ao) * underarmAO * collarShadow;
+  float underarmAO = 1.0 - 0.10 * smoothstep(0.105, 0.185, abs(vObjPos.x)) * smoothstep(-0.08, 0.07, vObjPos.y) * smoothstep(0.17, 0.07, vObjPos.y);
+  float collarShadow = 1.0 - 0.07 * smoothstep(0.014, 0.0, abs(vObjPos.y - 0.214)) * (1.0 - smoothstep(0.082, 0.108, abs(vObjPos.x)));
+  float clothAO = mix(0.94, 1.01, ao) * underarmAO * collarShadow;
 
-  float weaveShade = 1.0 + cottonGrain * (0.042 * uFabricRough) + micro * 0.022 + collarRib * 0.032;
+  float weaveShade = 1.0 + cottonGrain * (0.036 * uFabricRough) + micro * 0.018 + collarRib * 0.026;
   vec3 fabric = uBaseCol * weaveShade;
 
   // 2. 4-ZONE 360-DEGREE DTF MATTE PRINT ATLAS (Front, Back, Left Side, Right Side)
@@ -845,17 +850,17 @@ void main() {
   if (gl_FrontFacing && vy >= 0.0 && vy <= 1.0) {
     float ux = (vObjPos.x + 0.21) / 0.42;
     if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.208) {
-      if (vObjNorm.z > 0.28 && vObjPos.z > 0.025) {
+      if (vObjNorm.z > 0.10 && vObjPos.z > 0.020) {
         vec2 auv = vec2(ux * 0.5, vy * 0.5);
         vec4 fArt = texture2D(uAtlas, auv);
-        float a = fArt.a * smoothstep(0.28, 0.50, vObjNorm.z);
-        fabric = mix(fabric, fArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+        float a = fArt.a * smoothstep(0.10, 0.26, vObjNorm.z);
+        fabric = mix(fabric, fArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
         inkMask = max(inkMask, a);
-      } else if (vObjNorm.z < -0.28 && vObjPos.z < 0.01) {
+      } else if (vObjNorm.z < -0.10 && vObjPos.z < 0.015) {
         vec2 auv = vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5);
         vec4 bArt = texture2D(uAtlas, auv);
-        float a = bArt.a * smoothstep(0.28, 0.50, -vObjNorm.z);
-        fabric = mix(fabric, bArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+        float a = bArt.a * smoothstep(0.10, 0.26, -vObjNorm.z);
+        fabric = mix(fabric, bArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
         inkMask = max(inkMask, a);
       }
     }
