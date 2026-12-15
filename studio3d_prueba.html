@@ -749,6 +749,11 @@ void main() {
     // Keep bottom hem razor-straight & natural
     float hemK = smoothstep(-0.262, -0.290, aPos.y);
     p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
+  } else {
+    // Female oversized drape: smooth natural fall from bust down to hem (no awkward straight pinch)
+    float frontBustFall = smoothstep(0.10, -0.14, p.y) * smoothstep(0.01, 0.09, p.z) * (1.0 - smoothstep(0.09, 0.17, abs(p.x)));
+    p.z += frontBustFall * 0.024;
+    p.x *= 1.0 + smoothstep(0.06, -0.26, p.y) * 0.035;
   }
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
@@ -884,7 +889,7 @@ void main() {
   vec3 hemiAmb = mix(vec3(0.22, 0.21, 0.26), vec3(0.38, 0.37, 0.40), hemiT);
 
   float diff1 = max((dot(N, Lkey) + 0.22) / 1.22, 0.0);
-  float diff2 = max((dot(N, Lfill) + 0.25) / 1.25, 0.0);
+  float diff2 = max((dot(N, Lfill) + 0.25) / 1.25, max((dot(N, -Lfill) + 0.25) / 1.25, 0.0) * 0.85);
   float diffB = max((dot(N, Lback) + 0.22) / 1.22, 0.0);
   float backRim = max(dot(N, Lrim), 0.0);
 
@@ -900,10 +905,11 @@ void main() {
 
   vec3 keyTint  = uScene > 3.5 ? vec3(1.14, 0.96, 0.78) : (uScene > 2.5 ? vec3(1.10, 0.58, 1.05) : (uScene > 1.5 ? vec3(1.15, 0.84, 0.52) : (uScene > 0.5 ? vec3(1.10, 1.04, 0.94) : vec3(1.00, 0.98, 0.96))));
   vec3 fillTint = uScene > 3.5 ? vec3(0.86, 0.90, 1.04) : (uScene > 2.5 ? vec3(0.32, 0.95, 1.10) : (uScene > 1.5 ? vec3(0.45, 0.58, 0.95) : (uScene > 0.5 ? vec3(0.78, 0.90, 1.12) : vec3(0.86, 0.90, 1.00))));
-  vec3 keyLight  = keyTint * ((uScene > 0.5 && uScene < 1.5 ? 0.86 : 0.76) * max(diff1, diffB * 0.92));
-  vec3 fillLight = fillTint * ((uScene > 2.5 && uScene < 3.5 ? 0.42 : 0.28) * diff2);
+  vec3 keyLight  = keyTint * ((uScene > 0.5 && uScene < 1.5 ? 0.86 : 0.78) * max(diff1, diffB));
+  vec3 fillLight = fillTint * ((uScene > 2.5 && uScene < 3.5 ? 0.42 : 0.30) * diff2);
 
   vec3 lit = fabric * (hemiAmb + keyLight + fillLight) * clothAO;
+  lit = mix(lit, lit * 1.10, inkMask * 0.45);
   lit += cottonFuzz * fresnel * fuzzStrength;
   vec3 rimTint = uScene > 2.5 && uScene < 3.5 ? vec3(0.95, 0.30, 0.90) : vec3(0.68, 0.60, 0.88);
   lit += rimTint * backRim * fresnel * (1.0 - inkMask * 0.85) * (gl_FrontFacing ? 0.14 : 0.0);
@@ -1026,12 +1032,19 @@ attribute float aZone;
 uniform mat4 uMVP;
 uniform mat3 uNMat;
 uniform vec3 uPose;
+uniform float uFemale;
 varying vec3 vWorldNorm;
 varying vec3 vObjPos;
 varying vec2 vUV;
 varying float vZone;
 void main() {
   vec3 p = aPos;
+  if (uFemale > 0.5 && p.y < -0.20 && p.y > -0.96) {
+    float pantT = smoothstep(-0.20, -0.45, p.y) * (1.0 - smoothstep(-0.90, -0.96, p.y));
+    float legCx = sign(p.x) * 0.088;
+    p.x = legCx + (p.x - legCx) * (1.0 + 0.34 * pantT);
+    p.z *= (1.0 + 0.32 * pantT);
+  }
   // Subtle natural upper-body lookbook pose while feet/legs remain locked to pedestal
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
   float legMask = smoothstep(-0.34, -0.18, p.y);
@@ -1930,6 +1943,7 @@ function render() {
     gl.uniformMatrix4fv(gl.getUniformLocation(pMan, "uMVP"), false, MVP);
     gl.uniformMatrix3fv(gl.getUniformLocation(pMan, "uNMat"), false, n3);
     gl.uniform3f(gl.getUniformLocation(pMan, "uPose"), poseCur[0], poseCur[1], poseCur[2]);
+    gl.uniform1f(gl.getUniformLocation(pMan, "uFemale"), activeManId === "f03" ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(pMan, "uFinish"), MAN_FINISHES[manFinishIdx].idx);
     gl.uniform1i(gl.getUniformLocation(pMan, "uManTex"), 2);
 
