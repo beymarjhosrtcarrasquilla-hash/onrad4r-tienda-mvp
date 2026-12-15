@@ -617,59 +617,86 @@ void main() {
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
-const bgVS = `
-attribute vec2 aPos;
-varying vec2 vUV;
+const envVS = `
+attribute vec3 aPos;
+uniform mat4 uMVP;
+varying vec3 vPos;
 void main() {
-  vUV = aPos * 0.5 + 0.5;
-  gl_Position = vec4(aPos, 0.999, 1.0);
+  vPos = aPos;
+  gl_Position = uMVP * vec4(aPos, 1.0);
 }`;
-const bgFS = `
+const envFS = `
 precision highp float;
 uniform sampler2D uTex;
-uniform float uViewAspect;
-uniform float uImgAspect;
 uniform float uScene;
-uniform float uYaw;
-uniform float uPitch;
-uniform float uZoom;
-uniform vec2 uPara;
-varying vec2 vUV;
+varying vec3 vPos;
+
+float eh21(vec2 p) {
+  p = fract(p * vec2(127.1, 311.7));
+  p += dot(p, p + 34.5);
+  return fract(p.x * p.y);
+}
+float en2(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(eh21(i), eh21(i + vec2(1.0, 0.0)), f.x),
+             mix(eh21(i + vec2(0.0, 1.0)), eh21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void main() {
-  // Dynamic camera-orbit projection: pans 360° with yaw, tilts with pitch, scales with zoom
-  vec2 centered = vUV - 0.5;
-  float zoomScale = 1.0 / (1.0 + clamp(uZoom - 0.65, -0.15, 0.90) * 0.22);
-  centered *= zoomScale;
+  vec3 horCol = uScene > 2.5 ? vec3(0.07, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.08, 0.07, 0.09) : vec3(0.54, 0.56, 0.58));
 
-  // Aspect-cover base mapping
-  vec2 uv = centered;
-  if (uViewAspect > uImgAspect) {
-    uv.y *= (uImgAspect / uViewAspect);
-  } else {
-    uv.x *= (uViewAspect / uImgAspect);
+  // Floor plane (y <= -1.01): true 3D planar sidewalk & street ground (no radial pinch!)
+  if (vPos.y <= -1.01) {
+    vec2 g = vPos.xz;
+    float r = length(g);
+    float grain = en2(g * 4.5) * 0.55 + en2(g * 14.0) * 0.45;
+
+    // Sidewalk slabs near center (abs(x) < 1.9) + asphalt street beyond curb
+    float isSidewalk = 1.0 - smoothstep(1.85, 2.05, abs(g.x));
+    float curb = smoothstep(1.82, 1.92, abs(g.x)) * (1.0 - smoothstep(1.96, 2.06, abs(g.x)));
+    float slab = max(
+      1.0 - smoothstep(0.0, 0.025, abs(fract(g.x * 0.85 + 0.5) - 0.5)),
+      1.0 - smoothstep(0.0, 0.025, abs(fract(g.y * 0.85 + 0.5) - 0.5))
+    );
+
+    vec3 swBase = uScene > 2.5 ? vec3(0.11, 0.10, 0.14) : (uScene > 1.5 ? vec3(0.16, 0.14, 0.12) : vec3(0.62, 0.60, 0.56));
+    vec3 rdBase = uScene > 2.5 ? vec3(0.05, 0.05, 0.08) : (uScene > 1.5 ? vec3(0.06, 0.06, 0.08) : vec3(0.26, 0.27, 0.29));
+    vec3 flr = mix(rdBase, swBase, isSidewalk) * (0.86 + 0.24 * grain);
+    flr -= vec3(0.08) * slab * isSidewalk;
+    flr += vec3(0.10) * curb;
+
+    if (uScene > 2.5) {
+      vec3 neonRefl = mix(vec3(0.75, 0.14, 0.65), vec3(0.08, 0.72, 0.85), clamp(g.x * 0.25 + 0.5, 0.0, 1.0));
+      flr += neonRefl * (0.12 + 0.18 * en2(g * 2.2)) * exp(-r * 0.14);
+    } else if (uScene > 1.5) {
+      flr += vec3(0.32, 0.20, 0.08) * exp(-r * 0.25) * 0.5;
+    }
+
+    float contactShadow = 1.0 - 0.62 * exp(-dot(g, g) * 3.6);
+    flr *= contactShadow;
+    // Smooth atmospheric blend into horizon
+    float distFade = smoothstep(4.5, 11.0, r);
+    flr = mix(flr, horCol, distFade);
+    gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
+    return;
   }
 
-  // Horizontal 360° orbit pan + gyro parallax
-  float panX = (uYaw / 6.2831853) * 1.35 + uPara.x * 0.08;
-  float tiltY = uPitch * 0.24 - uPara.y * 0.06;
+  // 360° Walls & Sky (+Y): true 3D spherical projection of the street photo
+  vec3 dir = normalize(vPos - vec3(0.0, -0.35, 0.0));
+  float az = atan(dir.x, dir.z) / 3.14159265;
+  float wrapX = 1.0 - abs(mod(az * 1.5 + 1.0, 2.0) - 1.0);
+  float tEl = clamp((dir.y + 0.12) / 0.72, 0.0, 1.0);
+  float imgY = mix(0.66, 0.04, tEl);
+  vec3 col = texture2D(uTex, vec2(wrapX, imgY)).rgb;
 
-  float rawX = uv.x + 0.5 + panX;
-  // Seamless mirrored panoramic wrap so 360° rotation never shows a hard seam
-  float wrapX = 1.0 - abs(mod(rawX, 2.0) - 1.0);
-  float wrapY = clamp(1.0 - (uv.y + 0.5 + tiltY), 0.02, 0.98);
-
-  vec3 img = texture2D(uTex, vec2(wrapX, wrapY)).rgb;
-
-  // Subtle sidewalk/ground shadow & depth vignette under the mannequin
-  float floorZone = 1.0 - smoothstep(0.06, 0.34, vUV.y);
-  float footDist = length(vec2((vUV.x - 0.5) * 2.2, (vUV.y - 0.14) * 5.2));
-  float shadow = 1.0 - 0.48 * exp(-footDist * footDist * 2.4) * floorZone;
-  float subtleVignette = 1.0 - 0.14 * length(vUV - 0.5);
-  img *= shadow * subtleVignette;
-  if (uScene > 2.5) {
-    img += mix(vec3(0.18, 0.03, 0.16), vec3(0.02, 0.14, 0.18), vUV.x) * floorZone * 0.25;
-  }
-  gl_FragColor = vec4(clamp(img, 0.0, 1.0), 1.0);
+  // Smooth horizon blend near floor level + zenith sky blend above
+  float horBlend = 1.0 - smoothstep(-0.18, 0.02, dir.y);
+  col = mix(col, horCol, horBlend * 0.75);
+  float zenith = smoothstep(0.52, 0.92, dir.y);
+  vec3 skyZenith = uScene > 2.5 ? vec3(0.03, 0.02, 0.08) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.09) : vec3(0.22, 0.45, 0.78));
+  col = mix(col, skyZenith, zenith);
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
 // ==================== SHADER 2: REALISTIC COTTON FABRIC + 4-ZONE 360 DECAL ATLAS ====================
@@ -902,10 +929,23 @@ function mkProg(vs, fs) {
   return p;
 }
 const pBox = mkProg(boxVS, boxFS);
-window._pBg = mkProg(bgVS, bgFS);
-window._bBg = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, window._bBg);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+window._pEnv = mkProg(envVS, envFS);
+window._bEnv = gl.createBuffer();
+(function buildEnvCube() {
+  const S = 11.0, Y0 = -1.038, Y1 = 9.5;
+  const q = (a,b,c,d) => [...a,...b,...c, ...a,...c,...d];
+  const v = [
+    ...q([-S,Y0,-S],[ S,Y0,-S],[ S,Y0, S],[-S,Y0, S]), // Floor (-Y)
+    ...q([-S,Y1, S],[ S,Y1, S],[ S,Y1,-S],[-S,Y1,-S]), // Sky (+Y)
+    ...q([-S,Y0,-S],[-S,Y1,-S],[ S,Y1,-S],[ S,Y0,-S]), // Back (-Z)
+    ...q([ S,Y0, S],[ S,Y1, S],[-S,Y1, S],[-S,Y0, S]), // Front (+Z)
+    ...q([-S,Y0, S],[-S,Y1, S],[-S,Y1,-S],[-S,Y0,-S]), // Left (-X)
+    ...q([ S,Y0,-S],[ S,Y1,-S],[ S,Y1, S],[ S,Y0, S]), // Right (+X)
+  ];
+  gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  window._envCount = v.length / 3;
+})();
 window._sceneBg = {};
 [
   [1, "./assets/scenes/calle_dia.jpg"],
@@ -1242,36 +1282,18 @@ function cycleMannequinFinish() {
 // ==================== 3D RECESSED SHOWCASE CHAMBER ====================
 function buildBoxLines() {
   const verts = [], cols = [];
-  const W = BOX_W, H = BOX_H, zNear = BOX_Z_NEAR, zFar = BOX_Z_FAR;
+  const W = 9.0, H0 = -1.038, H1 = 7.5, Z = 9.0;
   const pushQuad = (a, b, c, d, ca, cb, cc, cd) => {
     verts.push(...a, ...b, ...c, ...a, ...c, ...d);
     cols.push(...ca, ...cb, ...cc, ...ca, ...cc, ...cd);
   };
-  const wNear = [0.068, 0.044, 0.132], wFar = [0.022, 0.014, 0.044];
-  const fNear = [0.095, 0.058, 0.178], fFar = [0.028, 0.016, 0.056];
-  pushQuad([-W,-H,1.25],[W,-H,1.25],[W,-H,zFar],[-W,-H,zFar], fNear,fNear,fFar,fFar);
-  pushQuad([-W,H,zFar],[W,H,zFar],[W,H,zNear],[-W,H,zNear], wFar,wFar,wNear,wNear);
-  pushQuad([-W,-H,zNear],[-W,-H,zFar],[-W,H,zFar],[-W,H,zNear], wNear,wFar,wFar,wNear);
-  pushQuad([W,-H,zFar],[W,-H,zNear],[W,H,zNear],[W,H,zFar], wFar,wNear,wNear,wFar);
-  pushQuad([-W,-H,zFar],[W,-H,zFar],[W,H,zFar],[-W,H,zFar], wFar,wFar,wFar,wFar);
-
-  const th = 0.006;
-  const steps = 5;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const z = zNear - 0.05 + (zFar - (zNear - 0.05)) * t;
-    const g = 0.30 + 0.65 * (1 - t);
-    const nc = [0.64*g, 0.32*g, 0.96*g];
-    pushQuad([-W,-H+0.002,z-th],[W,-H+0.002,z-th],[W,-H+0.002,z+th],[-W,-H+0.002,z+th], nc,nc,nc,nc);
-    pushQuad([-W,H-0.002,z-th],[W,H-0.002,z-th],[W,H-0.002,z+th],[-W,H-0.002,z+th], nc,nc,nc,nc);
-    pushQuad([-W+0.002,-H,z-th],[-W+0.002,-H,z+th],[-W+0.002,H,z+th],[-W+0.002,H,z-th], nc,nc,nc,nc);
-    pushQuad([W-0.002,-H,z+th],[W-0.002,-H,z-th],[W-0.002,H,z-th],[W-0.002,H,z+th], nc,nc,nc,nc);
-  }
-  const railC = [0.74, 0.38, 0.98], railF = [0.30, 0.14, 0.56];
-  [[-W,-H],[W,-H],[-W,H],[W,H]].forEach(([cx,cy]) => {
-    const sx = cx < 0 ? 1 : -1, sy = cy < 0 ? 1 : -1;
-    pushQuad([cx,cy,zNear],[cx+sx*th*2,cy+sy*th*2,zNear],[cx+sx*th*2,cy+sy*th*2,zFar],[cx,cy,zFar], railC,railC,railF,railF);
-  });
+  const wCol = [0.06, 0.04, 0.11], fCol = [0.08, 0.05, 0.14];
+  pushQuad([-W,H0,-Z],[ W,H0,-Z],[ W,H0, Z],[-W,H0, Z], fCol,fCol,fCol,fCol); // Floor
+  pushQuad([-W,H1, Z],[ W,H1, Z],[ W,H1,-Z],[-W,H1,-Z], wCol,wCol,wCol,wCol); // Ceiling
+  pushQuad([-W,H0,-Z],[ W,H0,-Z],[ W,H1,-Z],[-W,H1,-Z], wCol,wCol,wCol,wCol); // -Z
+  pushQuad([ W,H0, Z],[-W,H0, Z],[-W,H1, Z],[ W,H1, Z], wCol,wCol,wCol,wCol); // +Z
+  pushQuad([-W,H0, Z],[-W,H0,-Z],[-W,H1,-Z],[-W,H1, Z], wCol,wCol,wCol,wCol); // -X
+  pushQuad([ W,H0,-Z],[ W,H0, Z],[ W,H1, Z],[ W,H1,-Z], wCol,wCol,wCol,wCol); // +X
   return { v: new Float32Array(verts), c: new Float32Array(cols), count: verts.length / 3 };
 }
 const boxGeo = buildBoxLines();
@@ -1790,35 +1812,29 @@ function render() {
   const fullT = Math.max(0, Math.min(1, (1.0 - zoomCur) / 0.46));
   const camY  = (aspect < 0.85 ? 0.04 : 0.02) - fullT * 0.30;
 
-  const eyeX = paraX * 0.30;
-  const eyeY = paraY * 0.22 + camY;
-  const P = mat4Persp(0.62, aspect, 0.08, 20.0);
-  const V = mat4Look(eyeX, eyeY, camDist, 0, camY, -0.15);
+  const orbPitch = Math.max(-0.32, Math.min(0.88, pitch));
+  const eyeX = camDist * Math.cos(orbPitch) * Math.sin(yaw) + paraX * 0.25;
+  const eyeY = Math.max(-0.88, camY + camDist * Math.sin(orbPitch) + paraY * 0.18);
+  const eyeZ = camDist * Math.cos(orbPitch) * Math.cos(yaw);
+  const P = mat4Persp(0.62, aspect, 0.08, 40.0);
+  const V = mat4Look(eyeX, eyeY, eyeZ, 0, camY, 0);
   const PV = mul4(P, V);
 
-  // 1. Background: Studio Box (sceneIdx 0) or Real Street Photo (sceneIdx 1..3)
+  // 1. Background: Full 3D 360° Environment Cube (Estudio or Calle Día/Noche/Fiesta)
+  gl.disable(gl.CULL_FACE);
   if (sceneIdx >= 1 && window._sceneBg && window._sceneBg[sceneIdx]?.ready) {
     const bgObj = window._sceneBg[sceneIdx];
-    gl.disable(gl.DEPTH_TEST);
-    gl.depthMask(false);
-    gl.useProgram(window._pBg);
+    gl.useProgram(window._pEnv);
+    gl.uniformMatrix4fv(gl.getUniformLocation(window._pEnv, "uMVP"), false, PV);
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, bgObj.tex);
-    gl.uniform1i(gl.getUniformLocation(window._pBg, "uTex"), 7);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uViewAspect"), aspect);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uImgAspect"), bgObj.aspect);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uScene"), sceneIdx);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uYaw"), yaw);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uPitch"), pitch);
-    gl.uniform1f(gl.getUniformLocation(window._pBg, "uZoom"), zoomCur);
-    gl.uniform2f(gl.getUniformLocation(window._pBg, "uPara"), paraX, paraY);
-    const bgLoc = gl.getAttribLocation(window._pBg, "aPos");
-    gl.bindBuffer(gl.ARRAY_BUFFER, window._bBg);
-    gl.enableVertexAttribArray(bgLoc);
-    gl.vertexAttribPointer(bgLoc, 2, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.depthMask(true);
-    gl.enable(gl.DEPTH_TEST);
+    gl.uniform1i(gl.getUniformLocation(window._pEnv, "uTex"), 7);
+    gl.uniform1f(gl.getUniformLocation(window._pEnv, "uScene"), sceneIdx);
+    const eLoc = gl.getAttribLocation(window._pEnv, "aPos");
+    gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv);
+    gl.enableVertexAttribArray(eLoc);
+    gl.vertexAttribPointer(eLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, window._envCount);
   } else {
     gl.useProgram(pBox);
     gl.uniformMatrix4fv(gl.getUniformLocation(pBox, "uMVP"), false, PV);
@@ -1831,11 +1847,10 @@ function render() {
     gl.drawArrays(gl.TRIANGLES, 0, boxGeo.count);
   }
 
-  // 2. Realistic Cotton 3D T-Shirt (4-zone printable atlas)
+  // 2. Realistic Cotton 3D T-Shirt (planted upright at origin, camera orbits around it!)
   gl.useProgram(pShirt);
-  const M = mat4RotXY(pitch, yaw, 0.0);
-  const MVP = mul4(PV, M);
-  const n3 = new Float32Array([M[0],M[1],M[2], M[4],M[5],M[6], M[8],M[9],M[10]]);
+  const MVP = PV;
+  const n3 = new Float32Array([1,0,0, 0,1,0, 0,0,1]);
 
   gl.uniformMatrix4fv(gl.getUniformLocation(pShirt, "uMVP"), false, MVP);
   gl.uniformMatrix3fv(gl.getUniformLocation(pShirt, "uNMat"), false, n3);
@@ -1988,8 +2003,8 @@ canvas.addEventListener("pointermove", e => {
     al.y = Math.max(-0.22, Math.min(0.16, al.y - dy * 0.0016));
     recompositeAll();
   } else {
-    targetYaw += dx * 0.011;
-    targetPitch = Math.max(-0.48, Math.min(0.48, targetPitch + dy * 0.008));
+    targetYaw -= dx * 0.011;
+    targetPitch = Math.max(-0.32, Math.min(0.88, targetPitch + dy * 0.008));
     // Auto-detect which of the 4 zones faces camera!
     const a = ((targetYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let nextSide = "front";
