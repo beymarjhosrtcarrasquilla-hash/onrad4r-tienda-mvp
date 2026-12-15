@@ -750,10 +750,9 @@ void main() {
     float hemK = smoothstep(-0.262, -0.290, aPos.y);
     p.y = mix(p.y, -0.296 - uMorph.x * 0.022, hemK);
   } else {
-    // Female oversized drape: smooth natural fall from bust down to hem (no awkward straight pinch)
-    float frontBustFall = smoothstep(0.10, -0.14, p.y) * smoothstep(0.01, 0.09, p.z) * (1.0 - smoothstep(0.09, 0.17, abs(p.x)));
-    p.z += frontBustFall * 0.024;
-    p.x *= 1.0 + smoothstep(0.06, -0.26, p.y) * 0.035;
+    // Female natural drape: hugs inward (-z) below the bust toward the waist (no outward tenting)
+    float underBust = smoothstep(0.05, -0.12, p.y) * smoothstep(0.01, 0.08, p.z) * (1.0 - smoothstep(0.11, 0.20, abs(p.x)));
+    p.z -= underBust * 0.038;
   }
 
   // Natural lookbook pose (x=twist, y=lean/tilt, z=shoulder drop)
@@ -1039,11 +1038,11 @@ varying vec2 vUV;
 varying float vZone;
 void main() {
   vec3 p = aPos;
-  if (uFemale > 0.5 && p.y < -0.20 && p.y > -0.96) {
-    float pantT = smoothstep(-0.20, -0.45, p.y) * (1.0 - smoothstep(-0.90, -0.96, p.y));
+  if (uFemale > 0.5 && p.y < -0.20 && p.y > -0.95) {
+    float pantT = smoothstep(-0.20, -0.42, p.y) * (1.0 - smoothstep(-0.88, -0.95, p.y));
     float legCx = sign(p.x) * 0.088;
-    p.x = legCx + (p.x - legCx) * (1.0 + 0.34 * pantT);
-    p.z *= (1.0 + 0.32 * pantT);
+    p.x = legCx + (p.x - legCx) * (1.0 + 0.48 * pantT);
+    p.z *= (1.0 + 0.48 * pantT);
   }
   // Subtle natural upper-body lookbook pose while feet/legs remain locked to pedestal
   float hNorm = clamp((p.y + 0.30) / 0.65, 0.0, 1.0);
