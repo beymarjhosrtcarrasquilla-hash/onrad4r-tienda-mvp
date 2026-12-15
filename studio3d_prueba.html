@@ -493,7 +493,7 @@ function cycleZoom() {
   document.getElementById("lbl-zoom").textContent = ZOOM_STEPS[zoomStepIdx].lbl;
 }
 
-const SCENES = ["Estudio", "Calle Día", "Calle Noche", "Fiesta Neón"];
+const SCENES = ["Estudio", "Calle Día", "Calle Noche", "Fiesta Neón", "Mirador"];
 let sceneIdx = 0;
 function cycleScene() {
   sceneIdx = (sceneIdx + 1) % SCENES.length;
@@ -644,17 +644,31 @@ float en2(vec2 p) {
 }
 
 void main() {
-  vec3 horCol = uScene > 2.5 ? vec3(0.07, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.08, 0.07, 0.09) : vec3(0.54, 0.56, 0.58));
+  vec3 horCol = uScene > 3.5 ? vec3(0.76, 0.62, 0.44) : (uScene > 2.5 ? vec3(0.07, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.08, 0.07, 0.09) : vec3(0.54, 0.56, 0.58)));
 
-  // Floor plane (y <= -1.01): true 3D planar sidewalk & street ground (no radial pinch!)
+  // Floor plane (y <= -1.01): true 3D planar sidewalk & street (or Mirador stone terrace)
   if (vPos.y <= -1.01) {
     vec2 g = vPos.xz;
     float r = length(g);
     float grain = en2(g * 4.5) * 0.55 + en2(g * 14.0) * 0.45;
 
-    // Sidewalk slabs near center (abs(x) < 1.9) + asphalt street beyond curb
-    float isSidewalk = 1.0 - smoothstep(1.85, 2.05, abs(g.x));
-    float curb = smoothstep(1.82, 1.92, abs(g.x)) * (1.0 - smoothstep(1.96, 2.06, abs(g.x)));
+    if (uScene > 3.5) {
+      // Mirador: warm golden-hour stone/concrete viewpoint terrace
+      float slab = max(
+        1.0 - smoothstep(0.0, 0.025, abs(fract(g.x * 0.75 + 0.5) - 0.5)),
+        1.0 - smoothstep(0.0, 0.025, abs(fract(g.y * 0.75 + 0.5) - 0.5))
+      );
+      vec3 terCol = vec3(0.56, 0.51, 0.44) * (0.86 + 0.24 * grain) - vec3(0.09) * slab;
+      float contactShadow = 1.0 - 0.60 * exp(-dot(g, g) * 3.6);
+      terCol *= contactShadow;
+      terCol = mix(terCol, horCol, smoothstep(4.5, 9.5, r) * 0.65);
+      gl_FragColor = vec4(clamp(terCol, 0.0, 1.0), 1.0);
+      return;
+    }
+
+    // Asymmetric street: close facade sidewalk (x in [-2.35, +1.35]), curb at x = +1.35, wide open street (x > +1.35)
+    float isSidewalk = 1.0 - smoothstep(1.30, 1.44, g.x);
+    float curb = smoothstep(1.28, 1.35, g.x) * (1.0 - smoothstep(1.40, 1.48, g.x));
     float slab = max(
       1.0 - smoothstep(0.0, 0.025, abs(fract(g.x * 0.85 + 0.5) - 0.5)),
       1.0 - smoothstep(0.0, 0.025, abs(fract(g.y * 0.85 + 0.5) - 0.5))
@@ -667,7 +681,7 @@ void main() {
     flr += vec3(0.10) * curb;
 
     if (uScene > 2.5) {
-      vec3 neonRefl = mix(vec3(0.75, 0.14, 0.65), vec3(0.08, 0.72, 0.85), clamp(g.x * 0.25 + 0.5, 0.0, 1.0));
+      vec3 neonRefl = mix(vec3(0.75, 0.14, 0.65), vec3(0.08, 0.72, 0.85), clamp(g.x * 0.2 + 0.4, 0.0, 1.0));
       flr += neonRefl * (0.12 + 0.18 * en2(g * 2.2)) * exp(-r * 0.14);
     } else if (uScene > 1.5) {
       flr += vec3(0.32, 0.20, 0.08) * exp(-r * 0.25) * 0.5;
@@ -675,14 +689,13 @@ void main() {
 
     float contactShadow = 1.0 - 0.62 * exp(-dot(g, g) * 3.6);
     flr *= contactShadow;
-    // Smooth atmospheric blend into horizon
-    float distFade = smoothstep(4.5, 11.0, r);
+    float distFade = smoothstep(4.5, 9.5, r);
     flr = mix(flr, horCol, distFade);
     gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
     return;
   }
 
-  // 360° Walls & Sky (+Y): true 3D spherical projection of the street photo
+  // 360° Walls & Sky (+Y): true 3D spherical projection of the scene photo
   vec3 dir = normalize(vPos - vec3(0.0, -0.35, 0.0));
   float az = atan(dir.x, dir.z) / 3.14159265;
   float wrapX = 1.0 - abs(mod(az * 1.5 + 1.0, 2.0) - 1.0);
@@ -690,11 +703,10 @@ void main() {
   float imgY = mix(0.66, 0.04, tEl);
   vec3 col = texture2D(uTex, vec2(wrapX, imgY)).rgb;
 
-  // Smooth horizon blend near floor level + zenith sky blend above
   float horBlend = 1.0 - smoothstep(-0.18, 0.02, dir.y);
-  col = mix(col, horCol, horBlend * 0.75);
+  col = mix(col, horCol, horBlend * 0.70);
   float zenith = smoothstep(0.52, 0.92, dir.y);
-  vec3 skyZenith = uScene > 2.5 ? vec3(0.03, 0.02, 0.08) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.09) : vec3(0.22, 0.45, 0.78));
+  vec3 skyZenith = uScene > 3.5 ? vec3(0.45, 0.55, 0.72) : (uScene > 2.5 ? vec3(0.03, 0.02, 0.08) : (uScene > 1.5 ? vec3(0.03, 0.04, 0.09) : vec3(0.22, 0.45, 0.78)));
   col = mix(col, skyZenith, zenith);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -932,15 +944,15 @@ const pBox = mkProg(boxVS, boxFS);
 window._pEnv = mkProg(envVS, envFS);
 window._bEnv = gl.createBuffer();
 (function buildEnvCube() {
-  const S = 11.0, Y0 = -1.038, Y1 = 9.5;
+  const X0 = -2.35, X1 = 8.5, Z0 = -6.5, Z1 = 6.5, Y0 = -1.038, Y1 = 8.0;
   const q = (a,b,c,d) => [...a,...b,...c, ...a,...c,...d];
   const v = [
-    ...q([-S,Y0,-S],[ S,Y0,-S],[ S,Y0, S],[-S,Y0, S]), // Floor (-Y)
-    ...q([-S,Y1, S],[ S,Y1, S],[ S,Y1,-S],[-S,Y1,-S]), // Sky (+Y)
-    ...q([-S,Y0,-S],[-S,Y1,-S],[ S,Y1,-S],[ S,Y0,-S]), // Back (-Z)
-    ...q([ S,Y0, S],[ S,Y1, S],[-S,Y1, S],[-S,Y0, S]), // Front (+Z)
-    ...q([-S,Y0, S],[-S,Y1, S],[-S,Y1,-S],[-S,Y0,-S]), // Left (-X)
-    ...q([ S,Y0,-S],[ S,Y1,-S],[ S,Y1, S],[ S,Y0, S]), // Right (+X)
+    ...q([X0,Y0,Z0],[X1,Y0,Z0],[X1,Y0,Z1],[X0,Y0,Z1]), // Floor (-Y)
+    ...q([X0,Y1,Z1],[X1,Y1,Z1],[X1,Y1,Z0],[X0,Y1,Z0]), // Sky (+Y)
+    ...q([X0,Y0,Z0],[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y0,Z0]), // Back (-Z)
+    ...q([X1,Y0,Z1],[X1,Y1,Z1],[X0,Y1,Z1],[X0,Y0,Z1]), // Front (+Z)
+    ...q([X0,Y0,Z1],[X0,Y1,Z1],[X0,Y1,Z0],[X0,Y0,Z0]), // Close facade (-X)
+    ...q([X1,Y0,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X1,Y0,Z1]), // Open street (+X)
   ];
   gl.bindBuffer(gl.ARRAY_BUFFER, window._bEnv);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
@@ -950,7 +962,8 @@ window._sceneBg = {};
 [
   [1, "./assets/scenes/calle_dia.jpg"],
   [2, "./assets/scenes/calle_noche.jpg"],
-  [3, "./assets/scenes/fiesta_neon.jpg"]
+  [3, "./assets/scenes/fiesta_neon.jpg"],
+  [4, "./assets/scenes/mirador.jpg"]
 ].forEach(([idx, src]) => {
   const im = new Image();
   im.onload = () => {
@@ -1040,6 +1053,7 @@ void main() {
 
   vec3 tz = texture2D(uManTex, vUV).rgb;
   float wPed  = step(0.20, vZone) * (1.0 - step(0.45, vZone));
+  if (wPed > 0.5) discard;
   float wPant = smoothstep(0.28, 0.72, tz.g) * (1.0 - wPed);
   float isHead = step(0.0, vObjPos.y);
   float wHair = smoothstep(0.28, 0.72, tz.b) * isHead * (1.0 - wPed);
@@ -1455,6 +1469,7 @@ function addLayerFromDesign(d, side, opts) {
   const im = new Image();
   im.crossOrigin = "anonymous";
   im.onload = () => {
+    if (opts.loadToken !== undefined && opts.loadToken !== _shirtLoadToken) return;
     const layer = {
       uid: uidSeq++,
       designId: d.id,
@@ -1505,7 +1520,9 @@ const CUSTOM_FRONTS = {
   ]
 };
 
+let _shirtLoadToken = 0;
 function loadCompleteShirt(d) {
+  const tok = ++_shirtLoadToken;
   activeDesign = d;
   layers = [];
   activeLayerUid = null;
@@ -1513,23 +1530,23 @@ function loadCompleteShirt(d) {
     const xPos = d.center ? 0.0 : 0.088;
     const yPos = d.center ? 0.055 : 0.082;
     const sc = d.center ? 0.56 : 0.28;
-    addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc });
+    addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc, loadToken: tok });
     return;
   }
-  addLayerFromDesign(d, "back", {});
+  addLayerFromDesign(d, "back", { loadToken: tok });
   const customF = CUSTOM_FRONTS[d.id];
   if (customF && customF.length) {
     customF.forEach(cf => {
       addLayerFromDesign(
         { id: cf.id, name: cf.name, img: cf.img, special: false, curated: activeGarment.colors },
         "front",
-        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale }
+        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, loadToken: tok }
       );
     });
   } else {
     const frontLogoId = LIGHT_COLORS.has(activeColor) ? "logo-4r-negro" : "logo-4r-blanco";
     const frontLogo = DESIGNS.find(x => x.id === frontLogoId) || DESIGNS[DESIGNS.length - 2];
-    addLayerFromDesign(frontLogo, "front", { keepFocus: true, silent: true, isAutoFront: true });
+    addLayerFromDesign(frontLogo, "front", { keepFocus: true, silent: true, isAutoFront: true, loadToken: tok });
   }
 }
 
@@ -1813,9 +1830,13 @@ function render() {
   const camY  = (aspect < 0.85 ? 0.04 : 0.02) - fullT * 0.30;
 
   const orbPitch = Math.max(-0.32, Math.min(0.88, pitch));
-  const eyeX = camDist * Math.cos(orbPitch) * Math.sin(yaw) + paraX * 0.25;
+  let eyeX = camDist * Math.cos(orbPitch) * Math.sin(yaw) + paraX * 0.25;
   const eyeY = Math.max(-0.88, camY + camDist * Math.sin(orbPitch) + paraY * 0.18);
-  const eyeZ = camDist * Math.cos(orbPitch) * Math.cos(yaw);
+  let eyeZ = camDist * Math.cos(orbPitch) * Math.cos(yaw);
+  if (sceneIdx >= 1) {
+    eyeX = Math.max(-2.10, Math.min(8.10, eyeX));
+    eyeZ = Math.max(-6.10, Math.min(6.10, eyeZ));
+  }
   const P = mat4Persp(0.62, aspect, 0.08, 40.0);
   const V = mat4Look(eyeX, eyeY, eyeZ, 0, camY, 0);
   const PV = mul4(P, V);
