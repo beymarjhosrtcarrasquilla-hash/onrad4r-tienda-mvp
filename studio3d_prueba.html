@@ -642,15 +642,24 @@ varying vec2 vUV;
 varying float vFace;
 
 void main() {
-  // Face 0: Floor (-Y) -> real top-down pavement/stone photo at human scale
+  // Face 0: Floor (-Y) -> sidewalk next to facade (-X) + curb + asphalt street (+X)
   if (vFace < 0.5) {
     vec2 fuv = fract(vPos.xz * 1.15);
     vec3 flr = texture2D(uTexFloor, fuv).rgb;
+    if (uScene < 3.5) {
+      // Sidewalk up to x = 1.35, curb at 1.35, darker asphalt street for x > 1.35
+      float isStreet = smoothstep(1.30, 1.44, vPos.x);
+      float curb = smoothstep(1.26, 1.34, vPos.x) * (1.0 - smoothstep(1.40, 1.48, vPos.x));
+      vec3 asphalt = flr * vec3(0.45, 0.46, 0.50);
+      flr = mix(flr, asphalt, isStreet * 0.72) + vec3(0.08) * curb;
+    }
     float r = length(vPos.xz);
     float contactShadow = 1.0 - 0.62 * exp(-dot(vPos.xz, vPos.xz) * 3.6);
     flr *= contactShadow;
-    float edgeFade = 1.0 - 0.30 * smoothstep(4.5, 8.2, r);
-    flr *= edgeFade;
+    // Soft atmospheric blend toward far walls (+Z, -Z, +X)
+    float farFade = smoothstep(4.2, 7.8, max(abs(vPos.z), max(0.0, vPos.x - 1.0)));
+    vec3 horTone = uScene > 3.5 ? vec3(0.48, 0.42, 0.34) : (uScene > 2.5 ? vec3(0.09, 0.06, 0.11) : (uScene > 1.5 ? vec3(0.10, 0.08, 0.07) : vec3(0.42, 0.41, 0.39)));
+    flr = mix(flr, horTone, farFade * 0.65);
     gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
     return;
   }
@@ -662,23 +671,37 @@ void main() {
     return;
   }
 
-  // Face 4: Close Building Facade (-X) -> real door height (~2.1m vs 1.62m mannequin) & natural horizontal repeat
+  // Face 4: Close Building Facade (-X) -> cropped right at door threshold so door sits FLUSH on the 3D floor!
   if (vFace > 3.5 && vFace < 4.5) {
     float rawU = vUV.x * 2.2;
     float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
-    float vCropped = mix(0.04, 0.84, clamp(vUV.y, 0.0, 1.0));
+    float vBot = uScene > 3.5 ? 0.66 : (uScene > 2.5 ? 0.705 : (uScene > 1.5 ? 0.745 : 0.755));
+    float vCropped = mix(0.04, vBot, clamp(vUV.y, 0.0, 1.0));
     vec3 fac = texture2D(uTexFacade, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb;
     gl_FragColor = vec4(fac, 1.0);
     return;
   }
 
-  // Faces 2, 3, 5: Street / Valley walls (-Z, +Z, +X) -> natural aspect ratio + horizon aligned to floor
-  float rep = (vFace > 4.5) ? 2.6 : 2.1;
-  float rawU = vUV.x * rep;
-  float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
-  float vBot = uScene > 3.5 ? 0.68 : 0.78;
+  // Face 5: Opposite Street Facade (+X) -> buildings across the street sitting flush on ground
+  if (vFace > 4.5) {
+    float rawU = vUV.x * 2.2;
+    float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
+    float vBot = uScene > 3.5 ? 0.64 : (uScene > 2.5 ? 0.705 : (uScene > 1.5 ? 0.745 : 0.755));
+    float vCropped = mix(0.04, vBot, clamp(vUV.y, 0.0, 1.0));
+    vec3 opp = texture2D(uTexFacade, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb;
+    gl_FragColor = vec4(opp, 1.0);
+    return;
+  }
+
+  // Faces 2 & 3: Receding Alley / Street Ahead & Behind (-Z, +Z) -> centered single-point perspective
+  float uCentered = clamp(vUV.x, 0.01, 0.99);
+  float vBot = uScene > 3.5 ? 0.64 : 0.62;
   float vCropped = mix(0.02, vBot, clamp(vUV.y, 0.0, 1.0));
-  vec3 wall = texture2D(uTexWall, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb;
+  vec3 wall = texture2D(uTexWall, vec2(uCentered, vCropped)).rgb;
+  // Softly blend bottom edge into street horizon so alley never has a hard cut line
+  float botFade = smoothstep(0.84, 1.0, vUV.y);
+  vec3 horTone = uScene > 3.5 ? vec3(0.48, 0.42, 0.34) : (uScene > 2.5 ? vec3(0.09, 0.06, 0.11) : (uScene > 1.5 ? vec3(0.10, 0.08, 0.07) : vec3(0.42, 0.41, 0.39)));
+  wall = mix(wall, horTone, botFade * 0.72);
   gl_FragColor = vec4(wall, 1.0);
 }`;
 
