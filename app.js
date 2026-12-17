@@ -983,10 +983,262 @@
     }
   }
 
-  // Init
-  let savedTheme = "light";
+
+  // ==================== STICKY CURTAIN HERO + ADAPTIVE SCROLL RECENTERING ====================
+  function initNgHero() {
+    const hero = document.getElementById("ng-hero");
+    const sheet = document.getElementById("ng-store-sheet");
+    const dock = document.getElementById("store-dock");
+    if (!hero) return;
+
+    const canvas = document.getElementById("ng-radar-bg");
+    const ctx = canvas ? canvas.getContext("2d") : null;
+    const rig = document.getElementById("ng-crystal-rig");
+    const heroCenter = document.getElementById("ng-hero-center");
+    const heroSubmeta = document.getElementById("ng-hero-submeta");
+    const heroTop = document.getElementById("ng-hero-top");
+    const axisH = document.getElementById("ng-axis-h");
+    const logoWrap = document.getElementById("ng-giant-logo-wrap");
+    const brandLogo = document.getElementById("brand-logo");
+
+    let rafId = null;
+    let isRunning = false;
+    let W = 0, H = 0, t = 0;
+    let scrollP = 0; // 0 = full hero visible, 1 = catalog sheet completely covers hero
+    const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    const pulses = [];
+    const dots = Array.from({ length: 34 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      vy: -0.00018 - Math.random() * 0.00028,
+      r: 0.7 + Math.random() * 1.1,
+      col: i % 9 === 0 ? "rgba(168,85,247,0.62)" : (i % 13 === 0 ? "rgba(34,211,238,0.58)" : "rgba(255,255,255,0.2)")
+    }));
+
+    function resize() {
+      if (!canvas || !ctx) return;
+      const rect = hero.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.max(1, rect.width);
+      H = Math.max(1, rect.height);
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function triggerBurst(nx, ny) {
+      pulses.push({ x: nx * W, y: ny * H, r: 10, maxR: Math.max(W, H) * 0.72, alpha: 0.65 });
+      const gs = hero.querySelector(".ng-glitch-slot");
+      if (gs) {
+        gs.classList.add("tap-burst");
+        setTimeout(() => gs.classList.remove("tap-burst"), 240);
+      }
+    }
+
+    function applyScrollCurtain() {
+      const heroH = Math.max(1, hero.offsetHeight - 20);
+      const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const p = Math.min(1, y / heroH);
+      scrollP = p;
+
+      // Exact vertical shift to stay centered inside the shrinking visible window above the rising catalog sheet
+      const centerShiftY = -(y * 0.5);
+
+      // Smoothly shrink title from 1.0 -> 0.50 as the window compresses, then fade cleanly at the very end (p > 0.82)
+      const titleScale = 1 - p * 0.50;
+      const titleOpacity = p < 0.80 ? 1 : Math.max(0, 1 - (p - 0.80) / 0.18);
+      if (heroCenter) {
+        heroCenter.style.transform = `translate3d(0, ${centerShiftY.toFixed(1)}px, 0) scale(${titleScale.toFixed(3)})`;
+        heroCenter.style.opacity = titleOpacity.toFixed(3);
+      }
+
+      // Fade out slogan + subclaim early (p: 0.18 -> 0.48) so only the compact title + tiny background remain in the narrow strip
+      const subOpacity = Math.max(0, 1 - Math.max(0, p - 0.14) / 0.34);
+      if (heroSubmeta) {
+        heroSubmeta.style.opacity = subOpacity.toFixed(3);
+        heroSubmeta.style.transform = `translate3d(0, ${(p * -12).toFixed(1)}px, 0)`;
+      }
+
+      // Gently fade the top coord bar when window gets very tight (p: 0.55 -> 0.82)
+      const topOpacity = Math.max(0, 1 - Math.max(0, p - 0.52) / 0.30);
+      if (heroTop) {
+        heroTop.style.opacity = topOpacity.toFixed(3);
+      }
+
+      // Re-center horizontal crosshair line with the shrinking window
+      if (axisH) {
+        axisH.style.transform = `translate3d(0, ${centerShiftY.toFixed(1)}px, 0)`;
+        axisH.style.opacity = titleOpacity.toFixed(3);
+      }
+
+      // Toggle flat sticky topbar corners once the sheet reaches the top
+      if (dock) {
+        dock.classList.toggle("is-stuck", p >= 0.96);
+      }
+
+      // Auto-pause canvas animation once hero is completely covered (0% GPU while browsing catalog/3D!)
+      if (p >= 1) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    }
+
+    function draw() {
+      if (!isRunning) return;
+      rafId = requestAnimationFrame(draw);
+      t += 0.0075;
+      mouse.x += (mouse.tx - mouse.x) * 0.065;
+      mouse.y += (mouse.ty - mouse.y) * 0.065;
+
+      const dx = mouse.x - 0.5;
+      const dy = mouse.y - 0.5;
+      const p = scrollP;
+      const y = Math.min(H, Math.max(0, window.scrollY || window.pageYOffset || 0));
+      const centerShiftY = -(y * 0.5);
+
+      if (rig) {
+        const tiltDamp = 1 - p * 0.65;
+        const ry = (dx * 26 + Math.sin(t * 1.15) * 9.0) * tiltDamp;
+        const rx = (-dy * 16 + Math.cos(t * 0.9) * 4.2) * tiltDamp;
+        rig.style.transform = `rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+      }
+
+      // Background isotipo shrinks (1.0 -> 0.40) and re-centers inside the shrinking slice!
+      if (logoWrap) {
+        const logoScale = 1 - p * 0.60;
+        const logoOpacity = p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.20);
+        logoWrap.style.transform = `translate3d(${(dx * 20 * (1 - p)).toFixed(1)}px, ${(centerShiftY + dy * 14 * (1 - p)).toFixed(1)}px, 0) scale(${logoScale.toFixed(3)})`;
+        logoWrap.style.opacity = logoOpacity.toFixed(3);
+      }
+      if (!ctx) return;
+
+      ctx.fillStyle = "#05050A";
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = W * 0.5 + dx * 18 * (1 - p);
+      const cy = Math.max(24, H * 0.5 + centerShiftY + dy * 12 * (1 - p));
+      const ringScale = 1 - p * 0.56;
+
+      const gx = mouse.x * W, gy = Math.max(24, mouse.y * H + centerShiftY * 0.6);
+      const grad = ctx.createRadialGradient(gx, gy, 8, gx, gy, Math.max(W, H) * 0.52 * ringScale);
+      grad.addColorStop(0, "rgba(168, 85, 247, 0.16)");
+      grad.addColorStop(0.45, "rgba(34, 211, 238, 0.045)");
+      grad.addColorStop(1, "rgba(5, 5, 10, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const baseR = Math.min(W, H) * 0.30 * ringScale;
+      for (let i = 1; i <= 4; i++) {
+        const rad = baseR * i * 0.84 + Math.sin(t + i) * 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(4, rad), 0, Math.PI * 2);
+        ctx.strokeStyle = i === 2 ? "rgba(168, 85, 247, 0.17)" : "rgba(255, 255, 255, 0.045)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.55);
+      const sweep = ctx.createLinearGradient(0, 0, baseR * 3.1, 0);
+      sweep.addColorStop(0, "rgba(34, 211, 238, 0.22)");
+      sweep.addColorStop(1, "rgba(34, 211, 238, 0)");
+      ctx.strokeStyle = sweep;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(baseR * 3.1, 0);
+      ctx.stroke();
+      ctx.restore();
+
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const pt = pulses[i];
+        pt.r += (pt.maxR - pt.r) * 0.055;
+        pt.alpha *= 0.94;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(34, 211, 238, ${pt.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        if (pt.alpha < 0.015) pulses.splice(i, 1);
+      }
+
+      dots.forEach((d) => {
+        d.y += d.vy;
+        if (d.y < 0) { d.y = 1; d.x = Math.random(); }
+        ctx.fillStyle = d.col;
+        ctx.beginPath();
+        ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function startLoop() {
+      if (isRunning) return;
+      isRunning = true;
+      resize();
+      draw();
+    }
+
+    function stopLoop() {
+      isRunning = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    window.addEventListener("scroll", applyScrollCurtain, { passive: true });
+    window.addEventListener("resize", () => {
+      if (isRunning) resize();
+      applyScrollCurtain();
+    });
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      mouse.tx = (e.clientX - r.left) / Math.max(1, r.width);
+      mouse.ty = (e.clientY - r.top) / Math.max(1, r.height);
+    });
+    hero.addEventListener("touchmove", (e) => {
+      if (!e.touches[0]) return;
+      const r = hero.getBoundingClientRect();
+      mouse.tx = (e.touches[0].clientX - r.left) / Math.max(1, r.width);
+      mouse.ty = (e.touches[0].clientY - r.top) / Math.max(1, r.height);
+    }, { passive: true });
+    hero.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      const r = hero.getBoundingClientRect();
+      triggerBurst((e.clientX - r.left) / Math.max(1, r.width), (e.clientY - r.top) / Math.max(1, r.height));
+    });
+
+    function scrollToStore() {
+      if (!sheet) return;
+      window.scrollTo({ top: Math.max(0, hero.offsetHeight - 20), behavior: "smooth" });
+    }
+
+    if (brandLogo) {
+      brandLogo.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Tapping Catálogo / Vitrina 3D / Carta de Precios while on the hero smoothly glides the catalog sheet over the cover!
+    document.querySelectorAll(".nav-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const targetY = Math.max(0, hero.offsetHeight - 20);
+        if (window.scrollY < targetY - 24) {
+          scrollToStore();
+        }
+      });
+    });
+
+    applyScrollCurtain();
+  }
+
+  // Init (Obsidian Dark Mode by default)
+  let savedTheme = "dark";
   try {
-    savedTheme = localStorage.getItem("onrad4r_theme") || "light";
+    savedTheme = localStorage.getItem("onrad4r_theme") || "dark";
   } catch (_) {}
   applyTheme(savedTheme);
   renderBasesStrip();
@@ -995,4 +1247,5 @@
   renderPricesView();
   updateCartBadge();
   bindEvents();
+  initNgHero();
 })();

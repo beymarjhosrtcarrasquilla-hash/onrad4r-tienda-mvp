@@ -1,18 +1,68 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ON RAD4R · Tienda DTF Cali | Catálogo Oficial</title>
   <meta name="description" content="Camisetas urbanas estampadas en DTF mate bajo pedido en Cali. Ediciones Anime, Música/Rap y Urbano sobre bases Bocatto 190g, Oversize 280g y 310g. Envío gratis desde 2 prendas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;700&family=Rubik+Glitch&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <!-- PORTADA STICKY CON REACOMODO DINÁMICO AL SUBIR EL CATÁLOGO -->
+  <section id="ng-hero" class="ng-hero" aria-label="Portada ON RAD4R">
+    <canvas id="ng-radar-bg" class="ng-radar-bg" aria-hidden="true"></canvas>
+    <div id="ng-axis-h" class="ng-axis-h" aria-hidden="true"></div>
+    <div class="ng-axis-v" aria-hidden="true"></div>
+
+    <div id="ng-giant-logo-wrap" class="ng-giant-logo-wrap" aria-hidden="true">
+      <img src="./assets/logos/isotipo_radar.png" alt="" class="ng-giant-logo-img" />
+    </div>
+
+    <div id="ng-hero-top" class="ng-hero-top">
+      <div class="ng-coord">
+        <span class="ng-dot ng-dot-cyan"></span>
+        <span class="ng-mono">CALI // 3.45°N 76.53°W</span>
+      </div>
+      <span class="ng-top-tag ng-mono">DTF MATE</span>
+    </div>
+
+    <div id="ng-hero-center" class="ng-hero-center">
+      <div id="ng-crystal-rig" class="ng-crystal-rig">
+        <div class="ng-brand-size ng-glass-depth ng-glass-shadow" aria-hidden="true">ON&nbsp;RAD4R</div>
+        <div class="ng-brand-size ng-glass-depth ng-glass-d4" aria-hidden="true">ON&nbsp;RAD4R</div>
+        <div class="ng-brand-size ng-glass-depth ng-glass-d3" aria-hidden="true">ON&nbsp;RAD4R</div>
+        <div class="ng-brand-size ng-glass-depth ng-glass-d2" aria-hidden="true">ON&nbsp;RAD4R</div>
+        <div class="ng-brand-size ng-glass-depth ng-glass-d1" aria-hidden="true">ON&nbsp;RAD4R</div>
+
+        <h1 id="ng-brand-title" class="ng-brand-size ng-crystal-front">
+          <span class="ng-crystal-letter">ON&nbsp;RAD</span><span class="ng-glitch-slot"><span class="ng-g-base">4</span><span class="ng-g-fx" aria-hidden="true">4</span></span><span class="ng-crystal-letter">R</span>
+        </h1>
+      </div>
+
+      <div id="ng-hero-submeta" class="ng-hero-submeta">
+        <div class="ng-slogan-row">
+          <span class="ng-hairline ng-hairline-l" aria-hidden="true"></span>
+          <p class="ng-slogan ng-mono">WELCOME TO THE NEW GENERATION WEB</p>
+          <span class="ng-hairline ng-hairline-r" aria-hidden="true"></span>
+        </div>
+
+        <div class="ng-hero-subclaim ng-mono">
+          <span>CALIDAD · DISEÑOS A TU GUSTO · BBB</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VENTANA DEL CATÁLOGO QUE SE SOBREPONE AL DESPLAZAR HACIA ARRIBA -->
+  <div id="ng-store-sheet" class="ng-store-sheet">
+  <header id="store-dock" class="topbar ng-sheet-dock">
+    <div class="ng-sheet-handle" aria-hidden="true"></div>
     <div class="topbar-inner">
       <div class="brand-lockup">
-        <img id="brand-logo" src="./assets/logos/logo_negro.png" alt="ON RAD4R" />
-        <span class="mono brand-tag">CALI · CO</span>
+        <img id="brand-logo" src="./assets/logos/logo_negativo.png" alt="ON RAD4R" title="Volver arriba" style="cursor:pointer;" />
       </div>
       <div class="topbar-actions">
         <button id="share-store-btn" class="theme-toggle" type="button" aria-label="Compartir tienda" title="Compartir tienda">
@@ -30,7 +80,7 @@
 
     <nav class="nav-tabs" aria-label="Secciones de la tienda">
       <button id="tab-catalog" class="nav-tab active" data-view="catalog" type="button">Catálogo</button>
-      <button id="tab-studio" class="nav-tab" data-view="studio" type="button">Vitrina 3D</button>
+      <button id="tab-studio" class="nav-tab" data-view="studio" type="button">Ropero 3D</button>
       <button id="tab-prices" class="nav-tab" data-view="prices" type="button">Carta de Precios</button>
     </nav>
   </header>
@@ -38,18 +88,13 @@
   <main class="app-shell">
     <!-- VISTA 1: CATALOGO -->
     <section id="view-catalog" class="view-panel active">
-      <div class="hero-card">
-        <div class="mono hero-kicker">CALI · STREETWEAR DTF</div>
-        <h1 class="hero-title">Diseños DTF mate sobre prendas Bocatto en Cali</h1>
-        <div class="hero-hooks">
-          <span class="hook-pill"><strong>50%</strong> para separar</span>
+      <div class="ng-hooks-strip">
+        <div class="ng-hooks-pills">
+          <span class="hook-pill"><strong>50%</strong> separa</span>
           <span class="hook-pill"><strong>Envío GRATIS</strong> desde 2</span>
-          <span class="hook-pill">DTF Mate · No cuartea</span>
+          <span class="hook-pill">DTF Mate</span>
         </div>
-        <div class="hero-shipping-strip">
-          <span>Toca una tela para ver precios exactos o <strong>arma directo abajo</strong></span>
-          <button id="hero-open-prices" class="link-btn" type="button">Ver carta</button>
-        </div>
+        <button id="hero-open-prices" class="link-btn" type="button">Precios</button>
       </div>
 
       <div id="bases-strip" class="bases-strip" aria-label="Gamas de prenda base"></div>
@@ -96,8 +141,8 @@
 
     <!-- VISTA 2: VITRINA 3D -->
     <section id="view-studio" class="view-panel">
-      <div id="studio-loading" class="studio-loading" style="display:none;">Cargando Vitrina 3D…</div>
-      <iframe id="studio-frame" data-src="./ropero_prueba.html?embed=1&v=20261214d" title="Vitrina 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:80vh;min-height:520px;border:0;border-radius:12px;background:transparent"></iframe>
+      <div id="studio-loading" class="studio-loading" style="display:none;">Cargando Ropero 3D…</div>
+      <iframe id="studio-frame" data-src="./ropero_prueba.html?embed=1&v=20261214d" title="Ropero 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:80vh;min-height:520px;border:0;border-radius:12px;background:transparent"></iframe>
     </section>
 
     <section id="view-prices" class="view-panel">
@@ -127,6 +172,7 @@
     <div class="mono"><strong>ON RAD4R</strong> · Cali, Colombia</div>
     <div>Estampado 100% DTF acabado mate</div>
   </footer>
+  </div><!-- /#ng-store-sheet -->
 
   <!-- MODAL CONFIGURADOR (CAPA 2) -->
   <div id="config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
@@ -267,6 +313,6 @@
 
   <script src="./config.js"></script>
   <script src="./app.js"></script>
-  <script>document.getElementById("tab-studio").addEventListener("click",function(){var f=document.getElementById("studio-frame");if(!f.src){var t=document.documentElement.getAttribute("data-theme")||"light";f.src=f.dataset.src+"&theme="+t;}});</script>
+  <script>document.getElementById("tab-studio").addEventListener("click",function(){var f=document.getElementById("studio-frame");if(!f.src){var t=document.documentElement.getAttribute("data-theme")||"dark";f.src=f.dataset.src+"&theme="+t;}});</script>
 </body>
 </html>
