@@ -3948,6 +3948,179 @@ html[data-theme="light"] .toast {
   }
 }
 
+
+/* Saved Designs Gallery & Cart "Ver prenda" Styles */
+.saved-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--aw-hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--aw-shadow-sm), var(--aw-specular);
+  transition: transform 0.25s var(--aw-ease), border-color 0.25s var(--aw-ease), box-shadow 0.25s var(--aw-ease);
+}
+.saved-hdr-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--purple);
+}
+.saved-hdr-btn:active { transform: scale(0.96); }
+.saved-badge {
+  background: var(--purple);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+@media (max-width: 520px) {
+  .saved-hdr-lbl { display: none; }
+}
+
+.editor-save-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--aw-hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.2s var(--aw-ease), border-color 0.2s var(--aw-ease), background 0.2s var(--aw-ease);
+}
+.editor-save-btn:hover { border-color: var(--purple); }
+.editor-save-btn:active { transform: scale(0.96); }
+
+.saved-designs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.saved-card {
+  border: 1px solid var(--aw-hairline);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--aw-shadow-sm), var(--aw-specular);
+  display: flex;
+  flex-direction: column;
+}
+.saved-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #0D0D10;
+  cursor: pointer;
+}
+.saved-card-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.saved-card-title {
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: -0.02em;
+}
+.saved-card-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+.saved-card-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.saved-act-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--aw-hairline-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: transform 0.2s var(--aw-ease), background 0.2s var(--aw-ease);
+}
+.saved-act-btn.primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.saved-act-btn.danger {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  color: #dc2626;
+}
+.saved-act-btn:active { transform: scale(0.96); }
+.saved-account-note {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px dashed var(--aw-hairline-strong);
+  background: var(--surface-2);
+  font-size: 12px;
+  color: var(--text-soft);
+}
+.saved-account-note p { margin-top: 4px; }
+
+.cart-item-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.aw-cart-thumb-click {
+  cursor: pointer;
+  transition: transform 0.25s var(--aw-ease);
+}
+.aw-cart-thumb-click:hover { transform: scale(1.04); }
+.aw-cart-view-btn {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--aw-hairline-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  white-space: nowrap;
+  transition: transform 0.2s var(--aw-ease), border-color 0.2s var(--aw-ease);
+}
+.aw-cart-view-btn:hover { border-color: var(--purple); color: var(--purple); }
+.aw-cart-view-btn:active { transform: scale(0.95); }
+
+.aw-custom3d-stage {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0D0D10;
+  border: 1px solid var(--aw-hairline);
+}
+.aw-custom3d-img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.aw-reopen-3d-btn {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(17, 17, 19, 0.78);
+  color: #F7F7FA;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 </style>
 
 
@@ -4022,6 +4195,11 @@ html[data-theme="light"] .toast {
         </button>
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">
           ☾
+        </button>
+        <button id="open-saved-btn" class="saved-hdr-btn" type="button" aria-label="Mis diseños guardados" title="Mis diseños guardados">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span class="saved-hdr-lbl">Mis Diseños</span>
+          <span id="saved-count-badge" class="mono num saved-badge" style="display:none;">0</span>
         </button>
         <button id="open-cart-btn" class="cart-btn" type="button" aria-label="Abrir carrito">
           <svg class="aw-cart-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.8l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.5L21.5 7H6.2"/></svg>
@@ -4342,6 +4520,30 @@ html[data-theme="light"] .toast {
   </div>
 
     <!-- MODAL VENTANA DE EDICIÓN 3D (studio3d.html) -->
+    <div id="saved-designs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="mono sheet-kicker">GALERÍA PRIVADA · TU DISPOSITIVO</div>
+          <div id="saved-modal-title" class="sheet-title">Mis Diseños Guardados</div>
+        </div>
+        <button id="close-saved-btn" class="close-btn" type="button" aria-label="Cerrar galería">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="saved-designs-grid" class="saved-designs-grid"></div>
+        <div class="saved-account-note">
+          <span class="mono" style="font-size:10px;letter-spacing:.12em;opacity:.75;">PRIVACIDAD &amp; CUENTA</span>
+          <p>Tus diseños solo los ves tú en este dispositivo. Próximamente podrás iniciar sesión para sincronizarlos en tu cuenta y comprar cualquiera cuando decidas.</p>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button id="saved-new-blank-btn" class="sps-btn-primary" style="width:100%;justify-content:center;" type="button">
+          <span>+ Crear prenda limpia en 3D</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="custom-editor-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="custom-editor-title">
     <div class="editor-modal-sheet">
       <div class="sheet-head">
@@ -4350,6 +4552,7 @@ html[data-theme="light"] .toast {
           <div id="custom-editor-title" class="sheet-title">Construye tu diseño</div>
         </div>
         <div class="sheet-head-actions">
+          <button id="editor-save-btn" class="editor-save-btn" type="button" title="Guardar en Mis Diseños">Guardar</button>
           <button id="editor-checkout-btn" class="editor-checkout-btn" type="button">Pasar al pedido →</button>
           <button id="close-editor-btn" class="close-btn" type="button" aria-label="Cerrar editor 3D">✕</button>
         </div>
@@ -5328,6 +5531,10 @@ window.ON_RAD4R_DATA = {
     state.cfg.customLayers = [];
     state.cfg.sourceFlow = "catalog";
     state.cfg.hasCustomArt = false;
+    state.cfg.isBlankCustom = false;
+    state.cfg.customTitle = "";
+    state.cfg.customPreview3d = "";
+    state.cfg.savedLayers = [];
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
     state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
@@ -5357,6 +5564,33 @@ window.ON_RAD4R_DATA = {
         ? `${state.cfg.customLayers.length} ESTAMPADOS 3D`
         : (design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA");
     document.getElementById("cfg-design-story").textContent = design.story;
+    if (state.cfg.isBlankCustom) {
+      document.getElementById("cfg-kicker").textContent = "PERSONALIZADO 3D · TU DISEÑO";
+      document.getElementById("cfg-title").textContent = state.cfg.customTitle || "Mi Diseño Personalizado 3D";
+      const layersCount = (state.cfg.customLayers || []).length;
+      document.getElementById("cfg-design-story").textContent = layersCount
+        ? `Tu prenda personalizada en 3D con ${layersCount} ${layersCount === 1 ? "capa" : "capas"} configuradas. Elige tu tela Bocatto y talla para pedir.`
+        : "Prenda personalizada en 3D. Elige tu tela Bocatto y talla para confirmar.";
+      if (state.cfg.customPreview3d) {
+        const pv = document.getElementById("cfg-preview-visual");
+        if (pv) {
+          pv.innerHTML = `<div class="aw-custom3d-stage"><img src="${state.cfg.customPreview3d}" alt="Vista 3D de tu diseño personalizado" class="aw-custom3d-img" /><button type="button" class="mono aw-reopen-3d-btn" id="cfg-reopen-custom-3d">Editar en 3D</button></div>`;
+          const reBtn = document.getElementById("cfg-reopen-custom-3d");
+          if (reBtn) reBtn.addEventListener("click", () => {
+            document.getElementById("config-modal").classList.remove("open");
+            if (typeof window.openCustomStudio3D === "function") {
+              window.openCustomStudio3D({
+                blank: !state.cfg.savedLayers.length,
+                savedLayers: state.cfg.savedLayers,
+                garmentId: state.cfg.garmentId,
+                color: state.cfg.color,
+                customTitle: state.cfg.customTitle
+              });
+            }
+          });
+        }
+      }
+    }
     const specNote = document.getElementById("cfg-studio-spec-note");
     if (specNote) {
       if (state.cfg.customLayers && state.cfg.customLayers.length) {
@@ -5688,9 +5922,12 @@ window.ON_RAD4R_DATA = {
 
     listEl.innerHTML = state.cart.map((item, idx) => `
       <div class="cart-item">
-        <img class="cart-item-img" src="${item.mockupUrl}" alt="${item.designTitle}" />
+        <img class="cart-item-img aw-cart-thumb-click" data-cart-view="${idx}" src="${item.mockupUrl}" alt="${item.designTitle}" title="Volver a ver esta prenda" />
         <div class="cart-item-info">
-          <div class="cart-item-title">${item.designTitle}</div>
+          <div class="cart-item-head-row">
+            <div class="cart-item-title">${item.designTitle}</div>
+            <button class="mono aw-cart-view-btn" data-cart-view="${idx}" type="button">Ver prenda</button>
+          </div>
           <div class="cart-item-meta">
             ${item.garmentName} · ${item.cutLabel} · Talla ${item.size} · ${item.color} · ${item.stampLabel}
           </div>
@@ -5725,6 +5962,39 @@ window.ON_RAD4R_DATA = {
         state.cart[i].qty += 1;
         saveCart();
         renderCartModal();
+      });
+    });
+
+    listEl.querySelectorAll("[data-cart-view]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const i = Number(el.dataset.cartView);
+        const item = state.cart[i];
+        if (!item) return;
+        document.getElementById("cart-modal").classList.remove("open");
+        if (item.isBlankCustom || item.designId === "custom-3d") {
+          if (typeof window.openCustomStudio3D === "function") {
+            window.openCustomStudio3D({
+              blank: !(item.savedLayers && item.savedLayers.length),
+              savedLayers: item.savedLayers || [],
+              garmentId: item.garmentId,
+              color: item.color,
+              customTitle: item.designTitle
+            });
+          }
+          return;
+        }
+        openConfigurator(item.designId);
+        if (item.garmentId) state.cfg.garmentId = item.garmentId;
+        if (item.cutId) state.cfg.cutId = item.cutId;
+        if (item.size) state.cfg.size = item.size;
+        if (item.color) {
+          state.cfg.color = item.color;
+          state.cfg.showAllColors = true;
+        }
+        if (Array.isArray(item.customLayers) && item.customLayers.length) {
+          state.cfg.customLayers = item.customLayers;
+        }
+        renderConfigurator();
       });
     });
 
@@ -5845,11 +6115,21 @@ window.ON_RAD4R_DATA = {
         const em = document.getElementById("custom-editor-modal");
         if (em) em.classList.remove("open");
       }
-      if ((ev.data.type === "openConfigurator" || ev.data.type === "studio-buy-garment" || ev.data.type === "editor-checkout") && ev.data.designId) {
+      if (ev.data.type === "editor-save-design") {
+        if (typeof window.__saveCustomDesign === "function") {
+          window.__saveCustomDesign(ev.data);
+        }
+        return;
+      }
+      if ((ev.data.type === "openConfigurator" || ev.data.type === "studio-buy-garment" || ev.data.type === "editor-checkout") && (ev.data.designId || ev.data.isBlankCustom)) {
         const vs = document.getElementById("view-studio");
         if (vs) vs.classList.remove("is-fullscreen");
         if (typeof openConfigurator === "function") {
-          openConfigurator(ev.data.designId);
+          openConfigurator(ev.data.designId === "custom-3d" ? DESIGNS[0].id : ev.data.designId);
+          state.cfg.isBlankCustom = Boolean(ev.data.isBlankCustom || ev.data.designId === "custom-3d");
+          state.cfg.customTitle = ev.data.customTitle || (state.cfg.isBlankCustom ? "Mi Diseño Personalizado 3D" : "");
+          state.cfg.customPreview3d = ev.data.preview3dDataUrl || "";
+          state.cfg.savedLayers = Array.isArray(ev.data.savedLayers) ? ev.data.savedLayers : [];
           if (ev.data.garmentId) {
             const gMatch = GARMENTS.find((g) => g.id === ev.data.garmentId);
             if (gMatch) state.cfg.garmentId = gMatch.id;
@@ -5893,7 +6173,11 @@ window.ON_RAD4R_DATA = {
       }
       if (false && ev.data.type === "openConfigurator" && ev.data.designId) {
         if (typeof openConfigurator === "function") {
-          openConfigurator(ev.data.designId);
+          openConfigurator(ev.data.designId === "custom-3d" ? DESIGNS[0].id : ev.data.designId);
+          state.cfg.isBlankCustom = Boolean(ev.data.isBlankCustom || ev.data.designId === "custom-3d");
+          state.cfg.customTitle = ev.data.customTitle || (state.cfg.isBlankCustom ? "Mi Diseño Personalizado 3D" : "");
+          state.cfg.customPreview3d = ev.data.preview3dDataUrl || "";
+          state.cfg.savedLayers = Array.isArray(ev.data.savedLayers) ? ev.data.savedLayers : [];
           if (ev.data.garmentId) state.cfg.garmentId = ev.data.garmentId;
           if (ev.data.color) state.cfg.color = ev.data.color;
           if (Array.isArray(ev.data.layers) && ev.data.layers.length) {
@@ -5950,14 +6234,20 @@ window.ON_RAD4R_DATA = {
       if (existing) {
         existing.qty += 1;
       } else {
+        const isBlank = Boolean(state.cfg.isBlankCustom);
+        const itemImg = (isBlank && state.cfg.customPreview3d) ? state.cfg.customPreview3d : (state.cfg.customPreview3d || design.mockupUrl);
         state.cart.push({
           key,
-          designId: design.id,
-          designCode: design.code,
-          designTitle: design.title,
-          editionLabel: design.editionLabel,
+          designId: isBlank ? "custom-3d" : design.id,
+          designCode: isBlank ? "CUSTOM-3D" : design.code,
+          designTitle: isBlank ? (state.cfg.customTitle || "Mi Diseño Personalizado 3D") : design.title,
+          editionLabel: isBlank ? "Personalizado 3D" : design.editionLabel,
           flowTag,
           isCustomItem,
+          isBlankCustom: isBlank,
+          savedLayers: isBlank ? (state.cfg.savedLayers || []) : [],
+          customLayers: state.cfg.customLayers || [],
+          cutId: cut.id,
           stampLabel,
           cmSpecs,
           garmentId: garment.id,
@@ -5966,7 +6256,7 @@ window.ON_RAD4R_DATA = {
           size: state.cfg.size,
           color: state.cfg.color,
           unitPrice,
-          mockupUrl: design.mockupUrl,
+          mockupUrl: itemImg,
           qty: 1
         });
       }
@@ -6433,7 +6723,7 @@ window.ON_RAD4R_DATA = {
   ["open-custom-studio-btn", "footer-open-custom"].forEach(function(id) {
     var btn = document.getElementById(id);
     if (btn) btn.addEventListener("click", function() {
-      if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D();
+      if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D({ blank: true, garmentId: (window.__onrad4rSelectedBase || "oversize_280"), color: "Negro" });
     });
   });
 
@@ -6629,6 +6919,14 @@ window.ON_RAD4R_DATA = {
     if (e.target === modalBg) closeEditorModal();
   });
 
+  var saveBtn = document.getElementById("editor-save-btn");
+  if (saveBtn) saveBtn.addEventListener("click", function() {
+    var frame = document.getElementById("custom-editor-frame");
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: "request-editor-save" }, "*");
+    }
+  });
+
   var checkoutBtn = document.getElementById("editor-checkout-btn");
   if (checkoutBtn) checkoutBtn.addEventListener("click", function() {
     var frame = document.getElementById("custom-editor-frame");
@@ -6743,6 +7041,190 @@ window.ON_RAD4R_DATA = {
       cartBadge.classList.add("aw-pop");
     }).observe(cartBadge, { childList: true, characterData: true, subtree: true });
   }
+})();
+</script>
+
+
+<script>
+(function initSavedDesignsGallery() {
+  var STORAGE_KEY = "onrad4r_saved_designs_v1";
+
+  function loadSaved() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function persistSaved(arr) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      return true;
+    } catch (_) {
+      // If localStorage is near quota, trim oldest item and retry once
+      if (arr.length > 1) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(0, -1)));
+          return true;
+        } catch (__) {}
+      }
+      return false;
+    }
+  }
+
+  function updateSavedBadge() {
+    var list = loadSaved();
+    var badge = document.getElementById("saved-count-badge");
+    if (badge) {
+      badge.textContent = String(list.length);
+      badge.style.display = list.length > 0 ? "inline-flex" : "none";
+    }
+  }
+
+  function showMsg(txt) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = txt;
+    t.classList.add("show");
+    clearTimeout(showMsg._tm);
+    showMsg._tm = setTimeout(function() { t.classList.remove("show"); }, 2300);
+  }
+
+  function renderSavedModal() {
+    var grid = document.getElementById("saved-designs-grid");
+    if (!grid) return;
+    var list = loadSaved();
+    updateSavedBadge();
+    if (!list.length) {
+      grid.innerHTML = '<div class="guide-card" style="grid-column:1/-1;text-align:center;padding:26px 14px;">'
+        + '<div style="font-weight:800;margin-bottom:6px;">Aún no tienes prendas guardadas</div>'
+        + '<div style="font-size:13px;color:var(--muted);">Abre el Editor 3D, arma tu prenda limpia y pulsa <strong>Guardar</strong> para tenerla aquí y comprarla cuando quieras.</div>'
+        + '</div>';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(item, idx) {
+      var dt = item.createdAt ? new Date(item.createdAt).toLocaleDateString("es-CO", { day: "2-digit", month: "short" }) : "";
+      var zones = (item.layers && item.layers.length) ? (item.layers.length + (item.layers.length === 1 ? " capa" : " capas")) : "Prenda base";
+      return '<article class="saved-card">'
+        + '<img class="saved-card-img" data-saved-edit="' + idx + '" src="' + (item.preview3dDataUrl || "") + '" alt="' + (item.title || "Diseño 3D") + '" />'
+        + '<div class="saved-card-body">'
+        + '<div class="saved-card-title">' + (item.title || "Mi Diseño 3D") + '</div>'
+        + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 280g") + ' · ' + (item.color || "Negro") + ' · ' + zones + (dt ? ' · ' + dt : '') + '</div>'
+        + '<div class="saved-card-actions">'
+        + '<button class="saved-act-btn" data-saved-edit="' + idx + '" type="button">Editar 3D</button>'
+        + '<button class="saved-act-btn primary" data-saved-buy="' + idx + '" type="button">Comprar</button>'
+        + '<button class="saved-act-btn danger" data-saved-del="' + idx + '" type="button" aria-label="Eliminar">✕</button>'
+        + '</div></div></article>';
+    }).join("");
+
+    grid.querySelectorAll("[data-saved-edit]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var it = list[Number(el.dataset.savedEdit)];
+        if (!it) return;
+        document.getElementById("saved-designs-modal").classList.remove("open");
+        if (typeof window.openCustomStudio3D === "function") {
+          window.openCustomStudio3D({
+            blank: !(it.savedLayers && it.savedLayers.length),
+            savedLayers: it.savedLayers || [],
+            garmentId: it.garmentId,
+            color: it.color,
+            customTitle: it.title,
+            savedId: it.id
+          });
+        }
+      });
+    });
+
+    grid.querySelectorAll("[data-saved-buy]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var it = list[Number(el.dataset.savedBuy)];
+        if (!it) return;
+        document.getElementById("saved-designs-modal").classList.remove("open");
+        window.postMessage({
+          type: "editor-checkout",
+          designId: "custom-3d",
+          isBlankCustom: true,
+          customTitle: it.title || "Mi Diseño Personalizado 3D",
+          garmentId: it.garmentId || "oversize_280",
+          color: it.color || "Negro",
+          layers: it.layers || [],
+          savedLayers: it.savedLayers || [],
+          preview3dDataUrl: it.preview3dDataUrl || ""
+        }, "*");
+      });
+    });
+
+    grid.querySelectorAll("[data-saved-del]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var idx = Number(el.dataset.savedDel);
+        list.splice(idx, 1);
+        persistSaved(list);
+        renderSavedModal();
+        showMsg("Diseño eliminado");
+      });
+    });
+  }
+
+  window.__saveCustomDesign = function(data) {
+    if (!data) return;
+    var list = loadSaved();
+    var existingIdx = data.savedId ? list.findIndex(function(x) { return x.id === data.savedId; }) : -1;
+    var num = list.length + 1;
+    var title = (data.customTitle && data.customTitle !== "Mi Diseño Personalizado 3D")
+      ? data.customTitle
+      : ("Mi Diseño 3D #" + num);
+    var rec = {
+      id: data.savedId || ("des_" + Date.now()),
+      title: title,
+      garmentId: data.garmentId || "oversize_280",
+      garmentName: data.garmentName || "Oversize 280g",
+      color: data.color || "Negro",
+      layers: data.layers || [],
+      savedLayers: data.savedLayers || [],
+      preview3dDataUrl: data.preview3dDataUrl || "",
+      createdAt: new Date().toISOString()
+    };
+    if (existingIdx >= 0) {
+      list[existingIdx] = rec;
+    } else {
+      list.unshift(rec);
+    }
+    var ok = persistSaved(list);
+    updateSavedBadge();
+    showMsg(ok ? "✓ Guardado en Mis Diseños" : "Espacio lleno: borra un diseño antiguo");
+  };
+
+  var openBtn = document.getElementById("open-saved-btn");
+  var modal = document.getElementById("saved-designs-modal");
+  var closeBtn = document.getElementById("close-saved-btn");
+  var newBlankBtn = document.getElementById("saved-new-blank-btn");
+
+  if (openBtn && modal) {
+    openBtn.addEventListener("click", function() {
+      renderSavedModal();
+      modal.classList.add("open");
+    });
+  }
+  if (closeBtn && modal) {
+    closeBtn.addEventListener("click", function() { modal.classList.remove("open"); });
+  }
+  if (modal) {
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+  }
+  if (newBlankBtn && modal) {
+    newBlankBtn.addEventListener("click", function() {
+      modal.classList.remove("open");
+      if (typeof window.openCustomStudio3D === "function") {
+        window.openCustomStudio3D({ blank: true, garmentId: "oversize_280", color: "Negro" });
+      }
+    });
+  }
+
+  updateSavedBadge();
 })();
 </script>
 

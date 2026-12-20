@@ -3184,6 +3184,7 @@ function render() {
   const P = mat4Persp(0.62, aspect, 0.08, 40.0);
   const V = mat4Look(eyeX, eyeY, eyeZ, 0, camY, 0);
   const PV = mul4(P, V);
+  window._lastPV = PV;
 
   // 1. Background: Full 3D 360° Environment Cube (Estudio or Calle Día/Noche/Fiesta)
   gl.disable(gl.CULL_FACE);
@@ -3493,76 +3494,118 @@ canvas.addEventListener("touchend", e => {
   if (e.touches.length < 2) _pinchDist = 0;
 }, { passive: true });
 
-// Double-tap / Double-click cycles angle (both in Showroom AND in Ajustar!)
-let _lastTapT = 0, _downX = 0, _downY = 0;
-canvas.addEventListener("pointerdown", e => { _downX = e.clientX; _downY = e.clientY; });
-canvas.addEventListener("pointerup", e => {
-  if (Math.hypot(e.clientX - _downX, e.clientY - _downY) > 10) {
-    if (moveMode) notifyParentLayers();
-    return;
-  }
-  const now = Date.now();
-  if (now - _lastTapT < 320) {
-    _lastTapT = 0;
-    yawVel = 0;
-    haptic(10);
-    cycleSide();
-    if (moveMode) {
-      const onSide = layers.find(l => l.side === viewSide);
-      if (onSide) activeLayerUid = onSide.uid;
-      recompositeAll();
-      syncUI();
-    }
-    showSpatialToast(SIDE_LABELS[viewSide]);
-  } else {
-    _lastTapT = now;
-  }
-});
+// ==================== SMART DIRECT-ON-SHIRT GESTURES (NO DOUBLE-TAP FLIP) ====================
+let _downX = 0, _downY = 0, _movedDist = 0;
+let _dragAction = "none"; // "move-layer" | "rotate" | "none"
+let _selectedOnShirt = false;
 
-// ==================== POINTER DRAG (1:1 NON-MIRRORED) ====================
+function _projectLayerScreen(layer) {
+  const PV = window._lastPV;
+  if (!PV || !layer) return null;
+  let wx = 0, wy = layer.y || 0, wz = 0;
+  if (layer.side === "front") { wx = layer.x || 0; wz = 0.145; }
+  else if (layer.side === "back") { wx = -(layer.x || 0); wz = -0.145; }
+  else if (layer.side === "right") { wx = 0.165; wz = -(layer.x || 0); }
+  else if (layer.side === "left") { wx = -0.165; wz = (layer.x || 0); }
+
+  const cx = PV[0]*wx + PV[4]*wy + PV[8]*wz + PV[12];
+  const cy = PV[1]*wx + PV[5]*wy + PV[9]*wz + PV[13];
+  const cw = PV[3]*wx + PV[7]*wy + PV[11]*wz + PV[15];
+  if (cw <= 0.001) return null;
+
+  const rect = canvas.getBoundingClientRect();
+  const sx = rect.left + ((cx / cw) * 0.5 + 0.5) * rect.width;
+  const sy = rect.top + (0.5 - (cy / cw) * 0.5) * rect.height;
+
+  // Approximate projected half-size in CSS pixels
+  const sc = Math.max(0.22, layer.scale || 0.7);
+  const halfWorld = 0.145 * sc;
+  const rx = PV[0]*(wx + halfWorld) + PV[4]*wy + PV[8]*wz + PV[12];
+  const rw = PV[3]*(wx + halfWorld) + PV[7]*wy + PV[11]*wz + PV[15];
+  const sx2 = rect.left + ((rx / Math.max(0.001, rw)) * 0.5 + 0.5) * rect.width;
+  const ry = PV[1]*wx + PV[5]*(wy + halfWorld) + PV[9]*wz + PV[13];
+  const rw2 = PV[3]*wx + PV[7]*(wy + halfWorld) + PV[11]*wz + PV[15];
+  const sy2 = rect.top + (0.5 - (ry / Math.max(0.001, rw2)) * 0.5) * rect.height;
+
+  const halfPx = Math.max(38, Math.min(rect.width * 0.42, Math.max(Math.abs(sx2 - sx), Math.abs(sy2 - sy)) * 1.18));
+  return { sx, sy, halfPx };
+}
+
+function _hitTestLayerAt(clientX, clientY) {
+  if (!Array.isArray(layers) || !layers.length) return null;
+  const visible = layers.filter(l => l.side === viewSide);
+  for (let i = visible.length - 1; i >= 0; i--) {
+    const l = visible[i];
+    const box = _projectLayerScreen(l);
+    if (!box) continue;
+    if (Math.abs(clientX - box.sx) <= box.halfPx && Math.abs(clientY - box.sy) <= box.halfPx * 1.15) {
+      return l;
+    }
+  }
+  return null;
+}
+
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
-  if (moveMode) {
+  if (_selectedOnShirt || moveMode) {
     const al = getActiveLayer();
-    if (al) {
+    if (al && al.side === viewSide) {
       al.scale = Math.max(0.20, Math.min(1.35, al.scale - e.deltaY * 0.0008));
       recompositeAll();
       syncUI();
       notifyParentLayers();
+      return;
     }
-    return;
   }
   zoomTarget = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, zoomTarget - e.deltaY * 0.001));
   const lz = document.getElementById("lbl-zoom");
   if (lz) lz.textContent = zoomTarget.toFixed(1) + "×";
 }, { passive: false });
+
 let dragging = false, lx = 0, ly = 0;
 canvas.addEventListener("pointerdown", e => {
-  dragging = true; lx = e.clientX; ly = e.clientY;
+  dragging = true;
+  lx = e.clientX; ly = e.clientY;
+  _downX = e.clientX; _downY = e.clientY;
+  _movedDist = 0;
   yawVel = 0;
-  const al = getActiveLayer();
-  if (al) { _snapRawX = al.x; _wasSnappedX = Math.abs(al.x) < 0.004; }
   closePopovers();
-  canvas.setPointerCapture(e.pointerId);
+
+  const hit = _hitTestLayerAt(e.clientX, e.clientY);
+  const al = activeLayerUid ? layers.find(x => x.uid === activeLayerUid) : null;
+  if (hit && ((_selectedOnShirt && al && hit.uid === al.uid) || moveMode)) {
+    activeLayerUid = hit.uid;
+    _dragAction = "move-layer";
+    _snapRawX = hit.x;
+    _wasSnappedX = Math.abs(hit.x) < 0.004;
+  } else {
+    _dragAction = "rotate";
+  }
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
+
 canvas.addEventListener("pointermove", e => {
   if (!dragging) return;
   const dx = e.clientX - lx, dy = e.clientY - ly;
   lx = e.clientX; ly = e.clientY;
-  const al = getActiveLayer();
-  if (moveMode && al) {
-    const xLim = (al.side === "left" || al.side === "right") ? 0.11 : 0.145;
-    _snapRawX = Math.max(-xLim, Math.min(xLim, _snapRawX + dx * 0.0016));
-    const snapZone = 0.013;
-    if (Math.abs(_snapRawX) < snapZone) {
-      al.x = 0.0;
-      if (!_wasSnappedX) { _wasSnappedX = true; haptic(10); }
-    } else {
-      al.x = _snapRawX;
-      _wasSnappedX = false;
+  _movedDist = Math.max(_movedDist, Math.hypot(e.clientX - _downX, e.clientY - _downY));
+
+  if (_dragAction === "move-layer") {
+    const al = activeLayerUid ? layers.find(x => x.uid === activeLayerUid) : null;
+    if (al) {
+      const xLim = (al.side === "left" || al.side === "right") ? 0.11 : 0.145;
+      _snapRawX = Math.max(-xLim, Math.min(xLim, _snapRawX + dx * 0.0016));
+      const snapZone = 0.013;
+      if (Math.abs(_snapRawX) < snapZone) {
+        al.x = 0.0;
+        if (!_wasSnappedX) { _wasSnappedX = true; haptic(10); }
+      } else {
+        al.x = _snapRawX;
+        _wasSnappedX = false;
+      }
+      al.y = Math.max(-0.22, Math.min(0.16, al.y - dy * 0.0016));
+      recompositeAll();
     }
-    al.y = Math.max(-0.22, Math.min(0.16, al.y - dy * 0.0016));
-    recompositeAll();
   } else {
     const stepYaw = -dx * 0.011;
     targetYaw += stepYaw;
@@ -3576,12 +3619,48 @@ canvas.addEventListener("pointermove", e => {
     else if (a >= Math.PI * 1.25 && a < Math.PI * 1.75) nextSide = "left";
     if (nextSide !== viewSide) {
       viewSide = nextSide;
-      const zp = document.getElementById("zone-pill"); if (zp) zp.textContent = "Zona: " + SIDE_LABELS[viewSide]; showSpatialToast(SIDE_LABELS[viewSide]);
+      const zp = document.getElementById("zone-pill");
+      if (zp) zp.textContent = "Zona: " + SIDE_LABELS[viewSide];
+      showSpatialToast(SIDE_LABELS[viewSide]);
     }
   }
 });
-canvas.addEventListener("pointerup", () => dragging = false);
-canvas.addEventListener("pointercancel", () => dragging = false);
+
+canvas.addEventListener("pointerup", e => {
+  const wasMoveLayer = _dragAction === "move-layer";
+  dragging = false;
+  _dragAction = "none";
+  if (_movedDist > 9) {
+    if (wasMoveLayer) notifyParentLayers();
+    return;
+  }
+  // Clean single-tap on shirt: toggle select/deselect design!
+  const hit = _hitTestLayerAt(e.clientX, e.clientY);
+  if (hit) {
+    if (_selectedOnShirt && activeLayerUid === hit.uid) {
+      _selectedOnShirt = false;
+      activeLayerUid = null;
+      if (typeof setMoveMode === "function") setMoveMode(false);
+      recompositeAll();
+      syncUI();
+      showSpatialToast("Diseño deseleccionado");
+    } else {
+      activeLayerUid = hit.uid;
+      _selectedOnShirt = true;
+      haptic(8);
+      recompositeAll();
+      syncUI();
+      showSpatialToast("Seleccionado · Arrastra para mover o fuera para girar");
+    }
+  } else if (_selectedOnShirt) {
+    _selectedOnShirt = false;
+    activeLayerUid = null;
+    if (typeof setMoveMode === "function") setMoveMode(false);
+    recompositeAll();
+    syncUI();
+  }
+});
+canvas.addEventListener("pointercancel", () => { dragging = false; _dragAction = "none"; });
 
 // ==================== PARENT SYNC ====================
 window.addEventListener("message", ev => {
@@ -3758,6 +3837,140 @@ render();
   document.body.classList.remove("embed-mode");
   document.body.classList.add("full-editor-modal");
 
+  var _currentBlankCustom = false;
+  var _currentCustomTitle = "";
+  var _currentSavedId = null;
+
+  function clearAllLayersBlank() {
+    try {
+      if (typeof _shirtLoadToken !== "undefined") _shirtLoadToken++;
+      if (typeof layers !== "undefined") layers = [];
+      if (typeof activeLayerUid !== "undefined") activeLayerUid = null;
+      if (typeof _selectedOnShirt !== "undefined") _selectedOnShirt = false;
+      if (typeof activeDesign !== "undefined") activeDesign = null;
+      if (typeof setMoveMode === "function") setMoveMode(false);
+      if (typeof recompositeAll === "function") recompositeAll();
+      if (typeof syncUI === "function") syncUI();
+      if (typeof notifyParentLayers === "function") notifyParentLayers();
+    } catch (_) {}
+  }
+
+  function restoreSavedLayers(savedList) {
+    clearAllLayersBlank();
+    if (!Array.isArray(savedList) || !savedList.length) return;
+    var tok = (typeof _shirtLoadToken !== "undefined") ? ++_shirtLoadToken : 1;
+    savedList.forEach(function(sl, idx) {
+      if (!sl || !sl.src) return;
+      var im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = function() {
+        if (typeof _shirtLoadToken !== "undefined" && tok !== _shirtLoadToken) return;
+        var layer = {
+          uid: (typeof uidSeq !== "undefined") ? (uidSeq++) : (Date.now() + idx),
+          name: sl.name || ("Capa " + (idx + 1)),
+          side: sl.side || "front",
+          x: typeof sl.x === "number" ? sl.x : 0,
+          y: typeof sl.y === "number" ? sl.y : 0.02,
+          scale: typeof sl.scale === "number" ? sl.scale : 0.7,
+          img: im,
+          src: sl.src,
+          isCustomArt: Boolean(sl.isCustomArt)
+        };
+        layers.push(layer);
+        if (idx === savedList.length - 1) {
+          activeLayerUid = layer.uid;
+          if (typeof setViewSide === "function") setViewSide(layer.side, true);
+        }
+        if (typeof recompositeAll === "function") recompositeAll();
+        if (typeof syncUI === "function") syncUI();
+        if (typeof notifyParentLayers === "function") notifyParentLayers();
+      };
+      im.src = sl.src;
+    });
+  }
+
+  function compressImageSrc(im, origSrc) {
+    if (origSrc && (origSrc.indexOf("./assets/") === 0 || origSrc.indexOf("assets/") === 0 || origSrc.indexOf("http") === 0)) {
+      return origSrc;
+    }
+    try {
+      if (!im || !im.naturalWidth) return origSrc || "";
+      var maxDim = 480;
+      var ratio = Math.min(1, maxDim / Math.max(im.naturalWidth, im.naturalHeight));
+      var w = Math.max(1, Math.round(im.naturalWidth * ratio));
+      var h = Math.max(1, Math.round(im.naturalHeight * ratio));
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var ctx = c.getContext("2d");
+      ctx.drawImage(im, 0, 0, w, h);
+      return c.toDataURL("image/png");
+    } catch (_) {
+      return origSrc || "";
+    }
+  }
+
+  function capture3DThumb() {
+    try {
+      var glCanvas = document.getElementById("gl");
+      if (!glCanvas || !glCanvas.width) return "";
+      var out = document.createElement("canvas");
+      var targetW = 420;
+      var aspect = glCanvas.height / Math.max(1, glCanvas.width);
+      out.width = targetW;
+      out.height = Math.round(targetW * aspect);
+      var ctx = out.getContext("2d");
+      ctx.drawImage(glCanvas, 0, 0, out.width, out.height);
+      var webp = out.toDataURL("image/webp", 0.84);
+      if (webp && webp.indexOf("data:image/webp") === 0) return webp;
+      return out.toDataURL("image/jpeg", 0.84);
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function buildEditorPayload(eventType) {
+    var outLayers = [];
+    var savedLayers = [];
+    if (typeof layers !== "undefined" && Array.isArray(layers)) {
+      layers.forEach(function(l) {
+        var cm = typeof computeLayerCm === "function" ? computeLayerCm(l) : {};
+        outLayers.push({
+          name: l.name,
+          side: l.side,
+          scale: Math.round((l.scale || 1) * 100),
+          wCm: cm.wCm,
+          hCm: cm.hCm,
+          fromCollarCm: cm.fromCollarCm,
+          horiz: cm.horiz,
+          isCustomArt: Boolean(l.isCustomArt || (l.img && String(l.img.src || "").indexOf("data:") === 0) || (l.img && String(l.img.src || "").indexOf("blob:") === 0))
+        });
+        savedLayers.push({
+          name: l.name,
+          side: l.side,
+          x: l.x || 0,
+          y: l.y || 0,
+          scale: l.scale || 0.7,
+          src: compressImageSrc(l.img, l.src || (l.img ? l.img.src : "")),
+          isCustomArt: Boolean(l.isCustomArt || (l.img && String(l.img.src || "").indexOf("data:") === 0) || (l.img && String(l.img.src || "").indexOf("blob:") === 0))
+        });
+      });
+    }
+    var hasCustom = _currentBlankCustom || !activeDesign || outLayers.some(function(x) { return x.isCustomArt; });
+    return {
+      type: eventType,
+      designId: (!hasCustom && typeof activeDesign !== "undefined" && activeDesign) ? activeDesign.id : "custom-3d",
+      isBlankCustom: hasCustom,
+      customTitle: _currentCustomTitle || (hasCustom ? "Mi Diseño Personalizado 3D" : (activeDesign ? activeDesign.name : "Diseño 3D")),
+      savedId: _currentSavedId || null,
+      garmentId: (typeof activeGarment !== "undefined" && activeGarment) ? activeGarment.id : "oversize_280",
+      garmentName: (typeof activeGarment !== "undefined" && activeGarment) ? activeGarment.name : "Oversize 280g",
+      color: (typeof activeColor !== "undefined" && activeColor) ? activeColor : "Negro",
+      layers: outLayers,
+      savedLayers: savedLayers,
+      preview3dDataUrl: capture3DThumb()
+    };
+  }
+
   function syncItemFromParent(data) {
     if (!data) return;
     try {
@@ -3767,12 +3980,23 @@ render();
       if (data.garmentId && typeof pickGarment === "function") {
         pickGarment(data.garmentId);
       }
-      if (data.designId && typeof DESIGNS !== "undefined" && typeof selectMainDesign === "function") {
-        var found = DESIGNS.find(function(x) { return x.id === data.designId; });
-        if (found) selectMainDesign(found);
-      }
       if (data.color && typeof pickColor === "function") {
         pickColor(data.color);
+      }
+      _currentCustomTitle = data.customTitle || "";
+      _currentSavedId = data.savedId || null;
+
+      if (Array.isArray(data.savedLayers) && data.savedLayers.length) {
+        _currentBlankCustom = true;
+        restoreSavedLayers(data.savedLayers);
+      } else if (data.blank) {
+        _currentBlankCustom = true;
+        clearAllLayersBlank();
+        if (typeof showSpatialToast === "function") showSpatialToast("Prenda limpia lista · Sube tu arte o elige uno");
+      } else if (data.designId && data.designId !== "custom-3d" && typeof DESIGNS !== "undefined" && typeof selectMainDesign === "function") {
+        _currentBlankCustom = false;
+        var found = DESIGNS.find(function(x) { return x.id === data.designId; });
+        if (found) selectMainDesign(found);
       }
     } catch (_) {}
   }
@@ -3804,28 +4028,15 @@ render();
     }
     if (ev.data.type === "request-editor-checkout") {
       try {
-        var outLayers = (typeof layers !== "undefined" && Array.isArray(layers))
-          ? layers.map(function(l) {
-              var cm = typeof computeLayerCm === "function" ? computeLayerCm(l) : {};
-              return {
-                name: l.name,
-                side: l.side,
-                scale: Math.round((l.scale || 1) * 100),
-                wCm: cm.wCm,
-                hCm: cm.hCm,
-                fromCollarCm: cm.fromCollarCm,
-                horiz: cm.horiz
-              };
-            })
-          : [];
-        window.parent.postMessage({
-          type: "editor-checkout",
-          designId: (typeof activeDesign !== "undefined" && activeDesign) ? activeDesign.id : "luffy-gear5",
-          garmentId: (typeof activeGarment !== "undefined" && activeGarment) ? activeGarment.id : "oversize_280",
-          color: (typeof activeColor !== "undefined" && activeColor) ? activeColor : "Negro",
-          layers: outLayers
-        }, "*");
+        window.parent.postMessage(buildEditorPayload("editor-checkout"), "*");
       } catch (_) {}
+      return;
+    }
+    if (ev.data.type === "request-editor-save") {
+      try {
+        window.parent.postMessage(buildEditorPayload("editor-save-design"), "*");
+      } catch (_) {}
+      return;
     }
   });
 })();
