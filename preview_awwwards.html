@@ -4535,7 +4535,31 @@ html[data-theme="light"] .toast {
   </div>
 
     <!-- MODAL VENTANA DE EDICIÓN 3D (studio3d.html) -->
-    <div id="saved-designs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
+      <div id="save-prompt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-prompt-title" style="z-index:1200;">
+    <div class="sheet" style="max-width:420px;">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="mono sheet-kicker">GUARDAR EN MIS DISEÑOS</div>
+          <div id="save-prompt-title" class="sheet-title">Ponle nombre (opcional)</div>
+        </div>
+        <button id="close-save-prompt-btn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="border-radius:14px;overflow:hidden;background:#0D0D10;border:1px solid var(--aw-hairline);">
+          <img id="save-prompt-thumb" src="" alt="Vista previa 3D" style="width:100%;max-height:220px;object-fit:contain;display:block;margin:0 auto;" />
+        </div>
+        <input id="save-prompt-name" type="text" class="catalog-search-input" placeholder="Ej: Mi Oversize Maradona (opcional)" maxlength="48" autocomplete="off" />
+        <div style="font-size:12px;color:var(--muted);line-height:1.4;">
+          Se guardará en tu galería privada <strong>Mis Diseños</strong> (ícono de marcador arriba 🔖) para editarlo o comprarlo cuando quieras.
+        </div>
+      </div>
+      <div class="sheet-foot" style="display:flex;gap:8px;">
+        <button id="save-prompt-confirm-btn" class="sps-btn-primary" style="flex:1;justify-content:center;" type="button">Guardar en Mis Diseños</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saved-designs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title-wrap">
@@ -5584,7 +5608,7 @@ window.ON_RAD4R_DATA = {
       document.getElementById("cfg-title").textContent = state.cfg.customTitle || "Mi Diseño Personalizado 3D";
       const layersCount = (state.cfg.customLayers || []).length;
       document.getElementById("cfg-design-story").textContent = layersCount
-        ? `Tu prenda personalizada en 3D con ${layersCount} ${layersCount === 1 ? "capa" : "capas"} configuradas. Elige tu tela Bocatto y talla para pedir.`
+        ? `Tu prenda personalizada en 3D con ${layersCount} ${layersCount === 1 ? "capa configurada" : "capas configuradas"}. Elige tu tela Bocatto y talla para pedir.`
         : "Prenda personalizada en 3D. Elige tu tela Bocatto y talla para confirmar.";
       if (state.cfg.customPreview3d) {
         const pv = document.getElementById("cfg-preview-visual");
@@ -5626,6 +5650,27 @@ window.ON_RAD4R_DATA = {
     if (modelBtn) modelBtn.classList.toggle("active", isModel);
     document.getElementById("preview-btn-color").classList.toggle("active", is3D);
     const previewVisual = document.getElementById("cfg-preview-visual");
+    const modeToggle = document.querySelector("#config-modal .preview-mode-toggle, #config-modal .mode-toggle, #config-modal .cfg-mode-tabs");
+    if (modeToggle) modeToggle.style.display = state.cfg.isBlankCustom ? "none" : "";
+    if (state.cfg.isBlankCustom) {
+      previewVisual.classList.remove("mode-3d", "mode-model", "mode-flatlay");
+      if (state.cfg.customPreview3d) {
+        previewVisual.innerHTML = `<div class="aw-custom3d-stage"><img src="${state.cfg.customPreview3d}" alt="Vista 3D de tu diseño personalizado" class="aw-custom3d-img" /><button type="button" class="mono aw-reopen-3d-btn" id="cfg-reopen-custom-3d">Editar en 3D</button></div>`;
+        const reBtn = document.getElementById("cfg-reopen-custom-3d");
+        if (reBtn) reBtn.addEventListener("click", () => {
+          document.getElementById("config-modal").classList.remove("open");
+          if (typeof window.openCustomStudio3D === "function") {
+            window.openCustomStudio3D({
+              blank: !state.cfg.savedLayers.length,
+              savedLayers: state.cfg.savedLayers,
+              garmentId: state.cfg.garmentId,
+              color: state.cfg.color,
+              customTitle: state.cfg.customTitle
+            });
+          }
+        });
+      }
+    } else {
     previewVisual.classList.toggle("mode-3d", is3D);
     previewVisual.classList.toggle("mode-model", !is3D && isModel);
     previewVisual.classList.toggle("mode-flatlay", !is3D && !isModel);
@@ -5666,9 +5711,11 @@ window.ON_RAD4R_DATA = {
             try { newCfgFrame.contentWindow.postMessage(syncPayload, "*"); } catch (_) {}
           }, { once: true });
           newCfgFrame.removeAttribute("srcdoc");
-          newCfgFrame.src = "editor3d_embed.html?v=20261219c";
+          newCfgFrame.src = "editor3d_embed.html?v=20261219d";
         }
       }
+    }
+
     }
 
     // 1. Garments
@@ -6688,7 +6735,7 @@ window.ON_RAD4R_DATA = {
   </script>
   <script>
 (function() {
-  var VITRINA_URL = "vitrina3d_embed.html?v=20261219c";
+  var VITRINA_URL = "vitrina3d_embed.html?v=20261219d";
   function decodeUtf8Base64(b64) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -6863,7 +6910,7 @@ window.ON_RAD4R_DATA = {
 
 <script>
 (function() {
-  var EDITOR3D_URL = "editor3d_embed.html?v=20261219c&blank=1";
+  var EDITOR3D_URL = "editor3d_embed.html?v=20261219d&blank=1";
   var editorLoaded = false;
 
   function decodeB64Utf8(b64) {
@@ -7195,8 +7242,67 @@ window.ON_RAD4R_DATA = {
     });
   }
 
+  var _pendingSaveData = null;
+  function commitSavedDesign(data, chosenTitle) {
+    if (!data) return;
+    var list = loadSaved();
+    var existingIdx = data.savedId ? list.findIndex(function(x) { return x.id === data.savedId; }) : -1;
+    var num = list.length + 1;
+    var cleanTitle = (chosenTitle || "").trim();
+    var title = cleanTitle || ((data.customTitle && data.customTitle !== "Mi Diseño Personalizado 3D") ? data.customTitle : ("Mi Diseño 3D #" + num));
+    var rec = {
+      id: data.savedId || ("des_" + Date.now()),
+      title: title,
+      garmentId: data.garmentId || "oversize_280",
+      garmentName: data.garmentName || "Oversize 280g",
+      color: data.color || "Negro",
+      layers: data.layers || [],
+      savedLayers: data.savedLayers || [],
+      preview3dDataUrl: data.preview3dDataUrl || "",
+      createdAt: new Date().toISOString()
+    };
+    if (existingIdx >= 0) list[existingIdx] = rec;
+    else list.unshift(rec);
+    var ok = persistSaved(list);
+    updateSavedBadge();
+    var hdrBtn = document.getElementById("open-saved-btn");
+    if (hdrBtn) {
+      hdrBtn.style.boxShadow = "0 0 0 3px rgba(124,58,237,0.55)";
+      setTimeout(function() { hdrBtn.style.boxShadow = ""; }, 1800);
+    }
+    showMsg(ok ? ("✓ Guardado como '" + title + "' en Mis Diseños (arriba)") : "Espacio lleno: borra un diseño antiguo");
+  }
+
+  var spModal = document.getElementById("save-prompt-modal");
+  var spThumb = document.getElementById("save-prompt-thumb");
+  var spInput = document.getElementById("save-prompt-name");
+  var spConfirm = document.getElementById("save-prompt-confirm-btn");
+  var spClose = document.getElementById("close-save-prompt-btn");
+  if (spClose && spModal) spClose.addEventListener("click", function() { spModal.classList.remove("open"); _pendingSaveData = null; });
+  if (spModal) spModal.addEventListener("click", function(e) { if (e.target === spModal) { spModal.classList.remove("open"); _pendingSaveData = null; } });
+  if (spConfirm && spModal) {
+    spConfirm.addEventListener("click", function() {
+      var d = _pendingSaveData;
+      var nm = spInput ? spInput.value : "";
+      spModal.classList.remove("open");
+      _pendingSaveData = null;
+      commitSavedDesign(d, nm);
+    });
+  }
+  if (spInput && spConfirm) {
+    spInput.addEventListener("keydown", function(e) { if (e.key === "Enter") spConfirm.click(); });
+  }
+
   window.__saveCustomDesign = function(data) {
     if (!data) return;
+    if (spModal) {
+      _pendingSaveData = data;
+      if (spThumb) spThumb.src = data.preview3dDataUrl || "";
+      if (spInput) spInput.value = (data.customTitle && data.customTitle !== "Mi Diseño Personalizado 3D") ? data.customTitle : "";
+      spModal.classList.add("open");
+      setTimeout(function() { if (spInput) spInput.focus(); }, 120);
+      return;
+    }
     var list = loadSaved();
     var existingIdx = data.savedId ? list.findIndex(function(x) { return x.id === data.savedId; }) : -1;
     var num = list.length + 1;
