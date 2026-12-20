@@ -4137,6 +4137,158 @@ html[data-theme="light"] .toast {
   font-weight: 700;
 }
 
+
+/* Custom 3D preview container — clean obsidian background, zero white bars */
+#cfg-preview-visual.mode-custom3d {
+  background: #0D0D10 !important;
+  padding: 0 !important;
+  border-radius: 14px;
+  overflow: hidden;
+}
+#cfg-preview-visual.mode-custom3d .aw-custom3d-stage {
+  border: none;
+  border-radius: 14px;
+}
+
+/* Pre-editor Setup Modal (Hombre/Mujer + Tipo de Prenda) */
+.setup-choice-row,
+.setup-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.setup-pill {
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--aw-hairline-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.2s var(--aw-ease), border-color 0.2s var(--aw-ease), box-shadow 0.2s var(--aw-ease), background 0.2s var(--aw-ease);
+}
+.setup-pill:active:not(:disabled) { transform: scale(0.97); }
+.setup-pill.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  box-shadow: 0 8px 22px -10px rgba(124, 58, 237, 0.45);
+}
+.setup-pill.is-soon {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+.setup-pill-title {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.setup-pill-sub {
+  font-size: 11px;
+  opacity: 0.72;
+}
+.soon-tag {
+  font-size: 8.5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.16);
+  color: var(--purple);
+  letter-spacing: 0.08em;
+}
+
+/* Compact "Mis Diseños" 2-Column Grid (both in Modal & Collapsible Catalog) */
+.saved-designs-grid,
+.my-designs-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .my-designs-compact-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.saved-card {
+  border: 1px solid var(--aw-hairline);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--aw-shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+.saved-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 4.3;
+  background: #0D0D10;
+  overflow: hidden;
+}
+.saved-card-img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  display: block;
+}
+.saved-spin-btn {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  z-index: 4;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(13, 13, 16, 0.78);
+  color: #F7F7FA;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s var(--aw-ease), background 0.2s var(--aw-ease);
+}
+.saved-spin-btn:hover { background: var(--purple); border-color: var(--purple); }
+.saved-spin-btn:active { transform: scale(0.94); }
+.saved-inline-3d-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0D0D10;
+  z-index: 3;
+}
+.saved-card-body {
+  padding: 8px 9px 9px;
+  gap: 4px;
+}
+.saved-card-title {
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-card-meta {
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved-card-actions {
+  gap: 5px;
+  margin-top: 3px;
+}
+.saved-act-btn {
+  padding: 5px 6px;
+  font-size: 11px;
+  border-radius: 7px;
+}
+
 </style>
 
 
@@ -4306,6 +4458,7 @@ html[data-theme="light"] .toast {
           <button class="pill-btn" data-edition="anime" type="button">Anime (3)</button>
           <button class="pill-btn" data-edition="urbano" type="button">Urbano / Oriental (7)</button>
           <button class="pill-btn" data-edition="pop" type="button">Cultura Pop (6)</button>
+          <button class="pill-btn" data-edition="mis-disenos" type="button">Mis Diseños (<span id="ed-mis-count">0</span>)</button>
         </div>
 
         <div class="subfilter-row">
@@ -4402,7 +4555,7 @@ html[data-theme="light"] .toast {
           <div class="preview-top-bar">
             <div class="preview-mode-switch" role="group" aria-label="Modo de vista">
               <button id="preview-btn-mockup" class="preview-mode-btn active" type="button">Prenda</button>
-              <button id="preview-btn-model" class="preview-mode-btn" type="button">En Modelo</button>
+              <button id="preview-btn-model" class="preview-mode-btn" type="button" style="display:none !important;" aria-hidden="true">En Modelo</button>
               <button id="preview-btn-color" class="preview-mode-btn" type="button">Vista 3D</button>
             </div>
             <div id="cfg-live-price" class="num live-price-tag">$60.000</div>
@@ -4535,7 +4688,61 @@ html[data-theme="light"] .toast {
   </div>
 
     <!-- MODAL VENTANA DE EDICIÓN 3D (studio3d.html) -->
-      <div id="save-prompt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-prompt-title" style="z-index:1200;">
+        <div id="create-setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="create-setup-title" style="z-index:1150;">
+    <div class="sheet" style="max-width:440px;">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="mono sheet-kicker">CREAR PRENDA DESDE CERO</div>
+          <div id="create-setup-title" class="sheet-title">Elige tu base 3D</div>
+        </div>
+        <button id="close-create-setup-btn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <div class="mono" style="font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px;">1. MODELO / FIT</div>
+          <div class="setup-choice-row" id="setup-gender-row">
+            <button type="button" class="setup-pill active" data-setup-man="m03">
+              <span class="setup-pill-title">Hombre</span>
+              <span class="setup-pill-sub">Maniquí masculino</span>
+            </button>
+            <button type="button" class="setup-pill" data-setup-man="f03">
+              <span class="setup-pill-title">Mujer</span>
+              <span class="setup-pill-sub">Maniquí femenino</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="mono" style="font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px;">2. TIPO DE PRENDA</div>
+          <div class="setup-choice-grid" id="setup-garment-grid">
+            <button type="button" class="setup-pill active" data-setup-garment="oversize_280">
+              <span class="setup-pill-title">Oversize</span>
+              <span class="setup-pill-sub">Boxy 280g · Hombro caído</span>
+            </button>
+            <button type="button" class="setup-pill" data-setup-garment="basica_190">
+              <span class="setup-pill-title">Camiseta Normal</span>
+              <span class="setup-pill-sub">Clásica 190g · Uso diario</span>
+            </button>
+            <button type="button" class="setup-pill is-soon" disabled>
+              <span class="setup-pill-title">Polo <span class="mono soon-tag">PRONTO</span></span>
+              <span class="setup-pill-sub">Cuello tejido</span>
+            </button>
+            <button type="button" class="setup-pill is-soon" disabled>
+              <span class="setup-pill-title">Buzo Capucha <span class="mono soon-tag">PRONTO</span></span>
+              <span class="setup-pill-sub">Hoodie pesado</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="sheet-foot">
+        <button id="setup-start-3d-btn" class="sps-btn-primary" style="width:100%;justify-content:center;" type="button">
+          <span>Empezar a diseñar en 3D →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="save-prompt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-prompt-title" style="z-index:1200;">
     <div class="sheet" style="max-width:420px;">
       <div class="sheet-head">
         <div class="sheet-title-wrap">
@@ -5385,6 +5592,7 @@ window.ON_RAD4R_DATA = {
   }
 
   // Render Expandable Catalog Sections (at bottom, below Destacados)
+  window.__refreshCatalogForSaved = renderCatalog;
   function renderCatalog() {
     const q = (state.searchQuery || "").trim().toLowerCase();
     const filtered = getActiveDesigns().filter((d) => {
@@ -5428,6 +5636,10 @@ window.ON_RAD4R_DATA = {
     }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
 
     wireDesignCards(grid);
+
+    if (typeof window.__appendMyDesignsToCatalog === "function") {
+      window.__appendMyDesignsToCatalog(grid, state.editionFilter, state.expandedSections, q);
+    }
 
     grid.querySelectorAll("[data-toggle-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -5651,27 +5863,40 @@ window.ON_RAD4R_DATA = {
     if (modelBtn) modelBtn.classList.toggle("active", isModel);
     document.getElementById("preview-btn-color").classList.toggle("active", is3D);
     const previewVisual = document.getElementById("cfg-preview-visual");
-    const modeToggle = document.querySelector("#config-modal .preview-mode-toggle, #config-modal .mode-toggle, #config-modal .cfg-mode-tabs");
-    if (modeToggle) modeToggle.style.display = state.cfg.isBlankCustom ? "none" : "";
     if (state.cfg.isBlankCustom) {
-      previewVisual.classList.remove("mode-3d", "mode-model", "mode-flatlay");
-      if (state.cfg.customPreview3d) {
+      previewVisual.classList.toggle("mode-3d", is3D);
+      previewVisual.classList.remove("mode-model", "mode-flatlay");
+      previewVisual.classList.add("mode-custom3d");
+      if (is3D) {
+        previewVisual.innerHTML = `<iframe id="cfg-custom-live-3d" src="editor3d_embed.html?v=20261220a&blank=1" style="width:100%;height:340px;border:0;border-radius:14px;background:#0D0D10;display:block;" title="Vista 3D interactiva de tu prenda"></iframe>`;
+        const cf = document.getElementById("cfg-custom-live-3d");
+        if (cf) {
+          cf.addEventListener("load", () => {
+            setTimeout(() => {
+              try {
+                cf.contentWindow.postMessage({
+                  type: "sync-editor-item",
+                  embedPreview: true,
+                  theme: document.documentElement.getAttribute("data-theme") || "dark",
+                  blank: !(state.cfg.savedLayers && state.cfg.savedLayers.length),
+                  savedLayers: state.cfg.savedLayers || [],
+                  garmentId: state.cfg.garmentId,
+                  color: state.cfg.color,
+                  sceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
+                  mannequinId: state.cfg.customMannequinId || "m03",
+                  viewSide: state.cfg.customViewSide || "front"
+                }, "*");
+              } catch (_) {}
+            }, 260);
+          }, { once: true });
+        }
+      } else if (state.cfg.customPreview3d) {
         previewVisual.innerHTML = `<div class="aw-custom3d-stage"><img src="${state.cfg.customPreview3d}" alt="Vista 3D de tu diseño personalizado" class="aw-custom3d-img" /><button type="button" class="mono aw-reopen-3d-btn" id="cfg-reopen-custom-3d">Editar en 3D</button></div>`;
         const reBtn = document.getElementById("cfg-reopen-custom-3d");
-        if (reBtn) reBtn.addEventListener("click", () => {
-          document.getElementById("config-modal").classList.remove("open");
-          if (typeof window.openCustomStudio3D === "function") {
-            window.openCustomStudio3D({
-              blank: !state.cfg.savedLayers.length,
-              savedLayers: state.cfg.savedLayers,
-              garmentId: state.cfg.garmentId,
-              color: state.cfg.color,
-              customTitle: state.cfg.customTitle
-            });
-          }
-        });
+        if (reBtn) reBtn.addEventListener("click", closeConfiguratorSmart);
       }
     } else {
+    previewVisual.classList.remove("mode-custom3d");
     previewVisual.classList.toggle("mode-3d", is3D);
     previewVisual.classList.toggle("mode-model", !is3D && isModel);
     previewVisual.classList.toggle("mode-flatlay", !is3D && !isModel);
@@ -6155,11 +6380,26 @@ window.ON_RAD4R_DATA = {
     });
 
     // Configurator controls
-    document.getElementById("close-config-btn").addEventListener("click", () => {
+    function closeConfiguratorSmart() {
       document.getElementById("config-modal").classList.remove("open");
-    });
+      if (state.cfg && (state.cfg.sourceFlow === "editor3d" || state.cfg.isBlankCustom)) {
+        if (typeof window.openCustomStudio3D === "function") {
+          window.openCustomStudio3D({
+            blank: !(state.cfg.savedLayers && state.cfg.savedLayers.length),
+            savedLayers: state.cfg.savedLayers || [],
+            garmentId: state.cfg.garmentId,
+            color: state.cfg.color,
+            sceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
+            mannequinId: state.cfg.customMannequinId || "m03",
+            viewSide: state.cfg.customViewSide || "front",
+            customTitle: state.cfg.customTitle || ""
+          });
+        }
+      }
+    }
+    document.getElementById("close-config-btn").addEventListener("click", closeConfiguratorSmart);
     document.getElementById("config-modal").addEventListener("click", (e) => {
-      if (e.target.id === "config-modal") e.target.classList.remove("open");
+      if (e.target.id === "config-modal") closeConfiguratorSmart();
     });
 
     document.getElementById("preview-btn-mockup").addEventListener("click", () => {
@@ -6809,7 +7049,7 @@ window.ON_RAD4R_DATA = {
   ["open-custom-studio-btn", "footer-open-custom"].forEach(function(id) {
     var btn = document.getElementById(id);
     if (btn) btn.addEventListener("click", function() {
-      if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D({ blank: true, garmentId: (window.__onrad4rSelectedBase || "oversize_280"), color: "Negro" });
+      if (typeof window.openCreateGarmentSetup === "function") window.openCreateGarmentSetup(); else if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D({ blank: true, garmentId: "oversize_280", color: "Negro" });
     });
   });
 
@@ -7388,13 +7628,330 @@ window.ON_RAD4R_DATA = {
   if (newBlankBtn && modal) {
     newBlankBtn.addEventListener("click", function() {
       modal.classList.remove("open");
-      if (typeof window.openCustomStudio3D === "function") {
+      if (typeof window.openCreateGarmentSetup === "function") {
+        window.openCreateGarmentSetup();
+      } else if (typeof window.openCustomStudio3D === "function") {
         window.openCustomStudio3D({ blank: true, garmentId: "oversize_280", color: "Negro" });
       }
     });
   }
 
   updateSavedBadge();
+})();
+</script>
+
+
+<script>
+(function initOnRad4rUxV2() {
+  var STORAGE_KEY = "onrad4r_saved_designs_v1";
+
+  function loadSavedList() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+
+  function updateMisCountPill() {
+    var list = loadSavedList();
+    var el = document.getElementById("ed-mis-count");
+    if (el) el.textContent = String(list.length);
+  }
+
+  // ---- A. Pre-Editor Setup Modal (Hombre/Mujer + Oversize/Normal) ----
+  var setupModal = document.getElementById("create-setup-modal");
+  var setupClose = document.getElementById("close-create-setup-btn");
+  var setupStart = document.getElementById("setup-start-3d-btn");
+  var chosenMan = "m03";
+  var chosenGarment = "oversize_280";
+  try {
+    var lastMan = localStorage.getItem("onrad4r_mannequin");
+    if (lastMan === "m03" || lastMan === "f03") chosenMan = lastMan;
+  } catch (_) {}
+
+  function syncSetupPills() {
+    document.querySelectorAll("[data-setup-man]").forEach(function(b) {
+      b.classList.toggle("active", b.dataset.setupMan === chosenMan);
+    });
+    document.querySelectorAll("[data-setup-garment]").forEach(function(b) {
+      b.classList.toggle("active", b.dataset.setupGarment === chosenGarment);
+    });
+  }
+
+  document.querySelectorAll("[data-setup-man]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      chosenMan = b.dataset.setupMan;
+      syncSetupPills();
+    });
+  });
+  document.querySelectorAll("[data-setup-garment]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      if (b.disabled) return;
+      chosenGarment = b.dataset.setupGarment;
+      syncSetupPills();
+    });
+  });
+
+  window.openCreateGarmentSetup = function() {
+    if (!setupModal) {
+      if (typeof window.openCustomStudio3D === "function") {
+        window.openCustomStudio3D({ blank: true, garmentId: chosenGarment, color: "Negro", mannequinId: chosenMan });
+      }
+      return;
+    }
+    syncSetupPills();
+    setupModal.classList.add("open");
+  };
+
+  if (setupClose && setupModal) setupClose.addEventListener("click", function() { setupModal.classList.remove("open"); });
+  if (setupModal) setupModal.addEventListener("click", function(e) { if (e.target === setupModal) setupModal.classList.remove("open"); });
+  if (setupStart && setupModal) {
+    setupStart.addEventListener("click", function() {
+      setupModal.classList.remove("open");
+      try { localStorage.setItem("onrad4r_mannequin", chosenMan); } catch (_) {}
+      window._activeMannequinId = chosenMan;
+      if (typeof window.openCustomStudio3D === "function") {
+        window.openCustomStudio3D({
+          blank: true,
+          garmentId: chosenGarment,
+          color: "Negro",
+          mannequinId: chosenMan
+        });
+      }
+    });
+  }
+
+  // ---- B. Single-Shared Inline 3D Spin Viewer (max 1 WebGL context at a time!) ----
+  var _activeInlineFrame = null;
+  var _activeInlineBtn = null;
+  var _activeInlineIO = null;
+
+  function unmountInline3D() {
+    if (_activeInlineIO) { try { _activeInlineIO.disconnect(); } catch (_) {} _activeInlineIO = null; }
+    if (_activeInlineFrame && _activeInlineFrame.parentNode) {
+      _activeInlineFrame.parentNode.removeChild(_activeInlineFrame);
+    }
+    _activeInlineFrame = null;
+    if (_activeInlineBtn) {
+      _activeInlineBtn.textContent = "↻ 3D";
+      _activeInlineBtn = null;
+    }
+  }
+
+  function toggleInline3DSpin(mediaEl, btnEl, item) {
+    if (_activeInlineBtn === btnEl) {
+      unmountInline3D();
+      return;
+    }
+    unmountInline3D();
+    var iframe = document.createElement("iframe");
+    iframe.className = "saved-inline-3d-frame";
+    iframe.src = "editor3d_embed.html?v=20261220a&blank=1";
+    iframe.title = "Girar 3D " + (item.title || "");
+    iframe.addEventListener("load", function() {
+      setTimeout(function() {
+        try {
+          iframe.contentWindow.postMessage({
+            type: "sync-editor-item",
+            embedPreview: true,
+            theme: document.documentElement.getAttribute("data-theme") || "dark",
+            blank: !(item.savedLayers && item.savedLayers.length),
+            savedLayers: item.savedLayers || [],
+            garmentId: item.garmentId || "oversize_280",
+            color: item.color || "Negro",
+            sceneIdx: typeof item.sceneIdx === "number" ? item.sceneIdx : 0,
+            mannequinId: item.mannequinId || "m03",
+            viewSide: item.viewSide || "front"
+          }, "*");
+        } catch (_) {}
+      }, 240);
+    }, { once: true });
+    mediaEl.appendChild(iframe);
+    _activeInlineFrame = iframe;
+    _activeInlineBtn = btnEl;
+    btnEl.textContent = "✕ 3D";
+
+    // Auto-release WebGL context if user scrolls this card out of viewport!
+    if ("IntersectionObserver" in window) {
+      _activeInlineIO = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) {
+          if (!en.isIntersecting) unmountInline3D();
+        });
+      }, { threshold: 0.05 });
+      _activeInlineIO.observe(mediaEl);
+    }
+  }
+
+  function renderCompactCardHtml(item, idx, prefix) {
+    var zones = (item.layers && item.layers.length) ? (item.layers.length + (item.layers.length === 1 ? " capa" : " capas")) : "Base";
+    return '<article class="saved-card">'
+      + '<div class="saved-card-media">'
+      + '<img class="saved-card-img" data-' + prefix + '-edit="' + idx + '" src="' + (item.preview3dDataUrl || "") + '" alt="' + (item.title || "Diseño 3D") + '" loading="lazy" />'
+      + '<button class="mono saved-spin-btn" data-' + prefix + '-spin="' + idx + '" type="button" title="Girar en 3D aquí mismo">↻ 3D</button>'
+      + '</div>'
+      + '<div class="saved-card-body">'
+      + '<div class="saved-card-title">' + (item.title || "Mi Diseño 3D") + '</div>'
+      + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 280g").split(" ")[0] + ' · ' + (item.color || "Negro") + ' · ' + zones + '</div>'
+      + '<div class="saved-card-actions">'
+      + '<button class="saved-act-btn" data-' + prefix + '-edit="' + idx + '" type="button">Editar</button>'
+      + '<button class="saved-act-btn primary" data-' + prefix + '-buy="' + idx + '" type="button">Pedir</button>'
+      + '<button class="saved-act-btn danger" data-' + prefix + '-del="' + idx + '" type="button" aria-label="Eliminar">✕</button>'
+      + '</div></div></article>';
+  }
+
+  function bindCompactCardActions(container, list, prefix, closeModalId) {
+    container.querySelectorAll("[data-" + prefix + "-spin]").forEach(function(btn) {
+      btn.addEventListener("click", function(e) {
+        e.stopPropagation();
+        var it = list[Number(btn.dataset[prefix + "Spin"])];
+        if (!it) return;
+        toggleInline3DSpin(btn.closest(".saved-card-media"), btn, it);
+      });
+    });
+    container.querySelectorAll("[data-" + prefix + "-edit]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        unmountInline3D();
+        var it = list[Number(el.dataset[prefix + "Edit"])];
+        if (!it) return;
+        if (closeModalId) {
+          var m = document.getElementById(closeModalId);
+          if (m) m.classList.remove("open");
+        }
+        if (typeof window.openCustomStudio3D === "function") {
+          window.openCustomStudio3D({
+            blank: !(it.savedLayers && it.savedLayers.length),
+            savedLayers: it.savedLayers || [],
+            garmentId: it.garmentId,
+            color: it.color,
+            sceneIdx: typeof it.sceneIdx === "number" ? it.sceneIdx : 0,
+            mannequinId: it.mannequinId || "m03",
+            viewSide: it.viewSide || "front",
+            customTitle: it.title,
+            savedId: it.id
+          });
+        }
+      });
+    });
+    container.querySelectorAll("[data-" + prefix + "-buy]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        unmountInline3D();
+        var it = list[Number(el.dataset[prefix + "Buy"])];
+        if (!it) return;
+        if (closeModalId) {
+          var m = document.getElementById(closeModalId);
+          if (m) m.classList.remove("open");
+        }
+        window.postMessage({
+          type: "editor-checkout",
+          designId: "custom-3d",
+          isBlankCustom: true,
+          customTitle: it.title || "Mi Diseño Personalizado 3D",
+          garmentId: it.garmentId || "oversize_280",
+          color: it.color || "Negro",
+          layers: it.layers || [],
+          savedLayers: it.savedLayers || [],
+          sceneIdx: typeof it.sceneIdx === "number" ? it.sceneIdx : 0,
+          mannequinId: it.mannequinId || "m03",
+          viewSide: it.viewSide || "front",
+          preview3dDataUrl: it.preview3dDataUrl || ""
+        }, "*");
+      });
+    });
+    container.querySelectorAll("[data-" + prefix + "-del]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        unmountInline3D();
+        var idx = Number(el.dataset[prefix + "Del"]);
+        list.splice(idx, 1);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+        updateMisCountPill();
+        var badge = document.getElementById("saved-count-badge");
+        if (badge) { badge.textContent = String(list.length); badge.style.display = list.length > 0 ? "inline-flex" : "none"; }
+        if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
+        var openSavedBtn = document.getElementById("open-saved-btn");
+        if (closeModalId && openSavedBtn) {
+          var g = document.getElementById("saved-designs-grid");
+          if (g) renderSavedModalCompact(g);
+        }
+      });
+    });
+  }
+
+  function renderSavedModalCompact(grid) {
+    unmountInline3D();
+    var list = loadSavedList();
+    updateMisCountPill();
+    if (!list.length) {
+      grid.innerHTML = '<div class="guide-card" style="grid-column:1/-1;text-align:center;padding:22px 14px;">'
+        + '<div style="font-weight:800;margin-bottom:6px;">Aún no tienes prendas guardadas</div>'
+        + '<div style="font-size:12.5px;color:var(--muted);">Crea tu prenda limpia en 3D y pulsa <strong>Guardar</strong> para verla y girarla aquí.</div></div>';
+      return;
+    }
+    grid.innerHTML = list.map(function(it, i) { return renderCompactCardHtml(it, i, "sm"); }).join("");
+    bindCompactCardActions(grid, list, "sm", "saved-designs-modal");
+  }
+
+  // Override saved modal opening to use compact cards with inline 3D spin!
+  var openSavedBtn = document.getElementById("open-saved-btn");
+  if (openSavedBtn) {
+    openSavedBtn.addEventListener("click", function() {
+      var g = document.getElementById("saved-designs-grid");
+      if (g) renderSavedModalCompact(g);
+    });
+  }
+
+  // ---- C. Append "Mis Diseños" Collapsible Category into #catalog-grid ----
+  window.__appendMyDesignsToCatalog = function(gridEl, editionFilter, expandedSections, searchQ) {
+    updateMisCountPill();
+    if (editionFilter !== "all" && editionFilter !== "mis-disenos") return;
+    var list = loadSavedList();
+    if (searchQ) {
+      list = list.filter(function(it) {
+        return [it.title, it.garmentName, it.color].some(function(v) {
+          return String(v || "").toLowerCase().indexOf(searchQ) !== -1;
+        });
+      });
+    }
+    var isOpen = editionFilter === "mis-disenos" || Boolean(searchQ) || !!(expandedSections && expandedSections["mis-disenos"]);
+    var bodyHtml = list.length
+      ? '<div class="my-designs-compact-grid">' + list.map(function(it, i) { return renderCompactCardHtml(it, i, "catm"); }).join("") + '</div>'
+      : '<div style="text-align:center;padding:18px 12px;"><div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Aún no tienes diseños propios guardados.</div><button type="button" class="sps-btn-primary" id="cat-mis-create-btn" style="padding:9px 14px;font-size:12.5px;">+ Crear mi primera prenda 3D</button></div>';
+
+    var wrap = document.createElement("div");
+    wrap.className = "cat-accordion" + (isOpen ? " is-open" : "");
+    wrap.dataset.catGroup = "mis-disenos";
+    wrap.innerHTML = '<button class="cat-acc-head" data-toggle-cat="mis-disenos" type="button" aria-expanded="' + isOpen + '">'
+      + '<span class="cat-acc-left"><span class="cat-acc-title">Mis Diseños</span><span class="mono cat-acc-count">' + list.length + '</span></span>'
+      + '<span class="cat-acc-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="cat-acc-body">' + bodyHtml + '</div>';
+
+    if (editionFilter === "mis-disenos") {
+      gridEl.innerHTML = "";
+    }
+    gridEl.appendChild(wrap);
+    if (list.length) {
+      bindCompactCardActions(wrap, list, "catm", null);
+    } else {
+      var cb = wrap.querySelector("#cat-mis-create-btn");
+      if (cb) cb.addEventListener("click", function() { window.openCreateGarmentSetup(); });
+    }
+  };
+
+  // Refresh catalog whenever a new design is saved
+  var origConfirm = document.getElementById("save-prompt-confirm-btn");
+  if (origConfirm) {
+    origConfirm.addEventListener("click", function() {
+      setTimeout(function() {
+        updateMisCountPill();
+        if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
+      }, 120);
+    });
+  }
+
+  updateMisCountPill();
+  setTimeout(function() {
+    if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
+  }, 150);
 })();
 </script>
 
