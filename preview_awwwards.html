@@ -3870,6 +3870,58 @@ html[data-theme="light"] .toast {
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--aw-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transition: transform 0.5s var(--aw-ease), opacity 0.4s var(--aw-ease) !important;
+}
+
+/* Cart Icon & Organic Micro-Transitions */
+#open-cart-btn.cart-btn,
+#fcb-open-btn.fcb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.3s var(--aw-ease), box-shadow 0.35s var(--aw-ease), background 0.3s var(--aw-ease), border-color 0.3s var(--aw-ease) !important;
+}
+#open-cart-btn.cart-btn .aw-cart-ico,
+#fcb-open-btn.fcb-btn .aw-cart-ico {
+  flex-shrink: 0;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#open-cart-btn.cart-btn:hover .aw-cart-ico,
+#fcb-open-btn.fcb-btn:hover .aw-cart-ico {
+  transform: translateY(-1px) rotate(-6deg) scale(1.08);
+}
+#open-cart-btn.cart-btn:active,
+#fcb-open-btn.fcb-btn:active {
+  transform: scale(0.96);
+}
+#cart-count-badge.aw-pop {
+  animation: awBadgePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes awBadgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+/* Organic View Panel & Toast Transitions */
+.view-panel.active {
+  animation: awPanelOrganic 0.52s var(--aw-ease) both !important;
+}
+@keyframes awPanelOrganic {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.cat-accordion .cat-acc-body {
+  transition: opacity 0.4s var(--aw-ease), transform 0.45s var(--aw-ease);
+}
+.toast {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s var(--aw-ease) !important;
 }
 
 /* 6. Staggered Editorial Scroll Reveals (JS-enabled progressive enhancement) */
@@ -3972,6 +4024,7 @@ html[data-theme="light"] .toast {
           ☾
         </button>
         <button id="open-cart-btn" class="cart-btn" type="button" aria-label="Abrir carrito">
+          <svg class="aw-cart-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.8l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.5L21.5 7H6.2"/></svg>
           <span>Carrito</span>
           <span id="cart-count-badge" class="mono num cart-badge">0</span>
         </button>
@@ -4312,7 +4365,7 @@ html[data-theme="light"] .toast {
       <div id="fcb-main" class="fcb-main num">0 prendas · $0</div>
       <div id="fcb-sub" class="fcb-sub">Te falta 1 para envío GRATIS en Cali</div>
     </div>
-    <button id="fcb-open-btn" class="fcb-btn" type="button">Ver pedido →</button>
+    <button id="fcb-open-btn" class="fcb-btn" type="button"><svg class="aw-cart-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.8l2.2 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.5L21.5 7H6.2"/></svg><span>Ver pedido →</span></button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -4889,7 +4942,13 @@ window.ON_RAD4R_DATA = {
     return list.find((d) => d.id === id) || list[0] || DESIGNS[0];
   }
 
-  function getDesignPrice(design, garment) {
+  function isCustomFullUpgrade(layers) {
+    if (!Array.isArray(layers) || !layers.length) return false;
+    if (layers.length >= 2) return true;
+    return layers.some((l) => l.side === "back" || (Number(l.wCm) || 0) >= 18 || l.isCustomArt);
+  }
+  function getDesignPrice(design, garment, customLayers) {
+    if (isCustomFullUpgrade(customLayers)) return garment.priceFull;
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
   }
 
@@ -5267,6 +5326,8 @@ window.ON_RAD4R_DATA = {
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
+    state.cfg.sourceFlow = "catalog";
+    state.cfg.hasCustomArt = false;
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
     state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
@@ -5286,7 +5347,7 @@ window.ON_RAD4R_DATA = {
     syncSelectionsForGarment(design, garment);
 
     const activeCut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
-    const price = getDesignPrice(design, garment);
+    const price = getDesignPrice(design, garment, state.cfg.customLayers);
 
     document.getElementById("cfg-kicker").textContent = `${design.code} · ${design.editionLabel.toUpperCase()} · ${design.subcollection.toUpperCase()}`;
     document.getElementById("cfg-title").textContent = design.title;
@@ -5536,7 +5597,8 @@ window.ON_RAD4R_DATA = {
     ];
     state.cart.forEach((item, idx) => {
       lines.push(
-        `${idx + 1}. ${item.designCode} · ${item.designTitle} (${item.editionLabel})`,
+        `${idx + 1}. ${item.isCustomItem ? "[PERSONALIZADO 3D] " : ""}${item.designCode} · ${item.designTitle} (${item.editionLabel})`,
+        item.flowTag && item.flowTag !== "Catálogo" ? `   - Origen: ${item.flowTag}` : null,
         `   - Estampado: ${item.stampLabel}`,
         item.cmSpecs ? `   - Medidas DTF (cm): ${item.cmSpecs}` : null,
         `   - Prenda base: ${item.garmentName} | Corte: ${item.cutLabel}`,
@@ -5556,6 +5618,7 @@ window.ON_RAD4R_DATA = {
         ? `Nombre: ${document.getElementById("cart-customer-name").value.trim()}` : null,
       (document.getElementById("cart-customer-address")?.value || "").trim()
         ? `Entrega / Barrio: ${document.getElementById("cart-customer-address").value.trim()}` : null,
+      state.cart.some((it) => it.isCustomItem) ? "📎 Nota: Adjunto mis archivos/imágenes de diseño personalizado en este chat." : null,
       "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
     );
     return lines.filter((l) => l !== null).join("\n");
@@ -5802,6 +5865,8 @@ window.ON_RAD4R_DATA = {
               }
             }
           }
+          state.cfg.sourceFlow = ev.data.type === "editor-checkout" ? "editor3d" : (ev.data.type === "studio-buy-garment" ? "ropero3d" : "catalog");
+          state.cfg.hasCustomArt = Boolean(ev.data.isCustomArt) || (Array.isArray(ev.data.layers) && ev.data.layers.some((l) => /propio|subido|custom|upload|png|jpg/i.test(String(l.name || ""))));
           if (Array.isArray(ev.data.layers) && ev.data.layers.length) {
             state.cfg.customLayers = ev.data.layers;
           } else if (ev.data.type === "studio-buy-garment") {
@@ -5861,7 +5926,7 @@ window.ON_RAD4R_DATA = {
       const design = getDesign(state.activeDesignId);
       const garment = getGarment(state.cfg.garmentId);
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
-      const unitPrice = getDesignPrice(design, garment);
+      const unitPrice = getDesignPrice(design, garment, state.cfg.customLayers);
       let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
       let cmSpecs = "";
       if (state.cfg.customLayers && state.cfg.customLayers.length >= 1) {
@@ -5876,7 +5941,11 @@ window.ON_RAD4R_DATA = {
           .join(" | ");
       }
 
-      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${stampLabel}__${cmSpecs}`;
+      const flowTag = state.cfg.sourceFlow === "editor3d"
+        ? "Personalizado Editor 3D"
+        : (state.cfg.sourceFlow === "ropero3d" ? (state.cfg.hasCustomArt ? "Personalizado Ropero 3D" : "Ropero 3D") : "Catálogo");
+      const isCustomItem = Boolean(state.cfg.hasCustomArt) || state.cfg.sourceFlow === "editor3d";
+      const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${flowTag}__${stampLabel}__${cmSpecs}`;
       const existing = state.cart.find((item) => item.key === key);
       if (existing) {
         existing.qty += 1;
@@ -5887,6 +5956,8 @@ window.ON_RAD4R_DATA = {
           designCode: design.code,
           designTitle: design.title,
           editionLabel: design.editionLabel,
+          flowTag,
+          isCustomItem,
           stampLabel,
           cmSpecs,
           garmentId: garment.id,
@@ -6662,6 +6733,16 @@ window.ON_RAD4R_DATA = {
       }).observe(target, { childList: true, subtree: true });
     }
   });
+
+  // 3. Organic spring pop on cart badge whenever item count changes
+  var cartBadge = document.getElementById("cart-count-badge");
+  if (cartBadge && "MutationObserver" in window && !reduced) {
+    new MutationObserver(function () {
+      cartBadge.classList.remove("aw-pop");
+      void cartBadge.offsetWidth;
+      cartBadge.classList.add("aw-pop");
+    }).observe(cartBadge, { childList: true, characterData: true, subtree: true });
+  }
 })();
 </script>
 
