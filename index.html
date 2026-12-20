@@ -5533,6 +5533,7 @@ window.ON_RAD4R_DATA = {
     const blockedDesign = new Set(ADMIN_OVERRIDES.designs?.[design.id]?.disabledColors || []);
     const avail = garment.colors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
     const pool = avail.length ? avail : garment.colors;
+    if (state && state.cfg && state.cfg.isBlankCustom) return pool;
     if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
       const valid = design.curatedColors.filter((c) => pool.includes(c));
       if (valid.length) return valid;
@@ -5711,7 +5712,7 @@ window.ON_RAD4R_DATA = {
             try { newCfgFrame.contentWindow.postMessage(syncPayload, "*"); } catch (_) {}
           }, { once: true });
           newCfgFrame.removeAttribute("srcdoc");
-          newCfgFrame.src = "editor3d_embed.html?v=20261219d";
+          newCfgFrame.src = "editor3d_embed.html?v=20261220a";
         }
       }
     }
@@ -6053,6 +6054,9 @@ window.ON_RAD4R_DATA = {
               savedLayers: item.savedLayers || [],
               garmentId: item.garmentId,
               color: item.color,
+              sceneIdx: typeof item.customSceneIdx === "number" ? item.customSceneIdx : 0,
+              mannequinId: item.customMannequinId || "m03",
+              viewSide: item.customViewSide || "front",
               customTitle: item.designTitle
             });
           }
@@ -6205,6 +6209,10 @@ window.ON_RAD4R_DATA = {
           state.cfg.customTitle = ev.data.customTitle || (state.cfg.isBlankCustom ? "Mi Diseño Personalizado 3D" : "");
           state.cfg.customPreview3d = ev.data.preview3dDataUrl || "";
           state.cfg.savedLayers = Array.isArray(ev.data.savedLayers) ? ev.data.savedLayers : [];
+          state.cfg.customSceneIdx = typeof ev.data.sceneIdx === "number" ? ev.data.sceneIdx : 0;
+          state.cfg.customMannequinId = ev.data.mannequinId || "m03";
+          state.cfg.customViewSide = ev.data.viewSide || "front";
+          if (state.cfg.isBlankCustom) state.cfg.showAllColors = true;
           if (ev.data.garmentId) {
             const gMatch = GARMENTS.find((g) => g.id === ev.data.garmentId);
             if (gMatch) state.cfg.garmentId = gMatch.id;
@@ -6321,6 +6329,9 @@ window.ON_RAD4R_DATA = {
           isCustomItem,
           isBlankCustom: isBlank,
           savedLayers: isBlank ? (state.cfg.savedLayers || []) : [],
+          customSceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
+          customMannequinId: state.cfg.customMannequinId || "m03",
+          customViewSide: state.cfg.customViewSide || "front",
           customLayers: state.cfg.customLayers || [],
           cutId: cut.id,
           stampLabel,
@@ -6735,7 +6746,7 @@ window.ON_RAD4R_DATA = {
   </script>
   <script>
 (function() {
-  var VITRINA_URL = "vitrina3d_embed.html?v=20261219d";
+  var VITRINA_URL = "vitrina3d_embed.html?v=20261220a";
   function decodeUtf8Base64(b64) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -6910,8 +6921,9 @@ window.ON_RAD4R_DATA = {
 
 <script>
 (function() {
-  var EDITOR3D_URL = "editor3d_embed.html?v=20261219d&blank=1";
+  var EDITOR3D_URL = "editor3d_embed.html?v=20261220a&blank=1";
   var editorLoaded = false;
+  var editorFrameReady = false;
 
   function decodeB64Utf8(b64) {
     var bin = atob(b64);
@@ -6938,21 +6950,36 @@ window.ON_RAD4R_DATA = {
     modal.classList.add("open");
     if (!editorLoaded) {
       editorLoaded = true;
+      editorFrameReady = false;
       pendingSyncPayload = payload || {};
       frame.addEventListener("load", function() {
         setTimeout(function() {
-          sendSyncToEditor(pendingSyncPayload);
-          pendingSyncPayload = null;
-        }, 320);
+          editorFrameReady = true;
+          if (pendingSyncPayload) {
+            sendSyncToEditor(pendingSyncPayload);
+            pendingSyncPayload = null;
+          }
+        }, 280);
       }, { once: true });
       frame.removeAttribute("srcdoc");
       frame.src = EDITOR3D_URL;
+    } else if (!editorFrameReady) {
+      pendingSyncPayload = payload || {};
     } else {
       sendSyncToEditor(payload || {});
     }
   }
 
   window.addEventListener("message", function(ev) {
+    if (ev.data && ev.data.type === "editor-ready") {
+      editorFrameReady = true;
+      if (pendingSyncPayload) {
+        var p = pendingSyncPayload;
+        pendingSyncPayload = null;
+        setTimeout(function() { sendSyncToEditor(p); }, 80);
+      }
+      return;
+    }
     if (ev.data && ev.data.type === "open-editor-modal") {
       openEditorModal({
         designId: ev.data.designId,
@@ -7205,6 +7232,9 @@ window.ON_RAD4R_DATA = {
             savedLayers: it.savedLayers || [],
             garmentId: it.garmentId,
             color: it.color,
+            sceneIdx: typeof it.sceneIdx === "number" ? it.sceneIdx : 0,
+            mannequinId: it.mannequinId || "m03",
+            viewSide: it.viewSide || "front",
             customTitle: it.title,
             savedId: it.id
           });
@@ -7226,6 +7256,9 @@ window.ON_RAD4R_DATA = {
           color: it.color || "Negro",
           layers: it.layers || [],
           savedLayers: it.savedLayers || [],
+          sceneIdx: typeof it.sceneIdx === "number" ? it.sceneIdx : 0,
+          mannequinId: it.mannequinId || "m03",
+          viewSide: it.viewSide || "front",
           preview3dDataUrl: it.preview3dDataUrl || ""
         }, "*");
       });
@@ -7258,6 +7291,9 @@ window.ON_RAD4R_DATA = {
       color: data.color || "Negro",
       layers: data.layers || [],
       savedLayers: data.savedLayers || [],
+      sceneIdx: typeof data.sceneIdx === "number" ? data.sceneIdx : 0,
+      mannequinId: data.mannequinId || "m03",
+      viewSide: data.viewSide || "front",
       preview3dDataUrl: data.preview3dDataUrl || "",
       createdAt: new Date().toISOString()
     };

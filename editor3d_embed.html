@@ -3997,6 +3997,9 @@ render();
       color: (typeof activeColor !== "undefined" && activeColor) ? activeColor : "Negro",
       layers: outLayers,
       savedLayers: savedLayers,
+      mannequinId: (typeof activeManId !== "undefined") ? activeManId : "m03",
+      sceneIdx: (typeof sceneIdx === "number") ? sceneIdx : 0,
+      viewSide: (typeof viewSide === "string") ? viewSide : "front",
       preview3dDataUrl: capture3DThumb()
     };
   }
@@ -4007,11 +4010,11 @@ render();
       if (data.theme === "light" || data.theme === "dark") {
         if (typeof applyStudioTheme === "function") applyStudioTheme(data.theme === "light", false);
       }
+      if (typeof data.sceneIdx === "number" && typeof pickScene === "function") {
+        pickScene(data.sceneIdx);
+      }
       if (data.garmentId && typeof pickGarment === "function") {
         pickGarment(data.garmentId);
-      }
-      if (data.color && typeof pickColor === "function") {
-        pickColor(data.color);
       }
       _currentCustomTitle = data.customTitle || "";
       _currentSavedId = data.savedId || null;
@@ -4027,6 +4030,12 @@ render();
         _currentBlankCustom = false;
         var found = DESIGNS.find(function(x) { return x.id === data.designId; });
         if (found) selectMainDesign(found);
+      }
+      if (data.color && typeof pickColor === "function") {
+        pickColor(data.color);
+      }
+      if (data.viewSide && typeof setViewSide === "function") {
+        setViewSide(data.viewSide, true);
       }
     } catch (_) {}
   }
@@ -4069,6 +4078,7 @@ render();
       return;
     }
   });
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "editor-ready" }, "*"); } catch (_) {}
 })();
 </script>
 
