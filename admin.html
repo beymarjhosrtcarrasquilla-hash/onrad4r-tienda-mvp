@@ -213,7 +213,7 @@
       <div class="topbar-actions">
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">☾</button>
         <button id="copy-store-link-btn" class="mode-toggle" type="button">Copiar Link</button>
-        <a class="portal-btn" href="./index.html" target="_blank" rel="noopener">Portal Cliente ↗</a>
+        <a id="portal-client-link" class="portal-btn" href="./index.html" target="_blank" rel="noopener">Portal Cliente ↗</a>
       </div>
     </div>
 
@@ -452,11 +452,19 @@
       try { localStorage.setItem("onrad4r_theme", next); } catch (_) {}
     });
 
-    // Copy storefront URL
+    // Copy clean storefront URL
     document.getElementById("copy-store-link-btn").addEventListener("click", async () => {
-      const url = new URL("./index.html", window.location.href).href;
+      const url = new URL("./", window.location.href).href;
       try { await navigator.clipboard.writeText(url); } catch (_) {}
       toast("Link del Portal Cliente copiado");
+    });
+
+    // Always open the latest live Portal Cliente (auto cache-bust on every click)
+    document.addEventListener("click", (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[href^="./index.html"]') : null;
+      if (link) {
+        link.href = `./index.html?v=${Date.now()}`;
+      }
     });
 
     // Tabs
