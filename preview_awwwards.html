@@ -5666,7 +5666,7 @@ window.ON_RAD4R_DATA = {
             try { newCfgFrame.contentWindow.postMessage(syncPayload, "*"); } catch (_) {}
           }, { once: true });
           newCfgFrame.removeAttribute("srcdoc");
-          newCfgFrame.src = "editor3d_embed.html";
+          newCfgFrame.src = "editor3d_embed.html?v=20261219c";
         }
       }
     }
@@ -6688,7 +6688,7 @@ window.ON_RAD4R_DATA = {
   </script>
   <script>
 (function() {
-  var VITRINA_URL = "vitrina3d_embed.html";
+  var VITRINA_URL = "vitrina3d_embed.html?v=20261219c";
   function decodeUtf8Base64(b64) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -6863,7 +6863,7 @@ window.ON_RAD4R_DATA = {
 
 <script>
 (function() {
-  var EDITOR3D_URL = "editor3d_embed.html";
+  var EDITOR3D_URL = "editor3d_embed.html?v=20261219c&blank=1";
   var editorLoaded = false;
 
   function decodeB64Utf8(b64) {

@@ -3804,8 +3804,16 @@ function handleUpload(e) {
 }
 document.getElementById("up-file-pop")?.addEventListener("change", handleUpload);
 
-// Boot with COMPLETE shirt (Back main art + Front chest logo!)
-loadCompleteShirt(activeDesign);
+// Boot: if ?blank=1 start completely clean, otherwise load default shirt
+if (URL_PARAMS.get("blank") === "1") {
+  activeDesign = BLANK_DESIGN;
+  layers = [];
+  activeLayerUid = null;
+  recompositeAll();
+  syncUI();
+} else {
+  loadCompleteShirt(activeDesign);
+}
 render();
 </script>
 
