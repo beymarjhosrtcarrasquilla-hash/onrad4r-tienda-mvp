@@ -1,5 +1,4 @@
-// Configuración centralizada ON RAD4R — Catálogo Web MVP (Cali)
-// Todo el catálogo gira alrededor de Bocatto Básicos S.A.S (2026) + Estampado DTF Mate.
+// Configuración centralizada ON RAD4R — Catálogo Web MVP (Cali) · Bases 100% Algodón Peruano + Estampado DTF Mate.
 
 window.ON_RAD4R_DATA = {
   STORE_CONFIG: {
@@ -40,129 +39,205 @@ window.ON_RAD4R_DATA = {
     "Amarillo Vivo": "#FACC15",
     "Vinotinto": "#5E1B28",
     "Tabaco": "#5C4033",
-    "Habano": "#A6825C"
+    "Habano": "#A6825C",
+    "Hueso": "#EFECE6",
+    "Arena": "#D6C5A9",
+    "Terracota": "#B85A3F",
+    "Acid Carbón": "#2D2E33",
+    "Acid Arena": "#C4B094"
   },
 
   GARMENTS: [
     {
-      id: "piel_durazno",
+      id: "oversize_esencial",
       code: "01",
-      name: "Piel Durazno",
-      shortName: "Durazno",
-      badge: "CLIMA CALI",
-      fabric: "Poliéster liviano · Tacto suave",
-      description: "Fresca, liviana y cómoda para el clima cálido de Cali. Estampa DTF mate de alto brillo cromático.",
-      priceSencilla: 30000,
-      priceFull: 35000,
-      colorNote: "Paleta base editable (confirmar stock en CC Shangai)",
+      active: true,
+      name: "Oversize Esencial",
+      shortName: "Oversize Esencial",
+      badge: "MEJOR PRECIO",
+      fabric: "Algodón · Corte Oversize Unisex",
+      description: "Silueta oversize unisex de caída relajada y tacto suave, ideal para uso diario en Cali con acabado DTF mate.",
+      supplierInternal: "Positex 801191",
+      priceSencilla: 55000,
+      priceFull: 65000,
+      colorNote: "14 tonos disponibles según stock diario",
       cuts: [
-        { id: "estandar", label: "Estándar Unisex", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_hombre" }
-      ],
-      colors: ["Negro", "Blanco", "Beige", "Gris Medio", "Azul Rey", "Vinotinto"],
-      xxlInternalCostNote: "+$2.000 costo proveedor en XXL"
-    },
-    {
-      id: "basica_190",
-      code: "02",
-      name: "Básica 190 g",
-      shortName: "Básica 190g",
-      badge: "23 COLORES",
-      fabric: "65/35 · 190 g/m²",
-      description: "Equilibrio ideal entre frescura y cuerpo. Disponible en corte Hombre y Dama con 23 tonos reales.",
-      priceSencilla: 36000,
-      priceFull: 42000,
-      colorNote: "Hasta 23 colores Bocatto disponibles (sujeto a stock)",
-      cuts: [
-        { id: "hombre", label: "Hombre", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_hombre" },
-        { id: "dama", label: "Dama (entallada)", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_dama" }
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" }
       ],
       colors: [
-        "Negro", "Blanco", "Beige", "Rojo", "Gris Jaspe", "Gris Medio", "Gris Oscuro",
-        "Azul Celeste", "Azul Rey", "Azul Oscuro", "Verde Menta", "Verde Seco",
-        "Verde Antioquia", "Verde Militar", "Palo de Rosa", "Rosa Viejo", "Lila",
-        "Mostaza", "Amarillo Pastel", "Amarillo Vivo", "Vinotinto", "Tabaco", "Habano"
+        "Negro", "Blanco", "Hueso", "Beige", "Arena", "Gris Jaspe", "Gris Medio",
+        "Gris Oscuro", "Tabaco", "Terracota", "Azul Celeste", "Azul Oscuro",
+        "Verde Militar", "Vinotinto"
       ],
-      xxlInternalCostNote: "+$2.000 costo proveedor en XXL"
+      outOfStock: {}
     },
     {
-      id: "oversize_280",
+      id: "clasica_200",
+      code: "02",
+      active: true,
+      name: "Clásica 200g",
+      shortName: "Clásica 200g",
+      badge: "100% PERUANO",
+      fabric: "100% Algodón Peruano 200 g/m² (y cortes especiales Dama)",
+      description: "Algodón peruano peinado de 200 g/m²: fresco, estructurado y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
+      supplierInternal: "Positex 801323 / Bocatto Dama",
+      priceSencilla: 60000,
+      priceFull: 70000,
+      colorNote: "12 tonos en 100% Algodón Peruano 200g y corte Dama",
+      cuts: [
+        { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
+        { id: "dama", label: "Dama Especial", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
+      ],
+      colors: [
+        "Negro", "Blanco", "Hueso", "Beige", "Gris Jaspe", "Gris Oscuro",
+        "Rojo", "Vinotinto", "Palo de Rosa", "Azul Celeste", "Verde Seco", "Terracota"
+      ],
+      outOfStock: {}
+    },
+    {
+      id: "oversize_250",
       code: "03",
-      name: "Oversize 280 g",
-      shortName: "Oversize 280g",
-      badge: "★ RAD FIT CORE",
+      active: true,
       featured: true,
-      fabric: "65/35 · 280 g/m²",
-      description: "Nuestra silueta urbana estrella: hombro caído, caída boxy pesada y cuello en rib grueso que no cede.",
-      priceSencilla: 54000,
-      priceFull: 60000,
-      colorNote: "8 tonos streetwear Bocatto",
+      name: "Oversize 250g",
+      shortName: "Oversize 250g",
+      badge: "MÁS PEDIDA",
+      fabric: "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · 4 hilos",
+      description: "Nuestra silueta streetwear más pedida: cuerpo grueso de 250 g/m², cuello en RIB de 2.5 cm que no cede y costura reforzada a 4 hilos.",
+      supplierInternal: "CatalogoWA Qatar 250g",
+      priceSencilla: 70000,
+      priceFull: 80000,
+      colorNote: "7 tonos streetwear de alto gramaje 250g",
       cuts: [
-        { id: "unisex", label: "Unisex Boxy", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_280" }
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
       ],
-      colors: ["Negro", "Blanco", "Beige", "Rojo", "Gris Medio", "Tabaco", "Habano", "Verde Botella"]
+      colors: ["Negro", "Blanco", "Hueso", "Beige", "Gris Oscuro", "Verde Botella", "Azul Oscuro"],
+      outOfStock: {}
     },
     {
-      id: "algodon_310",
+      id: "boxy_250",
       code: "04",
-      name: "100% Algodón 310 g",
-      shortName: "Algodón 310g",
-      badge: "PREMIUM 310g",
-      fabric: "100% Algodón · 310 g/m²",
-      description: "Alto gramaje de colección. Tacto firme, trama densa y presencia premium con acabado DTF mate.",
-      priceSencilla: 68000,
-      priceFull: 75000,
-      colorNote: "3 colores esenciales de alto gramaje",
+      active: true,
+      name: "Boxy Fit 250g",
+      shortName: "Boxy Fit 250g",
+      badge: "STREETWEAR",
+      fabric: "100% Algodón Peruano 250 g/m² · Corte Boxy",
+      description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto, confeccionado en 100% algodón peruano de 250 g/m².",
+      supplierInternal: "CatalogoWA Boxy 250g",
+      priceSencilla: 85000,
+      priceFull: 95000,
+      colorNote: "5 tonos esenciales en corte Boxy Fit 250g",
       cuts: [
-        { id: "hombre", label: "Hombre", sizes: ["S", "M", "L", "XL"], guideKey: "algodon_310" },
-        { id: "dama", label: "Dama", sizes: ["S/M", "L/XL"], guideKey: "algodon_310" }
+        { id: "boxy", label: "Boxy Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" }
       ],
-      colors: ["Negro", "Blanco", "Beige"]
+      colors: ["Negro", "Blanco", "Beige", "Gris Oscuro", "Tabaco"],
+      outOfStock: {}
+    },
+    {
+      id: "heavy_310",
+      code: "05",
+      active: true,
+      name: "Heavyweight 310g",
+      shortName: "Heavy 310g",
+      badge: "EDICIÓN PRO",
+      fabric: "100% Algodón Peruano 310 g/m² · Extra pesada",
+      description: "Nuestro máximo gramaje de colección: 310 g/m² en 100% algodón peruano con trama densa, estructura firme y presencia premium.",
+      supplierInternal: "CatalogoWA Oversize 310g",
+      priceSencilla: 105000,
+      priceFull: 115000,
+      colorNote: "4 tonos esenciales de colección Heavyweight 310g",
+      cuts: [
+        { id: "unisex", label: "Heavyweight Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
+      ],
+      colors: ["Negro", "Blanco", "Hueso", "Tabaco"],
+      outOfStock: {}
+    },
+    {
+      id: "acid_wash_250",
+      code: "06",
+      active: false,
+      name: "Acid Wash 250g",
+      shortName: "Acid Wash 250g",
+      badge: "DROP ESPECIAL",
+      fabric: "100% Algodón Peruano 250 g/m² · Lavado Acid Wash",
+      description: "Edición limitada para drops especiales con efecto vintage acid wash sobre 100% algodón peruano de 250 g/m².",
+      supplierInternal: "CatalogoWA Acid Wash 250g",
+      priceSencilla: 130000,
+      priceFull: 130000,
+      colorNote: "Disponible únicamente en drops especiales",
+      cuts: [
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
+      ],
+      colors: ["Acid Carbón", "Acid Arena"],
+      outOfStock: {}
     }
   ],
 
   SIZE_GUIDES: {
-    basica_hombre: {
-      title: "Básica Hombre (190 g) y Piel Durazno",
-      subtitle: "Medidas reales en centímetros tomadas sobre prenda plana (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga"],
+    oversize_esencial: {
+      title: "Oversize Esencial (Unisex)",
+      subtitle: "Referencia de medidas en centímetros sobre prenda plana (tolerancia ±1.5 cm).",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["S", "41 cm", "46.5 cm", "66.5 cm", "17.5 cm"],
-        ["M", "43 cm", "49 cm", "68 cm", "18 cm"],
-        ["L", "44 cm", "51 cm", "70 cm", "18.5 cm"],
-        ["XL", "44.5 cm", "53 cm", "70.5 cm", "20.5 cm"],
-        ["XXL", "47.5 cm", "58.5 cm", "75 cm", "24 cm"]
+        ["S", "52 cm", "70 cm", "48 cm"],
+        ["M", "55 cm", "72 cm", "50 cm"],
+        ["L", "58 cm", "74 cm", "52 cm"],
+        ["XL", "61 cm", "76 cm", "54 cm"]
       ]
     },
-    basica_dama: {
-      title: "Básica Dama (190 g)",
-      subtitle: "Corte femenino entallado con medida de cintura en cm (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga", "Cintura"],
+    clasica_hombre: {
+      title: "Clásica 200g · Hombre",
+      subtitle: "100% Algodón Peruano 200 g/m² de corte regular clásico. Medidas aproximadas en cm.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["S", "32 cm", "39 cm", "56.5 cm", "12 cm", "36 cm"],
-        ["M", "33 cm", "41 cm", "56 cm", "13 cm", "38 cm"],
-        ["L", "33.5 cm", "43 cm", "57 cm", "14 cm", "40 cm"],
-        ["XL", "36.5 cm", "46 cm", "59 cm", "14 cm", "43 cm"],
-        ["XXL", "38.5 cm", "48 cm", "59 cm", "15 cm", "44 cm"]
+        ["S", "48 cm", "68 cm", "42 cm"],
+        ["M", "51 cm", "70 cm", "44 cm"],
+        ["L", "54 cm", "72 cm", "46 cm"],
+        ["XL", "57 cm", "74 cm", "48 cm"]
       ]
     },
-    oversize_280: {
-      title: "Oversize Hombre / Unisex (280 g)",
-      subtitle: "Fit boxy amplio de hombro caído en centímetros (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga"],
+    clasica_dama: {
+      title: "Clásica 200g · Dama Especial",
+      subtitle: "Corte femenino entallado y siluetas especiales Dama. Medidas aproximadas en cm.",
+      columns: ["Talla", "Busto", "Cintura", "Largo"],
       rows: [
-        ["S", "44 cm", "50 cm", "70 cm", "22 cm"],
-        ["M", "45 cm", "53 cm", "73 cm", "23 cm"],
-        ["L", "49 cm", "58 cm", "75 cm", "26 cm"],
-        ["XL", "50 cm", "62 cm", "75 cm", "27 cm"]
+        ["S", "40 cm", "37 cm", "58 cm"],
+        ["M", "42 cm", "39 cm", "60 cm"],
+        ["L", "45 cm", "42 cm", "62 cm"],
+        ["XL", "48 cm", "45 cm", "64 cm"]
       ]
     },
-    algodon_310: {
-      title: "100% Algodón Premium (310 g)",
-      subtitle: "Tallaje oficial Bocatto 310 g. Si prefieres caída más suelta en Hombre, elige una talla arriba.",
-      columns: ["Corte", "Tallas Disponibles", "Referencia de Fit"],
+    oversize_250: {
+      title: "Oversize 250g (Cuello RIB 2.5 cm)",
+      subtitle: "Alto gramaje 250 g/m² · Costura a 4 hilos · Fit amplio de hombro caído.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["Hombre", "S · M · L · XL", "Hormado clásico alto gramaje (aprox. +1–2 cm respecto a Básica)"],
-        ["Dama", "S/M · L/XL", "Dos tallas dobles amplias de algodón pesado 310 g"]
+        ["S", "54 cm", "71 cm", "50 cm"],
+        ["M", "57 cm", "73 cm", "52 cm"],
+        ["L", "60 cm", "75 cm", "55 cm"],
+        ["XL", "63 cm", "77 cm", "57 cm"]
+      ]
+    },
+    boxy_250: {
+      title: "Boxy Fit 250g (100% Algodón Peruano)",
+      subtitle: "Corte cuadrado streetwear: más ancho de pecho y ligeramente más corto.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
+      rows: [
+        ["S", "55 cm", "65 cm", "52 cm"],
+        ["M", "58 cm", "67 cm", "54 cm"],
+        ["L", "61 cm", "69 cm", "56 cm"],
+        ["XL", "64 cm", "71 cm", "58 cm"]
+      ]
+    },
+    heavy_310: {
+      title: "Heavyweight 310g (Extra Pesada)",
+      subtitle: "100% Algodón Peruano 310 g/m² con estructura firme. Medidas aproximadas en cm.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
+      rows: [
+        ["S", "56 cm", "71 cm", "52 cm"],
+        ["M", "59 cm", "73 cm", "54 cm"],
+        ["L", "62 cm", "75 cm", "57 cm"],
+        ["XL", "65 cm", "77 cm", "59 cm"]
       ]
     }
   },
@@ -185,7 +260,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
       artUrl: "./assets/artes_web/arte_08_valle_del_fin.png",
       recommendedColors: ["Azul Celeste", "Blanco", "Beige"],
-      defaultBase: "basica_190"
+      defaultBase: "clasica_200"
     },
     {
       id: "rei-ayanami",
@@ -201,7 +276,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_02_rei_ayanami.jpg",
       artUrl: "./assets/artes_web/arte_24_rei_ayanami.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Rojo", "Blanco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "luffy-gear5",
@@ -217,7 +292,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_03_luffy_gear5.jpg",
       artUrl: "./assets/artes_web/arte_21_luffy_gear5.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Tabaco", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "koi-dual",
@@ -234,7 +309,7 @@ window.ON_RAD4R_DATA = {
       artUrl: "./assets/artes_web/arte_27_koi_espalda.png",
       defaultColor: "Blanco",
       recommendedColors: ["Blanco", "Beige", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "dragon-oriental",
@@ -250,7 +325,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_05_dragon_oriental.jpg",
       artUrl: "./assets/artes_web/arte_22_dragon_oriental.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "yakuza-samurai",
@@ -266,7 +341,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_06_yakuza_samurai.jpg",
       artUrl: "./assets/artes_web/arte_23_yakuza_samurai.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "sakura-flores",
@@ -282,7 +357,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_07_sakura_flores.jpg",
       artUrl: "./assets/artes_web/arte_26_sakura_flores.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Palo de Rosa"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "tokyo-grulla",
@@ -298,7 +373,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_08_tokyo_grulla.jpg",
       artUrl: "./assets/artes_web/arte_10_tokyo_grulla.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Gris Jaspe"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "bonsai-neon",
@@ -314,7 +389,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_09_bonsai_neon.jpg",
       artUrl: "./assets/artes_web/arte_11_bonsai_neon.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "valid-rave",
@@ -330,7 +405,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_10_valid_rave.jpg",
       artUrl: "./assets/artes_web/arte_19_valid_rave.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Lila", "Blanco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "snoopy-samurai",
@@ -346,7 +421,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_11_snoopy_samurai.jpg",
       artUrl: "./assets/artes_web/arte_16_snoopy_samurai.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Verde Botella"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "south-park-pop",
@@ -362,7 +437,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_12_south_park_pop.jpg",
       artUrl: "./assets/artes_web/arte_15_south_park_pop.png",
       recommendedColors: ["Negro", "Blanco", "Gris Oscuro", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "coraje-maradona",
@@ -378,7 +453,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_13_coraje_maradona.jpg",
       artUrl: "./assets/artes_web/arte_12_coraje_maradona.png",
       recommendedColors: ["Negro", "Blanco", "Beige", "Azul Oscuro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "mr-sparkle",
@@ -394,7 +469,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_14_mr_sparkle.jpg",
       artUrl: "./assets/artes_web/arte_13_mr_sparkle.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Azul Celeste"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "homer-isotopes",
@@ -410,7 +485,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_15_homer_isotopes.jpg",
       artUrl: "./assets/artes_web/arte_14_homer_isotopes.png",
       recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "kirby-star",
@@ -426,7 +501,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_16_kirby_star.jpg",
       artUrl: "./assets/artes_web/arte_17_kirby_star.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Lila"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     }
   ],
 
@@ -452,8 +527,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-01",
       category: "Historia Base 01",
-      title: "01 · Piel Durazno ($30k / $35k)",
-      sizeLabel: "1080 × 1920 px · Clima Cali",
+      title: "01 · Oversize Esencial ($55k / $65k)",
+      sizeLabel: "1080 × 1920 px · Mejor Precio",
       thumbUrl: "./media/thumbs/01_historia_piel_durazno.jpg",
       url: "./media/historias/01_historia_piel_durazno.png",
       filename: "01_historia_piel_durazno.png"
@@ -461,8 +536,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-02",
       category: "Historia Base 02",
-      title: "02 · Básica 190 g ($36k / $42k)",
-      sizeLabel: "1080 × 1920 px · 23 Colores Hombre/Dama",
+      title: "02 · Clásica 200g ($60k / $70k)",
+      sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
       thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
       url: "./media/historias/02_historia_basica_190g.png",
       filename: "02_historia_basica_190g.png"
@@ -470,8 +545,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-03",
       category: "Historia Base 03",
-      title: "03 · Oversize 280 g ($54k / $60k)",
-      sizeLabel: "1080 × 1920 px · Core Streetwear",
+      title: "03 · Oversize 250g ($70k / $80k)",
+      sizeLabel: "1080 × 1920 px · Más Pedida · RIB 2.5 cm",
       thumbUrl: "./media/thumbs/03_historia_oversize_280g.jpg",
       url: "./media/historias/03_historia_oversize_280g.png",
       filename: "03_historia_oversize_280g.png"
@@ -479,8 +554,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-04",
       category: "Historia Base 04",
-      title: "04 · 100% Algodón 310 g ($68k / $75k)",
-      sizeLabel: "1080 × 1920 px · Heavyweight Premium",
+      title: "04 · Boxy Fit 250g ($85k / $95k) & Heavy 310g ($105k / $115k)",
+      sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
       thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
       url: "./media/historias/04_historia_algodon_310g.png",
       filename: "04_historia_algodon_310g.png"

@@ -250,7 +250,7 @@
       </div>
 
       <div class="admin-card">
-        <div class="mono opt-label">Calculadora Rápida · Preorden 50% &amp; Bocatto</div>
+        <div class="mono opt-label">Calculadora Rápida · Preorden 50% &amp; Gramajes</div>
         <div class="form-grid">
           <div class="form-field full">
             <label class="field-lbl" for="ord-client">Cliente (Nombre / IG / Tel)</label>
@@ -261,7 +261,7 @@
             <select id="ord-design" class="field-ctrl"></select>
           </div>
           <div class="form-field">
-            <label class="field-lbl" for="ord-garment">Prenda Base Bocatto</label>
+            <label class="field-lbl" for="ord-garment">Silueta y Gramaje</label>
             <select id="ord-garment" class="field-ctrl"></select>
           </div>
           <div class="form-field">
@@ -381,7 +381,7 @@
     <!-- TAB 3: KIT HISTORIAS -->
     <section id="view-kit" class="view-panel">
       <h2 class="section-title">Kit Historias &amp; Carta de Precios</h2>
-      <p class="section-sub">Piezas listas para publicar en estados de WhatsApp e Instagram con precios Bocatto 2026.</p>
+      <p class="section-sub">Piezas listas para publicar en estados de WhatsApp e Instagram con la Carta de Precios 2026.</p>
       <div id="media-kit-grid" class="media-grid"></div>
     </section>
 
@@ -405,7 +405,7 @@
       <div class="admin-card">
         <div class="mono opt-label" style="margin-bottom:8px;">Reglas Operativas ON RAD4R</div>
         <p style="font-size:13px; color:var(--text-soft); line-height:1.55;">
-          • <strong>Proveedor:</strong> Bocatto Básicos (CC Shangai, Cali).<br />
+          • <strong>Proveedores internos:</strong> Positex (801191 / 801323), Catálogo WA 100% Algodón Peruano (Qatar 250g, Boxy 250g, Heavyweight 310g) y Bocatto (cortes especiales Dama).<br />
           • <strong>Modelo de trabajo:</strong> Bajo pedido con anticipo del <strong>50%</strong>.<br />
           • <strong>Pagos:</strong> Nequi, Bancolombia y Llave Bre-B sin recargo.<br />
           • <strong>Envíos Cali:</strong> Gratis desde 2 prendas; 1 prenda $10.000 – $15.000.
@@ -416,7 +416,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js"></script>
+  <script src="./config.js?v=20261220b"></script>
   <script>
   (function () {
     const { STORE_CONFIG, GARMENTS, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
@@ -487,8 +487,8 @@
     selDesign.innerHTML = DESIGNS.map((d) =>
       `<option value="${d.id}">${d.code} · ${d.title} (${d.tipo_estampado === "sencillo" ? "Sencillo" : "Full"})</option>`
     ).join("");
-    selGarment.innerHTML = GARMENTS.map((g) =>
-      `<option value="${g.id}" ${g.id === "oversize_280" ? "selected" : ""}>${g.name}</option>`
+    selGarment.innerHTML = GARMENTS.filter((g) => g.active !== false).map((g) =>
+      `<option value="${g.id}" ${g.id === "oversize_250" ? "selected" : ""}>${g.name}</option>`
     ).join("");
 
     function syncColorOptions() {
@@ -647,7 +647,7 @@
         const pF = ov.priceFull ?? g.priceFull;
         return `
           <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;align-items:center;">
-            <div style="font-size:12px;font-weight:700;color:var(--ink);">${g.shortName}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink);line-height:1.25;">${g.shortName}<div style="font-size:10px;font-weight:500;color:var(--muted);">${g.supplierInternal || ""}${g.active === false ? " · Drop oculto" : ""}</div></div>
             <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceSencilla" value="${pS}" title="Sencilla" />
             <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceFull" value="${pF}" title="Full" />
           </div>
@@ -873,7 +873,7 @@
                 <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">${(p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "sencillo").toUpperCase()} · ${p.fecha || ""}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:2px;">${p.titulo}</div>
                 <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || ""}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base: ${p.defaultBase || "oversize_280"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base: ${p.defaultBase || "oversize_250"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
               </div>
             </div>
             <div class="btn-row" style="margin-top:10px;">
@@ -927,7 +927,7 @@
       { title: "Foto de Perfil (IG / WA / TikTok)", sub: "1080 × 1080 px", cat: "PERFIL", url: "./assets/redes/perfil_on_rad4r_1080.jpg", file: "perfil_on_rad4r_1080.jpg" },
       { title: "Portada Facebook ON RAD4R", sub: "Banner horizontal", cat: "PORTADA FB", url: "./assets/redes/portada_facebook_on_rad4r.jpg", file: "portada_facebook_on_rad4r.jpg" },
       { title: "Destacada 01 · Precios", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_01_precios.jpg", file: "destacada_01_precios.jpg" },
-      { title: "Destacada 02 · Telas Bocatto", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_02_telas.jpg", file: "destacada_02_telas.jpg" },
+      { title: "Destacada 02 · Telas y Gramajes", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_02_telas.jpg", file: "destacada_02_telas.jpg" },
       { title: "Destacada 03 · Cómo Pedir", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_03_como_pedir.jpg", file: "destacada_03_como_pedir.jpg" },
       { title: "Destacada 04 · Catálogo", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_04_catalogo.jpg", file: "destacada_04_catalogo.jpg" }
     ];

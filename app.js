@@ -1,11 +1,85 @@
 (function () {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
-  let ADMIN_OVERRIDES = { disabledColorsGlobal: [], garments: {}, designs: {} };
+  let ADMIN_OVERRIDES = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} };
   try {
     const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
     if (rawOv) ADMIN_OVERRIDES = Object.assign(ADMIN_OVERRIDES, JSON.parse(rawOv) || {});
   } catch (_) {}
+
+  const LEGACY_GARMENT_TO_NEW = {
+    piel_durazno: "oversize_esencial",
+    basica_190: "clasica_200",
+    oversize_280: "oversize_250",
+    algodon_310: "heavy_310"
+  };
+
+  const NEW_GARMENT_TO_3D = {
+    oversize_esencial: "oversize_280",
+    clasica_200: "basica_190",
+    oversize_250: "oversize_280",
+    boxy_250: "oversize_280",
+    heavy_310: "algodon_310",
+    acid_wash_250: "oversize_280"
+  };
+
+  function normalizeGarmentId(id) {
+    if (!id) return "oversize_250";
+    if (GARMENTS.some((g) => g.id === id)) return id;
+    return LEGACY_GARMENT_TO_NEW[id] || "oversize_250";
+  }
+
+  function to3DGarmentId(id) {
+    const norm = normalizeGarmentId(id);
+    return NEW_GARMENT_TO_3D[norm] || "oversize_280";
+  }
+
+  function mergeOutOfStockMaps(baseMap, ovMap) {
+    const out = {};
+    if (baseMap && typeof baseMap === "object") {
+      Object.keys(baseMap).forEach((col) => {
+        if (Array.isArray(baseMap[col])) out[col] = Array.from(new Set(baseMap[col]));
+      });
+    }
+    if (ovMap && typeof ovMap === "object") {
+      Object.keys(ovMap).forEach((col) => {
+        if (!Array.isArray(ovMap[col])) return;
+        out[col] = Array.from(new Set([...(out[col] || []), ...ovMap[col]]));
+      });
+    }
+    return out;
+  }
+
+  function applyGarmentOverrides(base) {
+    const ov = ADMIN_OVERRIDES.garments?.[base.id];
+    if (!ov) return Object.assign({}, base, { outOfStock: mergeOutOfStockMaps(base.outOfStock, null) });
+    return Object.assign({}, base, ov, {
+      outOfStock: mergeOutOfStockMaps(base.outOfStock, ov.outOfStock)
+    });
+  }
+
+  function getActiveGarments() {
+    return GARMENTS.map(applyGarmentOverrides).filter((g) => g.active !== false);
+  }
+
+  function getOutOfStockSizes(garment, colorName) {
+    const set = new Set();
+    const gMap = garment?.outOfStock?.[colorName];
+    if (Array.isArray(gMap)) gMap.forEach((s) => set.add(s));
+    const ov = ADMIN_OVERRIDES.garments?.[garment?.id];
+    const ovCol = ov?.outOfStock?.[colorName];
+    if (Array.isArray(ovCol)) ovCol.forEach((s) => set.add(s));
+    if (Array.isArray(ov?.disabledSizes)) ov.disabledSizes.forEach((s) => set.add(s));
+    if (Array.isArray(ADMIN_OVERRIDES.disabledSizesGlobal)) {
+      ADMIN_OVERRIDES.disabledSizesGlobal.forEach((s) => set.add(s));
+    }
+    return set;
+  }
+
+  function isSizeOutOfStock(garment, colorName, size) {
+    if (!colorName || !size) return false;
+    return getOutOfStockSizes(garment, colorName).has(size);
+  }
 
   function getActiveDesigns() {
     return DESIGNS.filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
@@ -23,14 +97,14 @@
     cart: [],
     activeDesignId: null,
     cfg: {
-      garmentId: "oversize_280",
+      garmentId: "oversize_250",
       cutId: "unisex",
       size: "M",
       color: "Negro",
       showAllColors: false,
       previewMode: "mockup" // "mockup" | "color"
     },
-    activeGuideKey: "oversize_280",
+    activeGuideKey: "oversize_250",
     whatsappNumber: ""
   };
 
@@ -58,9 +132,10 @@
   }
 
   function getGarment(id) {
-    const base = GARMENTS.find((g) => g.id === id) || GARMENTS[0];
-    const ov = ADMIN_OVERRIDES.garments?.[base.id];
-    return ov ? Object.assign({}, base, ov) : base;
+    const normId = normalizeGarmentId(id);
+    const active = getActiveGarments();
+    const base = active.find((g) => g.id === normId) || active[0] || GARMENTS[0];
+    return applyGarmentOverrides(base);
   }
 
   function getDesign(id) {
@@ -103,7 +178,7 @@
     const baseHex = COLORS_HEX[colorName] || "#111116";
     const darkFold = shadeHex(baseHex, isLightColor(baseHex) ? -22 : -10);
     const seamStroke = isLightColor(baseHex) ? "rgba(15, 23, 42, 0.18)" : "rgba(255, 255, 255, 0.14)";
-    const isOversize = garment.id === "oversize_280" || garment.id === "algodon_310";
+    const isOversize = ["oversize_esencial", "oversize_250", "boxy_250", "heavy_310", "acid_wash_250"].includes(garment.id);
     const isDama = state.cfg.cutId === "dama";
 
     // Distinct silhouette paths: Boxy Oversize vs Classic vs Fitted Dama
@@ -150,13 +225,13 @@
   function renderBasesStrip() {
     const container = document.getElementById("bases-strip");
     const hookMap = {
-      piel_durazno: "Separas con $15k",
-      basica_190: "23 tonos · 190g",
-      oversize_280: "★ Top Ventas",
-      algodon_310: "310g Premium"
+      oversize_esencial: "Mejor precio",
+      clasica_200: "100% Peruano",
+      oversize_250: "★ Más pedida",
+      boxy_250: "Corte Boxy",
+      heavy_310: "Edición Pro"
     };
-    container.innerHTML = GARMENTS.map((rawG) => {
-      const g = getGarment(rawG.id);
+    container.innerHTML = getActiveGarments().map((g) => {
       const sel = state.selectedBaseId === g.id;
       return `
         <button class="base-chip ${g.featured ? "featured" : ""} ${sel ? "is-selected" : ""}" data-base-id="${g.id}" type="button" aria-pressed="${sel}">
@@ -185,7 +260,8 @@
   }
 
   function renderDesignCard(d) {
-    const activeBase = getGarment(state.selectedBaseId || GARMENTS[0].id);
+    const fallbackBase = getActiveGarments()[0] || GARMENTS[0];
+    const activeBase = getGarment(state.selectedBaseId || fallbackBase.id);
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const stampBadge = d.specialEdition
@@ -300,8 +376,7 @@
   // Render Price Card View
   function renderPricesView() {
     const container = document.getElementById("price-cards-stack");
-    container.innerHTML = GARMENTS.map((rawG, idx) => {
-      const g = getGarment(rawG.id);
+    container.innerHTML = getActiveGarments().map((g, idx) => {
       return `
         <div class="price-tier-card ${g.featured ? "featured" : ""}">
           <div class="pt-top">
@@ -311,12 +386,12 @@
           <div class="pt-desc">${g.fabric} — ${g.description}</div>
           <div class="pt-grid">
             <div class="pt-box">
-              <div class="mono pt-lbl">SENCILLA · PECHO</div>
+              <div class="mono pt-lbl">SENCILLA · LOGO / PECHO</div>
               <div class="num pt-val">${formatCOP(g.priceSencilla)}</div>
               <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceSencilla / 2))} (50%)</div>
             </div>
             <div class="pt-box full">
-              <div class="mono pt-lbl">FULL · ESPALDA</div>
+              <div class="mono pt-lbl">FULL · ESPALDA / GRANDE</div>
               <div class="num pt-val">${formatCOP(g.priceFull)}</div>
               <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceFull / 2))} (50%)</div>
             </div>
@@ -357,50 +432,57 @@
     const blockedGarment = new Set(ADMIN_OVERRIDES.garments?.[garment.id]?.disabledColors || []);
     const blockedDesign = new Set(ADMIN_OVERRIDES.designs?.[design.id]?.disabledColors || []);
     const avail = garment.colors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
-    const pool = avail.length ? avail : garment.colors;
+    if (!avail.length) return [];
     if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
-      const valid = design.curatedColors.filter((c) => pool.includes(c));
+      const valid = design.curatedColors.filter((c) => avail.includes(c));
       if (valid.length) return valid;
     }
-    return pool;
+    return avail;
   }
 
   // Configurator logic (Capa 2)
-  function syncSelectionsForGarment(design, garment) {
+  function syncSelectionsForGarment(design, garment, opts) {
+    const preferRecommendedColor = Boolean(opts && opts.preferRecommendedColor);
     // Cut
     if (!garment.cuts.some((c) => c.id === state.cfg.cutId)) {
       state.cfg.cutId = garment.cuts[0].id;
     }
     const activeCut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
-    // Size
-    if (!activeCut.sizes.includes(state.cfg.size)) {
-      state.cfg.size = activeCut.sizes.includes("M") ? "M" : activeCut.sizes[0];
-    }
-    // Color (respecting Special Edition curated colors)
+    // Color (respecting Special Edition curated colors & supplier availability)
     const allowedColors = getAllowedColors(design, garment);
     if (!allowedColors.includes(state.cfg.color)) {
-      const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
-        ? design.defaultColor
-        : design.recommendedColors.find((c) => allowedColors.includes(c));
-      state.cfg.color = pref || allowedColors[0];
+      if (preferRecommendedColor && allowedColors.length) {
+        const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
+          ? design.defaultColor
+          : design.recommendedColors.find((c) => allowedColors.includes(c));
+        state.cfg.color = pref || allowedColors[0];
+      } else {
+        state.cfg.color = allowedColors[0] || "";
+      }
+    }
+    // Size: keep current size if valid for this cut (even if outOfStock, so UI shows "Agotado" and blocks CTA)
+    if (!activeCut.sizes.includes(state.cfg.size)) {
+      const oosSet = getOutOfStockSizes(garment, state.cfg.color);
+      if (activeCut.sizes.includes("M") && !oosSet.has("M")) {
+        state.cfg.size = "M";
+      } else {
+        state.cfg.size = activeCut.sizes.find((s) => !oosSet.has(s)) || activeCut.sizes[0];
+      }
     }
   }
 
   function openConfigurator(designId) {
     const design = getDesign(designId);
     state.activeDesignId = design.id;
-    state.cfg.garmentId = state.selectedBaseId || design.defaultBase || "oversize_280";
+    state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
-    state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
-    const allowedColors = getAllowedColors(design, garment);
-    const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
-      ? design.defaultColor
-      : design.recommendedColors.find((c) => allowedColors.includes(c));
-    state.cfg.color = pref || allowedColors[0];
+    state.cfg.color = "";
+    state.cfg.size = "";
+    syncSelectionsForGarment(design, garment, { preferRecommendedColor: true });
 
     renderConfigurator();
     document.getElementById("config-modal").classList.add("open");
@@ -444,7 +526,7 @@
           frame.contentWindow.postMessage({
             type: "sync",
             designId: design.id,
-            garmentId: garment.id,
+            garmentId: to3DGarmentId(garment.id),
             color: state.cfg.color
           }, "*");
         }
@@ -452,7 +534,7 @@
         const qs = new URLSearchParams({
           embed: "1",
           design: design.id,
-          garment: garment.id,
+          garment: to3DGarmentId(garment.id),
           color: state.cfg.color
         }).toString();
         previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" src="./studio3d.html?${qs}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:10px;background:#141518;"></iframe>`;
@@ -461,14 +543,14 @@
 
     // 1. Garments
     const garmentGrid = document.getElementById("cfg-garment-grid");
-    garmentGrid.innerHTML = GARMENTS.map((g) => {
+    garmentGrid.innerHTML = getActiveGarments().map((g) => {
       const gp = getDesignPrice(design, g);
       const isActive = g.id === garment.id;
       return `
         <button class="garment-opt ${isActive ? "active" : ""}" data-garment-id="${g.id}" type="button">
           <div class="g-opt-top">
             <span class="g-opt-name">${g.name}</span>
-            <span class="mono g-opt-badge">${g.featured ? "RAD" : g.code}</span>
+            <span class="mono g-opt-badge">${g.badge}</span>
           </div>
           <div class="g-opt-spec">${g.fabric}</div>
           <div class="num g-opt-price">${formatCOP(gp)}</div>
@@ -506,13 +588,25 @@
 
     // 3. Sizes
     const sizeRow = document.getElementById("cfg-size-row");
-    sizeRow.innerHTML = activeCut.sizes.map((s) => `
-      <button class="choice-chip ${s === state.cfg.size ? "active" : ""}" data-size="${s}" type="button">
-        ${s}
-      </button>
-    `).join("");
+    sizeRow.innerHTML = activeCut.sizes.map((s) => {
+      const oos = isSizeOutOfStock(garment, state.cfg.color, s);
+      if (oos) {
+        return `
+          <button class="choice-chip is-oos ${s === state.cfg.size ? "is-selected-oos" : ""}" data-size="${s}" type="button" disabled aria-disabled="true">
+            <span class="chip-size-txt">${s}</span>
+            <span class="chip-oos-tag">Agotado</span>
+          </button>
+        `;
+      }
+      return `
+        <button class="choice-chip ${s === state.cfg.size ? "active" : ""}" data-size="${s}" type="button">
+          ${s}
+        </button>
+      `;
+    }).join("");
     sizeRow.querySelectorAll("[data-size]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled || isSizeOutOfStock(garment, state.cfg.color, btn.dataset.size)) return;
         state.cfg.size = btn.dataset.size;
         renderConfigurator();
       });
@@ -523,10 +617,12 @@
 
     // 4. Colors
     const allowedColors = getAllowedColors(design, garment);
-    document.getElementById("cfg-color-name").textContent = state.cfg.color;
-    document.getElementById("cfg-color-note").textContent = design.specialEdition
-      ? "★ Diseño Especial ON RAD4R: curado exclusivamente en colores que maximizan este arte."
-      : garment.colorNote;
+    document.getElementById("cfg-color-name").textContent = state.cfg.color || "Sin stock";
+    document.getElementById("cfg-color-note").textContent = !allowedColors.length
+      ? "Temporalmente sin colores disponibles para esta base."
+      : (design.specialEdition
+        ? "★ Diseño Especial ON RAD4R: curado exclusivamente en colores que maximizan este arte."
+        : garment.colorNote);
 
     const toggleAllBtn = document.getElementById("toggle-all-colors-btn");
     const recInGarment = design.recommendedColors.filter((c) => allowedColors.includes(c));
@@ -535,7 +631,7 @@
     if (hasMoreColors && !state.cfg.showAllColors) {
       // Recommended + guarantee active color is shown
       const baseList = recInGarment.length ? [...recInGarment] : allowedColors.slice(0, 6);
-      if (!baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
+      if (state.cfg.color && !baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
       visibleColors = Array.from(new Set(baseList));
       toggleAllBtn.style.display = "inline-flex";
       toggleAllBtn.textContent = `Ver los ${allowedColors.length} colores`;
@@ -549,42 +645,57 @@
     }
 
     const swatchBox = document.getElementById("cfg-color-swatches");
-    swatchBox.innerHTML = visibleColors.map((cName) => {
-      const hex = COLORS_HEX[cName] || "#111116";
-      const isRec = recInGarment.includes(cName);
-      return `
-        <button class="swatch-btn ${cName === state.cfg.color ? "active" : ""}" data-color-name="${cName}" type="button">
-          <span class="swatch-dot" style="background:${hex};"></span>
-          <span>${cName}${isRec && hasMoreColors && state.cfg.showAllColors ? " ★" : ""}</span>
-        </button>
-      `;
-    }).join("");
+    if (!allowedColors.length) {
+      swatchBox.innerHTML = `<div style="font-size:12px; color:var(--muted);">Sin colores disponibles hoy para esta base.</div>`;
+    } else {
+      swatchBox.innerHTML = visibleColors.map((cName) => {
+        const hex = COLORS_HEX[cName] || "#111116";
+        const isRec = recInGarment.includes(cName);
+        return `
+          <button class="swatch-btn ${cName === state.cfg.color ? "active" : ""}" data-color-name="${cName}" type="button">
+            <span class="swatch-dot" style="background:${hex};"></span>
+            <span>${cName}${isRec && hasMoreColors && state.cfg.showAllColors ? " ★" : ""}</span>
+          </button>
+        `;
+      }).join("");
 
-    swatchBox.querySelectorAll("[data-color-name]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.cfg.color = btn.dataset.colorName;
-        state.cfg.previewMode = "color";
-        renderConfigurator();
+      swatchBox.querySelectorAll("[data-color-name]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cfg.color = btn.dataset.colorName;
+          state.cfg.previewMode = "color";
+          renderConfigurator();
+        });
       });
-    });
+    }
 
     // CTA
-    document.getElementById("add-to-cart-btn").textContent = `Agregar al carrito — ${formatCOP(price)}`;
+    const addBtn = document.getElementById("add-to-cart-btn");
+    const comboOos = !allowedColors.length || !state.cfg.color || isSizeOutOfStock(garment, state.cfg.color, state.cfg.size);
+    addBtn.disabled = comboOos;
+    if (comboOos) {
+      addBtn.textContent = !allowedColors.length
+        ? "Sin colores disponibles hoy"
+        : `Agotado (${state.cfg.color} · Talla ${state.cfg.size})`;
+    } else {
+      addBtn.textContent = `Agregar al carrito — ${formatCOP(price)}`;
+    }
   }
 
   // Size Guide Modal
   function openSizeGuide(initialGuideKey) {
-    state.activeGuideKey = initialGuideKey || "oversize_280";
+    state.activeGuideKey = initialGuideKey || "oversize_250";
     renderSizeGuideModal();
     document.getElementById("guide-modal").classList.add("open");
   }
 
   function renderSizeGuideModal() {
     const keys = [
-      { key: "basica_hombre", label: "Básica Hombre / Durazno" },
-      { key: "basica_dama", label: "Básica Dama" },
-      { key: "oversize_280", label: "Oversize 280g" },
-      { key: "algodon_310", label: "Algodón 310g" }
+      { key: "oversize_esencial", label: "Oversize Esencial" },
+      { key: "clasica_hombre", label: "Clásica 200g Hombre" },
+      { key: "clasica_dama", label: "Clásica 200g Dama" },
+      { key: "oversize_250", label: "Oversize 250g" },
+      { key: "boxy_250", label: "Boxy Fit 250g" },
+      { key: "heavy_310", label: "Heavyweight 310g" }
     ];
     const tabsEl = document.getElementById("guide-tabs");
     tabsEl.innerHTML = keys.map((k) => `
@@ -600,7 +711,7 @@
       });
     });
 
-    const guide = SIZE_GUIDES[state.activeGuideKey] || SIZE_GUIDES.oversize_280;
+    const guide = SIZE_GUIDES[state.activeGuideKey] || SIZE_GUIDES.oversize_250;
     const headHtml = guide.columns.map((c) => `<th>${c}</th>`).join("");
     const rowsHtml = guide.rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("");
 
@@ -683,7 +794,7 @@
       listEl.innerHTML = `
         <div class="guide-card" style="text-align:center; padding:24px 14px;">
           <div style="font-weight:800; margin-bottom:6px;">Todavía no has armado ninguna prenda</div>
-          <div style="font-size:13px; color:var(--muted);">Elige un diseño del catálogo y selecciona tu tela Bocatto.</div>
+          <div style="font-size:13px; color:var(--muted);">Elige un diseño del catálogo y selecciona tu silueta y gramaje.</div>
         </div>
       `;
       footEl.style.display = "none";
@@ -760,7 +871,7 @@
 
     document.getElementById("hero-open-prices").addEventListener("click", () => switchView("prices"));
 
-    document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_280"));
+    document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_250"));
 
     document.getElementById("edition-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-edition]");
@@ -872,6 +983,10 @@
     document.getElementById("add-to-cart-btn").addEventListener("click", () => {
       const design = getDesign(state.activeDesignId);
       const garment = getGarment(state.cfg.garmentId);
+      const allowedColors = getAllowedColors(design, garment);
+      if (!allowedColors.length || !state.cfg.color || isSizeOutOfStock(garment, state.cfg.color, state.cfg.size)) {
+        return;
+      }
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
       const unitPrice = getDesignPrice(design, garment);
       let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";

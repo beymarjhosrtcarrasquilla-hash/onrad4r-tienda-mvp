@@ -8,10 +8,10 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D0D10'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23F7F7FA' font-family='monospace' font-weight='700' font-size='26'%3E4R%3C/text%3E%3Ccircle cx='50' cy='16' r='5' fill='%237C3AED'/%3E%3C/svg%3E" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ON RAD4R · Streetwear DTF Cali | Catálogo 3D" />
-  <meta property="og:description" content="Camisetas urbanas DTF mate sobre bases Bocatto 190g, Oversize 280g y 310g. Pruébalas en 3D. Envío gratis en Cali desde 2 prendas." />
+  <meta property="og:description" content="Camisetas urbanas DTF mate sobre bases 100% Algodón Peruano (200g, Oversize 250g RIB, Boxy Fit 250g y Heavyweight 310g). Pruébalas en 3D. Envío gratis en Cali desde 2 prendas. Separa con 50%." />
   <meta property="og:image" content="https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/media/redes/portada_banner.jpg" />
   <meta name="theme-color" content="#0D0D10" />
-  <meta name="description" content="Camisetas urbanas estampadas en DTF mate bajo pedido en Cali. Ediciones Anime, Música/Rap y Urbano sobre bases Bocatto 190g, Oversize 280g y 310g. Envío gratis desde 2 prendas." />
+  <meta name="description" content="Camisetas urbanas estampadas en DTF mate bajo pedido en Cali. Bases 100% Algodón Peruano (200g, Oversize 250g RIB, Boxy Fit 250g y Heavyweight 310g) y Oversize Esencial. Envío gratis en Cali desde 2 prendas y separa con 50%." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;700&family=Rubik+Glitch&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -4289,6 +4289,91 @@ html[data-theme="light"] .toast {
   border-radius: 7px;
 }
 
+/* ====== Carta de Precios por Gramaje y Stock Dinámico (5 líneas) ====== */
+.bases-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bases-strip > .base-chip:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 680px) {
+  .bases-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .bases-strip > .base-chip:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+.garment-grid > .garment-opt:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.g-opt-top {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.g-opt-name {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.g-opt-badge {
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+}
+.g-opt-spec {
+  font-size: 10.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pt-top {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.pt-badge {
+  white-space: nowrap;
+}
+
+.choice-chip.is-oos,
+.choice-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-style: dashed;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+  padding: 4px 10px;
+}
+.choice-chip.is-oos .chip-size-txt {
+  text-decoration: line-through;
+}
+.chip-oos-tag {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.choice-chip.is-oos.is-selected-oos {
+  opacity: 0.62;
+  border-color: var(--muted);
+}
+
+.primary-btn:disabled,
+html[data-theme="dark"] .primary-btn:disabled,
+html[data-theme="light"] .primary-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
+}
+
 </style>
 
 
@@ -4491,7 +4576,7 @@ html[data-theme="light"] .toast {
     <section id="view-prices" class="view-panel">
       <h2 class="section-title">Carta Oficial de Precios · Cali 2026</h2>
       <p class="section-sub">
-        Precios unificados claros según tela Bocatto y área de estampado DTF mate (Sencilla pecho/frase vs. Full espalda).
+        Precios unificados según silueta, gramaje (Oversize Esencial y bases 100% Algodón Peruano: 200g, 250g RIB, Boxy Fit 250g y Heavyweight 310g) y nivel de estampado DTF mate (Sencilla logo/pecho vs. Full espalda/frente grande). Envío gratis en Cali desde 2 prendas · Separa con 50%.
       </p>
 
       <div id="price-cards-stack" class="price-cards-stack"></div>
@@ -4515,7 +4600,7 @@ html[data-theme="light"] .toast {
     <div class="footer-trust-grid">
       <div class="trust-tile">
         <div class="mono trust-tile-kicker">Producción Cali</div>
-        <div class="trust-tile-text">Hecho bajo pedido en 1–3 días hábiles sobre prendas Bocatto 100% algodón.</div>
+        <div class="trust-tile-text">Hecho bajo pedido en 1–3 días hábiles sobre bases 100% Algodón Peruano (200g, 250g RIB, Boxy 250g y Heavyweight 310g).</div>
       </div>
       <div class="trust-tile">
         <div class="mono trust-tile-kicker">Pago sin estrés</div>
@@ -4568,7 +4653,7 @@ html[data-theme="light"] .toast {
 
         <div class="opt-block">
           <div class="opt-header">
-            <span class="opt-label">1. Prenda Base (Bocatto Cali)</span>
+            <span class="opt-label">1. Silueta y Gramaje</span>
             <span id="cfg-stamp-badge" class="mono" style="font-size:11px; color:var(--neon);">FULL</span>
           </div>
           <div id="cfg-garment-grid" class="garment-grid"></div>
@@ -4613,7 +4698,7 @@ html[data-theme="light"] .toast {
     <div class="sheet">
       <div class="sheet-head">
         <div class="sheet-title-wrap">
-          <div class="mono sheet-kicker">BOCATTO BÁSICOS 2026 · MEDIDAS REALES</div>
+          <div class="mono sheet-kicker">ON RAD4R 2026 · MEDIDAS EN CM</div>
           <div id="guide-modal-title" class="sheet-title">Guía de Tallas (cm)</div>
         </div>
         <button id="close-guide-btn" class="close-btn" type="button" aria-label="Cerrar guía de tallas">✕</button>
@@ -4715,13 +4800,13 @@ html[data-theme="light"] .toast {
         <div>
           <div class="mono" style="font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:8px;">2. TIPO DE PRENDA</div>
           <div class="setup-choice-grid" id="setup-garment-grid">
-            <button type="button" class="setup-pill active" data-setup-garment="oversize_280">
+            <button type="button" class="setup-pill active" data-setup-garment="oversize_250">
               <span class="setup-pill-title">Oversize</span>
-              <span class="setup-pill-sub">Boxy 280g · Hombro caído</span>
+              <span class="setup-pill-sub">Alto gramaje 250g · RIB 2.5 cm</span>
             </button>
-            <button type="button" class="setup-pill" data-setup-garment="basica_190">
-              <span class="setup-pill-title">Camiseta Normal</span>
-              <span class="setup-pill-sub">Clásica 190g · Uso diario</span>
+            <button type="button" class="setup-pill" data-setup-garment="clasica_200">
+              <span class="setup-pill-title">Clásica 200g</span>
+              <span class="setup-pill-sub">100% Algodón Peruano · Uso diario</span>
             </button>
             <button type="button" class="setup-pill is-soon" disabled>
               <span class="setup-pill-title">Polo <span class="mono soon-tag">PRONTO</span></span>
@@ -4820,8 +4905,7 @@ html[data-theme="light"] .toast {
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-// Configuración centralizada ON RAD4R — Catálogo Web MVP (Cali)
-// Todo el catálogo gira alrededor de Bocatto Básicos S.A.S (2026) + Estampado DTF Mate.
+// Configuración centralizada ON RAD4R — Catálogo Web MVP (Cali) · Bases 100% Algodón Peruano + Estampado DTF Mate.
 
 window.ON_RAD4R_DATA = {
   STORE_CONFIG: {
@@ -4862,129 +4946,205 @@ window.ON_RAD4R_DATA = {
     "Amarillo Vivo": "#FACC15",
     "Vinotinto": "#5E1B28",
     "Tabaco": "#5C4033",
-    "Habano": "#A6825C"
+    "Habano": "#A6825C",
+    "Hueso": "#EFECE6",
+    "Arena": "#D6C5A9",
+    "Terracota": "#B85A3F",
+    "Acid Carbón": "#2D2E33",
+    "Acid Arena": "#C4B094"
   },
 
   GARMENTS: [
     {
-      id: "piel_durazno",
+      id: "oversize_esencial",
       code: "01",
-      name: "Piel Durazno",
-      shortName: "Durazno",
-      badge: "CLIMA CALI",
-      fabric: "Poliéster liviano · Tacto suave",
-      description: "Fresca, liviana y cómoda para el clima cálido de Cali. Estampa DTF mate de alto brillo cromático.",
-      priceSencilla: 30000,
-      priceFull: 35000,
-      colorNote: "Paleta base editable (confirmar stock en CC Shangai)",
+      active: true,
+      name: "Oversize Esencial",
+      shortName: "Oversize Esencial",
+      badge: "MEJOR PRECIO",
+      fabric: "Algodón · Corte Oversize Unisex",
+      description: "Silueta oversize unisex de caída relajada y tacto suave, ideal para uso diario en Cali con acabado DTF mate.",
+      supplierInternal: "Positex 801191",
+      priceSencilla: 55000,
+      priceFull: 65000,
+      colorNote: "14 tonos disponibles según stock diario",
       cuts: [
-        { id: "estandar", label: "Estándar Unisex", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_hombre" }
-      ],
-      colors: ["Negro", "Blanco", "Beige", "Gris Medio", "Azul Rey", "Vinotinto"],
-      xxlInternalCostNote: "+$2.000 costo proveedor en XXL"
-    },
-    {
-      id: "basica_190",
-      code: "02",
-      name: "Básica 190 g",
-      shortName: "Básica 190g",
-      badge: "23 COLORES",
-      fabric: "65/35 · 190 g/m²",
-      description: "Equilibrio ideal entre frescura y cuerpo. Disponible en corte Hombre y Dama con 23 tonos reales.",
-      priceSencilla: 36000,
-      priceFull: 42000,
-      colorNote: "Hasta 23 colores Bocatto disponibles (sujeto a stock)",
-      cuts: [
-        { id: "hombre", label: "Hombre", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_hombre" },
-        { id: "dama", label: "Dama (entallada)", sizes: ["S", "M", "L", "XL", "XXL"], guideKey: "basica_dama" }
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" }
       ],
       colors: [
-        "Negro", "Blanco", "Beige", "Rojo", "Gris Jaspe", "Gris Medio", "Gris Oscuro",
-        "Azul Celeste", "Azul Rey", "Azul Oscuro", "Verde Menta", "Verde Seco",
-        "Verde Antioquia", "Verde Militar", "Palo de Rosa", "Rosa Viejo", "Lila",
-        "Mostaza", "Amarillo Pastel", "Amarillo Vivo", "Vinotinto", "Tabaco", "Habano"
+        "Negro", "Blanco", "Hueso", "Beige", "Arena", "Gris Jaspe", "Gris Medio",
+        "Gris Oscuro", "Tabaco", "Terracota", "Azul Celeste", "Azul Oscuro",
+        "Verde Militar", "Vinotinto"
       ],
-      xxlInternalCostNote: "+$2.000 costo proveedor en XXL"
+      outOfStock: {}
     },
     {
-      id: "oversize_280",
+      id: "clasica_200",
+      code: "02",
+      active: true,
+      name: "Clásica 200g",
+      shortName: "Clásica 200g",
+      badge: "100% PERUANO",
+      fabric: "100% Algodón Peruano 200 g/m² (y cortes especiales Dama)",
+      description: "Algodón peruano peinado de 200 g/m²: fresco, estructurado y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
+      supplierInternal: "Positex 801323 / Bocatto Dama",
+      priceSencilla: 60000,
+      priceFull: 70000,
+      colorNote: "12 tonos en 100% Algodón Peruano 200g y corte Dama",
+      cuts: [
+        { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
+        { id: "dama", label: "Dama Especial", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
+      ],
+      colors: [
+        "Negro", "Blanco", "Hueso", "Beige", "Gris Jaspe", "Gris Oscuro",
+        "Rojo", "Vinotinto", "Palo de Rosa", "Azul Celeste", "Verde Seco", "Terracota"
+      ],
+      outOfStock: {}
+    },
+    {
+      id: "oversize_250",
       code: "03",
-      name: "Oversize 280 g",
-      shortName: "Oversize 280g",
-      badge: "★ RAD FIT CORE",
+      active: true,
       featured: true,
-      fabric: "65/35 · 280 g/m²",
-      description: "Nuestra silueta urbana estrella: hombro caído, caída boxy pesada y cuello en rib grueso que no cede.",
-      priceSencilla: 54000,
-      priceFull: 60000,
-      colorNote: "8 tonos streetwear Bocatto",
+      name: "Oversize 250g",
+      shortName: "Oversize 250g",
+      badge: "MÁS PEDIDA",
+      fabric: "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · 4 hilos",
+      description: "Nuestra silueta streetwear más pedida: cuerpo grueso de 250 g/m², cuello en RIB de 2.5 cm que no cede y costura reforzada a 4 hilos.",
+      supplierInternal: "CatalogoWA Qatar 250g",
+      priceSencilla: 70000,
+      priceFull: 80000,
+      colorNote: "7 tonos streetwear de alto gramaje 250g",
       cuts: [
-        { id: "unisex", label: "Unisex Boxy", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_280" }
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
       ],
-      colors: ["Negro", "Blanco", "Beige", "Rojo", "Gris Medio", "Tabaco", "Habano", "Verde Botella"]
+      colors: ["Negro", "Blanco", "Hueso", "Beige", "Gris Oscuro", "Verde Botella", "Azul Oscuro"],
+      outOfStock: {}
     },
     {
-      id: "algodon_310",
+      id: "boxy_250",
       code: "04",
-      name: "100% Algodón 310 g",
-      shortName: "Algodón 310g",
-      badge: "PREMIUM 310g",
-      fabric: "100% Algodón · 310 g/m²",
-      description: "Alto gramaje de colección. Tacto firme, trama densa y presencia premium con acabado DTF mate.",
-      priceSencilla: 68000,
-      priceFull: 75000,
-      colorNote: "3 colores esenciales de alto gramaje",
+      active: true,
+      name: "Boxy Fit 250g",
+      shortName: "Boxy Fit 250g",
+      badge: "STREETWEAR",
+      fabric: "100% Algodón Peruano 250 g/m² · Corte Boxy",
+      description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto, confeccionado en 100% algodón peruano de 250 g/m².",
+      supplierInternal: "CatalogoWA Boxy 250g",
+      priceSencilla: 85000,
+      priceFull: 95000,
+      colorNote: "5 tonos esenciales en corte Boxy Fit 250g",
       cuts: [
-        { id: "hombre", label: "Hombre", sizes: ["S", "M", "L", "XL"], guideKey: "algodon_310" },
-        { id: "dama", label: "Dama", sizes: ["S/M", "L/XL"], guideKey: "algodon_310" }
+        { id: "boxy", label: "Boxy Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" }
       ],
-      colors: ["Negro", "Blanco", "Beige"]
+      colors: ["Negro", "Blanco", "Beige", "Gris Oscuro", "Tabaco"],
+      outOfStock: {}
+    },
+    {
+      id: "heavy_310",
+      code: "05",
+      active: true,
+      name: "Heavyweight 310g",
+      shortName: "Heavy 310g",
+      badge: "EDICIÓN PRO",
+      fabric: "100% Algodón Peruano 310 g/m² · Extra pesada",
+      description: "Nuestro máximo gramaje de colección: 310 g/m² en 100% algodón peruano con trama densa, estructura firme y presencia premium.",
+      supplierInternal: "CatalogoWA Oversize 310g",
+      priceSencilla: 105000,
+      priceFull: 115000,
+      colorNote: "4 tonos esenciales de colección Heavyweight 310g",
+      cuts: [
+        { id: "unisex", label: "Heavyweight Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
+      ],
+      colors: ["Negro", "Blanco", "Hueso", "Tabaco"],
+      outOfStock: {}
+    },
+    {
+      id: "acid_wash_250",
+      code: "06",
+      active: false,
+      name: "Acid Wash 250g",
+      shortName: "Acid Wash 250g",
+      badge: "DROP ESPECIAL",
+      fabric: "100% Algodón Peruano 250 g/m² · Lavado Acid Wash",
+      description: "Edición limitada para drops especiales con efecto vintage acid wash sobre 100% algodón peruano de 250 g/m².",
+      supplierInternal: "CatalogoWA Acid Wash 250g",
+      priceSencilla: 130000,
+      priceFull: 130000,
+      colorNote: "Disponible únicamente en drops especiales",
+      cuts: [
+        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
+      ],
+      colors: ["Acid Carbón", "Acid Arena"],
+      outOfStock: {}
     }
   ],
 
   SIZE_GUIDES: {
-    basica_hombre: {
-      title: "Básica Hombre (190 g) y Piel Durazno",
-      subtitle: "Medidas reales en centímetros tomadas sobre prenda plana (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga"],
+    oversize_esencial: {
+      title: "Oversize Esencial (Unisex)",
+      subtitle: "Referencia de medidas en centímetros sobre prenda plana (tolerancia ±1.5 cm).",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["S", "41 cm", "46.5 cm", "66.5 cm", "17.5 cm"],
-        ["M", "43 cm", "49 cm", "68 cm", "18 cm"],
-        ["L", "44 cm", "51 cm", "70 cm", "18.5 cm"],
-        ["XL", "44.5 cm", "53 cm", "70.5 cm", "20.5 cm"],
-        ["XXL", "47.5 cm", "58.5 cm", "75 cm", "24 cm"]
+        ["S", "52 cm", "70 cm", "48 cm"],
+        ["M", "55 cm", "72 cm", "50 cm"],
+        ["L", "58 cm", "74 cm", "52 cm"],
+        ["XL", "61 cm", "76 cm", "54 cm"]
       ]
     },
-    basica_dama: {
-      title: "Básica Dama (190 g)",
-      subtitle: "Corte femenino entallado con medida de cintura en cm (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga", "Cintura"],
+    clasica_hombre: {
+      title: "Clásica 200g · Hombre",
+      subtitle: "100% Algodón Peruano 200 g/m² de corte regular clásico. Medidas aproximadas en cm.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["S", "32 cm", "39 cm", "56.5 cm", "12 cm", "36 cm"],
-        ["M", "33 cm", "41 cm", "56 cm", "13 cm", "38 cm"],
-        ["L", "33.5 cm", "43 cm", "57 cm", "14 cm", "40 cm"],
-        ["XL", "36.5 cm", "46 cm", "59 cm", "14 cm", "43 cm"],
-        ["XXL", "38.5 cm", "48 cm", "59 cm", "15 cm", "44 cm"]
+        ["S", "48 cm", "68 cm", "42 cm"],
+        ["M", "51 cm", "70 cm", "44 cm"],
+        ["L", "54 cm", "72 cm", "46 cm"],
+        ["XL", "57 cm", "74 cm", "48 cm"]
       ]
     },
-    oversize_280: {
-      title: "Oversize Hombre / Unisex (280 g)",
-      subtitle: "Fit boxy amplio de hombro caído en centímetros (Bocatto 2026).",
-      columns: ["Talla", "Espalda", "Contorno", "Largo", "Manga"],
+    clasica_dama: {
+      title: "Clásica 200g · Dama Especial",
+      subtitle: "Corte femenino entallado y siluetas especiales Dama. Medidas aproximadas en cm.",
+      columns: ["Talla", "Busto", "Cintura", "Largo"],
       rows: [
-        ["S", "44 cm", "50 cm", "70 cm", "22 cm"],
-        ["M", "45 cm", "53 cm", "73 cm", "23 cm"],
-        ["L", "49 cm", "58 cm", "75 cm", "26 cm"],
-        ["XL", "50 cm", "62 cm", "75 cm", "27 cm"]
+        ["S", "40 cm", "37 cm", "58 cm"],
+        ["M", "42 cm", "39 cm", "60 cm"],
+        ["L", "45 cm", "42 cm", "62 cm"],
+        ["XL", "48 cm", "45 cm", "64 cm"]
       ]
     },
-    algodon_310: {
-      title: "100% Algodón Premium (310 g)",
-      subtitle: "Tallaje oficial Bocatto 310 g. Si prefieres caída más suelta en Hombre, elige una talla arriba.",
-      columns: ["Corte", "Tallas Disponibles", "Referencia de Fit"],
+    oversize_250: {
+      title: "Oversize 250g (Cuello RIB 2.5 cm)",
+      subtitle: "Alto gramaje 250 g/m² · Costura a 4 hilos · Fit amplio de hombro caído.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
-        ["Hombre", "S · M · L · XL", "Hormado clásico alto gramaje (aprox. +1–2 cm respecto a Básica)"],
-        ["Dama", "S/M · L/XL", "Dos tallas dobles amplias de algodón pesado 310 g"]
+        ["S", "54 cm", "71 cm", "50 cm"],
+        ["M", "57 cm", "73 cm", "52 cm"],
+        ["L", "60 cm", "75 cm", "55 cm"],
+        ["XL", "63 cm", "77 cm", "57 cm"]
+      ]
+    },
+    boxy_250: {
+      title: "Boxy Fit 250g (100% Algodón Peruano)",
+      subtitle: "Corte cuadrado streetwear: más ancho de pecho y ligeramente más corto.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
+      rows: [
+        ["S", "55 cm", "65 cm", "52 cm"],
+        ["M", "58 cm", "67 cm", "54 cm"],
+        ["L", "61 cm", "69 cm", "56 cm"],
+        ["XL", "64 cm", "71 cm", "58 cm"]
+      ]
+    },
+    heavy_310: {
+      title: "Heavyweight 310g (Extra Pesada)",
+      subtitle: "100% Algodón Peruano 310 g/m² con estructura firme. Medidas aproximadas en cm.",
+      columns: ["Talla", "Ancho", "Largo", "Hombro"],
+      rows: [
+        ["S", "56 cm", "71 cm", "52 cm"],
+        ["M", "59 cm", "73 cm", "54 cm"],
+        ["L", "62 cm", "75 cm", "57 cm"],
+        ["XL", "65 cm", "77 cm", "59 cm"]
       ]
     }
   },
@@ -5007,7 +5167,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
       artUrl: "./assets/artes_web/arte_08_valle_del_fin.png",
       recommendedColors: ["Azul Celeste", "Blanco", "Beige"],
-      defaultBase: "basica_190"
+      defaultBase: "clasica_200"
     },
     {
       id: "rei-ayanami",
@@ -5023,7 +5183,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_02_rei_ayanami.jpg",
       artUrl: "./assets/artes_web/arte_24_rei_ayanami.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Rojo", "Blanco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "luffy-gear5",
@@ -5039,7 +5199,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_03_luffy_gear5.jpg",
       artUrl: "./assets/artes_web/arte_21_luffy_gear5.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Tabaco", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "koi-dual",
@@ -5056,7 +5216,7 @@ window.ON_RAD4R_DATA = {
       artUrl: "./assets/artes_web/arte_27_koi_espalda.png",
       defaultColor: "Blanco",
       recommendedColors: ["Blanco", "Beige", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "dragon-oriental",
@@ -5072,7 +5232,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_05_dragon_oriental.jpg",
       artUrl: "./assets/artes_web/arte_22_dragon_oriental.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "yakuza-samurai",
@@ -5088,7 +5248,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_06_yakuza_samurai.jpg",
       artUrl: "./assets/artes_web/arte_23_yakuza_samurai.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "sakura-flores",
@@ -5104,7 +5264,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_07_sakura_flores.jpg",
       artUrl: "./assets/artes_web/arte_26_sakura_flores.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Palo de Rosa"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "tokyo-grulla",
@@ -5120,7 +5280,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_08_tokyo_grulla.jpg",
       artUrl: "./assets/artes_web/arte_10_tokyo_grulla.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Gris Jaspe"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "bonsai-neon",
@@ -5136,7 +5296,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_09_bonsai_neon.jpg",
       artUrl: "./assets/artes_web/arte_11_bonsai_neon.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "valid-rave",
@@ -5152,7 +5312,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_10_valid_rave.jpg",
       artUrl: "./assets/artes_web/arte_19_valid_rave.png",
       recommendedColors: ["Negro", "Gris Oscuro", "Lila", "Blanco"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "snoopy-samurai",
@@ -5168,7 +5328,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_11_snoopy_samurai.jpg",
       artUrl: "./assets/artes_web/arte_16_snoopy_samurai.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Verde Botella"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "south-park-pop",
@@ -5184,7 +5344,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_12_south_park_pop.jpg",
       artUrl: "./assets/artes_web/arte_15_south_park_pop.png",
       recommendedColors: ["Negro", "Blanco", "Gris Oscuro", "Beige"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "coraje-maradona",
@@ -5200,7 +5360,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_13_coraje_maradona.jpg",
       artUrl: "./assets/artes_web/arte_12_coraje_maradona.png",
       recommendedColors: ["Negro", "Blanco", "Beige", "Azul Oscuro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "mr-sparkle",
@@ -5216,7 +5376,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_14_mr_sparkle.jpg",
       artUrl: "./assets/artes_web/arte_13_mr_sparkle.png",
       recommendedColors: ["Beige", "Blanco", "Negro", "Azul Celeste"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "homer-isotopes",
@@ -5232,7 +5392,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_15_homer_isotopes.jpg",
       artUrl: "./assets/artes_web/arte_14_homer_isotopes.png",
       recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     },
     {
       id: "kirby-star",
@@ -5248,7 +5408,7 @@ window.ON_RAD4R_DATA = {
       modelUrl: "./assets/mockups/top_16_kirby_star.jpg",
       artUrl: "./assets/artes_web/arte_17_kirby_star.png",
       recommendedColors: ["Negro", "Beige", "Blanco", "Lila"],
-      defaultBase: "oversize_280"
+      defaultBase: "oversize_250"
     }
   ],
 
@@ -5274,8 +5434,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-01",
       category: "Historia Base 01",
-      title: "01 · Piel Durazno ($30k / $35k)",
-      sizeLabel: "1080 × 1920 px · Clima Cali",
+      title: "01 · Oversize Esencial ($55k / $65k)",
+      sizeLabel: "1080 × 1920 px · Mejor Precio",
       thumbUrl: "./media/thumbs/01_historia_piel_durazno.jpg",
       url: "./media/historias/01_historia_piel_durazno.png",
       filename: "01_historia_piel_durazno.png"
@@ -5283,8 +5443,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-02",
       category: "Historia Base 02",
-      title: "02 · Básica 190 g ($36k / $42k)",
-      sizeLabel: "1080 × 1920 px · 23 Colores Hombre/Dama",
+      title: "02 · Clásica 200g ($60k / $70k)",
+      sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
       thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
       url: "./media/historias/02_historia_basica_190g.png",
       filename: "02_historia_basica_190g.png"
@@ -5292,8 +5452,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-03",
       category: "Historia Base 03",
-      title: "03 · Oversize 280 g ($54k / $60k)",
-      sizeLabel: "1080 × 1920 px · Core Streetwear",
+      title: "03 · Oversize 250g ($70k / $80k)",
+      sizeLabel: "1080 × 1920 px · Más Pedida · RIB 2.5 cm",
       thumbUrl: "./media/thumbs/03_historia_oversize_280g.jpg",
       url: "./media/historias/03_historia_oversize_280g.png",
       filename: "03_historia_oversize_280g.png"
@@ -5301,8 +5461,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-04",
       category: "Historia Base 04",
-      title: "04 · 100% Algodón 310 g ($68k / $75k)",
-      sizeLabel: "1080 × 1920 px · Heavyweight Premium",
+      title: "04 · Boxy Fit 250g ($85k / $95k) & Heavy 310g ($105k / $115k)",
+      sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
       thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
       url: "./media/historias/04_historia_algodon_310g.png",
       filename: "04_historia_algodon_310g.png"
@@ -5324,11 +5484,85 @@ window.ON_RAD4R_DATA = {
 (function () {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
-  let ADMIN_OVERRIDES = { disabledColorsGlobal: [], garments: {}, designs: {} };
+  let ADMIN_OVERRIDES = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} };
   try {
     const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
     if (rawOv) ADMIN_OVERRIDES = Object.assign(ADMIN_OVERRIDES, JSON.parse(rawOv) || {});
   } catch (_) {}
+
+  const LEGACY_GARMENT_TO_NEW = {
+    piel_durazno: "oversize_esencial",
+    basica_190: "clasica_200",
+    oversize_280: "oversize_250",
+    algodon_310: "heavy_310"
+  };
+
+  const NEW_GARMENT_TO_3D = {
+    oversize_esencial: "oversize_280",
+    clasica_200: "basica_190",
+    oversize_250: "oversize_280",
+    boxy_250: "oversize_280",
+    heavy_310: "algodon_310",
+    acid_wash_250: "oversize_280"
+  };
+
+  function normalizeGarmentId(id) {
+    if (!id) return "oversize_250";
+    if (GARMENTS.some((g) => g.id === id)) return id;
+    return LEGACY_GARMENT_TO_NEW[id] || "oversize_250";
+  }
+
+  function to3DGarmentId(id) {
+    const norm = normalizeGarmentId(id);
+    return NEW_GARMENT_TO_3D[norm] || "oversize_280";
+  }
+
+  function mergeOutOfStockMaps(baseMap, ovMap) {
+    const out = {};
+    if (baseMap && typeof baseMap === "object") {
+      Object.keys(baseMap).forEach((col) => {
+        if (Array.isArray(baseMap[col])) out[col] = Array.from(new Set(baseMap[col]));
+      });
+    }
+    if (ovMap && typeof ovMap === "object") {
+      Object.keys(ovMap).forEach((col) => {
+        if (!Array.isArray(ovMap[col])) return;
+        out[col] = Array.from(new Set([...(out[col] || []), ...ovMap[col]]));
+      });
+    }
+    return out;
+  }
+
+  function applyGarmentOverrides(base) {
+    const ov = ADMIN_OVERRIDES.garments?.[base.id];
+    if (!ov) return Object.assign({}, base, { outOfStock: mergeOutOfStockMaps(base.outOfStock, null) });
+    return Object.assign({}, base, ov, {
+      outOfStock: mergeOutOfStockMaps(base.outOfStock, ov.outOfStock)
+    });
+  }
+
+  function getActiveGarments() {
+    return GARMENTS.map(applyGarmentOverrides).filter((g) => g.active !== false);
+  }
+
+  function getOutOfStockSizes(garment, colorName) {
+    const set = new Set();
+    const gMap = garment?.outOfStock?.[colorName];
+    if (Array.isArray(gMap)) gMap.forEach((s) => set.add(s));
+    const ov = ADMIN_OVERRIDES.garments?.[garment?.id];
+    const ovCol = ov?.outOfStock?.[colorName];
+    if (Array.isArray(ovCol)) ovCol.forEach((s) => set.add(s));
+    if (Array.isArray(ov?.disabledSizes)) ov.disabledSizes.forEach((s) => set.add(s));
+    if (Array.isArray(ADMIN_OVERRIDES.disabledSizesGlobal)) {
+      ADMIN_OVERRIDES.disabledSizesGlobal.forEach((s) => set.add(s));
+    }
+    return set;
+  }
+
+  function isSizeOutOfStock(garment, colorName, size) {
+    if (!colorName || !size) return false;
+    return getOutOfStockSizes(garment, colorName).has(size);
+  }
 
   function getActiveDesigns() {
     return DESIGNS.filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
@@ -5346,14 +5580,14 @@ window.ON_RAD4R_DATA = {
     cart: [],
     activeDesignId: null,
     cfg: {
-      garmentId: "oversize_280",
+      garmentId: "oversize_250",
       cutId: "unisex",
       size: "M",
       color: "Negro",
       showAllColors: false,
       previewMode: "mockup" // "mockup" | "color"
     },
-    activeGuideKey: "oversize_280",
+    activeGuideKey: "oversize_250",
     whatsappNumber: ""
   };
 
@@ -5381,9 +5615,10 @@ window.ON_RAD4R_DATA = {
   }
 
   function getGarment(id) {
-    const base = GARMENTS.find((g) => g.id === id) || GARMENTS[0];
-    const ov = ADMIN_OVERRIDES.garments?.[base.id];
-    return ov ? Object.assign({}, base, ov) : base;
+    const normId = normalizeGarmentId(id);
+    const active = getActiveGarments();
+    const base = active.find((g) => g.id === normId) || active[0] || GARMENTS[0];
+    return applyGarmentOverrides(base);
   }
 
   function getDesign(id) {
@@ -5432,7 +5667,7 @@ window.ON_RAD4R_DATA = {
     const baseHex = COLORS_HEX[colorName] || "#111116";
     const darkFold = shadeHex(baseHex, isLightColor(baseHex) ? -22 : -10);
     const seamStroke = isLightColor(baseHex) ? "rgba(15, 23, 42, 0.18)" : "rgba(255, 255, 255, 0.14)";
-    const isOversize = garment.id === "oversize_280" || garment.id === "algodon_310";
+    const isOversize = ["oversize_esencial", "oversize_250", "boxy_250", "heavy_310", "acid_wash_250"].includes(garment.id);
     const isDama = state.cfg.cutId === "dama";
 
     // Distinct silhouette paths: Boxy Oversize vs Classic vs Fitted Dama
@@ -5479,13 +5714,13 @@ window.ON_RAD4R_DATA = {
   function renderBasesStrip() {
     const container = document.getElementById("bases-strip");
     const hookMap = {
-      piel_durazno: "Separas con $15k",
-      basica_190: "23 tonos · 190g",
-      oversize_280: "★ Top Ventas",
-      algodon_310: "310g Premium"
+      oversize_esencial: "Mejor precio",
+      clasica_200: "100% Peruano",
+      oversize_250: "★ Más pedida",
+      boxy_250: "Corte Boxy",
+      heavy_310: "Edición Pro"
     };
-    container.innerHTML = GARMENTS.map((rawG) => {
-      const g = getGarment(rawG.id);
+    container.innerHTML = getActiveGarments().map((g) => {
       const sel = state.selectedBaseId === g.id;
       return `
         <button class="base-chip ${g.featured ? "featured" : ""} ${sel ? "is-selected" : ""}" data-base-id="${g.id}" type="button" aria-pressed="${sel}">
@@ -5514,7 +5749,8 @@ window.ON_RAD4R_DATA = {
   }
 
   function renderDesignCard(d) {
-    const activeBase = getGarment(state.selectedBaseId || GARMENTS[0].id);
+    const fallbackBase = getActiveGarments()[0] || GARMENTS[0];
+    const activeBase = getGarment(state.selectedBaseId || fallbackBase.id);
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const hasModel = Boolean(d.modelUrl);
@@ -5659,8 +5895,7 @@ window.ON_RAD4R_DATA = {
   // Render Price Card View
   function renderPricesView() {
     const container = document.getElementById("price-cards-stack");
-    container.innerHTML = GARMENTS.map((rawG, idx) => {
-      const g = getGarment(rawG.id);
+    container.innerHTML = getActiveGarments().map((g, idx) => {
       return `
         <div class="price-tier-card ${g.featured ? "featured" : ""}">
           <div class="pt-top">
@@ -5670,12 +5905,12 @@ window.ON_RAD4R_DATA = {
           <div class="pt-desc">${g.fabric} — ${g.description}</div>
           <div class="pt-grid">
             <div class="pt-box">
-              <div class="mono pt-lbl">SENCILLA · PECHO</div>
+              <div class="mono pt-lbl">SENCILLA · LOGO / PECHO</div>
               <div class="num pt-val">${formatCOP(g.priceSencilla)}</div>
               <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceSencilla / 2))} (50%)</div>
             </div>
             <div class="pt-box full">
-              <div class="mono pt-lbl">FULL · ESPALDA</div>
+              <div class="mono pt-lbl">FULL · ESPALDA / GRANDE</div>
               <div class="num pt-val">${formatCOP(g.priceFull)}</div>
               <div class="pt-hook">Separas con ${formatCOP(Math.round(g.priceFull / 2))} (50%)</div>
             </div>
@@ -5744,40 +5979,50 @@ window.ON_RAD4R_DATA = {
     const blockedGarment = new Set(ADMIN_OVERRIDES.garments?.[garment.id]?.disabledColors || []);
     const blockedDesign = new Set(ADMIN_OVERRIDES.designs?.[design.id]?.disabledColors || []);
     const avail = garment.colors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
-    const pool = avail.length ? avail : garment.colors;
-    if (state && state.cfg && state.cfg.isBlankCustom) return pool;
+    if (!avail.length) return [];
+    if (state && state.cfg && state.cfg.isBlankCustom) return avail;
     if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
-      const valid = design.curatedColors.filter((c) => pool.includes(c));
+      const valid = design.curatedColors.filter((c) => avail.includes(c));
       if (valid.length) return valid;
     }
-    return pool;
+    return avail;
   }
 
   // Configurator logic (Capa 2)
-  function syncSelectionsForGarment(design, garment) {
+  function syncSelectionsForGarment(design, garment, opts) {
+    const preferRecommendedColor = Boolean(opts && opts.preferRecommendedColor);
     // Cut
     if (!garment.cuts.some((c) => c.id === state.cfg.cutId)) {
       state.cfg.cutId = garment.cuts[0].id;
     }
     const activeCut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
-    // Size
-    if (!activeCut.sizes.includes(state.cfg.size)) {
-      state.cfg.size = activeCut.sizes.includes("M") ? "M" : activeCut.sizes[0];
-    }
-    // Color (respecting Special Edition curated colors)
+    // Color (respecting Special Edition curated colors & supplier availability)
     const allowedColors = getAllowedColors(design, garment);
     if (!allowedColors.includes(state.cfg.color)) {
-      const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
-        ? design.defaultColor
-        : design.recommendedColors.find((c) => allowedColors.includes(c));
-      state.cfg.color = pref || allowedColors[0];
+      if (preferRecommendedColor && allowedColors.length) {
+        const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
+          ? design.defaultColor
+          : design.recommendedColors.find((c) => allowedColors.includes(c));
+        state.cfg.color = pref || allowedColors[0];
+      } else {
+        state.cfg.color = allowedColors[0] || "";
+      }
+    }
+    // Size: keep current size if valid for this cut (even if outOfStock, so UI shows "Agotado" and blocks CTA)
+    if (!activeCut.sizes.includes(state.cfg.size)) {
+      const oosSet = getOutOfStockSizes(garment, state.cfg.color);
+      if (activeCut.sizes.includes("M") && !oosSet.has("M")) {
+        state.cfg.size = "M";
+      } else {
+        state.cfg.size = activeCut.sizes.find((s) => !oosSet.has(s)) || activeCut.sizes[0];
+      }
     }
   }
 
   function openConfigurator(designId) {
     const design = getDesign(designId);
     state.activeDesignId = design.id;
-    state.cfg.garmentId = state.selectedBaseId || design.defaultBase || "oversize_280";
+    state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
@@ -5789,12 +6034,9 @@ window.ON_RAD4R_DATA = {
     state.cfg.savedLayers = [];
     const garment = getGarment(state.cfg.garmentId);
     state.cfg.cutId = garment.cuts[0].id;
-    state.cfg.size = garment.cuts[0].sizes.includes("M") ? "M" : garment.cuts[0].sizes[0];
-    const allowedColors = getAllowedColors(design, garment);
-    const pref = design.defaultColor && allowedColors.includes(design.defaultColor)
-      ? design.defaultColor
-      : design.recommendedColors.find((c) => allowedColors.includes(c));
-    state.cfg.color = pref || allowedColors[0];
+    state.cfg.color = "";
+    state.cfg.size = "";
+    syncSelectionsForGarment(design, garment, { preferRecommendedColor: true });
 
     renderConfigurator();
     document.getElementById("config-modal").classList.add("open");
@@ -5821,8 +6063,8 @@ window.ON_RAD4R_DATA = {
       document.getElementById("cfg-title").textContent = state.cfg.customTitle || "Mi Diseño Personalizado 3D";
       const layersCount = (state.cfg.customLayers || []).length;
       document.getElementById("cfg-design-story").textContent = layersCount
-        ? `Tu prenda personalizada en 3D con ${layersCount} ${layersCount === 1 ? "capa configurada" : "capas configuradas"}. Elige tu tela Bocatto y talla para pedir.`
-        : "Prenda personalizada en 3D. Elige tu tela Bocatto y talla para confirmar.";
+        ? `Tu prenda personalizada en 3D con ${layersCount} ${layersCount === 1 ? "capa configurada" : "capas configuradas"}. Elige tu silueta, gramaje y talla para pedir.`
+        : "Prenda personalizada en 3D. Elige tu silueta, gramaje y talla para confirmar.";
       if (state.cfg.customPreview3d) {
         const pv = document.getElementById("cfg-preview-visual");
         if (pv) {
@@ -5880,7 +6122,7 @@ window.ON_RAD4R_DATA = {
                   theme: document.documentElement.getAttribute("data-theme") || "dark",
                   blank: !(state.cfg.savedLayers && state.cfg.savedLayers.length),
                   savedLayers: state.cfg.savedLayers || [],
-                  garmentId: state.cfg.garmentId,
+                  garmentId: to3DGarmentId(state.cfg.garmentId),
                   color: state.cfg.color,
                   sceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
                   mannequinId: state.cfg.customMannequinId || "m03",
@@ -5910,7 +6152,7 @@ window.ON_RAD4R_DATA = {
           frame.contentWindow.postMessage({
             type: "sync",
             designId: design.id,
-            garmentId: garment.id,
+            garmentId: to3DGarmentId(garment.id),
             color: state.cfg.color
           }, "*");
         }
@@ -5918,7 +6160,7 @@ window.ON_RAD4R_DATA = {
         const qs = new URLSearchParams({
           embed: "1",
           design: design.id,
-          garment: garment.id,
+          garment: to3DGarmentId(garment.id),
           color: state.cfg.color
         }).toString();
         previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:10px;background:#141518;"></iframe>`;
@@ -5928,7 +6170,7 @@ window.ON_RAD4R_DATA = {
             type: "sync",
             embedPreview: true,
             designId: design.id,
-            garmentId: garment.id,
+            garmentId: to3DGarmentId(garment.id),
             color: state.cfg.color,
             theme: document.documentElement.getAttribute("data-theme") || "dark",
             mannequinId: window._activeMannequinId || ""
@@ -5946,14 +6188,14 @@ window.ON_RAD4R_DATA = {
 
     // 1. Garments
     const garmentGrid = document.getElementById("cfg-garment-grid");
-    garmentGrid.innerHTML = GARMENTS.map((g) => {
-      const gp = getDesignPrice(design, g);
+    garmentGrid.innerHTML = getActiveGarments().map((g) => {
+      const gp = getDesignPrice(design, g, state.cfg.customLayers);
       const isActive = g.id === garment.id;
       return `
         <button class="garment-opt ${isActive ? "active" : ""}" data-garment-id="${g.id}" type="button">
           <div class="g-opt-top">
             <span class="g-opt-name">${g.name}</span>
-            <span class="mono g-opt-badge">${g.featured ? "RAD" : g.code}</span>
+            <span class="mono g-opt-badge">${g.badge}</span>
           </div>
           <div class="g-opt-spec">${g.fabric}</div>
           <div class="num g-opt-price">${formatCOP(gp)}</div>
@@ -5991,13 +6233,25 @@ window.ON_RAD4R_DATA = {
 
     // 3. Sizes
     const sizeRow = document.getElementById("cfg-size-row");
-    sizeRow.innerHTML = activeCut.sizes.map((s) => `
-      <button class="choice-chip ${s === state.cfg.size ? "active" : ""}" data-size="${s}" type="button">
-        ${s}
-      </button>
-    `).join("");
+    sizeRow.innerHTML = activeCut.sizes.map((s) => {
+      const oos = isSizeOutOfStock(garment, state.cfg.color, s);
+      if (oos) {
+        return `
+          <button class="choice-chip is-oos ${s === state.cfg.size ? "is-selected-oos" : ""}" data-size="${s}" type="button" disabled aria-disabled="true">
+            <span class="chip-size-txt">${s}</span>
+            <span class="chip-oos-tag">Agotado</span>
+          </button>
+        `;
+      }
+      return `
+        <button class="choice-chip ${s === state.cfg.size ? "active" : ""}" data-size="${s}" type="button">
+          ${s}
+        </button>
+      `;
+    }).join("");
     sizeRow.querySelectorAll("[data-size]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.disabled || isSizeOutOfStock(garment, state.cfg.color, btn.dataset.size)) return;
         state.cfg.size = btn.dataset.size;
         renderConfigurator();
       });
@@ -6008,10 +6262,12 @@ window.ON_RAD4R_DATA = {
 
     // 4. Colors
     const allowedColors = getAllowedColors(design, garment);
-    document.getElementById("cfg-color-name").textContent = state.cfg.color;
-    document.getElementById("cfg-color-note").textContent = design.specialEdition
-      ? "★ Diseño Especial ON RAD4R: curado exclusivamente en colores que maximizan este arte."
-      : garment.colorNote;
+    document.getElementById("cfg-color-name").textContent = state.cfg.color || "Sin stock";
+    document.getElementById("cfg-color-note").textContent = !allowedColors.length
+      ? "Temporalmente sin colores disponibles para esta base."
+      : (design.specialEdition
+        ? "★ Diseño Especial ON RAD4R: curado exclusivamente en colores que maximizan este arte."
+        : garment.colorNote);
 
     const toggleAllBtn = document.getElementById("toggle-all-colors-btn");
     const recInGarment = design.recommendedColors.filter((c) => allowedColors.includes(c));
@@ -6020,7 +6276,7 @@ window.ON_RAD4R_DATA = {
     if (hasMoreColors && !state.cfg.showAllColors) {
       // Recommended + guarantee active color is shown
       const baseList = recInGarment.length ? [...recInGarment] : allowedColors.slice(0, 6);
-      if (!baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
+      if (state.cfg.color && !baseList.includes(state.cfg.color)) baseList.unshift(state.cfg.color);
       visibleColors = Array.from(new Set(baseList));
       toggleAllBtn.style.display = "inline-flex";
       toggleAllBtn.textContent = `Ver los ${allowedColors.length} colores`;
@@ -6034,42 +6290,57 @@ window.ON_RAD4R_DATA = {
     }
 
     const swatchBox = document.getElementById("cfg-color-swatches");
-    swatchBox.innerHTML = visibleColors.map((cName) => {
-      const hex = COLORS_HEX[cName] || "#111116";
-      const isRec = recInGarment.includes(cName);
-      return `
-        <button class="swatch-btn ${cName === state.cfg.color ? "active" : ""}" data-color-name="${cName}" type="button">
-          <span class="swatch-dot" style="background:${hex};"></span>
-          <span>${cName}${isRec && hasMoreColors && state.cfg.showAllColors ? " ★" : ""}</span>
-        </button>
-      `;
-    }).join("");
+    if (!allowedColors.length) {
+      swatchBox.innerHTML = `<div style="font-size:12px; color:var(--muted);">Sin colores disponibles hoy para esta base.</div>`;
+    } else {
+      swatchBox.innerHTML = visibleColors.map((cName) => {
+        const hex = COLORS_HEX[cName] || "#111116";
+        const isRec = recInGarment.includes(cName);
+        return `
+          <button class="swatch-btn ${cName === state.cfg.color ? "active" : ""}" data-color-name="${cName}" type="button">
+            <span class="swatch-dot" style="background:${hex};"></span>
+            <span>${cName}${isRec && hasMoreColors && state.cfg.showAllColors ? " ★" : ""}</span>
+          </button>
+        `;
+      }).join("");
 
-    swatchBox.querySelectorAll("[data-color-name]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.cfg.color = btn.dataset.colorName;
-        state.cfg.previewMode = "color";
-        renderConfigurator();
+      swatchBox.querySelectorAll("[data-color-name]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.cfg.color = btn.dataset.colorName;
+          state.cfg.previewMode = "color";
+          renderConfigurator();
+        });
       });
-    });
+    }
 
     // CTA
-    document.getElementById("add-to-cart-btn").textContent = `Agregar al carrito — ${formatCOP(price)}`;
+    const addBtn = document.getElementById("add-to-cart-btn");
+    const comboOos = !allowedColors.length || !state.cfg.color || isSizeOutOfStock(garment, state.cfg.color, state.cfg.size);
+    addBtn.disabled = comboOos;
+    if (comboOos) {
+      addBtn.textContent = !allowedColors.length
+        ? "Sin colores disponibles hoy"
+        : `Agotado (${state.cfg.color} · Talla ${state.cfg.size})`;
+    } else {
+      addBtn.textContent = `Agregar al carrito — ${formatCOP(price)}`;
+    }
   }
 
   // Size Guide Modal
   function openSizeGuide(initialGuideKey) {
-    state.activeGuideKey = initialGuideKey || "oversize_280";
+    state.activeGuideKey = initialGuideKey || "oversize_250";
     renderSizeGuideModal();
     document.getElementById("guide-modal").classList.add("open");
   }
 
   function renderSizeGuideModal() {
     const keys = [
-      { key: "basica_hombre", label: "Básica Hombre / Durazno" },
-      { key: "basica_dama", label: "Básica Dama" },
-      { key: "oversize_280", label: "Oversize 280g" },
-      { key: "algodon_310", label: "Algodón 310g" }
+      { key: "oversize_esencial", label: "Oversize Esencial" },
+      { key: "clasica_hombre", label: "Clásica 200g Hombre" },
+      { key: "clasica_dama", label: "Clásica 200g Dama" },
+      { key: "oversize_250", label: "Oversize 250g" },
+      { key: "boxy_250", label: "Boxy Fit 250g" },
+      { key: "heavy_310", label: "Heavyweight 310g" }
     ];
     const tabsEl = document.getElementById("guide-tabs");
     tabsEl.innerHTML = keys.map((k) => `
@@ -6085,7 +6356,7 @@ window.ON_RAD4R_DATA = {
       });
     });
 
-    const guide = SIZE_GUIDES[state.activeGuideKey] || SIZE_GUIDES.oversize_280;
+    const guide = SIZE_GUIDES[state.activeGuideKey] || SIZE_GUIDES.oversize_250;
     const headHtml = guide.columns.map((c) => `<th>${c}</th>`).join("");
     const rowsHtml = guide.rows.map((r) => `<tr>${r.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("");
 
@@ -6191,7 +6462,7 @@ window.ON_RAD4R_DATA = {
       listEl.innerHTML = `
         <div class="guide-card" style="text-align:center; padding:24px 14px;">
           <div style="font-weight:800; margin-bottom:6px;">Todavía no has armado ninguna prenda</div>
-          <div style="font-size:13px; color:var(--muted);">Elige un diseño del catálogo y selecciona tu tela Bocatto.</div>
+          <div style="font-size:13px; color:var(--muted);">Elige un diseño del catálogo y selecciona tu silueta y gramaje.</div>
         </div>
       `;
       footEl.style.display = "none";
@@ -6325,7 +6596,7 @@ window.ON_RAD4R_DATA = {
 
     document.getElementById("hero-open-prices").addEventListener("click", () => switchView("prices"));
 
-    document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_280"));
+    document.getElementById("prices-open-guides").addEventListener("click", () => openSizeGuide("oversize_250"));
 
     document.getElementById("edition-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-edition]");
@@ -6454,8 +6725,7 @@ window.ON_RAD4R_DATA = {
           state.cfg.customViewSide = ev.data.viewSide || "front";
           if (state.cfg.isBlankCustom) state.cfg.showAllColors = true;
           if (ev.data.garmentId) {
-            const gMatch = GARMENTS.find((g) => g.id === ev.data.garmentId);
-            if (gMatch) state.cfg.garmentId = gMatch.id;
+            state.cfg.garmentId = normalizeGarmentId(ev.data.garmentId);
           }
           if (ev.data.color) {
             const gNow = getGarment(state.cfg.garmentId);
@@ -6532,6 +6802,10 @@ window.ON_RAD4R_DATA = {
     document.getElementById("add-to-cart-btn").addEventListener("click", () => {
       const design = getDesign(state.activeDesignId);
       const garment = getGarment(state.cfg.garmentId);
+      const allowedColors = getAllowedColors(design, garment);
+      if (!allowedColors.length || !state.cfg.color || isSizeOutOfStock(garment, state.cfg.color, state.cfg.size)) {
+        return;
+      }
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
       const unitPrice = getDesignPrice(design, garment, state.cfg.customLayers);
       let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
@@ -7049,7 +7323,7 @@ window.ON_RAD4R_DATA = {
   ["open-custom-studio-btn", "footer-open-custom"].forEach(function(id) {
     var btn = document.getElementById(id);
     if (btn) btn.addEventListener("click", function() {
-      if (typeof window.openCreateGarmentSetup === "function") window.openCreateGarmentSetup(); else if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D({ blank: true, garmentId: "oversize_280", color: "Negro" });
+      if (typeof window.openCreateGarmentSetup === "function") window.openCreateGarmentSetup(); else if (typeof window.openCustomStudio3D === "function") window.openCustomStudio3D({ blank: true, garmentId: "oversize_250", color: "Negro" });
     });
   });
 
@@ -7173,11 +7447,24 @@ window.ON_RAD4R_DATA = {
   }
 
   var pendingSyncPayload = null;
+  var LEGACY_3D_MAP = {
+    oversize_esencial: "oversize_280",
+    clasica_200: "basica_190",
+    oversize_250: "oversize_280",
+    boxy_250: "oversize_280",
+    heavy_310: "algodon_310",
+    acid_wash_250: "oversize_280"
+  };
+  function mapGarmentFor3D(id) {
+    return LEGACY_3D_MAP[id] || id || "oversize_280";
+  }
+
   function sendSyncToEditor(payload) {
     var frame = document.getElementById("custom-editor-frame");
     if (!frame || !frame.contentWindow) return;
     var curTheme = document.documentElement.getAttribute("data-theme") || "dark";
     var msg = Object.assign({ type: "sync-editor-item", theme: curTheme }, payload || {});
+    if (msg.garmentId) msg.garmentId = mapGarmentFor3D(msg.garmentId);
     try { frame.contentWindow.postMessage(msg, "*"); } catch (_) {}
   }
 
@@ -7453,7 +7740,7 @@ window.ON_RAD4R_DATA = {
         + '<img class="saved-card-img" data-saved-edit="' + idx + '" src="' + (item.preview3dDataUrl || "") + '" alt="' + (item.title || "Diseño 3D") + '" />'
         + '<div class="saved-card-body">'
         + '<div class="saved-card-title">' + (item.title || "Mi Diseño 3D") + '</div>'
-        + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 280g") + ' · ' + (item.color || "Negro") + ' · ' + zones + (dt ? ' · ' + dt : '') + '</div>'
+        + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 250g") + ' · ' + (item.color || "Negro") + ' · ' + zones + (dt ? ' · ' + dt : '') + '</div>'
         + '<div class="saved-card-actions">'
         + '<button class="saved-act-btn" data-saved-edit="' + idx + '" type="button">Editar 3D</button>'
         + '<button class="saved-act-btn primary" data-saved-buy="' + idx + '" type="button">Comprar</button>'
@@ -7492,7 +7779,7 @@ window.ON_RAD4R_DATA = {
           designId: "custom-3d",
           isBlankCustom: true,
           customTitle: it.title || "Mi Diseño Personalizado 3D",
-          garmentId: it.garmentId || "oversize_280",
+          garmentId: it.garmentId || "oversize_250",
           color: it.color || "Negro",
           layers: it.layers || [],
           savedLayers: it.savedLayers || [],
@@ -7526,8 +7813,8 @@ window.ON_RAD4R_DATA = {
     var rec = {
       id: data.savedId || ("des_" + Date.now()),
       title: title,
-      garmentId: data.garmentId || "oversize_280",
-      garmentName: data.garmentName || "Oversize 280g",
+      garmentId: data.garmentId || "oversize_250",
+      garmentName: data.garmentName || "Oversize 250g",
       color: data.color || "Negro",
       layers: data.layers || [],
       savedLayers: data.savedLayers || [],
@@ -7588,8 +7875,8 @@ window.ON_RAD4R_DATA = {
     var rec = {
       id: data.savedId || ("des_" + Date.now()),
       title: title,
-      garmentId: data.garmentId || "oversize_280",
-      garmentName: data.garmentName || "Oversize 280g",
+      garmentId: data.garmentId || "oversize_250",
+      garmentName: data.garmentName || "Oversize 250g",
       color: data.color || "Negro",
       layers: data.layers || [],
       savedLayers: data.savedLayers || [],
@@ -7631,7 +7918,7 @@ window.ON_RAD4R_DATA = {
       if (typeof window.openCreateGarmentSetup === "function") {
         window.openCreateGarmentSetup();
       } else if (typeof window.openCustomStudio3D === "function") {
-        window.openCustomStudio3D({ blank: true, garmentId: "oversize_280", color: "Negro" });
+        window.openCustomStudio3D({ blank: true, garmentId: "oversize_250", color: "Negro" });
       }
     });
   }
@@ -7664,7 +7951,7 @@ window.ON_RAD4R_DATA = {
   var setupClose = document.getElementById("close-create-setup-btn");
   var setupStart = document.getElementById("setup-start-3d-btn");
   var chosenMan = "m03";
-  var chosenGarment = "oversize_280";
+  var chosenGarment = "oversize_250";
   try {
     var lastMan = localStorage.getItem("onrad4r_mannequin");
     if (lastMan === "m03" || lastMan === "f03") chosenMan = lastMan;
@@ -7758,7 +8045,7 @@ window.ON_RAD4R_DATA = {
             theme: document.documentElement.getAttribute("data-theme") || "dark",
             blank: !(item.savedLayers && item.savedLayers.length),
             savedLayers: item.savedLayers || [],
-            garmentId: item.garmentId || "oversize_280",
+            garmentId: ({"oversize_esencial":"oversize_280","clasica_200":"basica_190","oversize_250":"oversize_280","boxy_250":"oversize_280","heavy_310":"algodon_310","acid_wash_250":"oversize_280"})[item.garmentId] || item.garmentId || "oversize_280",
             color: item.color || "Negro",
             sceneIdx: typeof item.sceneIdx === "number" ? item.sceneIdx : 0,
             mannequinId: item.mannequinId || "m03",
@@ -7792,7 +8079,7 @@ window.ON_RAD4R_DATA = {
       + '</div>'
       + '<div class="saved-card-body">'
       + '<div class="saved-card-title">' + (item.title || "Mi Diseño 3D") + '</div>'
-      + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 280g").split(" ")[0] + ' · ' + (item.color || "Negro") + ' · ' + zones + '</div>'
+      + '<div class="saved-card-meta">' + (item.garmentName || "Oversize 250g").split(" ")[0] + ' · ' + (item.color || "Negro") + ' · ' + zones + '</div>'
       + '<div class="saved-card-actions">'
       + '<button class="saved-act-btn" data-' + prefix + '-edit="' + idx + '" type="button">Editar</button>'
       + '<button class="saved-act-btn primary" data-' + prefix + '-buy="' + idx + '" type="button">Pedir</button>'
@@ -7847,7 +8134,7 @@ window.ON_RAD4R_DATA = {
           designId: "custom-3d",
           isBlankCustom: true,
           customTitle: it.title || "Mi Diseño Personalizado 3D",
-          garmentId: it.garmentId || "oversize_280",
+          garmentId: it.garmentId || "oversize_250",
           color: it.color || "Negro",
           layers: it.layers || [],
           savedLayers: it.savedLayers || [],
