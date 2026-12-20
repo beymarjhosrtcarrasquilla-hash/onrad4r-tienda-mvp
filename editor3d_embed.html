@@ -3430,7 +3430,7 @@ function toggleEditTray(force) {
   haptic(8);
   setDirectAdjustMode(open);
   if (open) {
-    showSpatialToast("Mueve · Pellizca tamaño · Doble toque gira");
+    showSpatialToast("Toca un diseño para mover · Arrastra fuera para girar");
   }
 }
 
@@ -3674,7 +3674,7 @@ window.addEventListener("message", ev => {
     activeColor = msg.color;
     updateAutoFrontLogoColor();
   }
-  if (msg.designId && msg.designId !== activeDesign.id) {
+  if (msg.designId && (!activeDesign || msg.designId !== activeDesign.id)) {
     const d = DESIGNS.find(x => x.id === msg.designId);
     if (d) { loadCompleteShirt(d); return; }
   }
@@ -3684,10 +3684,12 @@ window.addEventListener("message", ev => {
 // ==================== UI LOGIC ====================
 function fmtCOP(v) { return "$" + Number(v).toLocaleString("es-CO"); }
 
+const BLANK_DESIGN = { id: "custom-3d", name: "Prenda Limpia", special: false, curated: ["Negro", "Hueso", "Blanco"] };
 function syncUI() {
+  const curD = activeDesign || BLANK_DESIGN;
   const pill = document.getElementById("design-pill");
-  pill.textContent = (activeDesign.special ? "" : "") + activeDesign.name;
-  pill.classList.toggle("pill-spec", !!activeDesign.special);
+  pill.textContent = curD.name || "Prenda Limpia";
+  pill.classList.toggle("pill-spec", !!curD.special);
   document.getElementById("zone-pill").textContent = "Zona: " + SIDE_LABELS[viewSide];
 
   document.querySelectorAll(".zbtn").forEach(b => b.classList.toggle("active", b.dataset.z === viewSide));
@@ -3695,8 +3697,8 @@ function syncUI() {
   document.getElementById("dock-g-lbl").textContent = activeGarment.name.split(" ")[0];
   document.getElementById("dock-dot").style.background = COLORS_HEX[activeColor] || "#18181F";
   document.getElementById("pop-color-name").textContent = activeColor;
-  document.getElementById("spec-hint").classList.toggle("show", !!activeDesign.special);
-  document.getElementById("btn-all-colors").style.display = activeDesign.special ? "inline-block" : "none";
+  document.getElementById("spec-hint").classList.toggle("show", !!curD.special);
+  document.getElementById("btn-all-colors").style.display = curD.special ? "inline-block" : "none";
   document.getElementById("btn-all-colors").textContent = showAllColors ? "Solo curados" : "Ver todos";
 
   const al = getActiveLayer();
@@ -3723,12 +3725,12 @@ function syncUI() {
   `).join("");
 
   let cList = activeGarment.colors;
-  if (activeDesign.special && !showAllColors) {
-    const cur = activeDesign.curated.filter(c => cList.includes(c));
+  if (curD.special && !showAllColors) {
+    const cur = (curD.curated || []).filter(c => cList.includes(c));
     if (cur.length) cList = cur;
   }
   document.getElementById("sw-grid").innerHTML = cList.map(n => `
-    <button class="sw ${n===activeColor?'active':''} ${activeDesign.curated.includes(n)?'curated':''}" onclick="pickColor('${n}')">
+    <button class="sw ${n===activeColor?'active':''} ${(curD.curated || []).includes(n)?'curated':''}" onclick="pickColor('${n}')">
       <span class="dot-mini" style="background:${COLORS_HEX[n] || '#222'}"></span>${n}
     </button>
   `).join("");
@@ -3746,7 +3748,7 @@ function pickGarment(id) {
   morphTarget = [...activeGarment.morph];
   roughTarget = activeGarment.fabricRough;
   if (!activeGarment.colors.includes(activeColor)) {
-    const pref = activeDesign.curated.find(c => activeGarment.colors.includes(c));
+    const pref = ((activeDesign && activeDesign.curated) || []).find(c => activeGarment.colors.includes(c));
     activeColor = pref || activeGarment.colors[0];
     updateAutoFrontLogoColor();
   }
@@ -3847,7 +3849,8 @@ render();
       if (typeof layers !== "undefined") layers = [];
       if (typeof activeLayerUid !== "undefined") activeLayerUid = null;
       if (typeof _selectedOnShirt !== "undefined") _selectedOnShirt = false;
-      if (typeof activeDesign !== "undefined") activeDesign = null;
+      if (typeof activeDesign !== "undefined") activeDesign = (typeof BLANK_DESIGN !== "undefined") ? BLANK_DESIGN : { id: "custom-3d", name: "Prenda Limpia", special: false, curated: ["Negro", "Hueso", "Blanco"] };
+      if (typeof toggleEditTray === "function") toggleEditTray(false);
       if (typeof setMoveMode === "function") setMoveMode(false);
       if (typeof recompositeAll === "function") recompositeAll();
       if (typeof syncUI === "function") syncUI();
@@ -3955,7 +3958,7 @@ render();
         });
       });
     }
-    var hasCustom = _currentBlankCustom || !activeDesign || outLayers.some(function(x) { return x.isCustomArt; });
+    var hasCustom = _currentBlankCustom || !activeDesign || activeDesign.id === "custom-3d" || outLayers.some(function(x) { return x.isCustomArt; });
     return {
       type: eventType,
       designId: (!hasCustom && typeof activeDesign !== "undefined" && activeDesign) ? activeDesign.id : "custom-3d",
