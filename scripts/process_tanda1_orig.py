@@ -303,28 +303,36 @@ def process_34_espiritu_rio():
 
 
 def process_35_refugio():
+    """#35 Refugio en la Lluvia (Sumi-e): remover papel crema hacia transparente usando el tono
+    real del papel (252, 240, 226) y suavizar bordes exteriores para fundir limpio en prenda hueso/crema."""
     im = Image.open(SRC_DIR / "35_refugio_lluvia_orig.png").convert("RGBA")
-    im = trim_outer_black_frame(im, thr=55)
+    im = trim_outer_black_frame(im, thr=65)
     w, h = im.size
     px = im.load()
 
-    corners = [px[6, 6], px[w - 7, 6], px[6, h - 7], px[w - 7, h - 7]]
-    br = sum(c[0] for c in corners) / 4.0
-    bg_g = sum(c[1] for c in corners) / 4.0
-    bb = sum(c[2] for c in corners) / 4.0
+    # Tono real del papel crema (esquina superior izquierda e inferior izquierda)
+    samples = [px[30, 30], px[50, 50], px[30, h - 30], px[50, h - 50]]
+    br = sum(c[0] for c in samples) / 4.0
+    bg_g = sum(c[1] for c in samples) / 4.0
+    bb = sum(c[2] for c in samples) / 4.0
 
     dist_lo = 18.0
-    dist_hi = 46.0
+    dist_hi = 48.0
+    edge_fade = 28.0
 
     for y in range(h):
+        fy = min(y, h - 1 - y) / edge_fade
         for x in range(w):
+            fx = min(x, w - 1 - x) / edge_fade
+            edge_alpha = min(1.0, fx, fy)
             r, g, b, _ = px[x, y]
             d = math.sqrt((r - br) ** 2 + (g - bg_g) ** 2 + (b - bb) ** 2)
             if d <= dist_lo:
                 px[x, y] = (0, 0, 0, 0)
-            elif d < dist_hi:
-                t = (d - dist_lo) / (dist_hi - dist_lo)
-                px[x, y] = (r, g, b, int(round((t ** 0.9) * 255)))
+            else:
+                alpha = 1.0 if d >= dist_hi else ((d - dist_lo) / (dist_hi - dist_lo)) ** 0.85
+                alpha *= edge_alpha
+                px[x, y] = (r, g, b, int(round(alpha * 255)))
 
     out = crop_bbox(im, pad=16)
     out = upscale_for_dtf(out, 2000)

@@ -6,6 +6,59 @@
   <title>ON RAD4R · Panel de Negocio (Admin)</title>
   <link rel="stylesheet" href="./styles.css" />
   <style>
+    /* Responsive Header (Admin) - Cero superposición en móvil 360px-430px */
+    .topbar-inner {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 14px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .topbar-inner {
+        padding: 9px 12px;
+        gap: 8px;
+      }
+      .brand-lockup {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+      .brand-lockup img {
+        height: 24px;
+      }
+      .topbar-actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .topbar-actions .theme-toggle {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+      .topbar-actions .mode-toggle,
+      .topbar-actions .portal-btn {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      .topbar-actions .portal-btn {
+        margin-left: auto;
+      }
+    }
     .admin-badge {
       display: none;
       font-size: 10px;
@@ -19,7 +72,60 @@
       white-space: nowrap;
     }
     @media (min-width: 480px) {
-      .admin-badge { display: inline-block; }
+      /* Responsive Header (Admin) - Cero superposición en móvil 360px-430px */
+    .topbar-inner {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 14px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .topbar-inner {
+        padding: 9px 12px;
+        gap: 8px;
+      }
+      .brand-lockup {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+      .brand-lockup img {
+        height: 24px;
+      }
+      .topbar-actions {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      .topbar-actions .theme-toggle {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+      }
+      .topbar-actions .mode-toggle,
+      .topbar-actions .portal-btn {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+      .topbar-actions .portal-btn {
+        margin-left: auto;
+      }
+    }
+    .admin-badge { display: inline-block; }
     }
     .cloud-pill {
       font-size: 10px;
@@ -59,11 +165,11 @@
     }
     .auth-gate {
       max-width: 420px;
-      margin: 48px auto;
+      margin: 32px auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 26px 22px;
+      padding: 24px 20px;
       text-align: center;
     }
     .auth-gate h2 {
@@ -77,6 +183,56 @@
       color: var(--text-soft);
       margin-bottom: 18px;
       line-height: 1.5;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .auth-email-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+    .auth-status-box {
+      display: none;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      line-height: 1.4;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    .auth-error-box {
+      display: none;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      line-height: 1.4;
+      color: #dc2626;
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.32);
     }
     .kpi-grid {
       display: grid;
@@ -413,14 +569,48 @@
     </nav>
   </header>
 
-  <!-- PANTALLA DE LOGIN GOOGLE SOLO ADMIN -->
+  <!-- PANTALLA DE LOGIN GOOGLE + CORREO SOLO ADMIN -->
   <section id="admin-auth-gate" class="app-shell">
     <div class="auth-gate">
       <div class="mono" style="font-size:10.5px;letter-spacing:0.14em;color:var(--purple);font-weight:800;">ON RAD4R · CONTROL EN VIVO</div>
       <h2>Portal Privado del Administrador</h2>
-      <p id="auth-gate-msg">Inicia sesión con tu cuenta de Google autorizada (<strong>beymarjhosrtcarrasquilla@gmail.com</strong>) para autorizar pedidos de clientes, controlar stock por prenda/talla/color y aprobar diseños del catálogo.</p>
-      <button id="admin-google-signin-btn" class="primary-btn" type="button">Iniciar sesión con Google</button>
-      <div id="auth-gate-error" style="display:none;margin-top:12px;font-size:12px;color:#dc2626;font-weight:600;"></div>
+      <p id="auth-gate-msg">Inicia sesión con tu cuenta autorizada (<strong>beymarjhosrtcarrasquilla@gmail.com</strong>) para autorizar pedidos, controlar stock y aprobar diseños del catálogo.</p>
+      <button id="admin-google-signin-btn" class="primary-btn" type="button" style="width:100%;">Iniciar sesión con Google</button>
+
+      <div class="auth-divider">o con correo y contraseña</div>
+
+      <form id="admin-email-login-form" class="auth-email-form" autocomplete="on">
+        <div class="form-field">
+          <label class="field-lbl" for="admin-login-email">Correo electrónico</label>
+          <input
+            id="admin-login-email"
+            class="field-ctrl"
+            type="email"
+            name="username"
+            autocomplete="username"
+            inputmode="email"
+            required
+            placeholder="beymarjhosrtcarrasquilla@gmail.com"
+            value="beymarjhosrtcarrasquilla@gmail.com"
+          />
+        </div>
+        <div class="form-field">
+          <label class="field-lbl" for="admin-login-password">Contraseña</label>
+          <input
+            id="admin-login-password"
+            class="field-ctrl"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            placeholder="Contraseña de administrador"
+          />
+        </div>
+        <button id="admin-email-signin-btn" class="secondary-btn" type="submit" style="width:100%;margin-top:2px;">Ingresar con correo y contraseña</button>
+      </form>
+
+      <div id="auth-gate-status" class="auth-status-box" role="status" aria-live="polite"></div>
+      <div id="auth-gate-error" class="auth-error-box" role="alert"></div>
     </div>
   </section>
 
@@ -668,6 +858,82 @@
 
   <script src="./config.js?v=20261220c"></script>
   <script type="module" src="./firebase-sync.js?v=20261220c"></script>
+  <script type="module">
+    import { getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      setPersistence,
+      browserLocalPersistence,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    function getAdminAuth() {
+      if (!getApps().length) return null;
+      return getAuth(getApp());
+    }
+
+    let persistencePromise = null;
+    async function ensureLocalPersistence() {
+      const auth = getAdminAuth();
+      if (!auth) return null;
+      if (!persistencePromise) {
+        persistencePromise = setPersistence(auth, browserLocalPersistence).catch((err) => {
+          console.warn("[ON RAD4R Admin Auth] setPersistence LOCAL:", err);
+        });
+      }
+      await persistencePromise;
+      return auth;
+    }
+
+    const redirectResultPromise = (async () => {
+      const auth = await ensureLocalPersistence();
+      if (!auth) return null;
+      try {
+        return await getRedirectResult(auth);
+      } catch (err) {
+        return { error: err };
+      }
+    })();
+
+    window.ON_RAD4R_ADMIN_AUTH = {
+      ensureLocalPersistence,
+      redirectResultPromise,
+      async signInWithGoogle(onStatus) {
+        const auth = await ensureLocalPersistence();
+        if (!auth) throw new Error("Firebase Auth no está inicializado.");
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+        try {
+          if (typeof onStatus === "function") onStatus("Abriendo acceso con Google...");
+          return await signInWithPopup(auth, provider);
+        } catch (err) {
+          const code = err && err.code ? err.code : "";
+          const shouldRedirect =
+            code === "auth/popup-blocked" ||
+            code === "auth/operation-not-supported-in-this-environment" ||
+            code === "auth/cancelled-popup-request" ||
+            (isMobileUa && code === "auth/internal-error");
+          if (shouldRedirect) {
+            if (typeof onStatus === "function") onStatus("Redirigiendo a Google para iniciar sesión...");
+            await signInWithRedirect(auth, provider);
+            return { redirected: true };
+          }
+          throw err;
+        }
+      },
+      async signInWithEmail(email, password) {
+        const auth = await ensureLocalPersistence();
+        if (!auth) throw new Error("Firebase Auth no está inicializado.");
+        return await signInWithEmailAndPassword(auth, email, password);
+      }
+    };
+    window.dispatchEvent(new CustomEvent("onrad4r-admin-auth-ready", { detail: window.ON_RAD4R_ADMIN_AUTH }));
+  </script>
   <script>
   (function () {
     const { STORE_CONFIG, COLORS_HEX, GARMENTS, SUPPLIERS_DIRECTORY = {}, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
@@ -1693,46 +1959,172 @@
       );
     }
 
-    function initCloud(cloud) {
-      const pill = document.getElementById("cloud-status-pill");
-      const gate = document.getElementById("admin-auth-gate");
-      const mainShell = document.getElementById("admin-main-shell");
-      const navTabs = document.getElementById("admin-nav-tabs");
-      const signOutBtn = document.getElementById("admin-signout-btn");
-      const signInBtn = document.getElementById("admin-google-signin-btn");
-      const errBox = document.getElementById("auth-gate-error");
+    function formatAuthError(err) {
+      const code = err && err.code ? String(err.code) : "";
+      const raw = err && err.message ? String(err.message) : String(err || "Error desconocido");
+      switch (code) {
+        case "auth/operation-not-allowed":
+          return "El método Correo/Contraseña no está habilitado en Firebase Authentication. Actívalo en Firebase Console → Authentication → Sign-in method, o usa Google.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Correo o contraseña incorrectos. Verifica tus datos o inicia sesión con Google.";
+        case "auth/invalid-email":
+          return "El formato del correo electrónico no es válido.";
+        case "auth/too-many-requests":
+          return "Demasiados intentos seguidos. Espera unos minutos antes de volver a intentar.";
+        case "auth/popup-closed-by-user":
+          return "Se cerró la ventana de Google antes de completar el acceso. Intenta de nuevo.";
+        case "auth/popup-blocked":
+          return "El navegador bloqueó la ventana emergente. Se intentará redirección automática.";
+        case "auth/unauthorized-domain":
+          return "Este dominio no está autorizado en Firebase Authentication (Authorized domains).";
+        case "auth/network-request-failed":
+          return "Sin conexión a internet o Firebase bloqueado por la red.";
+        default:
+          return "No se pudo iniciar sesión: " + raw;
+      }
+    }
 
-      signInBtn.addEventListener("click", async () => {
-        errBox.style.display = "none";
-        try {
-          await cloud.admin.signInWithGoogle();
-        } catch (err) {
-          errBox.textContent = "No se pudo iniciar sesión: " + (err?.message || err);
-          errBox.style.display = "block";
-        }
+    let cloudInitialized = false;
+    const pillEl = document.getElementById("cloud-status-pill");
+    const gateEl = document.getElementById("admin-auth-gate");
+    const mainShellEl = document.getElementById("admin-main-shell");
+    const navTabsEl = document.getElementById("admin-nav-tabs");
+    const signOutBtnEl = document.getElementById("admin-signout-btn");
+    const signInBtnEl = document.getElementById("admin-google-signin-btn");
+    const emailFormEl = document.getElementById("admin-email-login-form");
+    const emailInputEl = document.getElementById("admin-login-email");
+    const passInputEl = document.getElementById("admin-login-password");
+    const emailSubmitBtnEl = document.getElementById("admin-email-signin-btn");
+    const statusBoxEl = document.getElementById("auth-gate-status");
+    const errBoxEl = document.getElementById("auth-gate-error");
+
+    function showAuthStatus(msg) {
+      if (!statusBoxEl) return;
+      if (msg) {
+        statusBoxEl.textContent = msg;
+        statusBoxEl.style.display = "block";
+      } else {
+        statusBoxEl.style.display = "none";
+      }
+    }
+
+    function showAuthError(msg) {
+      if (!errBoxEl) return;
+      if (msg) {
+        errBoxEl.textContent = msg;
+        errBoxEl.style.display = "block";
+      } else {
+        errBoxEl.style.display = "none";
+      }
+    }
+
+    function setAuthBusy(busy) {
+      if (signInBtnEl) signInBtnEl.disabled = busy;
+      if (emailSubmitBtnEl) emailSubmitBtnEl.disabled = busy;
+    }
+
+    async function waitForCloudOrAuth(timeoutMs = 5000) {
+      if (window.ON_RAD4R_ADMIN_AUTH || window.ON_RAD4R_CLOUD) return true;
+      return new Promise((resolve) => {
+        const done = () => resolve(true);
+        window.addEventListener("onrad4r-admin-auth-ready", done, { once: true });
+        window.addEventListener("onrad4r-cloud-ready", done, { once: true });
+        setTimeout(() => resolve(Boolean(window.ON_RAD4R_ADMIN_AUTH || window.ON_RAD4R_CLOUD)), timeoutMs);
       });
+    }
 
-      signOutBtn.addEventListener("click", async () => {
+    signInBtnEl.addEventListener("click", async () => {
+      showAuthError("");
+      showAuthStatus("Preparando sesión persistente con Google...");
+      setAuthBusy(true);
+      try {
+        const ready = await waitForCloudOrAuth(5000);
+        if (!ready) {
+          throw new Error("No se pudo conectar con Firebase (verifica tu conexión o recarga la página).");
+        }
+        if (window.ON_RAD4R_ADMIN_AUTH) {
+          const res = await window.ON_RAD4R_ADMIN_AUTH.signInWithGoogle((msg) => showAuthStatus(msg));
+          if (res && res.redirected) return;
+        } else if (window.ON_RAD4R_CLOUD?.admin) {
+          await window.ON_RAD4R_CLOUD.admin.signInWithGoogle();
+        } else {
+          throw new Error("Servicio de autenticación no disponible.");
+        }
+        showAuthStatus("Verificando permisos de administrador...");
+      } catch (err) {
+        showAuthStatus("");
+        showAuthError(formatAuthError(err));
+      } finally {
+        setAuthBusy(false);
+      }
+    });
+
+    emailFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAuthError("");
+      const email = (emailInputEl.value || "").trim();
+      const password = passInputEl.value || "";
+      if (!email || !password) {
+        showAuthError("Ingresa tu correo y contraseña.");
+        return;
+      }
+      showAuthStatus("Iniciando sesión con correo y contraseña...");
+      setAuthBusy(true);
+      try {
+        const ready = await waitForCloudOrAuth(5000);
+        if (!ready || !window.ON_RAD4R_ADMIN_AUTH) {
+          throw new Error("No se pudo conectar con Firebase Auth.");
+        }
+        await window.ON_RAD4R_ADMIN_AUTH.signInWithEmail(email, password);
+        showAuthStatus("Verificando permisos de administrador...");
+      } catch (err) {
+        showAuthStatus("");
+        showAuthError(formatAuthError(err));
+      } finally {
+        setAuthBusy(false);
+      }
+    });
+
+    function initCloud(cloud) {
+      if (cloudInitialized) return;
+      cloudInitialized = true;
+
+      if (window.ON_RAD4R_ADMIN_AUTH?.redirectResultPromise) {
+        window.ON_RAD4R_ADMIN_AUTH.redirectResultPromise.then((res) => {
+          if (res && res.error) {
+            showAuthStatus("");
+            showAuthError(formatAuthError(res.error));
+          }
+        });
+      }
+
+      signOutBtnEl.addEventListener("click", async () => {
         await cloud.admin.signOut();
+        showAuthStatus("");
+        showAuthError("");
         toast("Sesión cerrada");
       });
 
       cloud.admin.onAuthChange(({ user, isAdmin, configured }) => {
         isAdminSignedIn = isAdmin;
         if (!configured) {
-          pill.textContent = "Sin Firebase";
-          pill.classList.remove("is-live");
-          errBox.textContent = "Falta configurar firebase-sync.js.";
-          errBox.style.display = "block";
+          pillEl.textContent = "Sin Firebase";
+          pillEl.classList.remove("is-live");
+          showAuthStatus("");
+          showAuthError("Falta configurar firebase-sync.js.");
           return;
         }
         if (isAdmin) {
-          pill.textContent = "● Nube en vivo";
-          pill.classList.add("is-live");
-          gate.style.display = "none";
-          mainShell.style.display = "block";
-          navTabs.style.display = "flex";
-          signOutBtn.style.display = "inline-flex";
+          pillEl.textContent = "● Nube en vivo";
+          pillEl.classList.add("is-live");
+          showAuthStatus("");
+          showAuthError("");
+          gateEl.style.display = "none";
+          mainShellEl.style.display = "block";
+          navTabsEl.style.display = "flex";
+          signOutBtnEl.style.display = "inline-flex";
           renderGarmentsStockEditor();
           renderGlobalColors();
           renderInventory();
@@ -1742,24 +2134,38 @@
           attachCloudListeners(cloud);
         } else {
           detachCloudListeners();
-          pill.textContent = "Bloqueado";
-          pill.classList.remove("is-live");
-          gate.style.display = "block";
-          mainShell.style.display = "none";
-          navTabs.style.display = "none";
-          signOutBtn.style.display = user ? "inline-flex" : "none";
+          pillEl.textContent = "Bloqueado";
+          pillEl.classList.remove("is-live");
+          showAuthStatus("");
+          gateEl.style.display = "block";
+          mainShellEl.style.display = "none";
+          navTabsEl.style.display = "none";
+          signOutBtnEl.style.display = user ? "inline-flex" : "none";
           if (user && !isAdmin) {
-            errBox.textContent = `La cuenta ${user.email} no tiene permisos de administrador. Inicia sesión con ${cloud.adminEmail}.`;
-            errBox.style.display = "block";
+            const sameEmail = user.email && user.email.toLowerCase() === cloud.adminEmail.toLowerCase();
+            if (sameEmail && !user.emailVerified) {
+              showAuthError(`La cuenta ${user.email} aún no tiene el correo verificado en Firebase Auth. Inicia sesión con Google o verifica el correo.`);
+            } else {
+              showAuthError(`La cuenta ${user.email || "actual"} no tiene permisos de administrador. Inicia sesión con ${cloud.adminEmail}.`);
+            }
           } else {
-            errBox.style.display = "none";
+            showAuthError("");
           }
         }
       });
     }
 
     if (window.ON_RAD4R_CLOUD) initCloud(window.ON_RAD4R_CLOUD);
-    else window.addEventListener("onrad4r-cloud-ready", (ev) => initCloud(ev.detail), { once: true });
+    else {
+      window.addEventListener("onrad4r-cloud-ready", (ev) => initCloud(ev.detail), { once: true });
+      setTimeout(() => {
+        if (!cloudInitialized && !window.ON_RAD4R_CLOUD) {
+          pillEl.textContent = "Sin conexión";
+          pillEl.classList.remove("is-live");
+          showAuthError("No se pudo cargar Firebase. Verifica tu conexión a internet y recarga la página.");
+        }
+      }, 8000);
+    }
   })();
   </script>
   <!-- MODAL ROPERO 3D REAL PARA REVISAR PROPUESTAS ANTES DE APROBAR -->
