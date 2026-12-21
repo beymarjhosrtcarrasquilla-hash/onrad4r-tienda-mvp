@@ -2,9 +2,15 @@
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
   let ADMIN_OVERRIDES = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} };
+  let CLOUD_DESIGNS = [];
   try {
     const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
     if (rawOv) ADMIN_OVERRIDES = Object.assign(ADMIN_OVERRIDES, JSON.parse(rawOv) || {});
+    const rawCd = localStorage.getItem("onrad4r_cloud_designs_v1");
+    if (rawCd) {
+      const parsedCd = JSON.parse(rawCd);
+      if (Array.isArray(parsedCd)) CLOUD_DESIGNS = parsedCd;
+    }
   } catch (_) {}
 
   const LEGACY_GARMENT_TO_NEW = {
@@ -81,10 +87,39 @@
     return getOutOfStockSizes(garment, colorName).has(size);
   }
 
+  function getAllDesignsMerged() {
+    const map = new Map();
+    DESIGNS.forEach((d) => map.set(d.id, d));
+    CLOUD_DESIGNS.forEach((d) => {
+      if (d && d.id) map.set(d.id, d);
+    });
+    return Array.from(map.values());
+  }
+
   function getActiveDesigns() {
-    return DESIGNS.filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
+    return getAllDesignsMerged().filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
       const ov = ADMIN_OVERRIDES.designs?.[d.id];
       return ov ? Object.assign({}, d, ov) : d;
+    });
+  }
+
+  function updateEditionFilterCounts() {
+    const active = getActiveDesigns();
+    const counts = {
+      all: active.length,
+      anime: active.filter((d) => d.edition === "anime").length,
+      urbano: active.filter((d) => d.edition === "urbano").length,
+      pop: active.filter((d) => d.edition === "pop").length
+    };
+    const labels = {
+      all: `Todas (${counts.all})`,
+      anime: `Anime (${counts.anime})`,
+      urbano: `Urbano / Oriental (${counts.urbano})`,
+      pop: `Cultura Pop (${counts.pop})`
+    };
+    Object.keys(labels).forEach((key) => {
+      const btn = document.querySelector(`#edition-filters [data-edition="${key}"]`);
+      if (btn) btn.textContent = labels[key];
     });
   }
 
@@ -737,10 +772,12 @@
     return { qty, subtotal, freeShipping };
   }
 
-  function buildWhatsAppMessage() {
+  function buildWhatsAppMessage(orderCode) {
     const { qty, subtotal, freeShipping } = getCartTotals();
     const lines = [
-      "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
+      orderCode
+        ? `Hola ON RAD4R, quiero confirmar mi pedido #${orderCode} en Cali:`
+        : "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
       ""
     ];
     state.cart.forEach((item, idx) => {
@@ -752,21 +789,28 @@
         `   - Talla: ${item.size} | Color: ${item.color} | Cant: ${item.qty} | Total ítem: ${formatCOP(item.unitPrice * item.qty)}`
       );
     });
+    const custName = (document.getElementById("cart-customer-name")?.value || "").trim();
+    const custContact = (document.getElementById("cart-customer-contact")?.value || "").trim();
+    const custAddr = (document.getElementById("cart-customer-address")?.value || "").trim();
     lines.push(
       "",
+      orderCode ? `Código de pedido: #${orderCode}` : null,
       `Prendas totales: ${qty}`,
       `Subtotal: ${formatCOP(subtotal)}`,
       freeShipping
         ? "Envío en Cali: ¡Envío GRATIS en Cali desbloqueado! (2+ prendas)"
         : `Envío en Cali: A cargo del cliente (${STORE_CONFIG.shippingSingleRange})`,
+      custName ? `Nombre: ${custName}` : null,
+      custContact ? `WhatsApp / Tel: ${custContact}` : null,
+      custAddr ? `Entrega / Barrio: ${custAddr}` : null,
       "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
     );
     return lines.filter((l) => l !== null).join("\n");
   }
 
-  function buildWhatsAppUrl() {
+  function buildWhatsAppUrl(orderCode) {
     const cleanNum = (state.whatsappNumber || "").replace(/\D/g, "");
-    const encoded = encodeURIComponent(buildWhatsAppMessage());
+    const encoded = encodeURIComponent(buildWhatsAppMessage(orderCode));
     return cleanNum ? `https://wa.me/${cleanNum}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   }
 
@@ -1356,11 +1400,47 @@
     savedTheme = localStorage.getItem("onrad4r_theme") || "dark";
   } catch (_) {}
   applyTheme(savedTheme);
+  function initCloudSync() {
+    let attached = false;
+    function attach(cloud) {
+      if (attached || !cloud || !cloud.isConfigured) return;
+      attached = true;
+      cloud.subscribeOverrides((clean) => {
+        ADMIN_OVERRIDES = Object.assign(
+          { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} },
+          clean
+        );
+        if (clean.whatsappNumber) state.whatsappNumber = clean.whatsappNumber;
+        renderBasesStrip();
+        renderFeatured();
+        renderCatalog();
+        updateEditionFilterCounts();
+        renderPricesView();
+        if (document.getElementById("config-modal")?.classList.contains("open") && state.activeDesignId) {
+          renderConfigurator();
+        }
+      });
+      cloud.subscribeCatalogDesigns((list) => {
+        CLOUD_DESIGNS = Array.isArray(list) ? list : [];
+        renderFeatured();
+        renderCatalog();
+        updateEditionFilterCounts();
+      });
+    }
+    if (window.ON_RAD4R_CLOUD) {
+      attach(window.ON_RAD4R_CLOUD);
+    } else {
+      window.addEventListener("onrad4r-cloud-ready", (ev) => attach(ev.detail || window.ON_RAD4R_CLOUD), { once: true });
+    }
+  }
+
   renderBasesStrip();
   renderFeatured();
   renderCatalog();
+  updateEditionFilterCounts();
   renderPricesView();
   updateCartBadge();
   bindEvents();
   initNgHero();
+  initCloudSync();
 })();

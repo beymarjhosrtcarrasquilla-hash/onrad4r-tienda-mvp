@@ -1,0 +1,239 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — ON RAD4R Storefront & Admin Portal
+// ===============================================================
+//
+// Collection: store_state
+// Document ID: "overrides" (publicly readable via get only)
+// Fields:
+//   - disabledColorsGlobal: list (optional, max 50 items) - globally disabled garment colors
+//   - disabledSizesGlobal: list (optional, max 20 items) - globally disabled sizes
+//   - garments: map (optional, max 100 keys) - per-garment live price/stock overrides
+//   - designs: map (optional, max 500 keys) - per-design live visibility/stock overrides
+//   - whatsappNumber: string (optional, max 30 chars) - active commercial WhatsApp number
+//   - updatedAt: timestamp (optional) - last server update timestamp
+//
+// Collection: catalog_designs
+// Document ID: {designId} (slug)
+// Fields:
+//   - Approved designs published by the admin for public display in index.html.
+//   - Publicly readable (no PII). Admin-only create, update, delete.
+//
+// Collection: orders
+// Document ID: {orderId} (auto-generated)
+// Fields:
+//   - orderCode: string (required, 3..32 chars, immutable on update) - unique order reference
+//   - createdAt: timestamp (required, must equal request.time on public create, immutable on update)
+//   - status: string (required, must be "pendiente" on public create) - order workflow status
+//   - customerName: string | null (optional, max 100 chars) - customer name / handle (PII)
+//   - customerContact: string | null (optional, max 60 chars) - phone / IG / WhatsApp (PII)
+//   - customerAddress: string | null (optional, max 160 chars) - delivery address in Cali (PII)
+//   - items: list (required, 1..30 items) - ordered garment line items
+//   - qty: int (required, 1..100) - total garment count
+//   - subtotal: int (required, 10000..50000000) - order subtotal in COP
+//   - deposit: int (required, 0..subtotal) - 50% advance deposit in COP
+//   - balance: int (required, 0..subtotal) - remaining balance in COP
+//   - freeShipping: bool (required) - whether order qualifies for free shipping
+//   - shippingNote: string | null (optional, max 120 chars) - delivery note
+//   - source: string | null (optional, max 40 chars) - submission channel/origin
+//
+// Collection: proposals
+// Document ID: {proposalId}
+// Fields:
+//   - Admin-only design proposals inbox. No public access.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+             request.auth.token.email == "beymarjhosrtcarrasquilla@gmail.com" &&
+             request.auth.token.email_verified == true;
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function isValidOptionalNullableString(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == null ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidList(val, minSize, maxSize) {
+      return val is list && val.size() >= minSize && val.size() <= maxSize;
+    }
+
+    function isImmutableIfPresent(field) {
+      return !(field in resource.data) ||
+             (field in request.resource.data && request.resource.data[field] == resource.data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidStoreOverrides(data) {
+      return hasOnlyAllowedFields(data, [
+               "disabledColorsGlobal",
+               "disabledSizesGlobal",
+               "garments",
+               "designs",
+               "whatsappNumber",
+               "updatedAt"
+             ]) &&
+             (!("disabledColorsGlobal" in data) || isValidList(data.disabledColorsGlobal, 0, 50)) &&
+             (!("disabledSizesGlobal" in data) || isValidList(data.disabledSizesGlobal, 0, 20)) &&
+             (!("garments" in data) || (data.garments is map && data.garments.size() <= 100)) &&
+             (!("designs" in data) || (data.designs is map && data.designs.size() <= 500)) &&
+             (!("whatsappNumber" in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 30)) &&
+             (!("updatedAt" in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCatalogDesign(data) {
+      return data is map &&
+             data.size() >= 1 &&
+             data.size() <= 40 &&
+             (!("id" in data) || (data.id is string && data.id.size() >= 1 && data.id.size() <= 80)) &&
+             (!("code" in data) || (data.code is string && data.code.size() >= 1 && data.code.size() <= 20)) &&
+             (!("titulo" in data) || (data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 120)) &&
+             (!("title" in data) || (data.title is string && data.title.size() >= 1 && data.title.size() <= 120)) &&
+             (!("story" in data) || (data.story is string && data.story.size() <= 600)) &&
+             (!("curatedColors" in data) || isValidList(data.curatedColors, 0, 30));
+    }
+
+    function isValidPublicOrderCreate(data) {
+      return hasOnlyAllowedFields(data, [
+               "orderCode",
+               "createdAt",
+               "status",
+               "customerName",
+               "customerContact",
+               "customerAddress",
+               "items",
+               "qty",
+               "subtotal",
+               "deposit",
+               "balance",
+               "freeShipping",
+               "shippingNote",
+               "source"
+             ]) &&
+             hasRequiredFields(data, [
+               "orderCode",
+               "createdAt",
+               "status",
+               "items",
+               "qty",
+               "subtotal",
+               "deposit",
+               "balance",
+               "freeShipping"
+             ]) &&
+             data.status == "pendiente" &&
+             data.createdAt == request.time &&
+             data.orderCode is string &&
+             data.orderCode.size() >= 3 &&
+             data.orderCode.size() <= 32 &&
+             isValidOptionalNullableString(data, "customerName", 100) &&
+             isValidOptionalNullableString(data, "customerContact", 60) &&
+             isValidOptionalNullableString(data, "customerAddress", 160) &&
+             isValidOptionalNullableString(data, "shippingNote", 120) &&
+             isValidOptionalNullableString(data, "source", 40) &&
+             isValidList(data.items, 1, 30) &&
+             data.qty is int &&
+             data.qty >= 1 &&
+             data.qty <= 100 &&
+             data.subtotal is int &&
+             data.subtotal >= 10000 &&
+             data.subtotal <= 50000000 &&
+             data.deposit is int &&
+             data.deposit >= 0 &&
+             data.deposit <= data.subtotal &&
+             data.balance is int &&
+             data.balance >= 0 &&
+             data.balance <= data.subtotal &&
+             data.freeShipping is bool;
+    }
+
+    function isValidAdminOrder(data) {
+      return data is map &&
+             data.size() >= 1 &&
+             data.size() <= 30 &&
+             (!("orderCode" in data) || (data.orderCode is string && data.orderCode.size() >= 1 && data.orderCode.size() <= 64)) &&
+             (!("status" in data) || (data.status is string && data.status.size() >= 1 && data.status.size() <= 40)) &&
+             (!("items" in data) || isValidList(data.items, 0, 50)) &&
+             (!("qty" in data) || (data.qty is int && data.qty >= 0 && data.qty <= 1000)) &&
+             (!("subtotal" in data) || (data.subtotal is int && data.subtotal >= 0 && data.subtotal <= 500000000)) &&
+             (!("deposit" in data) || (data.deposit is int && data.deposit >= 0 && data.deposit <= 500000000)) &&
+             (!("balance" in data) || (data.balance is int && data.balance >= 0 && data.balance <= 500000000)) &&
+             (!("freeShipping" in data) || data.freeShipping is bool);
+    }
+
+    function isValidProposal(data) {
+      return data is map &&
+             data.size() >= 1 &&
+             data.size() <= 40;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Live storefront stock, price, color, and WhatsApp overrides
+    match /store_state/{docId} {
+      allow get: if docId == "overrides" || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+                               (docId != "overrides" || isValidStoreOverrides(request.resource.data));
+      allow delete: if isAdmin();
+    }
+
+    // Admin-approved designs published to the live storefront
+    match /catalog_designs/{designId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCatalogDesign(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Customer orders: public create with strict validation; admin-only read/update/delete
+    match /orders/{orderId} {
+      allow create: if isValidPublicOrderCreate(request.resource.data) ||
+                       (isAdmin() && isValidAdminOrder(request.resource.data));
+      allow read: if isAdmin();
+      allow update: if isAdmin() &&
+                       isValidAdminOrder(request.resource.data) &&
+                       isImmutableIfPresent("createdAt") &&
+                       isImmutableIfPresent("orderCode");
+      allow delete: if isAdmin();
+    }
+
+    // Admin-only proposals inbox
+    match /proposals/{proposalId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidProposal(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Explicit catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

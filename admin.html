@@ -21,6 +21,24 @@
     @media (min-width: 480px) {
       .admin-badge { display: inline-block; }
     }
+    .cloud-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cloud-pill.is-live {
+      border-color: rgba(4, 120, 87, 0.4);
+      background: var(--success-bg);
+      color: var(--success);
+    }
     .portal-btn {
       min-height: 34px;
       padding: 0 11px;
@@ -39,6 +57,27 @@
       background: #F4F4F5;
       color: #0C0C0E;
     }
+    .auth-gate {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      text-align: center;
+    }
+    .auth-gate h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 6px;
+      color: var(--ink);
+    }
+    .auth-gate p {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53,6 +92,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 12px;
+    }
+    .kpi-card.is-alert {
+      border-color: rgba(124, 58, 237, 0.55);
+      box-shadow: inset 0 2px 0 var(--purple);
     }
     .kpi-lbl {
       font-size: 10.5px;
@@ -130,34 +173,96 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .order-item {
+    .order-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 12px;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .order-card.is-pending {
+      border-color: rgba(124, 58, 237, 0.52);
+      box-shadow: inset 3px 0 0 var(--purple);
+    }
+    .order-card-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .order-main { min-width: 0; flex: 1; }
-    .order-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .order-title { font-size: 14px; font-weight: 800; color: var(--ink); }
     .order-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .order-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .order-items-box {
+      margin: 9px 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .order-line {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .order-line small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .order-totals-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 9px;
+    }
+    .order-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .act-btn {
+      min-height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .act-btn.approve {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .act-btn.danger {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.35);
+    }
     .status-pill {
       font-size: 10.5px;
       font-weight: 800;
-      padding: 5px 9px;
+      padding: 4px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--ink);
       white-space: nowrap;
     }
-    .status-pill.s-anticipo { border-color: rgba(109,40,217,.4); color: var(--purple); background: rgba(109,40,217,.08); }
-    .status-pill.s-estampado { border-color: #D97706; color: #B45309; background: rgba(245,158,11,.12); }
-    .status-pill.s-entregado { border-color: rgba(4,120,87,.4); color: var(--success); background: var(--success-bg); }
+    .status-pill.s-pendiente { border-color: rgba(124, 58, 237, 0.5); color: var(--purple); background: rgba(124, 58, 237, 0.10); }
+    .status-pill.s-anticipo { border-color: rgba(37, 99, 235, 0.45); color: #2563EB; background: rgba(37, 99, 235, 0.10); }
+    .status-pill.s-estampado { border-color: #D97706; color: #B45309; background: rgba(245, 158, 11, 0.12); }
+    .status-pill.s-entregado { border-color: rgba(4, 120, 87, 0.45); color: var(--success); background: var(--success-bg); }
+    .status-pill.s-rechazado { border-color: rgba(220, 38, 38, 0.4); color: #dc2626; background: rgba(220, 38, 38, 0.08); }
     .del-btn {
       width: 30px;
       height: 30px;
@@ -167,15 +272,85 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .inv-row {
-      background: var(--surface);
+    /* Per-garment Stock Matrix */
+    .garment-stock-card {
       border: 1px solid var(--border);
       border-radius: 11px;
-      padding: 9px 10px;
+      padding: 11px;
+      background: var(--bg);
+      margin-bottom: 10px;
+    }
+    .gsc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gsc-prices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .gsc-matrix {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stock-color-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .stock-color-row.is-off {
+      opacity: 0.52;
+      border-style: dashed;
+    }
+    .stock-color-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 112px;
+      text-align: left;
+    }
+    .stock-color-row.is-off .stock-color-toggle span:last-child {
+      text-decoration: line-through;
+    }
+    .stock-sizes-group {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .sz-toggle {
+      min-width: 34px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .sz-toggle.is-oos {
+      opacity: 0.45;
+      border-style: dashed;
+      text-decoration: line-through;
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.45);
     }
     .inv-thumb {
       width: 50px;
@@ -189,7 +364,6 @@
     .inv-code { font-size: 11px; font-weight: 800; color: var(--purple); }
     .inv-title { font-size: 13.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .inv-meta { font-size: 11px; color: var(--muted); }
-    .inv-links { display: flex; gap: 6px; flex-shrink: 0; }
     .mini-link {
       font-size: 11px;
       font-weight: 700;
@@ -201,6 +375,15 @@
       text-decoration: none;
       white-space: nowrap;
     }
+    details.manual-calc-details > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    details.manual-calc-details > summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body>
@@ -209,34 +392,47 @@
       <div class="brand-lockup">
         <img id="brand-logo" src="./assets/logos/logo_negro.png" alt="ON RAD4R" />
         <span class="mono admin-badge">ADMIN</span>
+        <span id="cloud-status-pill" class="mono cloud-pill">Conectando...</span>
       </div>
       <div class="topbar-actions">
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">☾</button>
+        <button id="admin-signout-btn" class="mode-toggle" type="button" style="display:none;">Salir</button>
         <button id="copy-store-link-btn" class="mode-toggle" type="button">Copiar Link</button>
         <a id="portal-client-link" class="portal-btn" href="./index.html" target="_blank" rel="noopener">Portal Cliente ↗</a>
       </div>
     </div>
 
-    <nav class="nav-tabs" aria-label="Secciones de administración">
-      <button class="nav-tab active" data-view="orders" type="button">Pedidos &amp; 50%</button>
+    <nav id="admin-nav-tabs" class="nav-tabs" aria-label="Secciones de administración" style="display:none;">
+      <button class="nav-tab active" data-view="orders" type="button">Pedidos <span id="orders-badge" class="mono priv-dot">0</span></button>
+      <button class="nav-tab" data-view="inventory" type="button">Disponibilidad &amp; Precios</button>
       <button class="nav-tab" data-view="proposals" type="button">Aprobar Ideas <span id="prop-badge" class="mono priv-dot">0</span></button>
       <button class="nav-tab" data-view="social" type="button">Redes IG/WA</button>
-      <button class="nav-tab" data-view="inventory" type="button">Inventario (16)</button>
       <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
       <button class="nav-tab" data-view="config" type="button">Config WA</button>
     </nav>
   </header>
 
-  <main class="app-shell">
-    <!-- TAB 1: PEDIDOS Y CALCULADORA 50% -->
+  <!-- PANTALLA DE LOGIN GOOGLE SOLO ADMIN -->
+  <section id="admin-auth-gate" class="app-shell">
+    <div class="auth-gate">
+      <div class="mono" style="font-size:10.5px;letter-spacing:0.14em;color:var(--purple);font-weight:800;">ON RAD4R · CONTROL EN VIVO</div>
+      <h2>Portal Privado del Administrador</h2>
+      <p id="auth-gate-msg">Inicia sesión con tu cuenta de Google autorizada (<strong>beymarjhosrtcarrasquilla@gmail.com</strong>) para autorizar pedidos de clientes, controlar stock por prenda/talla/color y aprobar diseños del catálogo.</p>
+      <button id="admin-google-signin-btn" class="primary-btn" type="button">Iniciar sesión con Google</button>
+      <div id="auth-gate-error" style="display:none;margin-top:12px;font-size:12px;color:#dc2626;font-weight:600;"></div>
+    </div>
+  </section>
+
+  <main id="admin-main-shell" class="app-shell" style="display:none;">
+    <!-- TAB 1: PEDIDOS DE CLIENTES Y AUTORIZACIÓN -->
     <section id="view-orders" class="view-panel active">
       <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-lbl">Diseños Activos</div>
-          <div id="kpi-designs" class="num kpi-val">16</div>
+        <div id="kpi-pending-card" class="kpi-card">
+          <div class="kpi-lbl">Por Autorizar</div>
+          <div id="kpi-pending" class="num kpi-val">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-lbl">Pedidos Activos</div>
+          <div class="kpi-lbl">En Curso</div>
           <div id="kpi-active" class="num kpi-val">0</div>
         </div>
         <div class="kpi-card">
@@ -244,13 +440,33 @@
           <div id="kpi-advance" class="num kpi-val">$0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-lbl">Total Facturado</div>
+          <div class="kpi-lbl">Total Autorizado</div>
           <div id="kpi-total" class="num kpi-val">$0</div>
         </div>
       </div>
 
-      <div class="admin-card">
-        <div class="mono opt-label">Calculadora Rápida · Preorden 50% &amp; Gramajes</div>
+      <div class="section-head-row" style="margin-bottom:8px;">
+        <div>
+          <div class="mono section-kicker">TIENDA EN VIVO · BANDEJA DE PEDIDOS</div>
+          <h2 class="section-title" style="margin-bottom:0;">Pedidos para Autorizar</h2>
+        </div>
+      </div>
+
+      <div id="order-status-filters" class="filter-row" style="margin-bottom:12px;">
+        <button class="pill-btn active" data-ord-filter="all" type="button">Todos</button>
+        <button class="pill-btn" data-ord-filter="pendiente" type="button">Pendientes</button>
+        <button class="pill-btn" data-ord-filter="anticipo" type="button">Autorizados 50%</button>
+        <button class="pill-btn" data-ord-filter="estampado" type="button">En Estampado</button>
+        <button class="pill-btn" data-ord-filter="entregado" type="button">Entregados</button>
+      </div>
+
+      <div id="orders-list"></div>
+
+      <details class="admin-card manual-calc-details" style="margin-top:14px;">
+        <summary>
+          <span class="mono opt-label">+ Registrar Pedido Manual / Calculadora 50%</span>
+          <span class="mono" style="font-size:11px;color:var(--purple);">Abrir ▾</span>
+        </summary>
         <div class="form-grid">
           <div class="form-field full">
             <label class="field-lbl" for="ord-client">Cliente (Nombre / IG / Tel)</label>
@@ -271,7 +487,6 @@
               <option value="M" selected>M</option>
               <option value="L">L</option>
               <option value="XL">XL</option>
-              <option value="XXL">XXL (+$2k prov.)</option>
             </select>
           </div>
           <div class="form-field">
@@ -292,49 +507,81 @@
           </div>
         </div>
 
-        <div id="calc-xxl-note" class="internal-note" style="display:none; margin-top:10px;"></div>
-
         <div class="calc-summary">
           <div>
             <div class="calc-cell-lbl">Total Pedido</div>
-            <div id="calc-total" class="num calc-cell-val">$60.000</div>
+            <div id="calc-total" class="num calc-cell-val">$80.000</div>
           </div>
           <div>
             <div class="calc-cell-lbl">Anticipo 50%</div>
-            <div id="calc-adv" class="num calc-cell-val accent">$30.000</div>
+            <div id="calc-adv" class="num calc-cell-val accent">$40.000</div>
           </div>
           <div>
             <div class="calc-cell-lbl">Saldo Entrega</div>
-            <div id="calc-bal" class="num calc-cell-val">$30.000</div>
+            <div id="calc-bal" class="num calc-cell-val">$40.000</div>
           </div>
         </div>
 
         <div class="btn-row">
           <button id="copy-quote-btn" class="secondary-btn" type="button">Copiar Cobro 50%</button>
-          <button id="save-order-btn" class="primary-btn" type="button">+ Registrar Pedido</button>
+          <button id="save-order-btn" class="primary-btn" type="button">+ Registrar en Nube</button>
         </div>
-      </div>
-
-      <h3 class="section-title" style="font-size:16px; margin-bottom:8px;">Pedidos Registrados</h3>
-      <div id="orders-list"></div>
+      </details>
     </section>
 
-    <!-- TAB 2: BANDEJA DE APROBACIÓN DE TENDENCIAS -->
+    <!-- TAB 2: DISPONIBILIDAD POR PRENDA, PRECIOS Y CATÁLOGO -->
+    <section id="view-inventory" class="view-panel">
+      <div class="admin-card">
+        <div class="section-head-row" style="margin-bottom:8px;">
+          <div>
+            <div class="mono section-kicker">CONTROL DIARIO EN VIVO</div>
+            <div class="mono opt-label">Prendas Base: Activar, Precios, Colores y Tallas</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="export-ov-btn" class="mode-toggle" type="button">Copiar JSON</button>
+            <button id="reset-ov-btn" class="mode-toggle" type="button">Restaurar</button>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--text-soft);margin-bottom:10px;">
+          Abre cualquier línea para apagar colores completos o marcar tallas específicas (<strong>S / M / L / XL</strong>) como <strong>Agotado</strong>. Se refleja en segundos en la tienda pública.
+        </p>
+        <div id="admin-garments-stock"></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="mono opt-label" style="margin-bottom:6px;">Stock Global de Colores (toca para agotar/activar en TODA la tienda)</div>
+        <div id="admin-global-colors" class="color-swatches"></div>
+      </div>
+
+      <div class="admin-card" style="padding:12px;">
+        <div class="mono opt-label" style="margin-bottom:8px;">Catálogo de Diseños Publicados (<span id="inv-total-count">16</span>)</div>
+        <div id="inv-cat-filters" class="filter-row" style="margin-bottom:8px;">
+          <button class="pill-btn active" data-inv-cat="all" type="button">Todas</button>
+          <button class="pill-btn" data-inv-cat="anime" type="button">Anime</button>
+          <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental</button>
+          <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop</button>
+        </div>
+        <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..26) o nombre..." />
+      </div>
+      <div id="inventory-list"></div>
+    </section>
+
+    <!-- TAB 3: BANDEJA DE APROBACIÓN DE DISEÑOS -->
     <section id="view-proposals" class="view-panel">
       <div class="section-head-row">
         <div>
-          <div class="mono section-kicker">RADAR DE TENDENCIAS · CALI</div>
-          <h2 class="section-title" style="margin-bottom:0;">Bandeja de Aprobación</h2>
+          <div class="mono section-kicker">CATÁLOGO · BANDEJA DE ENTRADA</div>
+          <h2 class="section-title" style="margin-bottom:0;">Aprobar Diseños para Tienda</h2>
         </div>
-        <button id="copy-approved-btn" class="mode-toggle" type="button">Copiar Aprobadas</button>
+        <button id="copy-approved-btn" class="mode-toggle" type="button">Copiar JSON</button>
       </div>
       <p class="section-sub">
-        Las ideas que encuentre el agente llegan aquí primero. <strong>Nada pasa a tu tienda pública sin tu ✓ Aprobar.</strong>
+        Pulsa <strong>✓ Aprobar y Publicar</strong> en cualquier diseño listo para que aparezca inmediatamente en la tienda pública. Puedes retirarlo cuando quieras.
       </p>
       <div id="proposals-list"></div>
     </section>
 
-    <!-- TAB 3: IMÁGENES PARA REDES SOCIALES (IG / TIKTOK / WA) -->
+    <!-- TAB 4: IMÁGENES PARA REDES SOCIALES (IG / TIKTOK / WA) -->
     <section id="view-social" class="view-panel">
       <h2 class="section-title">Imágenes para Redes (IG · TikTok · WA)</h2>
       <p class="section-sub">
@@ -348,47 +595,17 @@
       <div id="social-grid" class="media-grid"></div>
     </section>
 
-    <!-- TAB 4: INVENTARIO, PRECIOS Y STOCK COLORES -->
-    <section id="view-inventory" class="view-panel">
-      <div class="admin-card">
-        <div class="section-head-row" style="margin-bottom:6px;">
-          <div class="mono opt-label">Precios por Tela (Editable)</div>
-          <div style="display:flex;gap:6px;">
-            <button id="export-ov-btn" class="mode-toggle" type="button">Copiar Cambios</button>
-            <button id="reset-ov-btn" class="mode-toggle" type="button">Restaurar</button>
-          </div>
-        </div>
-        <div id="admin-prices-editor" style="display:grid;gap:8px;"></div>
-      </div>
-
-      <div class="admin-card">
-        <div class="mono opt-label" style="margin-bottom:6px;">Stock Global de Colores (toca para agotar/activar en todas las prendas)</div>
-        <div id="admin-global-colors" class="color-swatches"></div>
-      </div>
-
-      <div class="admin-card" style="padding:12px;">
-        <div id="inv-cat-filters" class="filter-row" style="margin-bottom:8px;">
-          <button class="pill-btn active" data-inv-cat="all" type="button">Todas (16)</button>
-          <button class="pill-btn" data-inv-cat="anime" type="button">Anime (3)</button>
-          <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental (7)</button>
-          <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop (6)</button>
-        </div>
-        <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..16) o nombre..." />
-      </div>
-      <div id="inventory-list"></div>
-    </section>
-
-    <!-- TAB 3: KIT HISTORIAS -->
+    <!-- TAB 5: KIT HISTORIAS -->
     <section id="view-kit" class="view-panel">
       <h2 class="section-title">Kit Historias &amp; Carta de Precios</h2>
       <p class="section-sub">Piezas listas para publicar en estados de WhatsApp e Instagram con la Carta de Precios 2026.</p>
       <div id="media-kit-grid" class="media-grid"></div>
     </section>
 
-    <!-- TAB 4: CONFIGURACIÓN WHATSAPP -->
+    <!-- TAB 6: CONFIGURACIÓN WHATSAPP -->
     <section id="view-config" class="view-panel">
       <h2 class="section-title">Configuración del Negocio</h2>
-      <p class="section-sub">Los cambios aquí se sincronizan en este navegador con tu Portal del Cliente.</p>
+      <p class="section-sub">Se guarda en la nube y se sincroniza automáticamente con la tienda de todos tus clientes.</p>
 
       <div class="config-box">
         <div class="mono opt-label">WhatsApp de Ventas (SIM / eSIM +57)</div>
@@ -397,7 +614,7 @@
         </p>
         <div class="input-row">
           <input id="wa-number-input" class="mono text-input" type="tel" placeholder="573001234567" autocomplete="off" />
-          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar</button>
+          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar en Nube</button>
         </div>
         <div id="wa-status-text" class="mono" style="font-size:11.5px; color:var(--purple);"></div>
       </div>
@@ -416,16 +633,18 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261220b"></script>
+  <script src="./config.js?v=20261220c"></script>
+  <script type="module" src="./firebase-sync.js?v=20261220c"></script>
   <script>
   (function () {
-    const { STORE_CONFIG, GARMENTS, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
-    const STATUSES = [
-      { id: "cotizado", label: "Cotizado", cls: "" },
-      { id: "anticipo", label: "Anticipo 50%", cls: "s-anticipo" },
-      { id: "estampado", label: "En Estampado", cls: "s-estampado" },
-      { id: "entregado", label: "Entregado", cls: "s-entregado" }
-    ];
+    const { STORE_CONFIG, COLORS_HEX, GARMENTS, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+    const STATUSES = {
+      pendiente: { label: "Pendiente", cls: "s-pendiente" },
+      anticipo: { label: "Autorizado · 50%", cls: "s-anticipo" },
+      estampado: { label: "En Estampado", cls: "s-estampado" },
+      entregado: { label: "Entregado", cls: "s-entregado" },
+      rechazado: { label: "Rechazado", cls: "s-rechazado" }
+    };
 
     const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
     function toast(msg) {
@@ -433,18 +652,18 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2300);
     }
 
-    // Theme sync with storefront
+    // Theme sync
     function applyTheme(mode) {
       const isDark = mode === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
       document.getElementById("toggle-theme-btn").textContent = isDark ? "☀" : "☾";
       document.getElementById("brand-logo").src = isDark ? "./assets/logos/logo_negativo.png" : "./assets/logos/logo_negro.png";
     }
-    let theme = "light";
-    try { theme = localStorage.getItem("onrad4r_theme") || "light"; } catch (_) {}
+    let theme = "dark";
+    try { theme = localStorage.getItem("onrad4r_theme") || "dark"; } catch (_) {}
     applyTheme(theme);
     document.getElementById("toggle-theme-btn").addEventListener("click", () => {
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -452,19 +671,15 @@
       try { localStorage.setItem("onrad4r_theme", next); } catch (_) {}
     });
 
-    // Copy clean storefront URL
     document.getElementById("copy-store-link-btn").addEventListener("click", async () => {
       const url = new URL("./", window.location.href).href;
       try { await navigator.clipboard.writeText(url); } catch (_) {}
       toast("Link del Portal Cliente copiado");
     });
 
-    // Always open the latest live Portal Cliente (auto cache-bust on every click)
     document.addEventListener("click", (e) => {
       const link = e.target && e.target.closest ? e.target.closest('a[href^="./index.html"]') : null;
-      if (link) {
-        link.href = `./index.html?v=${Date.now()}`;
-      }
+      if (link) link.href = `./index.html?v=${Date.now()}`;
     });
 
     // Tabs
@@ -476,7 +691,184 @@
       });
     });
 
-    // Populate Calculator selects
+    // State
+    let overrides = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, whatsappNumber: "" };
+    try {
+      const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
+      if (rawOv) overrides = Object.assign(overrides, JSON.parse(rawOv) || {});
+    } catch (_) {}
+
+    let cloudOrders = [];
+    let cloudDesigns = [];
+    let proposalsData = [];
+    let propDecisions = {};
+    let orderFilter = "all";
+    let expandedGarmentId = "oversize_250";
+    let invCat = "all";
+    let editingDesignId = null;
+    let cloudUnsubscribers = [];
+    let isAdminSignedIn = false;
+
+    function getAllCatalogDesigns() {
+      const byId = new Map();
+      DESIGNS.forEach((d) => byId.set(d.id, Object.assign({ _base: true }, d)));
+      cloudDesigns.forEach((d) => byId.set(d.id, Object.assign({ _cloud: true }, d)));
+      return Array.from(byId.values()).sort((a, b) => String(a.code || "99").localeCompare(String(b.code || "99")));
+    }
+
+    async function persistOverrides(msg) {
+      try {
+        localStorage.setItem("onrad4r_admin_overrides_v1", JSON.stringify(overrides));
+        if (overrides.whatsappNumber !== undefined) {
+          localStorage.setItem("onrad4r_wa_number", overrides.whatsappNumber || "");
+        }
+      } catch (_) {}
+      if (isAdminSignedIn && window.ON_RAD4R_CLOUD?.admin) {
+        try {
+          await window.ON_RAD4R_CLOUD.admin.saveOverrides(overrides);
+          if (msg) toast(msg);
+          return;
+        } catch (err) {
+          toast("Error guardando en nube: " + (err?.message || err));
+          return;
+        }
+      }
+      if (msg) toast(msg + " (local)");
+    }
+
+    // ==================== 1. ORDERS & AUTHORIZATION ====================
+    function renderOrders() {
+      const list = document.getElementById("orders-list");
+      const pendingCount = cloudOrders.filter((o) => o.status === "pendiente").length;
+      const inProgressCount = cloudOrders.filter((o) => o.status === "anticipo" || o.status === "estampado").length;
+      const advSum = cloudOrders
+        .filter((o) => o.status === "anticipo" || o.status === "estampado" || o.status === "entregado")
+        .reduce((s, o) => s + (Number(o.deposit) || 0), 0);
+      const totSum = cloudOrders
+        .filter((o) => o.status !== "rechazado" && o.status !== "pendiente")
+        .reduce((s, o) => s + (Number(o.subtotal) || 0), 0);
+
+      document.getElementById("kpi-pending").textContent = String(pendingCount);
+      document.getElementById("kpi-pending-card").classList.toggle("is-alert", pendingCount > 0);
+      document.getElementById("orders-badge").textContent = String(pendingCount);
+      document.getElementById("kpi-active").textContent = String(inProgressCount);
+      document.getElementById("kpi-advance").textContent = fmt(advSum);
+      document.getElementById("kpi-total").textContent = fmt(totSum);
+
+      const visible = cloudOrders.filter((o) => orderFilter === "all" || o.status === orderFilter);
+      if (!visible.length) {
+        list.innerHTML = `<div class="guide-card" style="text-align:center;color:var(--muted);font-size:13px;">No hay pedidos en esta vista. Cuando un cliente confirme su carrito en la tienda, aparecerá aquí al instante.</div>`;
+        return;
+      }
+
+      list.innerHTML = visible.map((o) => {
+        const st = STATUSES[o.status] || STATUSES.pendiente;
+        const dt = o.createdAtIso
+          ? new Date(o.createdAtIso).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+          : "Recién llegado";
+        const itemsHtml = (Array.isArray(o.items) ? o.items : []).map((it) => `
+          <div class="order-line">
+            <strong>${it.qty || 1}× ${it.designTitle || it.designCode || "Prenda"}</strong> · ${it.garmentName || ""} (${it.cutLabel || ""}) · Talla <strong>${it.size || ""}</strong> · ${it.color || ""}
+            <small>${it.stampLabel || ""}${it.cmSpecs ? " · " + it.cmSpecs : ""} — ${fmt((it.unitPrice || 0) * (it.qty || 1))}</small>
+          </div>
+        `).join("");
+
+        let actionBtns = "";
+        if (o.status === "pendiente") {
+          actionBtns = `
+            <button class="act-btn approve" data-ord-st="anticipo" data-ord-id="${o.id}" type="button">✓ Autorizar (50%)</button>
+            <button class="act-btn danger" data-ord-st="rechazado" data-ord-id="${o.id}" type="button">✕ Rechazar</button>
+          `;
+        } else if (o.status === "anticipo") {
+          actionBtns = `<button class="act-btn approve" data-ord-st="estampado" data-ord-id="${o.id}" type="button">→ Pasar a Estampado</button>`;
+        } else if (o.status === "estampado") {
+          actionBtns = `<button class="act-btn approve" data-ord-st="entregado" data-ord-id="${o.id}" type="button">✓ Marcar Entregado</button>`;
+        } else if (o.status === "rechazado") {
+          actionBtns = `<button class="act-btn" data-ord-st="pendiente" data-ord-id="${o.id}" type="button">↺ Reabrir</button>`;
+        }
+
+        return `
+          <div class="order-card ${o.status === "pendiente" ? "is-pending" : ""}">
+            <div class="order-card-head">
+              <div>
+                <div class="order-title">
+                  <span class="mono" style="color:var(--purple);">${o.orderCode || "#4R"}</span> · ${o.customerName || "Cliente Web"}
+                </div>
+                <div class="order-sub">${dt}${o.customerContact ? " · " + o.customerContact : ""}${o.customerAddress ? " · " + o.customerAddress : ""} · ${o.source === "admin_manual" ? "Manual" : "Tienda Web"}</div>
+              </div>
+              <span class="status-pill ${st.cls}">${st.label}</span>
+            </div>
+            <div class="order-items-box">${itemsHtml}</div>
+            <div class="order-totals-row">
+              <span>Total: <strong>${fmt(o.subtotal)}</strong></span>
+              <span style="color:var(--purple);">Anticipo 50%: <strong>${fmt(o.deposit)}</strong></span>
+              <span>Saldo: <strong>${fmt(o.balance)}</strong></span>
+              <span>${o.freeShipping ? "Envío GRATIS Cali" : (o.shippingNote || "Envío cliente")}</span>
+            </div>
+            <div class="order-actions">
+              ${actionBtns}
+              <button class="act-btn" data-ord-copy="${o.id}" type="button">Copiar cobro 50%</button>
+              <button class="del-btn" data-ord-del="${o.id}" type="button" title="Eliminar pedido">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-ord-st]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.ordId;
+          const next = btn.dataset.ordSt;
+          try {
+            await window.ON_RAD4R_CLOUD.admin.updateOrderStatus(id, next);
+            toast(`Pedido actualizado: ${STATUSES[next]?.label || next}`);
+          } catch (err) {
+            toast("Error actualizando pedido: " + (err?.message || err));
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ord-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const o = cloudOrders.find((x) => x.id === btn.dataset.ordCopy);
+          if (!o) return;
+          const lines = [
+            `🔥 *ON RAD4R · Pedido ${o.orderCode} AUTORIZADO*`,
+            `Cliente: ${o.customerName || "Cliente Cali"}`,
+            ...(o.items || []).map((it) => `• ${it.qty}× ${it.designTitle} (${it.garmentName} · ${it.size} · ${it.color})`),
+            `*Total:* ${fmt(o.subtotal)}`,
+            `✅ *Anticipo 50% para iniciar:* ${fmt(o.deposit)}`,
+            `📦 *Saldo contra entrega:* ${fmt(o.balance)}`,
+            o.freeShipping ? `🚚 Envío GRATIS en Cali` : `🚚 Envío en Cali a cargo del cliente`,
+            `Medios: Nequi / Bancolombia / Bre-B (sin recargo).`
+          ];
+          try { await navigator.clipboard.writeText(lines.join("\n")); } catch (_) {}
+          toast("Mensaje de autorización 50% copiado");
+        });
+      });
+
+      list.querySelectorAll("[data-ord-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.ordDel;
+          if (!confirm("¿Eliminar este pedido del historial?")) return;
+          try {
+            await window.ON_RAD4R_CLOUD.admin.deleteOrder(id);
+            toast("Pedido eliminado");
+          } catch (err) {
+            toast("Error eliminando: " + (err?.message || err));
+          }
+        });
+      });
+    }
+
+    document.getElementById("order-status-filters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-ord-filter]");
+      if (!btn) return;
+      orderFilter = btn.dataset.ordFilter;
+      document.querySelectorAll("#order-status-filters .pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderOrders();
+    });
+
+    // Manual Calculator
     const selDesign = document.getElementById("ord-design");
     const selGarment = document.getElementById("ord-garment");
     const selSize = document.getElementById("ord-size");
@@ -484,31 +876,40 @@
     const inpQty = document.getElementById("ord-qty");
     const selShip = document.getElementById("ord-ship");
 
-    selDesign.innerHTML = DESIGNS.map((d) =>
-      `<option value="${d.id}">${d.code} · ${d.title} (${d.tipo_estampado === "sencillo" ? "Sencillo" : "Full"})</option>`
-    ).join("");
-    selGarment.innerHTML = GARMENTS.filter((g) => g.active !== false).map((g) =>
-      `<option value="${g.id}" ${g.id === "oversize_250" ? "selected" : ""}>${g.name}</option>`
-    ).join("");
+    function populateManualSelects() {
+      const allD = getAllCatalogDesigns();
+      selDesign.innerHTML = allD.map((d) =>
+        `<option value="${d.id}">${d.code} · ${d.title} (${d.tipo_estampado === "sencillo" ? "Sencillo" : "Full"})</option>`
+      ).join("");
+      selGarment.innerHTML = GARMENTS.filter((g) => g.active !== false).map((g) =>
+        `<option value="${g.id}" ${g.id === "oversize_250" ? "selected" : ""}>${g.name}</option>`
+      ).join("");
+      syncColorOptions();
+      renderCalc();
+    }
 
     function syncColorOptions() {
       const g = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
       selColor.innerHTML = g.colors.map((c) => `<option value="${c}">${c}</option>`).join("");
     }
-    syncColorOptions();
 
     function getCalc() {
-      const d = DESIGNS.find((x) => x.id === selDesign.value) || DESIGNS[0];
-      const g = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
+      const allD = getAllCatalogDesigns();
+      const d = allD.find((x) => x.id === selDesign.value) || allD[0];
+      const baseG = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
+      const ovG = overrides.garments?.[baseG.id] || {};
+      const pS = ovG.priceSencilla ?? baseG.priceSencilla;
+      const pF = ovG.priceFull ?? baseG.priceFull;
       const qty = Math.max(1, parseInt(inpQty.value, 10) || 1);
-      const unit = d.tipo_estampado === "sencillo" ? g.priceSencilla : g.priceFull;
+      const unit = d.tipo_estampado === "sencillo" ? pS : pF;
       let ship = 0;
       if (selShip.value === "auto") ship = qty >= 2 ? 0 : 12000;
       else ship = parseInt(selShip.value, 10) || 0;
-      const total = unit * qty + ship;
-      const adv = Math.round((unit * qty) * 0.5);
+      const subtotal = unit * qty;
+      const total = subtotal + ship;
+      const adv = Math.round(subtotal * 0.5);
       const bal = total - adv;
-      return { d, g, qty, size: selSize.value, color: selColor.value, unit, ship, total, adv, bal };
+      return { d, g: baseG, qty, size: selSize.value, color: selColor.value, unit, ship, subtotal, total, adv, bal };
     }
 
     function renderCalc() {
@@ -516,18 +917,11 @@
       document.getElementById("calc-total").textContent = fmt(c.total);
       document.getElementById("calc-adv").textContent = fmt(c.adv);
       document.getElementById("calc-bal").textContent = fmt(c.bal);
-      const xxlNote = document.getElementById("calc-xxl-note");
-      if (c.size === "XXL" && c.g.xxlInternalCostNote) {
-        xxlNote.style.display = "block";
-        xxlNote.textContent = `Nota proveedor: ${c.g.xxlInternalCostNote} por prenda (precio cliente unificado).`;
-      } else {
-        xxlNote.style.display = "none";
-      }
     }
     selGarment.addEventListener("change", () => { syncColorOptions(); renderCalc(); });
     [selDesign, selSize, selColor, inpQty, selShip].forEach((el) => el.addEventListener("change", renderCalc));
     inpQty.addEventListener("input", renderCalc);
-    renderCalc();
+    populateManualSelects();
 
     document.getElementById("copy-quote-btn").addEventListener("click", async () => {
       const c = getCalc();
@@ -547,124 +941,163 @@
       toast("Mensaje de cobro 50% copiado");
     });
 
-    // Orders persistence
-    let orders = [];
-    try {
-      const raw = localStorage.getItem("onrad4r_orders_v1");
-      if (raw) orders = JSON.parse(raw) || [];
-    } catch (_) {}
-    function saveOrders() {
-      try { localStorage.setItem("onrad4r_orders_v1", JSON.stringify(orders)); } catch (_) {}
-    }
-
-    function renderOrders() {
-      const list = document.getElementById("orders-list");
-      const activeOrders = orders.filter((o) => o.status !== "entregado");
-      const advSum = orders.filter((o) => o.status !== "cotizado").reduce((s, o) => s + o.adv, 0);
-      const totSum = orders.reduce((s, o) => s + o.total, 0);
-
-      document.getElementById("kpi-active").textContent = String(activeOrders.length);
-      document.getElementById("kpi-advance").textContent = fmt(advSum);
-      document.getElementById("kpi-total").textContent = fmt(totSum);
-
-      if (!orders.length) {
-        list.innerHTML = `<div class="guide-card" style="text-align:center;color:var(--muted);font-size:13px;">Aún no hay pedidos registrados. Usa la calculadora arriba para crear uno.</div>`;
-        return;
-      }
-
-      list.innerHTML = orders.map((o, idx) => {
-        const st = STATUSES.find((s) => s.id === o.status) || STATUSES[0];
-        return `
-          <div class="order-item">
-            <div class="order-main">
-              <div class="order-title">#${o.code} ${o.title} × ${o.qty} <span style="color:var(--muted);font-weight:500;">· ${o.client || "Sin nombre"}</span></div>
-              <div class="order-sub">${o.garment} · ${o.size} · ${o.color} · Total ${fmt(o.total)} (50%: ${fmt(o.adv)})</div>
-            </div>
-            <div class="order-actions">
-              <button class="status-pill ${st.cls}" data-cycle="${idx}" type="button">${st.label}</button>
-              <button class="del-btn" data-del="${idx}" type="button" title="Eliminar">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      list.querySelectorAll("[data-cycle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.cycle);
-          const cur = STATUSES.findIndex((s) => s.id === orders[i].status);
-          orders[i].status = STATUSES[(cur + 1) % STATUSES.length].id;
-          saveOrders();
-          renderOrders();
-        });
-      });
-      list.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          orders.splice(Number(btn.dataset.del), 1);
-          saveOrders();
-          renderOrders();
-        });
-      });
-    }
-
-    document.getElementById("save-order-btn").addEventListener("click", () => {
+    document.getElementById("save-order-btn").addEventListener("click", async () => {
       const c = getCalc();
-      const client = (document.getElementById("ord-client").value || "").trim();
-      orders.unshift({
-        id: Date.now(),
-        client: client || "Cliente Cali",
-        code: c.d.code,
-        title: c.d.title,
-        garment: c.g.shortName,
-        size: c.size,
-        color: c.color,
-        qty: c.qty,
-        total: c.total,
-        adv: c.adv,
-        status: "cotizado"
-      });
-      saveOrders();
-      renderOrders();
-      toast("Pedido registrado");
+      const client = (document.getElementById("ord-client").value || "").trim() || "Cliente Cali";
+      try {
+        await window.ON_RAD4R_CLOUD.admin.createManualOrder({
+          customerName: client,
+          items: [{
+            designId: c.d.id,
+            designCode: c.d.code,
+            designTitle: c.d.title,
+            garmentId: c.g.id,
+            garmentName: c.g.name,
+            cutLabel: c.g.cuts[0]?.label || "Unisex",
+            size: c.size,
+            color: c.color,
+            stampLabel: c.d.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)",
+            qty: c.qty,
+            unitPrice: c.unit
+          }],
+          qty: c.qty,
+          subtotal: c.subtotal,
+          deposit: c.adv,
+          balance: c.subtotal - c.adv,
+          freeShipping: c.ship === 0,
+          shippingNote: c.ship === 0 ? "Envío GRATIS / Recoge" : `Domicilio ${fmt(c.ship)}`
+        });
+        document.getElementById("ord-client").value = "";
+        toast("Pedido registrado en la nube");
+      } catch (err) {
+        toast("Error registrando pedido: " + (err?.message || err));
+      }
     });
-    renderOrders();
 
-    // Admin Overrides (synced via localStorage with index.html)
-    const { COLORS_HEX } = window.ON_RAD4R_DATA;
-    let overrides = { disabledColorsGlobal: [], garments: {}, designs: {} };
-    try {
-      const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
-      if (rawOv) overrides = Object.assign(overrides, JSON.parse(rawOv) || {});
-    } catch (_) {}
-    function saveOverrides() {
-      try { localStorage.setItem("onrad4r_admin_overrides_v1", JSON.stringify(overrides)); } catch (_) {}
-    }
-
-    function renderPricesEditor() {
-      const box = document.getElementById("admin-prices-editor");
+    // ==================== 2. GRANULAR STOCK MATRIX PER GARMENT ====================
+    function renderGarmentsStockEditor() {
+      const box = document.getElementById("admin-garments-stock");
       box.innerHTML = GARMENTS.map((g) => {
         const ov = overrides.garments[g.id] || {};
+        const isActive = ov.active !== undefined ? ov.active : (g.active !== false);
         const pS = ov.priceSencilla ?? g.priceSencilla;
         const pF = ov.priceFull ?? g.priceFull;
+        const isOpen = expandedGarmentId === g.id;
+        const disColors = new Set(ov.disabledColors || []);
+        const oosMap = Object.assign({}, g.outOfStock || {}, ov.outOfStock || {});
+        const sizes = g.cuts[0]?.sizes || ["S", "M", "L", "XL"];
+
+        const oosSummaryCount = Object.values(oosMap).reduce((acc, arr) => acc + (Array.isArray(arr) ? arr.length : 0), 0);
+        const summaryMeta = `${g.colors.length - disColors.size}/${g.colors.length} colores` + (oosSummaryCount ? ` · ${oosSummaryCount} tallas agotadas` : "");
+
         return `
-          <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;align-items:center;">
-            <div style="font-size:12px;font-weight:700;color:var(--ink);line-height:1.25;">${g.shortName}<div style="font-size:10px;font-weight:500;color:var(--muted);">${g.supplierInternal || ""}${g.active === false ? " · Drop oculto" : ""}</div></div>
-            <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceSencilla" value="${pS}" title="Sencilla" />
-            <input class="field-ctrl num" style="min-height:34px;font-size:12px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceFull" value="${pF}" title="Full" />
+          <div class="garment-stock-card" style="${isActive ? "" : "opacity:0.65;"}">
+            <div class="gsc-head">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--ink);">${g.name} <span class="mono" style="font-size:10px;color:var(--purple);">${g.badge}</span></div>
+                <div style="font-size:11px;color:var(--muted);">${g.supplierInternal || ""} · ${summaryMeta}</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="status-pill ${isActive ? "s-entregado" : "s-rechazado"}" data-g-active="${g.id}" type="button">${isActive ? "Activa" : "Oculta"}</button>
+                <button class="mini-link" data-g-expand="${g.id}" type="button">${isOpen ? "Cerrar ▴" : "Stock & Colores ▾"}</button>
+              </div>
+            </div>
+
+            <div class="gsc-prices">
+              <div>
+                <label class="field-lbl">Precio Sencilla (COP)</label>
+                <input class="field-ctrl num" style="min-height:34px;font-size:12.5px;margin-top:3px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceSencilla" value="${pS}" />
+              </div>
+              <div>
+                <label class="field-lbl">Precio Full (COP)</label>
+                <input class="field-ctrl num" style="min-height:34px;font-size:12.5px;margin-top:3px;" type="number" step="1000" data-price-g="${g.id}" data-price-k="priceFull" value="${pF}" />
+              </div>
+            </div>
+
+            ${isOpen ? `
+              <div class="gsc-matrix">
+                <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">Toca el <strong>color</strong> para apagarlo completo o toca una <strong>talla (S/M/L/XL)</strong> para marcarla Agotada:</div>
+                ${g.colors.map((cName) => {
+                  const colOff = disColors.has(cName);
+                  const colOos = new Set(Array.isArray(oosMap[cName]) ? oosMap[cName] : []);
+                  return `
+                    <div class="stock-color-row ${colOff ? "is-off" : ""}">
+                      <button class="stock-color-toggle" data-gcol-g="${g.id}" data-gcol-c="${cName}" type="button" title="Activar/apagar color completo">
+                        <span class="swatch-dot" style="width:16px;height:16px;background:${COLORS_HEX[cName] || "#111"};"></span>
+                        <span>${cName}</span>
+                      </button>
+                      <div class="stock-sizes-group">
+                        ${sizes.map((sz) => {
+                          const isOos = colOos.has(sz);
+                          return `<button class="sz-toggle ${isOos ? "is-oos" : ""}" data-gsz-g="${g.id}" data-gsz-c="${cName}" data-gsz-s="${sz}" type="button" title="${isOos ? "Marcar disponible" : "Marcar agotada"}">${sz}</button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
+
+      box.querySelectorAll("[data-g-active]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gid = btn.dataset.gActive;
+          const gBase = GARMENTS.find((x) => x.id === gid);
+          overrides.garments[gid] = overrides.garments[gid] || {};
+          const cur = overrides.garments[gid].active !== undefined ? overrides.garments[gid].active : (gBase.active !== false);
+          overrides.garments[gid].active = !cur;
+          renderGarmentsStockEditor();
+          persistOverrides(`${gBase.shortName}: ${!cur ? "ACTIVADA" : "OCULTA"} en tienda`);
+        });
+      });
+
+      box.querySelectorAll("[data-g-expand]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gid = btn.dataset.gExpand;
+          expandedGarmentId = expandedGarmentId === gid ? null : gid;
+          renderGarmentsStockEditor();
+        });
+      });
+
       box.querySelectorAll("[data-price-g]").forEach((inp) => {
         inp.addEventListener("change", () => {
           const gid = inp.dataset.priceG, k = inp.dataset.priceK;
           const val = Math.max(10000, parseInt(inp.value, 10) || 0);
           overrides.garments[gid] = overrides.garments[gid] || {};
           overrides.garments[gid][k] = val;
-          saveOverrides();
-          toast("Precio actualizado en tienda");
+          renderCalc();
+          persistOverrides("Precio actualizado en vivo");
+        });
+      });
+
+      box.querySelectorAll("[data-gcol-g]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gid = btn.dataset.gcolG, col = btn.dataset.gcolC;
+          overrides.garments[gid] = overrides.garments[gid] || {};
+          const set = new Set(overrides.garments[gid].disabledColors || []);
+          if (set.has(col)) set.delete(col); else set.add(col);
+          overrides.garments[gid].disabledColors = Array.from(set);
+          renderGarmentsStockEditor();
+          persistOverrides(`${col} ${set.has(col) ? "APAGADO" : "ACTIVADO"} en ${gid}`);
+        });
+      });
+
+      box.querySelectorAll("[data-gsz-g]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gid = btn.dataset.gszG, col = btn.dataset.gszC, sz = btn.dataset.gszS;
+          overrides.garments[gid] = overrides.garments[gid] || {};
+          overrides.garments[gid].outOfStock = overrides.garments[gid].outOfStock || {};
+          const set = new Set(overrides.garments[gid].outOfStock[col] || []);
+          if (set.has(sz)) set.delete(sz); else set.add(sz);
+          if (set.size) overrides.garments[gid].outOfStock[col] = Array.from(set);
+          else delete overrides.garments[gid].outOfStock[col];
+          renderGarmentsStockEditor();
+          persistOverrides(`${col} · Talla ${sz}: ${set.has(sz) ? "AGOTADA" : "DISPONIBLE"}`);
         });
       });
     }
-    renderPricesEditor();
 
     function renderGlobalColors() {
       const box = document.getElementById("admin-global-colors");
@@ -684,37 +1117,37 @@
           const set = new Set(overrides.disabledColorsGlobal || []);
           if (set.has(c)) set.delete(c); else set.add(c);
           overrides.disabledColorsGlobal = Array.from(set);
-          saveOverrides();
           renderGlobalColors();
-          toast(set.has(c) ? `${c} marcado AGOTADO` : `${c} disponible`);
+          persistOverrides(set.has(c) ? `${c} agotado en toda la tienda` : `${c} reactivado globalmente`);
         });
       });
     }
-    renderGlobalColors();
 
     document.getElementById("export-ov-btn").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(JSON.stringify(overrides, null, 2)); } catch (_) {}
-      toast("Cambios de inventario copiados");
-    });
-    document.getElementById("reset-ov-btn").addEventListener("click", () => {
-      overrides = { disabledColorsGlobal: [], garments: {}, designs: {} };
-      saveOverrides();
-      renderPricesEditor();
-      renderGlobalColors();
-      renderInventory();
-      toast("Precios y stock restaurados");
+      toast("JSON de disponibilidad copiado");
     });
 
-    // Inventory list by Category (01-16) with Pause, Featured & Color/Title Editor
-    let invCat = "all";
-    let editingDesignId = null;
+    document.getElementById("reset-ov-btn").addEventListener("click", () => {
+      if (!confirm("¿Restaurar todos los precios, colores y tallas a los valores base?")) return;
+      overrides = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, whatsappNumber: overrides.whatsappNumber || "" };
+      renderGarmentsStockEditor();
+      renderGlobalColors();
+      renderInventory();
+      persistOverrides("Precios y stock restaurados en la nube");
+    });
+
+    // ==================== 3. DESIGN INVENTORY ====================
     function renderInventory() {
+      const allD = getAllCatalogDesigns();
+      document.getElementById("inv-total-count").textContent = String(allD.length);
       const term = (document.getElementById("inv-search").value || "").trim().toLowerCase();
-      const items = DESIGNS.filter((d) => {
+      const items = allD.filter((d) => {
         const matchCat = invCat === "all" || d.edition === invCat;
-        const matchTerm = !term || d.code.includes(term) || d.title.toLowerCase().includes(term) || d.editionLabel.toLowerCase().includes(term);
+        const matchTerm = !term || String(d.code || "").includes(term) || (d.title || "").toLowerCase().includes(term) || (d.editionLabel || "").toLowerCase().includes(term);
         return matchCat && matchTerm;
       });
+
       document.getElementById("inventory-list").innerHTML = items.map((d) => {
         const ov = overrides.designs[d.id] || {};
         const paused = !!ov.paused;
@@ -727,14 +1160,13 @@
             <div style="display:flex;align-items:center;gap:10px;">
               <img class="inv-thumb" src="${d.mockupUrl}" alt="${curTitle}" loading="lazy" />
               <div class="inv-info">
-                <div class="mono inv-code">CÓDIGO ${d.code} · ${d.editionLabel.toUpperCase()}</div>
+                <div class="mono inv-code">CÓDIGO ${d.code} · ${(d.editionLabel || "").toUpperCase()}${d._cloud ? " · PUBLICADO DESDE ADMIN" : ""}</div>
                 <div class="inv-title">${curTitle}</div>
-                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.recommendedColors || []).slice(0, 3).join(", ")}</div>
+                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.tipo_estampado || "full").toUpperCase()} · ${(d.recommendedColors || []).slice(0, 3).join(", ")}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end;">
                 <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
                 <div style="display:flex;gap:4px;">
-                  <a class="mini-link" href="./index.html" target="_blank" rel="noopener">Tienda</a>
                   <button class="mini-link" data-inv-edit="${d.id}" type="button">${isEditing ? "Cerrar" : "Editar"}</button>
                 </div>
               </div>
@@ -764,8 +1196,8 @@
         const id = b.dataset.invPause;
         overrides.designs[id] = overrides.designs[id] || {};
         overrides.designs[id].paused = !overrides.designs[id].paused;
-        saveOverrides(); renderInventory();
-        toast(overrides.designs[id].paused ? "Prenda pausada en tienda" : "Prenda activada en tienda");
+        renderInventory();
+        persistOverrides(overrides.designs[id].paused ? "Diseño pausado en tienda" : "Diseño activado en tienda");
       }));
       box.querySelectorAll("[data-inv-edit]").forEach((b) => b.addEventListener("click", () => {
         editingDesignId = editingDesignId === b.dataset.invEdit ? null : b.dataset.invEdit;
@@ -775,13 +1207,14 @@
         const id = inp.dataset.editTitle;
         overrides.designs[id] = overrides.designs[id] || {};
         overrides.designs[id].title = inp.value.trim();
-        saveOverrides(); toast("Título actualizado");
+        persistOverrides("Título actualizado en vivo");
       }));
       box.querySelectorAll("[data-inv-fav]").forEach((b) => b.addEventListener("click", () => {
         const id = b.dataset.invFav;
         overrides.designs[id] = overrides.designs[id] || {};
         overrides.designs[id].featured = !overrides.designs[id].featured;
-        saveOverrides(); renderInventory();
+        renderInventory();
+        persistOverrides("Destacados actualizados");
       }));
       box.querySelectorAll("[data-dcol-id]").forEach((b) => b.addEventListener("click", () => {
         const id = b.dataset.dcolId, c = b.dataset.dcolName;
@@ -789,9 +1222,11 @@
         const set = new Set(overrides.designs[id].disabledColors || []);
         if (set.has(c)) set.delete(c); else set.add(c);
         overrides.designs[id].disabledColors = Array.from(set);
-        saveOverrides(); renderInventory();
+        renderInventory();
+        persistOverrides("Color del diseño actualizado");
       }));
     }
+
     document.getElementById("inv-cat-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-inv-cat]");
       if (!btn) return;
@@ -800,67 +1235,41 @@
       renderInventory();
     });
     document.getElementById("inv-search").addEventListener("input", renderInventory);
-    renderInventory();
 
-    // Media Kit
-    document.getElementById("media-kit-grid").innerHTML = MEDIA_KIT.map((m) => `
-      <div class="media-card">
-        <img src="${m.thumbUrl || m.url}" alt="${m.title}" loading="lazy" />
-        <div class="media-card-body">
-          <div class="mono" style="font-size:10px; color:var(--purple);">${m.category.toUpperCase()}</div>
-          <div class="media-card-title">${m.title}</div>
-          <div class="media-card-sub">${m.sizeLabel}</div>
-          <a class="download-btn" href="${m.url}" download="${m.filename}">Descargar PNG</a>
-        </div>
-      </div>
-    `).join("");
-
-    // WhatsApp Config
-    const waInput = document.getElementById("wa-number-input");
-    const waStatus = document.getElementById("wa-status-text");
-    function loadWa() {
-      let wa = STORE_CONFIG.whatsappNumber || "";
-      try {
-        const s = localStorage.getItem("onrad4r_wa_number");
-        if (s !== null) wa = s;
-      } catch (_) {}
-      waInput.value = wa;
-      waStatus.textContent = wa
-        ? `WhatsApp activo: +${wa} (sincronizado con Portal Cliente)`
-        : "Sin número fijo: el carrito abre wa.me/?text=... para pruebas.";
-    }
-    loadWa();
-    document.getElementById("save-wa-btn").addEventListener("click", () => {
-      const raw = waInput.value.replace(/\D/g, "");
-      try { localStorage.setItem("onrad4r_wa_number", raw); } catch (_) {}
-      loadWa();
-      toast(raw ? "WhatsApp comercial guardado" : "Modo sin SIM activado");
-    });
-
-    // Proposals Approval Inbox (propuestas.json + localStorage decisions)
-    let proposalsData = [];
-    let propDecisions = {};
-    try { propDecisions = JSON.parse(localStorage.getItem("onrad4r_prop_decisions_v1") || "{}") || {}; } catch (_) {}
-    function saveDecisions() {
-      try { localStorage.setItem("onrad4r_prop_decisions_v1", JSON.stringify(propDecisions)); } catch (_) {}
+    // ==================== 4. PROPOSALS APPROVAL INBOX ====================
+    function proposalToCatalogDesign(p) {
+      const edLabels = { anime: "Anime", urbano: "Urbano / Oriental", pop: "Cultura Pop" };
+      const colors = Array.isArray(p.curatedColors) && p.curatedColors.length ? p.curatedColors : ["Negro", "Blanco", "Beige"];
+      return {
+        id: p.id,
+        code: String(p.code || "99"),
+        edition: p.edition || "urbano",
+        editionLabel: p.editionLabel || edLabels[p.edition] || "Urbano / Oriental",
+        subcollection: p.subcollection || "Drop ON RAD4R",
+        title: p.titulo || p.title || p.id,
+        story: p.story || p.tendenciaCali || "Diseño exclusivo ON RAD4R en acabado DTF mate.",
+        tipo_estampado: p.tipo_estampado === "sencillo" ? "sencillo" : "full",
+        placementLabel: p.tipo_estampado === "sencillo" ? "Pecho Minimal" : "Espaldar Full HD",
+        mockupUrl: p.previewUrl || p.mockupUrl || "./assets/mockups/mockup_08_rad_wave.jpg",
+        modelUrl: p.modelUrl || p.previewUrl || "",
+        artUrl: p.artUrl || "",
+        defaultColor: colors[0],
+        recommendedColors: colors,
+        defaultBase: p.defaultBase || "oversize_250"
+      };
     }
 
     function renderProposals() {
       const list = document.getElementById("proposals-list");
       const badge = document.getElementById("prop-badge");
-      const pending = proposalsData.filter((p) => !propDecisions[p.id]);
-      const approved = proposalsData.filter((p) => propDecisions[p.id] === "approved");
+      const publishedIds = new Set(cloudDesigns.map((d) => d.id));
+      const pending = proposalsData.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] !== "discarded");
+      const published = proposalsData.filter((p) => publishedIds.has(p.id));
+      const discarded = proposalsData.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] === "discarded");
       if (badge) badge.textContent = String(pending.length);
 
       if (!proposalsData.length) {
-        list.innerHTML = `
-          <div class="admin-card">
-            <div class="mono opt-label" style="margin-bottom:6px;">Bandeja limpia · 0 pendientes</div>
-            <p style="font-size:13px; color:var(--text-soft); line-height:1.55;">
-              Cuando el radar automático detecte tendencias relevantes en Cali/Colombia, las depositará en <code>propuestas.json</code> para que las apruebes o descartes desde aquí con un toque.
-            </p>
-          </div>
-        `;
+        list.innerHTML = `<div class="admin-card"><div class="mono opt-label">Sin propuestas cargadas</div></div>`;
         return;
       }
 
@@ -868,41 +1277,67 @@
         ...pending.map((p) => `
           <div class="admin-card">
             <div style="display:flex; gap:11px; align-items:flex-start;">
-              ${p.previewUrl ? `<img src="${p.previewUrl}" alt="${p.titulo}" style="width:76px;height:96px;object-fit:cover;border-radius:8px;background:#C9CACD;flex-shrink:0;" />` : ""}
+              ${p.previewUrl ? `<img src="${p.previewUrl}" alt="${p.titulo}" style="width:76px;height:96px;object-fit:cover;border-radius:8px;background:#1A1A1E;flex-shrink:0;" />` : ""}
               <div style="flex:1;min-width:0;">
-                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">${(p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "sencillo").toUpperCase()} · ${p.fecha || ""}</div>
+                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">#${p.code || ""} · ${(p.editionLabel || p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "full").toUpperCase()}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:2px;">${p.titulo}</div>
-                <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || ""}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base: ${p.defaultBase || "oversize_250"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
+                <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || p.story || ""}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base sugerida: ${p.defaultBase || "oversize_250"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
               </div>
             </div>
             <div class="btn-row" style="margin-top:10px;">
               <button class="secondary-btn" data-prop-act="discard" data-prop-id="${p.id}" type="button">✕ Descartar</button>
-              <button class="primary-btn" data-prop-act="approve" data-prop-id="${p.id}" type="button">✓ Aprobar</button>
+              <button class="primary-btn" data-prop-act="approve" data-prop-id="${p.id}" type="button">✓ Aprobar y Publicar</button>
             </div>
           </div>
         `),
-        approved.length ? `<div class="mono opt-label" style="margin:12px 0 8px;">Aprobadas (${approved.length})</div>` : "",
-        ...approved.map((p) => `
-          <div class="order-item">
-            <div class="order-main">
-              <div class="order-title">✓ ${p.titulo}</div>
-              <div class="order-sub">${p.edition} · ${p.tipo_estampado} · ${p.defaultBase}</div>
+        published.length ? `<div class="mono opt-label" style="margin:14px 0 8px;">Publicados en Tienda (${published.length})</div>` : "",
+        ...published.map((p) => `
+          <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <img src="${p.previewUrl}" alt="${p.titulo}" style="width:42px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
+              <div style="min-width:0;">
+                <div class="order-title" style="font-size:13px;">✓ #${p.code} ${p.titulo}</div>
+                <div class="order-sub">EN VIVO · ${(p.tipo_estampado || "full").toUpperCase()} · ${p.defaultBase}</div>
+              </div>
             </div>
-            <button class="del-btn" data-prop-act="reset" data-prop-id="${p.id}" type="button" title="Devolver a pendientes">↺</button>
+            <button class="act-btn danger" data-prop-act="unpublish" data-prop-id="${p.id}" type="button">Retirar</button>
+          </div>
+        `),
+        discarded.length ? `<div class="mono opt-label" style="margin:14px 0 8px;">Descartadas (${discarded.length})</div>` : "",
+        ...discarded.map((p) => `
+          <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;opacity:0.65;">
+            <div class="order-title" style="font-size:13px;">${p.titulo}</div>
+            <button class="act-btn" data-prop-act="reset" data-prop-id="${p.id}" type="button">↺ Restaurar</button>
           </div>
         `)
       ].join("");
 
       list.querySelectorAll("[data-prop-act]").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const id = btn.dataset.propId;
           const act = btn.dataset.propAct;
-          if (act === "reset") delete propDecisions[id];
-          else propDecisions[id] = act === "approve" ? "approved" : "discarded";
-          saveDecisions();
-          renderProposals();
-          toast(act === "approve" ? "Diseño aprobado para tienda" : (act === "discard" ? "Idea descartada" : "Devuelto a pendientes"));
+          const prop = proposalsData.find((x) => x.id === id);
+          if (!prop) return;
+          try {
+            if (act === "approve") {
+              await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(prop));
+              await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, "approved");
+              toast(`✓ "${prop.titulo}" publicado en la tienda en vivo`);
+            } else if (act === "unpublish") {
+              await window.ON_RAD4R_CLOUD.admin.unpublishDesign(id);
+              await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, null);
+              toast(`"${prop.titulo}" retirado de la tienda`);
+            } else if (act === "discard") {
+              await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, "discarded");
+              toast("Propuesta descartada");
+            } else if (act === "reset") {
+              await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, null);
+              toast("Devuelto a pendientes");
+            }
+          } catch (err) {
+            toast("Error: " + (err?.message || err));
+          }
         });
       });
     }
@@ -916,13 +1351,38 @@
       .catch(() => renderProposals());
 
     document.getElementById("copy-approved-btn").addEventListener("click", async () => {
-      const approved = proposalsData.filter((p) => propDecisions[p.id] === "approved");
-      if (!approved.length) { toast("No hay propuestas aprobadas aún"); return; }
-      try { await navigator.clipboard.writeText(JSON.stringify(approved, null, 2)); } catch (_) {}
-      toast(`${approved.length} aprobadas copiadas en JSON`);
+      try { await navigator.clipboard.writeText(JSON.stringify(cloudDesigns, null, 2)); } catch (_) {}
+      toast(`${cloudDesigns.length} diseños publicados copiados en JSON`);
     });
 
-    // Social Media Gallery (Redes IG/WA)
+    // ==================== 5. MEDIA KIT, SOCIAL & WA CONFIG ====================
+    document.getElementById("media-kit-grid").innerHTML = MEDIA_KIT.map((m) => `
+      <div class="media-card">
+        <img src="${m.thumbUrl || m.url}" alt="${m.title}" loading="lazy" />
+        <div class="media-card-body">
+          <div class="mono" style="font-size:10px; color:var(--purple);">${m.category.toUpperCase()}</div>
+          <div class="media-card-title">${m.title}</div>
+          <div class="media-card-sub">${m.sizeLabel}</div>
+          <a class="download-btn" href="${m.url}" download="${m.filename}">Descargar PNG</a>
+        </div>
+      </div>
+    `).join("");
+
+    const waInput = document.getElementById("wa-number-input");
+    const waStatus = document.getElementById("wa-status-text");
+    function renderWaStatus() {
+      const wa = overrides.whatsappNumber || STORE_CONFIG.whatsappNumber || "";
+      waInput.value = wa;
+      waStatus.textContent = wa
+        ? `WhatsApp activo en la nube: +${wa}`
+        : "Sin número fijo: el carrito abre wa.me/?text=... para pruebas.";
+    }
+    document.getElementById("save-wa-btn").addEventListener("click", () => {
+      overrides.whatsappNumber = waInput.value.replace(/\D/g, "");
+      renderWaStatus();
+      persistOverrides(overrides.whatsappNumber ? "WhatsApp comercial guardado en la nube" : "WhatsApp limpiado");
+    });
+
     const BRAND_SOCIAL = [
       { title: "Foto de Perfil (IG / WA / TikTok)", sub: "1080 × 1080 px", cat: "PERFIL", url: "./assets/redes/perfil_on_rad4r_1080.jpg", file: "perfil_on_rad4r_1080.jpg" },
       { title: "Portada Facebook ON RAD4R", sub: "Banner horizontal", cat: "PORTADA FB", url: "./assets/redes/portada_facebook_on_rad4r.jpg", file: "portada_facebook_on_rad4r.jpg" },
@@ -931,30 +1391,13 @@
       { title: "Destacada 03 · Cómo Pedir", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_03_como_pedir.jpg", file: "destacada_03_como_pedir.jpg" },
       { title: "Destacada 04 · Catálogo", sub: "Portada Highlight IG", cat: "HIGHLIGHT", url: "./assets/redes/destacada_04_catalogo.jpg", file: "destacada_04_catalogo.jpg" }
     ];
-
     function renderSocialGrid(mode = "brand") {
       const grid = document.getElementById("social-grid");
+      const allD = getAllCatalogDesigns();
       let items = [];
-      if (mode === "brand") {
-        items = BRAND_SOCIAL;
-      } else if (mode === "flatlay") {
-        items = DESIGNS.map((d) => ({
-          title: `${d.code} · ${d.title}`,
-          sub: "Formato Flat-Lay (9:16)",
-          cat: d.editionLabel.toUpperCase(),
-          url: d.mockupUrl,
-          file: `onrad4r_${d.code}_${d.id}_flatlay.jpg`
-        }));
-      } else {
-        items = DESIGNS.map((d) => ({
-          title: `${d.code} · ${d.title}`,
-          sub: "Lookbook En Modelo",
-          cat: d.editionLabel.toUpperCase(),
-          url: d.modelUrl || d.mockupUrl,
-          file: `onrad4r_${d.code}_${d.id}_modelo.jpg`
-        }));
-      }
-
+      if (mode === "brand") items = BRAND_SOCIAL;
+      else if (mode === "flatlay") items = allD.map((d) => ({ title: `${d.code} · ${d.title}`, sub: "Flat-Lay", cat: d.editionLabel.toUpperCase(), url: d.mockupUrl, file: `onrad4r_${d.code}_${d.id}_flatlay.jpg` }));
+      else items = allD.map((d) => ({ title: `${d.code} · ${d.title}`, sub: "Lookbook", cat: d.editionLabel.toUpperCase(), url: d.modelUrl || d.mockupUrl, file: `onrad4r_${d.code}_${d.id}_modelo.jpg` }));
       grid.innerHTML = items.map((m) => `
         <div class="media-card">
           <img src="${m.url}" alt="${m.title}" style="aspect-ratio:${mode === "brand" ? "1/1" : "4/5"};" loading="lazy" />
@@ -967,7 +1410,6 @@
         </div>
       `).join("");
     }
-
     document.getElementById("social-filters").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-social]");
       if (!btn) return;
@@ -975,6 +1417,108 @@
       renderSocialGrid(btn.dataset.social);
     });
     renderSocialGrid("brand");
+
+    // ==================== 6. CLOUD CONNECTION & GOOGLE AUTH ====================
+    function detachCloudListeners() {
+      cloudUnsubscribers.forEach((fn) => { try { fn(); } catch (_) {} });
+      cloudUnsubscribers = [];
+    }
+
+    function attachCloudListeners(cloud) {
+      detachCloudListeners();
+      cloudUnsubscribers.push(
+        cloud.subscribeOverrides((data) => {
+          overrides = Object.assign({ disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, whatsappNumber: "" }, data);
+          renderGarmentsStockEditor();
+          renderGlobalColors();
+          renderInventory();
+          renderWaStatus();
+          renderCalc();
+        }),
+        cloud.subscribeCatalogDesigns((list) => {
+          cloudDesigns = list;
+          populateManualSelects();
+          renderInventory();
+          renderProposals();
+        }),
+        cloud.admin.subscribeOrders((list) => {
+          cloudOrders = list;
+          renderOrders();
+        }),
+        cloud.admin.subscribeProposalDecisions((map) => {
+          propDecisions = map || {};
+          renderProposals();
+        })
+      );
+    }
+
+    function initCloud(cloud) {
+      const pill = document.getElementById("cloud-status-pill");
+      const gate = document.getElementById("admin-auth-gate");
+      const mainShell = document.getElementById("admin-main-shell");
+      const navTabs = document.getElementById("admin-nav-tabs");
+      const signOutBtn = document.getElementById("admin-signout-btn");
+      const signInBtn = document.getElementById("admin-google-signin-btn");
+      const errBox = document.getElementById("auth-gate-error");
+
+      signInBtn.addEventListener("click", async () => {
+        errBox.style.display = "none";
+        try {
+          await cloud.admin.signInWithGoogle();
+        } catch (err) {
+          errBox.textContent = "No se pudo iniciar sesión: " + (err?.message || err);
+          errBox.style.display = "block";
+        }
+      });
+
+      signOutBtn.addEventListener("click", async () => {
+        await cloud.admin.signOut();
+        toast("Sesión cerrada");
+      });
+
+      cloud.admin.onAuthChange(({ user, isAdmin, configured }) => {
+        isAdminSignedIn = isAdmin;
+        if (!configured) {
+          pill.textContent = "Sin Firebase";
+          pill.classList.remove("is-live");
+          errBox.textContent = "Falta configurar firebase-sync.js.";
+          errBox.style.display = "block";
+          return;
+        }
+        if (isAdmin) {
+          pill.textContent = "● Nube en vivo";
+          pill.classList.add("is-live");
+          gate.style.display = "none";
+          mainShell.style.display = "block";
+          navTabs.style.display = "flex";
+          signOutBtn.style.display = "inline-flex";
+          renderGarmentsStockEditor();
+          renderGlobalColors();
+          renderInventory();
+          renderWaStatus();
+          renderOrders();
+          renderProposals();
+          attachCloudListeners(cloud);
+        } else {
+          detachCloudListeners();
+          pill.textContent = "Bloqueado";
+          pill.classList.remove("is-live");
+          gate.style.display = "block";
+          mainShell.style.display = "none";
+          navTabs.style.display = "none";
+          signOutBtn.style.display = user ? "inline-flex" : "none";
+          if (user && !isAdmin) {
+            errBox.textContent = `La cuenta ${user.email} no tiene permisos de administrador. Inicia sesión con ${cloud.adminEmail}.`;
+            errBox.style.display = "block";
+          } else {
+            errBox.style.display = "none";
+          }
+        }
+      });
+    }
+
+    if (window.ON_RAD4R_CLOUD) initCloud(window.ON_RAD4R_CLOUD);
+    else window.addEventListener("onrad4r-cloud-ready", (ev) => initCloud(ev.detail), { once: true });
   })();
   </script>
 </body>

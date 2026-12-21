@@ -1,0 +1,19 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "ON RAD4R Tienda",
+        "supportEmail": "beymarjhosrtcarrasquilla@gmail.com",
+        "authorizedRedirectUris": [
+          "https://onrad4r-tienda-cali.firebaseapp.com/__/auth/handler",
+          "https://beymarjhosrtcarrasquilla-hash.github.io",
+          "http://localhost"
+        ]
+      }
+    }
+  }
+}

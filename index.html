@@ -4758,6 +4758,7 @@ html[data-theme="light"] .primary-btn:disabled {
         </div>
         <div class="cart-customer-fields">
           <input id="cart-customer-name" class="cart-quick-input" type="text" placeholder="Tu nombre (opcional)" autocomplete="name" />
+          <input id="cart-customer-contact" class="cart-quick-input" type="tel" placeholder="Tu WhatsApp / Teléfono (para confirmar)" autocomplete="tel" />
           <input id="cart-customer-address" class="cart-quick-input" type="text" placeholder="Barrio / Ciudad o Recogida Cali (opcional)" />
         </div>
         <div class="checkout-btns">
@@ -5485,9 +5486,15 @@ window.ON_RAD4R_DATA = {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
 
   let ADMIN_OVERRIDES = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} };
+  let CLOUD_DESIGNS = [];
   try {
     const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
     if (rawOv) ADMIN_OVERRIDES = Object.assign(ADMIN_OVERRIDES, JSON.parse(rawOv) || {});
+    const rawCd = localStorage.getItem("onrad4r_cloud_designs_v1");
+    if (rawCd) {
+      const parsedCd = JSON.parse(rawCd);
+      if (Array.isArray(parsedCd)) CLOUD_DESIGNS = parsedCd;
+    }
   } catch (_) {}
 
   const LEGACY_GARMENT_TO_NEW = {
@@ -5564,10 +5571,39 @@ window.ON_RAD4R_DATA = {
     return getOutOfStockSizes(garment, colorName).has(size);
   }
 
+  function getAllDesignsMerged() {
+    const map = new Map();
+    DESIGNS.forEach((d) => map.set(d.id, d));
+    CLOUD_DESIGNS.forEach((d) => {
+      if (d && d.id) map.set(d.id, d);
+    });
+    return Array.from(map.values());
+  }
+
   function getActiveDesigns() {
-    return DESIGNS.filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
+    return getAllDesignsMerged().filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
       const ov = ADMIN_OVERRIDES.designs?.[d.id];
       return ov ? Object.assign({}, d, ov) : d;
+    });
+  }
+
+  function updateEditionFilterCounts() {
+    const active = getActiveDesigns();
+    const counts = {
+      all: active.length,
+      anime: active.filter((d) => d.edition === "anime").length,
+      urbano: active.filter((d) => d.edition === "urbano").length,
+      pop: active.filter((d) => d.edition === "pop").length
+    };
+    const labels = {
+      all: `Todas (${counts.all})`,
+      anime: `Anime (${counts.anime})`,
+      urbano: `Urbano / Oriental (${counts.urbano})`,
+      pop: `Cultura Pop (${counts.pop})`
+    };
+    Object.keys(labels).forEach((key) => {
+      const btn = document.querySelector(`#edition-filters [data-edition="${key}"]`);
+      if (btn) btn.textContent = labels[key];
     });
   }
 
@@ -6382,10 +6418,12 @@ window.ON_RAD4R_DATA = {
     return { qty, subtotal, freeShipping };
   }
 
-  function buildWhatsAppMessage() {
+  function buildWhatsAppMessage(orderCode) {
     const { qty, subtotal, freeShipping } = getCartTotals();
     const lines = [
-      "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
+      orderCode
+        ? `Hola ON RAD4R, quiero confirmar mi pedido #${orderCode} en Cali:`
+        : "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
       ""
     ];
     state.cart.forEach((item, idx) => {
@@ -6398,8 +6436,12 @@ window.ON_RAD4R_DATA = {
         `   - Talla: ${item.size} | Color: ${item.color} | Cant: ${item.qty} | Total ítem: ${formatCOP(item.unitPrice * item.qty)}`
       );
     });
+    const custName = (document.getElementById("cart-customer-name")?.value || "").trim();
+    const custContact = (document.getElementById("cart-customer-contact")?.value || "").trim();
+    const custAddr = (document.getElementById("cart-customer-address")?.value || "").trim();
     lines.push(
       "",
+      orderCode ? `Código de pedido: #${orderCode}` : null,
       `Prendas totales: ${qty}`,
       `Subtotal: ${formatCOP(subtotal)}`,
       `Anticipo para separar (50%): ${formatCOP(Math.round(subtotal * 0.5))}`,
@@ -6407,19 +6449,18 @@ window.ON_RAD4R_DATA = {
       freeShipping
         ? "Envío en Cali: ¡Envío GRATIS en Cali desbloqueado! (2+ prendas)"
         : `Envío en Cali: A cargo del cliente (${STORE_CONFIG.shippingSingleRange})`,
-      (document.getElementById("cart-customer-name")?.value || "").trim()
-        ? `Nombre: ${document.getElementById("cart-customer-name").value.trim()}` : null,
-      (document.getElementById("cart-customer-address")?.value || "").trim()
-        ? `Entrega / Barrio: ${document.getElementById("cart-customer-address").value.trim()}` : null,
+      custName ? `Nombre: ${custName}` : null,
+      custContact ? `WhatsApp / Tel: ${custContact}` : null,
+      custAddr ? `Entrega / Barrio: ${custAddr}` : null,
       state.cart.some((it) => it.isCustomItem) ? "📎 Nota: Adjunto mis archivos/imágenes de diseño personalizado en este chat." : null,
       "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
     );
     return lines.filter((l) => l !== null).join("\n");
   }
 
-  function buildWhatsAppUrl() {
+  function buildWhatsAppUrl(orderCode) {
     const cleanNum = (state.whatsappNumber || "").replace(/\D/g, "");
-    const encoded = encodeURIComponent(buildWhatsAppMessage());
+    const encoded = encodeURIComponent(buildWhatsAppMessage(orderCode));
     return cleanNum ? `https://wa.me/${cleanNum}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   }
 
@@ -6892,6 +6933,64 @@ window.ON_RAD4R_DATA = {
       const waBtn = document.getElementById("wa-checkout-btn");
       if (waBtn) waBtn.href = buildWhatsAppUrl();
     };
+
+    const waCheckoutBtn = document.getElementById("wa-checkout-btn");
+    if (waCheckoutBtn) {
+      waCheckoutBtn.addEventListener("click", async (ev) => {
+        if (!state.cart.length) {
+          ev.preventDefault();
+          return;
+        }
+        ev.preventDefault();
+        if (waCheckoutBtn.dataset.busy === "1") return;
+        waCheckoutBtn.dataset.busy = "1";
+        const origLabel = waCheckoutBtn.textContent;
+        waCheckoutBtn.textContent = "Enviando pedido...";
+
+        const { qty, subtotal, freeShipping } = getCartTotals();
+        const deposit = Math.round(subtotal * 0.5);
+        const balance = subtotal - deposit;
+        const customerName = (document.getElementById("cart-customer-name")?.value || "").trim() || "Cliente Web";
+        const customerContact = (document.getElementById("cart-customer-contact")?.value || "").trim();
+        const customerAddress = (document.getElementById("cart-customer-address")?.value || "").trim();
+        let orderCode = "";
+
+        try {
+          if (window.ON_RAD4R_CLOUD && typeof window.ON_RAD4R_CLOUD.submitOrder === "function") {
+            const submitPromise = window.ON_RAD4R_CLOUD.submitOrder({
+              customerName,
+              customerContact,
+              customerAddress,
+              items: state.cart,
+              qty,
+              subtotal,
+              deposit,
+              balance,
+              freeShipping,
+              shippingNote: freeShipping ? "Envío GRATIS Cali (2+ prendas)" : `Cliente (${STORE_CONFIG.shippingSingleRange})`,
+              source: "web_store"
+            });
+            const res = await Promise.race([
+              submitPromise,
+              new Promise((resolve) => setTimeout(() => resolve({ orderCode: "", timedOut: true }), 5000))
+            ]);
+            if (res && res.orderCode) orderCode = res.orderCode;
+          }
+        } catch (err) {
+          console.warn("[ON RAD4R] Error enviando pedido a Firestore:", err?.message || err);
+        }
+
+        const waUrl = buildWhatsAppUrl(orderCode);
+        waCheckoutBtn.href = waUrl;
+        waCheckoutBtn.textContent = origLabel;
+        waCheckoutBtn.dataset.busy = "0";
+
+        if (orderCode) {
+          showToast(`Pedido #${orderCode} enviado para autorización`);
+        }
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
+    }
     window.addEventListener("onrad4r-search", (ev) => {
       state.searchQuery = ev.detail || "";
       renderCatalog();
@@ -6915,7 +7014,7 @@ window.ON_RAD4R_DATA = {
     });
     try {
       const urlDesign = new URLSearchParams(window.location.search).get("diseno");
-      if (urlDesign && DESIGNS.some((d) => d.id === urlDesign)) {
+      if (urlDesign && getActiveDesigns().some((d) => d.id === urlDesign)) {
         setTimeout(() => openConfigurator(urlDesign), 180);
       }
     } catch (_) {}
@@ -7248,13 +7347,52 @@ window.ON_RAD4R_DATA = {
       if (!isManual) applyTheme(ev.matches ? "dark" : "light");
     });
   }
+  function initCloudSync() {
+    let attached = false;
+    function attach(cloud) {
+      if (attached || !cloud || !cloud.isConfigured) return;
+      attached = true;
+      cloud.subscribeOverrides((clean) => {
+        ADMIN_OVERRIDES = Object.assign(
+          { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} },
+          clean
+        );
+        if (clean.whatsappNumber) {
+          state.whatsappNumber = clean.whatsappNumber;
+        }
+        renderBasesStrip();
+        renderFeatured();
+        renderCatalog();
+        updateEditionFilterCounts();
+        renderPricesView();
+        if (document.getElementById("config-modal")?.classList.contains("open") && state.activeDesignId) {
+          renderConfigurator();
+        }
+        if (typeof window._refreshCartWaLink === "function") window._refreshCartWaLink();
+      });
+      cloud.subscribeCatalogDesigns((list) => {
+        CLOUD_DESIGNS = Array.isArray(list) ? list : [];
+        renderFeatured();
+        renderCatalog();
+        updateEditionFilterCounts();
+      });
+    }
+    if (window.ON_RAD4R_CLOUD) {
+      attach(window.ON_RAD4R_CLOUD);
+    } else {
+      window.addEventListener("onrad4r-cloud-ready", (ev) => attach(ev.detail || window.ON_RAD4R_CLOUD), { once: true });
+    }
+  }
+
   renderBasesStrip();
   renderFeatured();
   renderCatalog();
+  updateEditionFilterCounts();
   renderPricesView();
   updateCartBadge();
   bindEvents();
   initNgHero();
+  initCloudSync();
 })();
 
   </script>
@@ -7365,16 +7503,19 @@ window.ON_RAD4R_DATA = {
 
   // 4. Quick customer fields persistence & live WhatsApp URL refresh
   var nameEl = document.getElementById("cart-customer-name");
+  var contactEl = document.getElementById("cart-customer-contact");
   var addrEl = document.getElementById("cart-customer-address");
   try {
     var savedCust = JSON.parse(localStorage.getItem("onrad4r_customer_v1") || "{}");
     if (nameEl && savedCust.name) nameEl.value = savedCust.name;
+    if (contactEl && savedCust.contact) contactEl.value = savedCust.contact;
     if (addrEl && savedCust.addr) addrEl.value = savedCust.addr;
   } catch (_) {}
   function syncCustomerFields() {
     try {
       localStorage.setItem("onrad4r_customer_v1", JSON.stringify({
         name: nameEl ? nameEl.value : "",
+        contact: contactEl ? contactEl.value : "",
         addr: addrEl ? addrEl.value : ""
       }));
     } catch (_) {}
@@ -7386,6 +7527,7 @@ window.ON_RAD4R_DATA = {
     }
   }
   if (nameEl) nameEl.addEventListener("input", syncCustomerFields);
+  if (contactEl) contactEl.addEventListener("input", syncCustomerFields);
   if (addrEl) addrEl.addEventListener("input", syncCustomerFields);
 
   // 5. Catalog Search input
@@ -8242,5 +8384,6 @@ window.ON_RAD4R_DATA = {
 })();
 </script>
 
+<script type="module" src="./firebase-sync.js?v=20261220c"></script>
 </body>
 </html>
