@@ -18,7 +18,10 @@ import assemble_drop as ad  # noqa: E402
 
 BASES_DIR = ROOT / "assets" / "bases"
 LOGOS_DIR = ROOT / "assets" / "logos"
-FEED_SIZE = (1080, 1350)
+ASPECT_SIZES = {
+    "feed": (1080, 1350),   # 4:5 Instagram Feed
+    "story": (1080, 1920),  # 9:16 Instagram / WhatsApp Stories (safe zones)
+}
 
 
 def hex_to_rgb(hex_str: str) -> tuple[int, int, int]:
@@ -32,7 +35,7 @@ def build_poster_background(
     bg_color_hex: str = "#121218",
     accent_hex: str = "#D92338",
     bg_image_path: Path | None = None,
-    size: tuple[int, int] = FEED_SIZE,
+    size: tuple[int, int] = (1080, 1350),
 ) -> Image.Image:
     W, H = size
     base_rgb = hex_to_rgb(bg_color_hex)
@@ -106,7 +109,7 @@ def build_poster_background(
     return canvas.convert("RGBA")
 
 
-def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-left", is_light_bg: bool = False):
+def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-right", is_light_bg: bool = False, top_margin: int = 46):
     """Estampa el logo completo horizontal oficial (isotipo + ON RAD4R) en la parte superior con sombra sutil."""
     W, _ = canvas_rgba.size
     logo_file = "logo_negro.png" if is_light_bg else "logo_negativo.png"
@@ -119,7 +122,7 @@ def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-left", is_li
     logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
 
     margin_x = 52
-    margin_y = 46
+    margin_y = top_margin
     if logo_pos == "top-right":
         px, py = W - logo_w - margin_x, margin_y
     elif logo_pos == "top-center":
@@ -147,10 +150,12 @@ def main():
     ap.add_argument("--accent", default="#D92338", help="Color acento del halo de fondo (#RRGGBB)")
     ap.add_argument("--bg-image", default="", help="Imagen personalizada si --bg-mode custom")
     ap.add_argument("--blend", type=float, default=0.16, help="Modulación de pliegues")
-    ap.add_argument("--logo-pos", default="top-left", choices=["top-left", "top-right", "top-center"], help="Ubicación del logo completo ON RAD4R")
-    ap.add_argument("--out", required=True, help="Ruta de salida JPG 1080x1350")
+    ap.add_argument("--aspect", default="feed", choices=["feed", "story"], help="feed (4:5 1080x1350) o story (9:16 1080x1920 con zonas seguras IG)")
+    ap.add_argument("--logo-pos", default="top-right", choices=["top-left", "top-right", "top-center"], help="Ubicación del logo completo ON RAD4R")
+    ap.add_argument("--out", required=True, help="Ruta de salida JPG")
     args = ap.parse_args()
 
+    out_size = ASPECT_SIZES[args.aspect]
     main_art_path = Path(args.main_art)
     if not main_art_path.is_absolute():
         main_art_path = ROOT / main_art_path
@@ -162,7 +167,7 @@ def main():
         bg_color_hex=args.bg_color,
         accent_hex=args.accent,
         bg_image_path=bg_img_path,
-        size=FEED_SIZE,
+        size=out_size,
     )
 
     master_front = Image.open(BASES_DIR / "flatlay_shirt_front_blank.png").convert("RGBA")
@@ -191,18 +196,23 @@ def main():
             shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
         rear_shirt, hero_shirt = shirt_front, shirt_back
 
-    # Composición diagonal estilo ropa._importada.1 adaptada a 1080x1350 (4:5 Feed):
-    # Prenda secundaria arriba-izquierda + prenda protagonista más grande abajo-derecha con sombra profunda
-    rear_w = 650
+    # Composición diagonal adaptada a Feed 4:5 (1080x1350) o Historia 9:16 (1080x1920 con zonas seguras IG)
+    if args.aspect == "story":
+        rear_w, hero_w = 730, 790
+        rx, ry = 22, 315
+        hx, hy = 270, 865
+        top_logo_y = 185  # debajo de la barra de progreso/perfil de IG Stories
+    else:
+        rear_w, hero_w = 650, 720
+        rx, ry = 28, 174
+        hx, hy = 336, 548
+        top_logo_y = 46
+
     rear_h = int(rear_shirt.height * (rear_w / rear_shirt.width))
     rear_rs = rear_shirt.resize((rear_w, rear_h), Image.Resampling.LANCZOS)
 
-    hero_w = 720
     hero_h = int(hero_shirt.height * (hero_w / hero_shirt.width))
     hero_rs = hero_shirt.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
-
-    rx, ry = 28, 174
-    hx, hy = 336, 548
 
     sh_rear, pr = ad.make_drop_shadow(rear_rs, offset=(12, 22), blur=28, opacity=0.62)
     bg.alpha_composite(sh_rear, (rx - pr, ry - pr))
@@ -212,14 +222,14 @@ def main():
     bg.alpha_composite(sh_hero, (hx - ph, hy - ph))
     bg.alpha_composite(hero_rs, (hx, hy))
 
-    stamp_brand_logo(bg, logo_pos=args.logo_pos, is_light_bg=(args.bg_mode == "concrete"))
+    stamp_brand_logo(bg, logo_pos=args.logo_pos, is_light_bg=(args.bg_mode == "concrete"), top_margin=top_logo_y)
 
     out_path = Path(args.out)
     if not out_path.is_absolute():
         out_path = ROOT / out_path
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bg.convert("RGB").save(out_path, "JPEG", quality=92, optimize=True, progressive=True)
-    print(f"OK feed poster ({args.bg_mode}, {args.color}): {out_path.name} ({FEED_SIZE}) -> {out_path.stat().st_size // 1024} KB")
+    print(f"OK {args.aspect} poster ({args.bg_mode}, {args.color}, {args.logo_pos}): {out_path.name} ({out_size}) -> {out_path.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
