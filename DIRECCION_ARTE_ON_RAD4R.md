@@ -22,10 +22,10 @@ Prohibido limitarse a *"logo genérico en pecho + dibujo centrado en espalda"*. 
 | **Front-Print Editorial** *(ej. Apex 98)* | Frente protagonista asimétrico de impacto (tipografía brutalista, halftone desgastado, gráfica técnica). | **Espalda alta / columna:** tira vertical minimalista con trazos/símbolos del mismo universo + pequeño `isotipo_radar.png` en nuca exterior. |
 | **Edición Minimal / Sencillo** *(referencia estilo manga limpio)* | Pecho izquierdo o centro pecho con detalle quirúrgico de alto impacto (2–3 kanjis verticales, micro-símbolo bajo el cuello o mini recuadro manga). | Opcional: composición asimétrica limpia en esquina inferior de espalda o micro-isotipo ON RAD4R en nuca/manga. Pensado para escalar tanto a camiseta como a hoodie. |
 
-## 3. Coherencia Frente / Espalda (Flat-lay ↔ Ropero 3D)
-- Si `frontMain: false`: en el flat-lay 9:16 va **FRENTE atrás** (arriba-izquierda, cuello escotado) y **ESPALDA adelante** (abajo-derecha, cuello alto).
-- Si `frontMain: true`: en el flat-lay 9:16 va **ESPALDA atrás** (arriba-izquierda, cuello alto) y **FRENTE adelante** (abajo-derecha, cuello escotado).
-- `scripts/assemble_drop.py` aplica esta regla automáticamente para que catálogo simple y Ropero 3D coincidan 100%.
+## 3. Coherencia Frente / Espalda (Doble Layout Automático ↔ Ropero 3D)
+- **Enfoque Espalda (`frontMain: false`, ej. `#27`, `#29`):** Frente atrás (arriba-izquierda, cuello escotado) + **Espalda protagonista en primer plano** (abajo-derecha, cuello alto, 100% destapada).
+- **Enfoque Frente (`frontMain: true`, ej. `#28`, `#30`):** Espalda atrás (arriba-derecha, cuello alto mostrando detalle de nuca/espina) + **Frente protagonista en primer plano** (abajo-izquierda/centro, cuello escotado, 100% destapado).
+- Tanto `scripts/render_feed_poster.py` (logo `ON RAD4R` a `88px` arriba-derecha) como `scripts/assemble_drop.py` aplican este doble layout automáticamente según `--front-main`.
 
 ## 4. Paletas Editoriales (2–3 Tintas, Cero Clipart / Arcoíris)
 - Evitar degradados neón arcoíris genéricos y escudos simétricos tipo plantilla stock.

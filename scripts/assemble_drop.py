@@ -211,9 +211,15 @@ def main():
     hero_h = int(hero_shirt.height * (hero_w / hero_shirt.width))
     hero_rs = hero_shirt.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
 
-    # Posiciones editoriales exactas (idénticas a flat_01_valle_del_fin.jpg)
-    rx, ry = 26, 286
-    hx, hy = 282, 868
+    # 2 layouts según enfoque:
+    # - frontMain=False: Frente atrás (arriba-izq), Espalda protagonista adelante (abajo-der)
+    # - frontMain=True : Espalda atrás (arriba-der), Frente protagonista adelante (abajo-izq, 100% destapado)
+    if args.front_main:
+        rx, ry = 264, 300
+        hx, hy = 34, 860
+    else:
+        rx, ry = 26, 286
+        hx, hy = 282, 868
 
     sh_rear, pr = make_drop_shadow(rear_rs, offset=(8, 16), blur=22, opacity=0.34)
     bg.alpha_composite(sh_rear, (rx - pr, ry - pr))

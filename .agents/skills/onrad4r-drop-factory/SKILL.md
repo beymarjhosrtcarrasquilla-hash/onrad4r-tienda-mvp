@@ -12,9 +12,9 @@ Cuando Beymar pida crear uno o varios diseños (o un álbum completo) a partir d
 2. **Cero texto inventado de marca en la prenda:** NUNCA agregar fechas/años inventados (`1998`, `2026`), `CALI // LAB`, `ARCHIVE`, `EDITION` ni nombres de proveedores (`Positex`, `Bocatto`, `Catálogo WA`).
 3. **Presencia de marca en la prenda:** únicamente un **pequeño `assets/logos/isotipo_radar.png`** en ubicación estratégica (dobladillo trasero centrado, nuca exterior, manga o esquina). Todo el resto del diseño pertenece **100% al universo/concepto** solicitado (corrigiendo cualquier error ortográfico de las referencias).
 4. **Cuidado de cuota IA:** **máximo 1 llamada a `image-generator` por diseño** (solo el arte héroe principal). Todo lo demás (capas complementarias, flat-lay `9:16`, Feed `4:5` y Historia `9:16` Poster-Backdrop) se ensambla en local con **0 cuota IA**.
-5. **Coherencia Frente ↔ Espalda:**
-   - `frontMain: false` → Espalda protagonista (`assemble_drop.py` sin `--front-main`: frente atrás, espalda adelante).
-   - `frontMain: true` → Frente protagonista (`assemble_drop.py --front-main`: espalda atrás, frente adelante).
+5. **Doble Layout Frente ↔ Espalda (automático en `render_feed_poster.py` y `assemble_drop.py`, con logo `ON RAD4R` a `88px` en `top-right`):**
+   - `frontMain: false` (enfoque Espalda) → Frente atrás (arriba-izquierda) + **Espalda protagonista adelante** (abajo-derecha).
+   - `frontMain: true` (enfoque Frente) → Espalda atrás (arriba-derecha) + **Frente protagonista adelante** (abajo-izquierda/centro, 100% destapado).
 6. **Entorno Windows:** PowerShell 5.1 sin `&&`; Python `C:\Python315\python.exe` con Pillow puro (**NO usar `numpy`**); nunca usar Chrome headless sobre WebGL.
 
 ---

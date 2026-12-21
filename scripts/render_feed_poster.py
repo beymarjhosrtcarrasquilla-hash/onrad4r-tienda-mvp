@@ -117,11 +117,11 @@ def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-right", is_l
     bbox = logo.getchannel("A").getbbox()
     if bbox:
         logo = logo.crop(bbox)
-    logo_h = 62
+    logo_h = 88
     logo_w = max(1, int(logo.width * (logo_h / logo.height)))
     logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
 
-    margin_x = 52
+    margin_x = 48
     margin_y = top_margin
     if logo_pos == "top-right":
         px, py = W - logo_w - margin_x, margin_y
@@ -196,17 +196,27 @@ def main():
             shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
         rear_shirt, hero_shirt = shirt_front, shirt_back
 
-    # Composición diagonal adaptada a Feed 4:5 (1080x1350) o Historia 9:16 (1080x1920 con zonas seguras IG)
+    # 2 layouts dedicados según enfoque del diseño (siempre logo ON RAD4R arriba-derecha):
+    # - frontMain = False (enfoque Espalda): Frente atrás (arriba-izq) + Espalda protagonista adelante (abajo-der)
+    # - frontMain = True  (enfoque Frente) : Espalda atrás (arriba-der) + Frente protagonista adelante (abajo-izq/centro, 100% destapado)
     if args.aspect == "story":
-        rear_w, hero_w = 730, 790
-        rx, ry = 22, 315
-        hx, hy = 270, 865
-        top_logo_y = 185  # debajo de la barra de progreso/perfil de IG Stories
+        rear_w, hero_w = 700, 810
+        top_logo_y = 175  # debajo de la barra de progreso/perfil de IG Stories
+        if args.front_main:
+            rx, ry = 356, 340
+            hx, hy = 38, 845
+        else:
+            rx, ry = 22, 330
+            hx, hy = 250, 865
     else:
-        rear_w, hero_w = 650, 720
-        rx, ry = 28, 174
-        hx, hy = 336, 548
-        top_logo_y = 46
+        rear_w, hero_w = 615, 725
+        top_logo_y = 42
+        if args.front_main:
+            rx, ry = 438, 200
+            hx, hy = 34, 540
+        else:
+            rx, ry = 28, 192
+            hx, hy = 328, 550
 
     rear_h = int(rear_shirt.height * (rear_w / rear_shirt.width))
     rear_rs = rear_shirt.resize((rear_w, rear_h), Image.Resampling.LANCZOS)
