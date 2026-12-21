@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageOps
 from playwright.sync_api import sync_playwright
 
-ROOT = Path("/home/antigravity/onrad4r-tienda-mvp")
+ROOT = Path(__file__).resolve().parent.parent
 LOGOS_DIR = ROOT / "assets" / "logos"
 BASES_DIR = ROOT / "assets" / "bases"
 ARTES_DIR = ROOT / "assets" / "artes"
@@ -116,47 +116,56 @@ def build_price_card_html(logo_uri: str, width: int, height: int) -> str:
     pad_x = 58 if is_story else 52
     h1_size = 64 if is_story else 50
     sub_size = 24 if is_story else 20
-    row_pad = "26px 28px" if is_story else "17px 24px"
-    row_gap = 20 if is_story else 14
-    price_size = 44 if is_story else 36
-    title_size = 34 if is_story else 28
-    desc_size = 21 if is_story else 18
+    row_pad = "18px 24px" if is_story else "12px 20px"
+    row_gap = 14 if is_story else 10
+    price_size = 38 if is_story else 30
+    title_size = 30 if is_story else 24
+    desc_size = 19 if is_story else 16
 
     rows = [
         {
             "num": "01",
-            "name": "PIEL DURAZNO",
-            "tag": "ENTRADA · CLIMA CALI",
-            "spec": "Poliéster liviano · Fresca y suave · Tallas S–XXL",
-            "sencilla": "$30.000",
-            "full": "$35.000",
+            "name": "OVERSIZE ESENCIAL",
+            "tag": "MEJOR PRECIO · UNISEX",
+            "spec": "Algodón · Corte Oversize Unisex · 14 tonos · Tallas S–XL",
+            "sencilla": "$55.000",
+            "full": "$65.000",
             "featured": False,
         },
         {
             "num": "02",
-            "name": "BÁSICA 190 g",
-            "tag": "23 COLORES · HOMBRE / DAMA",
-            "spec": "Algodón/Poliéster 65/35 · 190 g · Tallas S–XXL",
-            "sencilla": "$36.000",
-            "full": "$42.000",
+            "name": "CLÁSICA 250g / DAMA",
+            "tag": "100% ALGODÓN PERUANO",
+            "spec": "Hombre Clásica y Dama Especial · 12 tonos · Tallas S–XL",
+            "sencilla": "$60.000",
+            "full": "$70.000",
             "featured": False,
         },
         {
             "num": "03",
-            "name": "OVERSIZE 280 g",
-            "tag": "★ RAD FIT · OFERTA CORE",
-            "spec": "65/35 alto cuerpo · 8 colores · Unisex S–XL",
-            "sencilla": "$54.000",
-            "full": "$60.000",
+            "name": "OVERSIZE 250g",
+            "tag": "★ MÁS PEDIDA · CORE FIT",
+            "spec": "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · 4 hilos · S–XL",
+            "sencilla": "$70.000",
+            "full": "$80.000",
             "featured": True,
         },
         {
             "num": "04",
-            "name": "100% ALGODÓN 310 g",
-            "tag": "4R HEAVYWEIGHT · PREMIUM",
-            "spec": "Algodón pesado 310 g · Negro, Blanco, Beige",
-            "sencilla": "$68.000",
-            "full": "$75.000",
+            "name": "BOXY FIT 250g",
+            "tag": "STREETWEAR · CORTE CUADRADO",
+            "spec": "100% Algodón Peruano 250 g/m² · 5 tonos · Tallas S–XL",
+            "sencilla": "$85.000",
+            "full": "$95.000",
+            "featured": False,
+        },
+        {
+            "num": "05",
+            "name": "HEAVYWEIGHT 310g",
+            "tag": "EDICIÓN PRO · EXTRA PESADA",
+            "spec": "100% Algodón Peruano 310 g/m² · 4 tonos · Tallas S–XL",
+            "sencilla": "$95.000",
+            "full": "$105.000",
             "featured": False,
         },
     ]
@@ -387,8 +396,8 @@ h1 {{
       <div class="eyebrow">CARTA OFICIAL DE PRECIOS · ESTAMPADO DTF MATE</div>
       <h1>ELIGE DISEÑO + PRENDA BASE</h1>
       <div class="sub-rule">
-        <strong>1.</strong> Elige tu edición (Anime, Música/Rap o Urbano) &nbsp;·&nbsp;
-        <strong>2.</strong> Elige tu tela Bocatto favorita
+        <strong>1.</strong> Elige tu edición (Anime, Urbano, Pop, Música o Minimalista) &nbsp;·&nbsp;
+        <strong>2.</strong> Elige tu base 100% Algodón Peruano
       </div>
     </div>
   </div>
@@ -414,7 +423,7 @@ h1 {{
     </div>
     <div class="variants-bar" style="margin-top: 12px;">
       <span><strong>ON RAD4R</strong> · RAD4R · RAD · 4R</span>
-      <span>CATÁLOGO BOCATTO 2026</span>
+      <span>CATÁLOGO BBB 2026</span>
     </div>
   </div>
 </div>
@@ -844,24 +853,24 @@ h1 {{
 .mini-prices {{
   margin-top: 16px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }}
 .mp {{
   background: #090612;
   color: #F8FAFC;
   border-radius: 14px;
-  padding: 13px 10px;
+  padding: 12px 6px;
   text-align: center;
 }}
 .mp-n {{
-  font-size: 14px;
+  font-size: 12px;
   color: #C084FC;
   font-weight: 800;
 }}
 .mp-p {{
   margin-top: 4px;
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 900;
 }}
 .variants-bar {{
@@ -892,14 +901,14 @@ h1 {{
         <div class="step-num">01</div>
         <div>
           <div class="step-t">ELIGE TU ESTAMPADO DTF</div>
-          <div class="step-d">Ediciones Anime, Música/Rap o Urbano (pecho Sencillo o espalda Full).</div>
+          <div class="step-d">Anime, Urbano, Cultura Pop, Música o Minimalista (Sencillo o Full).</div>
         </div>
       </div>
       <div class="step">
         <div class="step-num">02</div>
         <div>
-          <div class="step-t">ELIGE TELA, TALLA Y COLOR</div>
-          <div class="step-d">Piel Durazno, Básica 190g, Oversize 280g o 100% Algodón 310g.</div>
+          <div class="step-t">ELIGE BASE, TALLA Y COLOR</div>
+          <div class="step-d">Oversize Esencial, Clásica 250g, Oversize 250g, Boxy 250g o Heavyweight 310g.</div>
         </div>
       </div>
       <div class="step">
@@ -919,10 +928,11 @@ h1 {{
       <div class="promo-big">LLEVA 2 O MÁS PRENDAS Y EL ENVÍO VA GRATIS</div>
       <div class="promo-sub">Combina estampados o telas como quieras (1 prenda: domicilio $10k–$15k).</div>
       <div class="mini-prices">
-        <div class="mp"><div class="mp-n">DURAZNO</div><div class="num mp-p">$30k+</div></div>
-        <div class="mp"><div class="mp-n">BÁSICA</div><div class="num mp-p">$36k+</div></div>
-        <div class="mp"><div class="mp-n">OVERSIZE</div><div class="num mp-p">$54k+</div></div>
-        <div class="mp"><div class="mp-n">310g ALG</div><div class="num mp-p">$68k+</div></div>
+        <div class="mp"><div class="mp-n">ESENCIAL</div><div class="num mp-p">$55k+</div></div>
+        <div class="mp"><div class="mp-n">CLÁSICA</div><div class="num mp-p">$60k+</div></div>
+        <div class="mp"><div class="mp-n">OVERSIZE</div><div class="num mp-p">$70k+</div></div>
+        <div class="mp"><div class="mp-n">BOXY 250</div><div class="num mp-p">$85k+</div></div>
+        <div class="mp"><div class="mp-n">HEAVY 310</div><div class="num mp-p">$95k+</div></div>
       </div>
     </div>
 
@@ -981,19 +991,19 @@ def main():
             hero_gengar_blanca,
             {
                 "code": "4R // BASE 01",
-                "kicker": "OPCIÓN ENTRADA · CLIMA CALI",
-                "title": "PIEL DURAZNO",
-                "subtitle": "Pide cualquier estampado DTF en tela fresca y liviana",
+                "kicker": "MEJOR PRECIO · OVERSIZE UNISEX",
+                "title": "OVERSIZE ESENCIAL",
+                "subtitle": "Silueta oversize unisex de caída relajada y tacto suave",
                 "art_label": "GENGAR SUMI-E (FULL)",
                 "bullets": [
                     "Estampado DTF acabado mate con colores nítidos en cualquier tono",
-                    "Tela poliéster liviana pensada para el clima de Cali",
-                    "Tallas S a XL (XXL disponible bajo pedido)",
+                    "14 tonos disponibles según stock diario",
+                    "Tallas reales S, M, L y XL",
                 ],
                 "swatches": ["#F8FAFC", "#111116", "#E2D5C1", "#787D84", "#1D4ED8"],
-                "swatch_label": "Tonos base según stock",
-                "p_sencilla": "$30.000",
-                "p_full": "$35.000",
+                "swatch_label": "14 tonos disponibles",
+                "p_sencilla": "$55.000",
+                "p_full": "$65.000",
                 "footer_right": "BASE 01 · CALI",
                 "theme": {
                     "is_light": True,
@@ -1028,23 +1038,23 @@ def main():
             hero_naruto_negra,
             {
                 "code": "4R // BASE 02",
-                "kicker": "VOLUMEN · CORTE HOMBRE & DAMA",
-                "title": "BÁSICA 190 g",
-                "subtitle": "Cualquier diseño DTF mate · 23 colores reales Bocatto",
+                "kicker": "100% PERUANO · HOMBRE & DAMA",
+                "title": "CLÁSICA 250g / DAMA",
+                "subtitle": "100% Algodón Peruano 250 g/m² · Corte Hombre y Dama Especial",
                 "art_label": "NARUTO SAGE (FULL)",
                 "bullets": [
-                    "Corte Hombre (S–XXL) y Dama con cintura (S–XXL)",
-                    "23 colores disponibles (sujeto a rotación semanal)",
+                    "Corte Hombre Clásica (S–XL) y Dama Especial (S–XL)",
+                    "12 tonos disponibles en algodón peruano peinado",
                     "La favorita para armar dúos con envío gratis",
                 ],
                 "swatches": [
                     "#111114", "#F4F4F0", "#E2D5BE", "#C81E2B",
                     "#1B4332", "#5E1B28", "#6B4F3B", "#C4B5FD", "#1D4ED8"
                 ],
-                "swatch_label": "+14 tonos más (23 en total)",
-                "p_sencilla": "$36.000",
-                "p_full": "$42.000",
-                "footer_right": "BASE 02 · 23 TONOS",
+                "swatch_label": "12 tonos 100% Peruano",
+                "p_sencilla": "$60.000",
+                "p_full": "$70.000",
+                "footer_right": "BASE 02 · 250g",
                 "theme": {
                     "is_light": False,
                     "page_bg": "radial-gradient(circle at 50% 24%, rgba(255, 255, 255, 0.08), transparent 55%), #111115",
@@ -1078,23 +1088,23 @@ def main():
             hero_koi_hueso,
             {
                 "code": "RAD // CORE FIT",
-                "kicker": "★ OFERTA PRINCIPAL STREETWEAR",
-                "title": "OVERSIZE 280 g",
-                "subtitle": "Estampado espalda completa o pecho en silueta boxy pesada",
+                "kicker": "★ MÁS PEDIDA · STREETWEAR 250g",
+                "title": "OVERSIZE 250 g",
+                "subtitle": "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · Costura 4 hilos",
                 "art_label": "KOI DUAL SUMI-E (FULL)",
                 "bullets": [
-                    "Cuello grueso en rib y caída pesada que no se deforma",
-                    "8 tonos streetwear curados · Tallas reales S, M, L y XL",
+                    "Cuello grueso en RIB 2.5 cm que no cede y caída estructurada",
+                    "7 tonos streetwear curados · Tallas reales S, M, L y XL",
                     "DTF mate sellado con calor para máxima nitidez",
                 ],
                 "swatches": [
                     "#0E0E12", "#F5F5F3", "#DDD0BC", "#C81E2B",
                     "#73767D", "#5E4534", "#9C7A54", "#1F4232"
                 ],
-                "swatch_label": "8 colores Oversize",
-                "p_sencilla": "$54.000",
-                "p_full": "$60.000",
-                "footer_right": "BASE 03 · RAD FIT",
+                "swatch_label": "7 colores Oversize 250g",
+                "p_sencilla": "$70.000",
+                "p_full": "$80.000",
+                "footer_right": "BASE 03 · 250g",
                 "theme": {
                     "is_light": True,
                     "page_bg": "#EFECE6",
@@ -1128,20 +1138,20 @@ def main():
             hero_boombox_negra,
             {
                 "code": "4R // HEAVYWEIGHT",
-                "kicker": "TOPE DE GAMA · 100% ALGODÓN",
-                "title": "ALGODÓN 310 g",
-                "subtitle": "Estampado DTF mate sobre nuestro gramaje más pesado",
+                "kicker": "BOXY 250g ($85k/$95k) · HEAVY 310g",
+                "title": "HEAVYWEIGHT 310 g",
+                "subtitle": "100% Algodón Peruano 310 g/m² · También en Boxy Fit 250g ($85k / $95k)",
                 "art_label": "BOOMBOX VOLTAGE (FULL)",
                 "bullets": [
-                    "100% algodón de 310 g con trama gruesa y cuello robusto",
-                    "Corte Hombre (S–XL) y Corte Dama (S/M y L/XL)",
-                    "Acabado mate profesional sobre algodón pesado",
+                    "100% Algodón Peruano 310 g/m² de trama densa y estructura firme",
+                    "Boxy Fit 250g disponible en $85.000 Sencilla / $95.000 Full",
+                    "Acabado DTF mate profesional sobre algodón pesado",
                 ],
-                "swatches": ["#0B0B0E", "#F8FAFC", "#E2D5BE"],
-                "swatch_label": "Negro · Blanco · Beige",
-                "p_sencilla": "$68.000",
-                "p_full": "$75.000",
-                "footer_right": "BASE 04 · 310g",
+                "swatches": ["#0B0B0E", "#F8FAFC", "#E2D5BE", "#5C4033"],
+                "swatch_label": "Negro · Blanco · Hueso · Tabaco",
+                "p_sencilla": "$95.000",
+                "p_full": "$105.000",
+                "footer_right": "BASES 04 & 05 · PRO",
                 "theme": {
                     "is_light": False,
                     "page_bg": "radial-gradient(circle at 50% 25%, rgba(168, 85, 247, 0.18), transparent 55%), #090612",

@@ -4557,7 +4557,7 @@ html[data-theme="light"] .primary-btn:disabled {
             <div class="mono section-kicker">03 // CATÁLOGO COMPLETO</div>
             <h2 class="section-title" style="margin-bottom:0;">Explorar por Categoría</h2>
           </div>
-          <span id="results-count" class="mono results-count">16 diseños</span>
+          <span id="results-count" class="mono results-count">0 diseños</span>
         </div>
 
         <div class="catalog-search-wrap">
@@ -4566,10 +4566,12 @@ html[data-theme="light"] .primary-btn:disabled {
         </div>
 
         <div id="edition-filters" class="filter-row" role="tablist" aria-label="Filtrar por edición">
-          <button class="pill-btn active" data-edition="all" type="button">Todas (16)</button>
-          <button class="pill-btn" data-edition="anime" type="button">Anime (3)</button>
-          <button class="pill-btn" data-edition="urbano" type="button">Urbano / Oriental (7)</button>
-          <button class="pill-btn" data-edition="pop" type="button">Cultura Pop (6)</button>
+          <button class="pill-btn active" data-edition="all" type="button">Todas (0)</button>
+          <button class="pill-btn" data-edition="anime" type="button">Anime & Manga (0)</button>
+          <button class="pill-btn" data-edition="urbano" type="button">Urbano / Oriental & Cyber (0)</button>
+          <button class="pill-btn" data-edition="pop" type="button">Cultura Pop & Retro (0)</button>
+          <button class="pill-btn" data-edition="musica" type="button">Música, Hip-Hop & Calle (0)</button>
+          <button class="pill-btn" data-edition="minimalista" type="button">Minimalista, Culto & Frases (0)</button>
           <button class="pill-btn" data-edition="mis-disenos" type="button">Mis Diseños (<span id="ed-mis-count">0</span>)</button>
         </div>
 
@@ -4832,8 +4834,8 @@ html[data-theme="light"] .primary-btn:disabled {
               <span class="setup-pill-title">Oversize</span>
               <span class="setup-pill-sub">Alto gramaje 250g · RIB 2.5 cm</span>
             </button>
-            <button type="button" class="setup-pill" data-setup-garment="clasica_200">
-              <span class="setup-pill-title">Clásica 200g</span>
+            <button type="button" class="setup-pill" data-setup-garment="clasica_250">
+              <span class="setup-pill-title">Clásica 250g / Dama</span>
               <span class="setup-pill-sub">100% Algodón Peruano · Uso diario</span>
             </button>
             <button type="button" class="setup-pill is-soon" disabled>
@@ -4993,6 +4995,10 @@ window.ON_RAD4R_DATA = {
       fabric: "Algodón · Corte Oversize Unisex",
       description: "Silueta oversize unisex de caída relajada y tacto suave, ideal para uso diario en Cali con acabado DTF mate.",
       supplierInternal: "Positex 801191",
+      supplierKey: "positex",
+      cost: 22220,
+      moq: 6,
+      fallback: "Aritex 804310",
       priceSencilla: 55000,
       priceFull: 65000,
       colorNote: "14 tonos disponibles según stock diario",
@@ -5007,18 +5013,22 @@ window.ON_RAD4R_DATA = {
       outOfStock: {}
     },
     {
-      id: "clasica_200",
+      id: "clasica_250",
       code: "02",
       active: true,
-      name: "Clásica 200g",
-      shortName: "Clásica 200g",
+      name: "Clásica 250g / Dama",
+      shortName: "Clásica 250g / Dama",
       badge: "100% PERUANO",
-      fabric: "100% Algodón Peruano 200 g/m² (y cortes especiales Dama)",
-      description: "Algodón peruano peinado de 200 g/m²: fresco, estructurado y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
-      supplierInternal: "Positex 801323 / Bocatto Dama",
+      fabric: "100% Algodón Peruano 250 g/m² (y cortes especiales Dama)",
+      description: "Algodón peruano peinado de 250 g/m²: fresco, estructurado y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
+      supplierInternal: "Aritex 804462 / Bocatto Dama",
+      supplierKey: "aritex",
+      cost: 27900,
+      moq: 6,
+      fallback: "Positex 801323 / Peruano Dama",
       priceSencilla: 60000,
       priceFull: 70000,
-      colorNote: "12 tonos en 100% Algodón Peruano 200g y corte Dama",
+      colorNote: "12 tonos en 100% Algodón Peruano 250g y corte Dama",
       cuts: [
         { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
         { id: "dama", label: "Dama Especial", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
@@ -5039,7 +5049,11 @@ window.ON_RAD4R_DATA = {
       badge: "MÁS PEDIDA",
       fabric: "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · 4 hilos",
       description: "Nuestra silueta streetwear más pedida: cuerpo grueso de 250 g/m², cuello en RIB de 2.5 cm que no cede y costura reforzada a 4 hilos.",
-      supplierInternal: "CatalogoWA Qatar 250g",
+      supplierInternal: "Urbantex Qatar 250g",
+      supplierKey: "urbantex",
+      cost: 30000,
+      moq: 4,
+      fallback: "Aritex 804477 / Aritex 804310",
       priceSencilla: 70000,
       priceFull: 80000,
       colorNote: "7 tonos streetwear de alto gramaje 250g",
@@ -5058,7 +5072,11 @@ window.ON_RAD4R_DATA = {
       badge: "STREETWEAR",
       fabric: "100% Algodón Peruano 250 g/m² · Corte Boxy",
       description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto, confeccionado en 100% algodón peruano de 250 g/m².",
-      supplierInternal: "CatalogoWA Boxy 250g",
+      supplierInternal: "Urbantex Boxy 250g",
+      supplierKey: "urbantex",
+      cost: 38000,
+      moq: 4,
+      fallback: "Urbantex Qatar 250g",
       priceSencilla: 85000,
       priceFull: 95000,
       colorNote: "5 tonos esenciales en corte Boxy Fit 250g",
@@ -5077,9 +5095,13 @@ window.ON_RAD4R_DATA = {
       badge: "EDICIÓN PRO",
       fabric: "100% Algodón Peruano 310 g/m² · Extra pesada",
       description: "Nuestro máximo gramaje de colección: 310 g/m² en 100% algodón peruano con trama densa, estructura firme y presencia premium.",
-      supplierInternal: "CatalogoWA Oversize 310g",
-      priceSencilla: 105000,
-      priceFull: 115000,
+      supplierInternal: "Urbantex 310g",
+      supplierKey: "urbantex",
+      cost: 48000,
+      moq: 4,
+      fallback: null,
+      priceSencilla: 95000,
+      priceFull: 105000,
       colorNote: "4 tonos esenciales de colección Heavyweight 310g",
       cuts: [
         { id: "unisex", label: "Heavyweight Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
@@ -5096,9 +5118,13 @@ window.ON_RAD4R_DATA = {
       badge: "DROP ESPECIAL",
       fabric: "100% Algodón Peruano 250 g/m² · Lavado Acid Wash",
       description: "Edición limitada para drops especiales con efecto vintage acid wash sobre 100% algodón peruano de 250 g/m².",
-      supplierInternal: "CatalogoWA Acid Wash 250g",
-      priceSencilla: 130000,
-      priceFull: 130000,
+      supplierInternal: "Urbantex Acid Wash 250g",
+      supplierKey: "urbantex",
+      cost: 56000,
+      moq: 4,
+      fallback: null,
+      priceSencilla: 95000,
+      priceFull: 105000,
       colorNote: "Disponible únicamente en drops especiales",
       cuts: [
         { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
@@ -5121,8 +5147,8 @@ window.ON_RAD4R_DATA = {
       ]
     },
     clasica_hombre: {
-      title: "Clásica 200g · Hombre",
-      subtitle: "100% Algodón Peruano 200 g/m² de corte regular clásico. Medidas aproximadas en cm.",
+      title: "Clásica 250g · Hombre",
+      subtitle: "100% Algodón Peruano 250 g/m² de corte regular clásico. Medidas aproximadas en cm.",
       columns: ["Talla", "Ancho", "Largo", "Hombro"],
       rows: [
         ["S", "48 cm", "68 cm", "42 cm"],
@@ -5132,7 +5158,7 @@ window.ON_RAD4R_DATA = {
       ]
     },
     clasica_dama: {
-      title: "Clásica 200g · Dama Especial",
+      title: "Clásica 250g · Dama Especial",
       subtitle: "Corte femenino entallado y siluetas especiales Dama. Medidas aproximadas en cm.",
       columns: ["Talla", "Busto", "Cintura", "Largo"],
       rows: [
@@ -5177,268 +5203,15 @@ window.ON_RAD4R_DATA = {
     }
   },
 
-  DESIGNS: [
-    {
-      id: "valle-del-fin",
-      code: "01",
-      edition: "anime",
-      editionLabel: "Anime",
-      subcollection: "Naruto · Edición Especial",
-      title: "Valle del Fin — Duelo",
-      story: "Escena icónica entre Hashirama y Madara en paisaje azul vintage. Edición Especial curada en Azul Celeste y tonos claros para máximo contraste.",
-      specialEdition: true,
-      curatedColors: ["Azul Celeste", "Blanco", "Beige"],
-      defaultColor: "Azul Celeste",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_01_valle_del_fin.jpg",
-      modelUrl: "./assets/mockups/top_01_valle_del_fin.jpg",
-      artUrl: "./assets/artes_web/arte_08_valle_del_fin.png",
-      recommendedColors: ["Azul Celeste", "Blanco", "Beige"],
-      defaultBase: "clasica_200"
-    },
-    {
-      id: "rei-ayanami",
-      code: "02",
-      edition: "anime",
-      editionLabel: "Anime",
-      subcollection: "Evangelion",
-      title: "Rei Ayanami — Unidad 00",
-      story: "Estética anime noventera en carmesí y blanco con tipografía kanji en espalda completa.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_02_rei_ayanami.jpg",
-      modelUrl: "./assets/mockups/top_02_rei_ayanami.jpg",
-      artUrl: "./assets/artes_web/arte_24_rei_ayanami.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Rojo", "Blanco"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "luffy-gear5",
-      code: "03",
-      edition: "anime",
-      editionLabel: "Anime",
-      subcollection: "One Piece",
-      title: "Luffy Gear 5 — Nika",
-      story: "Ilustración de alto impacto en espalda completa con contraste dorado y blanco mate.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_03_luffy_gear5.jpg",
-      modelUrl: "./assets/mockups/top_03_luffy_gear5.jpg",
-      artUrl: "./assets/artes_web/arte_21_luffy_gear5.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Tabaco", "Beige"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "koi-dual",
-      code: "04",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Japón / Sumi-e",
-      title: "Koi Dual — Balance",
-      story: "Pez Koi tradicional con sol carmesí y olas en alto contraste sobre tonos claros.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_04_koi_dual.jpg",
-      modelUrl: "./assets/mockups/top_04_koi_dual.jpg",
-      artUrl: "./assets/artes_web/arte_27_koi_espalda.png",
-      defaultColor: "Blanco",
-      recommendedColors: ["Blanco", "Beige", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "dragon-oriental",
-      code: "05",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Japón / Calle",
-      title: "Dragón Oriental — Carmesí",
-      story: "Dragón tradicional rojo y negro entrelazado con caligrafía blanca de alto impacto.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_05_dragon_oriental.jpg",
-      modelUrl: "./assets/mockups/top_05_dragon_oriental.jpg",
-      artUrl: "./assets/artes_web/arte_22_dragon_oriental.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Beige"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "yakuza-samurai",
-      code: "06",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Japón / Dark",
-      title: "Yakuza Samurai — Honor",
-      story: "Yelmo samurái y dragón en tinta oscura con pétalos carmesí y tipografía streetwear.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_06_yakuza_samurai.jpg",
-      modelUrl: "./assets/mockups/top_06_yakuza_samurai.jpg",
-      artUrl: "./assets/artes_web/arte_23_yakuza_samurai.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "sakura-flores",
-      code: "07",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Japón / Editorial",
-      title: "Sakura — Flor de Cerezo",
-      story: "Composición editorial en paneles con flores de cerezo y kanji sobre base clara.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_07_sakura_flores.jpg",
-      modelUrl: "./assets/mockups/top_07_sakura_flores.jpg",
-      artUrl: "./assets/artes_web/arte_26_sakura_flores.png",
-      recommendedColors: ["Beige", "Blanco", "Negro", "Palo de Rosa"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "tokyo-grulla",
-      code: "08",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Tokyo Street",
-      title: "Tokyo Grulla — Ola Fuji",
-      story: "Grulla japonesa sobre ola tradicional con nubes fucsia y tipografía Tokyo Japan.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_08_tokyo_grulla.jpg",
-      modelUrl: "./assets/mockups/top_08_tokyo_grulla.jpg",
-      artUrl: "./assets/artes_web/arte_10_tokyo_grulla.png",
-      recommendedColors: ["Beige", "Blanco", "Negro", "Gris Jaspe"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "bonsai-neon",
-      code: "09",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Cyber Tokyo",
-      title: "Bonsái Neón — Eclipse",
-      story: "Bonsái en paleta psicodélica púrpura y lima con katakana neón sobre base oscura.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_09_bonsai_neon.jpg",
-      modelUrl: "./assets/mockups/top_09_bonsai_neon.jpg",
-      artUrl: "./assets/artes_web/arte_11_bonsai_neon.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "valid-rave",
-      code: "10",
-      edition: "urbano",
-      editionLabel: "Urbano / Oriental",
-      subcollection: "Acid / Rave",
-      title: "Valid Rave — Acid Club",
-      story: "Gráfica underground rave en fucsia y violeta eléctrico con estética acid street.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_10_valid_rave.jpg",
-      modelUrl: "./assets/mockups/top_10_valid_rave.jpg",
-      artUrl: "./assets/artes_web/arte_19_valid_rave.png",
-      recommendedColors: ["Negro", "Gris Oscuro", "Lila", "Blanco"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "snoopy-samurai",
-      code: "11",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Tokyo Ronin",
-      title: "Snoopy Samurai — Tokyo Ronin",
-      story: "Clásico intervenido en estética ronin japonesa con sol carmesí y kanji vertical.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_11_snoopy_samurai.jpg",
-      modelUrl: "./assets/mockups/top_11_snoopy_samurai.jpg",
-      artUrl: "./assets/artes_web/arte_16_snoopy_samurai.png",
-      recommendedColors: ["Negro", "Beige", "Blanco", "Verde Botella"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "south-park-pop",
-      code: "12",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Retro Pop",
-      title: "South Park — Pop Quad",
-      story: "Cuadrícula pop art en colores primarios vibrantes con tipografía retro de alto contraste.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_12_south_park_pop.jpg",
-      modelUrl: "./assets/mockups/top_12_south_park_pop.jpg",
-      artUrl: "./assets/artes_web/arte_15_south_park_pop.png",
-      recommendedColors: ["Negro", "Blanco", "Gris Oscuro", "Beige"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "coraje-maradona",
-      code: "13",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Culto / Fútbol",
-      title: "Coraje — Te Lo Juro Por Maradona",
-      story: "Póster vintage latinoamericano de culto con acabado DTF mate de textura editorial.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_13_coraje_maradona.jpg",
-      modelUrl: "./assets/mockups/top_13_coraje_maradona.jpg",
-      artUrl: "./assets/artes_web/arte_12_coraje_maradona.png",
-      recommendedColors: ["Negro", "Blanco", "Beige", "Azul Oscuro"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "mr-sparkle",
-      code: "14",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Retro / Japón",
-      title: "Mr. Sparkle — Power Clean",
-      story: "Ícono pop japonés noventero en rosa y cian con contraste perfecto sobre tonos hueso.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_14_mr_sparkle.jpg",
-      modelUrl: "./assets/mockups/top_14_mr_sparkle.jpg",
-      artUrl: "./assets/artes_web/arte_13_mr_sparkle.png",
-      recommendedColors: ["Beige", "Blanco", "Negro", "Azul Celeste"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "homer-isotopes",
-      code: "15",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Vintage 92",
-      title: "Homer Isotopes — Vintage 92",
-      story: "Gráfica deportiva retro de béisbol 1992 con efecto desgastado sobre algodón claro.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_15_homer_isotopes.jpg",
-      modelUrl: "./assets/mockups/top_15_homer_isotopes.jpg",
-      artUrl: "./assets/artes_web/arte_14_homer_isotopes.png",
-      recommendedColors: ["Beige", "Blanco", "Gris Jaspe", "Negro"],
-      defaultBase: "oversize_250"
-    },
-    {
-      id: "kirby-star",
-      code: "16",
-      edition: "pop",
-      editionLabel: "Cultura Pop",
-      subcollection: "Retro Gaming",
-      title: "Kirby Star — Warp Edition",
-      story: "Estética arcade japonesa noventera en colores vivos con acabado mate suave.",
-      tipo_estampado: "full",
-      placementLabel: "Espaldar Full HD",
-      mockupUrl: "./assets/flatlays/flat_16_kirby_star.jpg",
-      modelUrl: "./assets/mockups/top_16_kirby_star.jpg",
-      artUrl: "./assets/artes_web/arte_17_kirby_star.png",
-      recommendedColors: ["Negro", "Beige", "Blanco", "Lila"],
-      defaultBase: "oversize_250"
-    }
+  CATEGORIES: [
+    { id: "anime", label: "Anime & Manga" },
+    { id: "urbano", label: "Urbano / Oriental & Cyber" },
+    { id: "pop", label: "Cultura Pop & Retro" },
+    { id: "musica", label: "Música, Hip-Hop & Calle" },
+    { id: "minimalista", label: "Minimalista, Culto & Frases" }
   ],
+
+  DESIGNS: [],
 
   MEDIA_KIT: [
     {
@@ -5471,7 +5244,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-02",
       category: "Historia Base 02",
-      title: "02 · Clásica 200g ($60k / $70k)",
+      title: "02 · Clásica 250g / Dama ($60k / $70k)",
       sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
       thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
       url: "./media/historias/02_historia_basica_190g.png",
@@ -5489,7 +5262,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-04",
       category: "Historia Base 04",
-      title: "04 · Boxy Fit 250g ($85k / $95k) & Heavy 310g ($105k / $115k)",
+      title: "04 · Boxy Fit 250g ($85k / $95k) & Heavy 310g ($95k / $105k)",
       sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
       thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
       url: "./media/historias/04_historia_algodon_310g.png",
@@ -5526,14 +5299,15 @@ window.ON_RAD4R_DATA = {
 
   const LEGACY_GARMENT_TO_NEW = {
     piel_durazno: "oversize_esencial",
-    basica_190: "clasica_200",
+    basica_190: "clasica_250",
+    clasica_200: "clasica_250",
     oversize_280: "oversize_250",
     algodon_310: "heavy_310"
   };
 
   const NEW_GARMENT_TO_3D = {
     oversize_esencial: "oversize_280",
-    clasica_200: "basica_190",
+    clasica_250: "basica_190",
     oversize_250: "oversize_280",
     boxy_250: "oversize_280",
     heavy_310: "algodon_310",
@@ -5620,13 +5394,17 @@ window.ON_RAD4R_DATA = {
       all: active.length,
       anime: active.filter((d) => d.edition === "anime").length,
       urbano: active.filter((d) => d.edition === "urbano").length,
-      pop: active.filter((d) => d.edition === "pop").length
+      pop: active.filter((d) => d.edition === "pop").length,
+      musica: active.filter((d) => d.edition === "musica").length,
+      minimalista: active.filter((d) => d.edition === "minimalista").length
     };
     const labels = {
       all: `Todas (${counts.all})`,
-      anime: `Anime (${counts.anime})`,
-      urbano: `Urbano / Oriental (${counts.urbano})`,
-      pop: `Cultura Pop (${counts.pop})`
+      anime: `Anime & Manga (${counts.anime})`,
+      urbano: `Urbano / Oriental & Cyber (${counts.urbano})`,
+      pop: `Cultura Pop & Retro (${counts.pop})`,
+      musica: `Música, Hip-Hop & Calle (${counts.musica})`,
+      minimalista: `Minimalista, Culto & Frases (${counts.minimalista})`
     };
     Object.keys(labels).forEach((key) => {
       const btn = document.querySelector(`#edition-filters [data-edition="${key}"]`);
@@ -5639,7 +5417,7 @@ window.ON_RAD4R_DATA = {
     editionFilter: "all",
     stampFilter: "all",
     selectedBaseId: null,
-    expandedSections: { anime: true, urbano: false, pop: false },
+    expandedSections: { anime: true, urbano: false, pop: false, musica: false, minimalista: false },
     cart: [],
     activeDesignId: null,
     cfg: {
@@ -5778,7 +5556,7 @@ window.ON_RAD4R_DATA = {
     const container = document.getElementById("bases-strip");
     const hookMap = {
       oversize_esencial: "Mejor precio",
-      clasica_200: "100% Peruano",
+      clasica_250: "100% Peruano",
       oversize_250: "★ Más pedida",
       boxy_250: "Corte Boxy",
       heavy_310: "Edición Pro"
@@ -5869,10 +5647,32 @@ window.ON_RAD4R_DATA = {
     });
   }
 
+  function buildEmptyCatalogHtml() {
+    const cleanNum = (state.whatsappNumber || "").replace(/\D/g, "");
+    const msg = encodeURIComponent("Hola ON RAD4R, tengo una idea / imagen para estampar en una camiseta.");
+    const waHref = cleanNum ? `https://wa.me/${cleanNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    return `
+      <div class="guide-card" style="text-align:center;padding:34px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="mono" style="font-size:11px;letter-spacing:0.14em;color:var(--lavender);">CATÁLOGO EN CURADURÍA · CALI</div>
+        <div style="font-size:18px;font-weight:700;color:var(--ink);">Estamos preparando el nuevo drop</div>
+        <p style="margin:0;max-width:440px;color:var(--muted);font-size:14px;line-height:1.5;">
+          ¿Tienes una idea? Mándanos tu imagen y te la montamos sobre algodón peruano con estampado DTF mate.
+        </p>
+        <a class="primary-btn" href="${waHref}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:6px;">
+          ¿Tienes una idea? Mándanos tu imagen y te la montamos
+        </a>
+      </div>
+    `;
+  }
+
   function renderFeatured() {
     const featContainer = document.getElementById("featured-grid");
     if (!featContainer) return;
     const activeList = getActiveDesigns();
+    if (!activeList.length) {
+      featContainer.innerHTML = "";
+      return;
+    }
     let featured;
     const customFavs = activeList.filter((d) => d.featured);
     if (state.selectedBaseId) {
@@ -5894,7 +5694,8 @@ window.ON_RAD4R_DATA = {
   window.__refreshCatalogForSaved = renderCatalog;
   function renderCatalog() {
     const q = (state.searchQuery || "").trim().toLowerCase();
-    const filtered = getActiveDesigns().filter((d) => {
+    const activeAll = getActiveDesigns();
+    const filtered = activeAll.filter((d) => {
       const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
       const matchSt = state.stampFilter === "all" || d.tipo_estampado === state.stampFilter;
       const matchQ = !q || [d.title, d.code, d.editionLabel, d.subcollection, d.story]
@@ -5906,33 +5707,39 @@ window.ON_RAD4R_DATA = {
       `${filtered.length} ${filtered.length === 1 ? "diseño" : "diseños"}`;
 
     const groups = [
-      { id: "anime", label: "Anime" },
-      { id: "urbano", label: "Urbano / Oriental" },
-      { id: "pop", label: "Cultura Pop" }
+      { id: "anime", label: "Anime & Manga" },
+      { id: "urbano", label: "Urbano / Oriental & Cyber" },
+      { id: "pop", label: "Cultura Pop & Retro" },
+      { id: "musica", label: "Música, Hip-Hop & Calle" },
+      { id: "minimalista", label: "Minimalista, Culto & Frases" }
     ].filter((g) => state.editionFilter === "all" || state.editionFilter === g.id);
 
     const grid = document.getElementById("catalog-grid");
-    grid.innerHTML = groups.map((g) => {
-      const items = filtered.filter((d) => d.edition === g.id);
-      if (!items.length) return "";
-      const isOpen = Boolean(q) || state.editionFilter !== "all" || !!state.expandedSections[g.id];
-      return `
-        <div class="cat-accordion ${isOpen ? "is-open" : ""}" data-cat-group="${g.id}">
-          <button class="cat-acc-head" data-toggle-cat="${g.id}" type="button" aria-expanded="${isOpen}">
-            <span class="cat-acc-left">
-              <span class="cat-acc-title">${g.label}</span>
-              <span class="mono cat-acc-count">${items.length}</span>
-            </span>
-            <span class="cat-acc-arrow">▾</span>
-          </button>
-          <div class="cat-acc-body">
-            <div class="catalog-grid">
-              ${items.map(renderDesignCard).join("")}
+    if (!activeAll.length && state.editionFilter !== "mis-disenos" && !q) {
+      grid.innerHTML = buildEmptyCatalogHtml();
+    } else {
+      grid.innerHTML = groups.map((g) => {
+        const items = filtered.filter((d) => d.edition === g.id);
+        if (!items.length) return "";
+        const isOpen = Boolean(q) || state.editionFilter !== "all" || !!state.expandedSections[g.id];
+        return `
+          <div class="cat-accordion ${isOpen ? "is-open" : ""}" data-cat-group="${g.id}">
+            <button class="cat-acc-head" data-toggle-cat="${g.id}" type="button" aria-expanded="${isOpen}">
+              <span class="cat-acc-left">
+                <span class="cat-acc-title">${g.label}</span>
+                <span class="mono cat-acc-count">${items.length}</span>
+              </span>
+              <span class="cat-acc-arrow">▾</span>
+            </button>
+            <div class="cat-acc-body">
+              <div class="catalog-grid">
+                ${items.map(renderDesignCard).join("")}
+              </div>
             </div>
           </div>
-        </div>
-      `;
-    }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
+        `;
+      }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
+    }
 
     wireDesignCards(grid);
 
@@ -6084,6 +5891,7 @@ window.ON_RAD4R_DATA = {
 
   function openConfigurator(designId) {
     const design = getDesign(designId);
+    if (!design) return;
     state.activeDesignId = design.id;
     state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
     state.cfg.showAllColors = false;
@@ -6399,8 +6207,8 @@ window.ON_RAD4R_DATA = {
   function renderSizeGuideModal() {
     const keys = [
       { key: "oversize_esencial", label: "Oversize Esencial" },
-      { key: "clasica_hombre", label: "Clásica 200g Hombre" },
-      { key: "clasica_dama", label: "Clásica 200g Dama" },
+      { key: "clasica_hombre", label: "Clásica 250g Hombre" },
+      { key: "clasica_dama", label: "Clásica 250g Dama" },
       { key: "oversize_250", label: "Oversize 250g" },
       { key: "boxy_250", label: "Boxy Fit 250g" },
       { key: "heavy_310", label: "Heavyweight 310g" }
@@ -6682,7 +6490,7 @@ window.ON_RAD4R_DATA = {
     const toggleAllBtn = document.getElementById("toggle-all-sections-btn");
     if (toggleAllBtn) {
       toggleAllBtn.addEventListener("click", () => {
-        const keys = ["anime", "urbano", "pop"];
+        const keys = ["anime", "urbano", "pop", "musica", "minimalista"];
         const allOpen = keys.every((k) => state.expandedSections[k]);
         keys.forEach((k) => { state.expandedSections[k] = !allOpen; });
         renderCatalog();
@@ -7619,6 +7427,7 @@ window.ON_RAD4R_DATA = {
   var LEGACY_3D_MAP = {
     oversize_esencial: "oversize_280",
     clasica_200: "basica_190",
+    clasica_250: "basica_190",
     oversize_250: "oversize_280",
     boxy_250: "oversize_280",
     heavy_310: "algodon_310",
@@ -8217,7 +8026,7 @@ window.ON_RAD4R_DATA = {
             theme: document.documentElement.getAttribute("data-theme") || "dark",
             blank: !(item.savedLayers && item.savedLayers.length),
             savedLayers: item.savedLayers || [],
-            garmentId: ({"oversize_esencial":"oversize_280","clasica_200":"basica_190","oversize_250":"oversize_280","boxy_250":"oversize_280","heavy_310":"algodon_310","acid_wash_250":"oversize_280"})[item.garmentId] || item.garmentId || "oversize_280",
+            garmentId: ({"oversize_esencial":"oversize_280","clasica_200":"basica_190","clasica_250":"basica_190","oversize_250":"oversize_280","boxy_250":"oversize_280","heavy_310":"algodon_310","acid_wash_250":"oversize_280"})[item.garmentId] || item.garmentId || "oversize_280",
             color: item.color || "Negro",
             sceneIdx: typeof item.sceneIdx === "number" ? item.sceneIdx : 0,
             mannequinId: item.mannequinId || "m03",

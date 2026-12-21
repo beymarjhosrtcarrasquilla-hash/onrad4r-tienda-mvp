@@ -409,6 +409,7 @@
       <button class="nav-tab" data-view="social" type="button">Redes IG/WA</button>
       <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
       <button class="nav-tab" data-view="config" type="button">Config WA</button>
+      <button class="nav-tab" data-view="proveedores" type="button">Proveedores y Tanda</button>
     </nav>
   </header>
 
@@ -461,6 +462,20 @@
       </div>
 
       <div id="orders-list"></div>
+
+      <section id="supplier-dispatch-section" class="admin-card" style="margin-top:16px;">
+        <div class="section-head-row" style="margin-bottom:8px;">
+          <div>
+            <div class="mono section-kicker">LOGÍSTICA DE BLANCOS · MOQ &amp; CONSOLIDACIÓN</div>
+            <h3 class="section-title" style="margin-bottom:0;font-size:17px;">Despachar a Proveedores</h3>
+          </div>
+          <span id="dispatch-total-badge" class="mono" style="font-size:11px;color:var(--purple);">0 uds pendientes</span>
+        </div>
+        <p class="section-sub" style="margin-bottom:10px;">
+          Agrupa automáticamente los pedidos pendientes/autorizados por proveedor, valida el MOQ mínimo, sugiere consolidación vía fallback o relleno Negro M/L y genera el mensaje directo a WhatsApp.
+        </p>
+        <div id="supplier-dispatch-list"></div>
+      </section>
 
       <details class="admin-card manual-calc-details" style="margin-top:14px;">
         <summary>
@@ -557,9 +572,11 @@
         <div class="mono opt-label" style="margin-bottom:8px;">Catálogo de Diseños Publicados (<span id="inv-total-count">16</span>)</div>
         <div id="inv-cat-filters" class="filter-row" style="margin-bottom:8px;">
           <button class="pill-btn active" data-inv-cat="all" type="button">Todas</button>
-          <button class="pill-btn" data-inv-cat="anime" type="button">Anime</button>
-          <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental</button>
-          <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop</button>
+          <button class="pill-btn" data-inv-cat="anime" type="button">Anime &amp; Manga</button>
+          <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental &amp; Cyber</button>
+          <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop &amp; Retro</button>
+          <button class="pill-btn" data-inv-cat="musica" type="button">Música, Hip-Hop &amp; Calle</button>
+          <button class="pill-btn" data-inv-cat="minimalista" type="button">Minimalista, Culto &amp; Frases</button>
         </div>
         <input id="inv-search" class="field-ctrl" type="search" placeholder="Buscar por código (01..26) o nombre..." />
       </div>
@@ -634,6 +651,17 @@
         </p>
       </div>
     </section>
+
+    <!-- TAB 7: HUB PRIVADO DE PROVEEDORES Y TANDA -->
+    <section id="view-proveedores" class="view-panel">
+      <iframe
+        id="proveedores-hub-frame"
+        src="./proveedores_hub.html"
+        title="ON RAD4R · Hub de Proveedores y Tanda"
+        loading="lazy"
+        style="width:100%; height:85vh; min-height:640px; border:0; border-radius:16px; display:block; background:#09090B;"
+      ></iframe>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -642,7 +670,14 @@
   <script type="module" src="./firebase-sync.js?v=20261220c"></script>
   <script>
   (function () {
-    const { STORE_CONFIG, COLORS_HEX, GARMENTS, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+    const { STORE_CONFIG, COLORS_HEX, GARMENTS, SUPPLIERS_DIRECTORY = {}, DESIGNS, MEDIA_KIT } = window.ON_RAD4R_DATA;
+    const LEGACY_GARMENT_TO_NEW = {
+      piel_durazno: "oversize_esencial",
+      basica_190: "clasica_250",
+      clasica_200: "clasica_250",
+      oversize_280: "oversize_250",
+      algodon_310: "heavy_310"
+    };
     const STATUSES = {
       pendiente: { label: "Pendiente", cls: "s-pendiente" },
       anticipo: { label: "Autorizado · 50%", cls: "s-anticipo" },
@@ -861,6 +896,148 @@
           } catch (err) {
             toast("Error eliminando: " + (err?.message || err));
           }
+        });
+      });
+
+      renderSupplierDispatch();
+    }
+
+    function renderSupplierDispatch() {
+      const box = document.getElementById("supplier-dispatch-list");
+      const badge = document.getElementById("dispatch-total-badge");
+      if (!box) return;
+
+      const dispatchOrders = cloudOrders.filter((o) => o.status === "pendiente" || o.status === "anticipo");
+      const groups = {};
+      let totalUnitsAll = 0;
+
+      dispatchOrders.forEach((o) => {
+        (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+          const qty = Math.max(1, Number(it.qty) || 1);
+          const normId = LEGACY_GARMENT_TO_NEW[it.garmentId] || it.garmentId;
+          const g = GARMENTS.find((x) => x.id === normId || x.name === it.garmentName) || GARMENTS[0];
+          const supKey = g?.supplierKey || "otros";
+          const supMeta = SUPPLIERS_DIRECTORY[supKey] || {
+            id: supKey,
+            name: (g?.supplierInternal || "Proveedor").split(" ")[0],
+            moq: g?.moq || 4
+          };
+          if (!groups[supKey]) {
+            groups[supKey] = {
+              key: supKey,
+              meta: supMeta,
+              moq: supMeta.moq || g?.moq || 4,
+              totalQty: 0,
+              estCost: 0,
+              lines: [],
+              fallbacks: new Set()
+            };
+          }
+          const grp = groups[supKey];
+          grp.totalQty += qty;
+          totalUnitsAll += qty;
+          grp.estCost += (Number(g?.cost) || 0) * qty;
+          if (g?.fallback) grp.fallbacks.add(g.fallback);
+          grp.lines.push({
+            orderCode: o.orderCode || "#4R",
+            qty,
+            garmentName: g?.name || it.garmentName || "Prenda",
+            ref: g?.supplierInternal || it.garmentId || "",
+            size: it.size || "M",
+            color: it.color || "Negro",
+            cutLabel: it.cutLabel || ""
+          });
+        });
+      });
+
+      if (badge) badge.textContent = `${totalUnitsAll} uds por despachar`;
+
+      const groupKeys = Object.keys(groups);
+      if (!groupKeys.length) {
+        const dirHtml = Object.values(SUPPLIERS_DIRECTORY).map((s) => `
+          <span class="mono" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;">
+            ${s.name}${s.moq ? ` (MOQ ${s.moq})` : ""}
+          </span>
+        `).join(" ");
+        box.innerHTML = `
+          <div class="guide-card" style="text-align:center;color:var(--muted);font-size:12.5px;">
+            Sin unidades pendientes o autorizadas por despachar a proveedores.
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">${dirHtml}</div>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = groupKeys.map((k) => {
+        const grp = groups[k];
+        const sup = grp.meta;
+        const missing = Math.max(0, grp.moq - grp.totalQty);
+        const belowMoq = missing > 0;
+        const fallbacks = Array.from(grp.fallbacks);
+
+        const waLines = [
+          `Hola ${sup.name}, te envío pedido ON RAD4R (Cali):`,
+          ...grp.lines.map((l) => `- ${l.qty}x ${l.ref || l.garmentName} · Talla ${l.size} · Color ${l.color}${l.cutLabel ? ` (${l.cutLabel})` : ""} [${l.orderCode}]`),
+          `Total unidades: ${grp.totalQty}`
+        ];
+        if (belowMoq) {
+          waLines.push(`(Completando MOQ ${grp.moq}: +${missing} uds Negro M/L para stock)`);
+        }
+        const waText = waLines.join("\n");
+        const cleanPhone = (sup.whatsapp || "").replace(/[^\d]/g, "");
+        const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(waText)}` : "";
+
+        const alertHtml = belowMoq ? `
+          <div style="margin:8px 0;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.4);font-size:12px;color:var(--text);">
+            <strong>⚠ Alerta MOQ (${grp.totalQty}/${grp.moq} uds):</strong> Faltan <strong>${missing}</strong> uds para completar el mínimo de ${sup.name}.
+            <div style="margin-top:4px;color:var(--muted);">
+              ${fallbacks.length ? `• Consolidar vía fallback: <strong>${fallbacks.join(" / ")}</strong>.<br/>` : ""}
+              • O rellenar inventario con <strong>${missing} uds en Negro (M/L)</strong>.
+            </div>
+          </div>
+        ` : `
+          <div style="margin:8px 0;padding:6px 10px;border-radius:8px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);font-size:12px;color:var(--text);">
+            ✓ Cumple MOQ (${grp.totalQty}/${grp.moq} uds) · Costo estimado blancos: <strong>${fmt(grp.estCost)}</strong>
+          </div>
+        `;
+
+        const linesHtml = grp.lines.map((l) => `
+          <div class="order-line">
+            <strong>${l.qty}× ${l.ref || l.garmentName}</strong> · Talla <strong>${l.size}</strong> · ${l.color} <span class="mono" style="color:var(--muted);">(${l.orderCode})</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="order-card" style="margin-bottom:10px;">
+            <div class="order-card-head">
+              <div>
+                <div class="order-title">${sup.name} · <span class="mono" style="color:var(--purple);">${grp.totalQty} uds</span></div>
+                <div class="order-sub">MOQ mínimo: ${grp.moq} uds · Costo est.: ${fmt(grp.estCost)}</div>
+              </div>
+              <span class="status-pill ${belowMoq ? "s-pendiente" : "s-anticipo"}">${belowMoq ? `Faltan ${missing}` : "MOQ OK"}</span>
+            </div>
+            ${alertHtml}
+            <div class="order-items-box">${linesHtml}</div>
+            <div class="order-actions">
+              ${waUrl ? `<a class="act-btn approve" href="${waUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp ${sup.name} →</a>` : ""}
+              ${sup.web ? `<a class="act-btn" href="${sup.web}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Web</a>` : ""}
+              ${sup.linktree ? `<a class="act-btn" href="${sup.linktree}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Linktree</a>` : ""}
+              <button class="act-btn" data-dispatch-copy="${k}" type="button">Copiar pedido</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-dispatch-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const grp = groups[btn.dataset.dispatchCopy];
+          if (!grp) return;
+          const txt = [
+            `Pedido ON RAD4R — ${grp.meta.name} (${grp.totalQty} uds)`,
+            ...grp.lines.map((l) => `- ${l.qty}x ${l.ref || l.garmentName} · ${l.size} · ${l.color} [${l.orderCode}]`)
+          ].join("\n");
+          try { await navigator.clipboard.writeText(txt); } catch (_) {}
+          toast(`Pedido de ${grp.meta.name} copiado`);
         });
       });
     }
@@ -1243,7 +1420,13 @@
 
     // ==================== 4. PROPOSALS APPROVAL INBOX ====================
     function proposalToCatalogDesign(p) {
-      const edLabels = { anime: "Anime", urbano: "Urbano / Oriental", pop: "Cultura Pop" };
+      const edLabels = {
+        anime: "Anime & Manga",
+        urbano: "Urbano / Oriental & Cyber",
+        pop: "Cultura Pop & Retro",
+        musica: "Música, Hip-Hop & Calle",
+        minimalista: "Minimalista, Culto & Frases"
+      };
       const colors = Array.isArray(p.curatedColors) && p.curatedColors.length ? p.curatedColors : ["Negro", "Blanco", "Beige"];
       return {
         id: p.id,

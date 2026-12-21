@@ -9,14 +9,18 @@
     "subcollection": "Subcolección",
     "story": "Descripción corta para ficha del cliente",
     "tendenciaCali": "Por qué funciona en Cali / redes",
-    "edition": "anime | urbano | pop",
-    "editionLabel": "Anime | Urbano / Oriental | Cultura Pop",
+    "edition": "anime | urbano | pop | musica | minimalista",
+    "editionLabel": "Anime & Manga | Urbano / Oriental & Cyber | Cultura Pop & Retro | Música, Hip-Hop & Calle | Minimalista, Culto & Frases",
     "tipo_estampado": "sencillo | full",
     "frontMain": "boolean (opcional)",
     "frontLayers": "[{ name, img, x, y, scale }]",
     "backLayers": "[{ name, img, x, y, scale }]",
-    "defaultBase": "oversize_esencial | clasica_200 | oversize_250 | boxy_250 | heavy_310",
-    "curatedColors": ["Negro", "Blanco", "Beige"],
+    "defaultBase": "oversize_esencial | clasica_250 | oversize_250 | boxy_250 | heavy_310",
+    "curatedColors": [
+      "Negro",
+      "Blanco",
+      "Beige"
+    ],
     "previewUrl": "./assets/flatlays/...",
     "artUrl": "./assets/artes_web/...",
     "promoUrl": "./assets/redes/...",
@@ -32,14 +36,25 @@
       "story": "Trío rebelde en 3 viñetas horizontales estilo cómic tinta negra (Daffy, Bugs y Taz) en espalda completa con pequeño isotipo ON RAD4R en dobladillo trasero, y tira horizontal de los 3 paneles en centro pecho.",
       "tendenciaCali": "Altísima demanda en streetwear juvenil sobre Gris Jaspe y Hueso; lista también para escalar a Hoodie.",
       "edition": "pop",
-      "editionLabel": "Cultura Pop",
+      "editionLabel": "Cultura Pop & Retro",
       "tipo_estampado": "full",
       "frontMain": false,
       "frontLayers": [
-        { "name": "Tira Pecho Looney Trío", "img": "./assets/artes_frente/front_29_looney_strip.png", "x": 0.0, "y": 0.095, "scale": 0.50 }
+        {
+          "name": "Tira Pecho Looney Trío",
+          "img": "./assets/artes_frente/front_29_looney_strip.png",
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.5
+        }
       ],
       "defaultBase": "oversize_250",
-      "curatedColors": ["Gris Jaspe", "Blanco", "Hueso", "Negro"],
+      "curatedColors": [
+        "Gris Jaspe",
+        "Blanco",
+        "Hueso",
+        "Negro"
+      ],
       "previewUrl": "./assets/redes/feed_29_looney_trio.jpg",
       "artUrl": "./assets/artes_web/arte_29_looney_trio.png",
       "promoUrl": "./assets/redes/story_poster_29_looney_trio.jpg"
@@ -53,14 +68,25 @@
       "story": "Conejo skater urbano con hoodie técnico, gafas espejo morado lila y patineta al FRENTE bajo tipografía graffiti MADNESS, más corona minimalista con pequeño isotipo ON RAD4R en nuca exterior.",
       "tendenciaCali": "Estética skate/graffiti con acentos morado ON RAD4R que resalta brutal sobre algodón Blanco y Hueso.",
       "edition": "pop",
-      "editionLabel": "Cultura Pop",
+      "editionLabel": "Cultura Pop & Retro",
       "tipo_estampado": "full",
       "frontMain": true,
       "backLayers": [
-        { "name": "Nuca Corona Madness", "img": "./assets/artes_frente/back_30_madness_nape.png", "x": 0.0, "y": 0.14, "scale": 0.28 }
+        {
+          "name": "Nuca Corona Madness",
+          "img": "./assets/artes_frente/back_30_madness_nape.png",
+          "x": 0.0,
+          "y": 0.14,
+          "scale": 0.28
+        }
       ],
       "defaultBase": "oversize_250",
-      "curatedColors": ["Blanco", "Hueso", "Gris Jaspe", "Negro"],
+      "curatedColors": [
+        "Blanco",
+        "Hueso",
+        "Gris Jaspe",
+        "Negro"
+      ],
       "previewUrl": "./assets/redes/feed_30_madness_bunny.jpg",
       "artUrl": "./assets/artes_web/arte_30_madness_bunny.png",
       "promoUrl": "./assets/redes/story_poster_30_madness_bunny.jpg"
@@ -74,15 +100,32 @@
       "story": "Composición editorial multi-zona inspirada en manga cyber oscuro: póster enmarcado carmesí en espalda con kanji 熊 e isotipo ON RAD4R pequeño en el dobladillo trasero, caja técnica MECHA-KUMA en centro pecho y sello vertical 機械熊 en dobladillo inferior.",
       "tendenciaCali": "Nivel editorial de colección (mismo estándar que Rei Ayanami y Yakuza Samurai), 100% original y estampado en 3 tintas mate sobre algodón pesado.",
       "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "editionLabel": "Urbano / Oriental & Cyber",
       "tipo_estampado": "full",
       "frontMain": false,
       "frontLayers": [
-        { "name": "Caja Pecho Protocol 04", "img": "./assets/artes_frente/front_27_kuma_chest.png", "x": 0.0, "y": 0.095, "scale": 0.44 },
-        { "name": "Sello Dobladillo Kuma", "img": "./assets/artes_frente/hem_27_kuma_tag.png", "x": -0.105, "y": -0.185, "scale": 0.16 }
+        {
+          "name": "Caja Pecho Protocol 04",
+          "img": "./assets/artes_frente/front_27_kuma_chest.png",
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.44
+        },
+        {
+          "name": "Sello Dobladillo Kuma",
+          "img": "./assets/artes_frente/hem_27_kuma_tag.png",
+          "x": -0.105,
+          "y": -0.185,
+          "scale": 0.16
+        }
       ],
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Gris Oscuro", "Hueso", "Azul Oscuro"],
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso",
+        "Azul Oscuro"
+      ],
       "previewUrl": "./assets/redes/feed_27_cyber_bear_neon.jpg",
       "artUrl": "./assets/artes_web/arte_27_cyber_bear_neon.png",
       "promoUrl": "./assets/redes/story_poster_27_cyber_bear_neon.jpg",
@@ -97,14 +140,25 @@
       "story": "Diseño multi-zona de motorsport nocturno japonés: 98 brutalista asimétrico al FRENTE con mapa de telemetría 01–04 y sello rojo ナイト (NOCTURNO CIRCUIT), más columna vertical minimalista en ESPALDA alta con sector de curva e isotipo ON RAD4R pequeño en nuca.",
       "tendenciaCali": "Reemplaza mallas/sublimación por algodón real de alta calidad en paleta oro envejecido, hueso y rojo pista; brutal en Verde Botella y Negro.",
       "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "editionLabel": "Urbano / Oriental & Cyber",
       "tipo_estampado": "full",
       "frontMain": true,
       "backLayers": [
-        { "name": "Columna Circuito 098", "img": "./assets/artes_frente/back_28_apex_spine.png", "x": 0.0, "y": 0.075, "scale": 0.22 }
+        {
+          "name": "Columna Circuito 098",
+          "img": "./assets/artes_frente/back_28_apex_spine.png",
+          "x": 0.0,
+          "y": 0.075,
+          "scale": 0.22
+        }
       ],
-      "defaultBase": "clasica_200",
-      "curatedColors": ["Verde Botella", "Negro", "Gris Oscuro", "Azul Oscuro"],
+      "defaultBase": "clasica_250",
+      "curatedColors": [
+        "Verde Botella",
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro"
+      ],
       "previewUrl": "./assets/redes/feed_28_racing_98_y2k.jpg",
       "artUrl": "./assets/artes_web/arte_28_racing_98_y2k.png",
       "promoUrl": "./assets/redes/story_poster_28_racing_98_y2k.jpg",
@@ -119,10 +173,15 @@
       "story": "Ilustración japonesa sumi-e de Gengar con pincelada púrpura y humo en espalda completa.",
       "tendenciaCali": "Pokémon oscuro con estética tinta japonesa tiene altísima rotación en streetwear juvenil.",
       "edition": "anime",
-      "editionLabel": "Anime",
+      "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Gris Oscuro", "Hueso", "Blanco"],
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso",
+        "Blanco"
+      ],
       "previewUrl": "./assets/mockups/mockup_05_gengar_sumie.jpg",
       "artUrl": "./assets/artes_web/arte_20_gengar_sumie.png"
     },
@@ -135,10 +194,15 @@
       "story": "Máscara Oni tradicional intervenida con trazos neón en espalda completa de alto contraste.",
       "tendenciaCali": "Gráfica japonesa oscura de alto impacto visual para Oversize 250g y Boxy Fit.",
       "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "editionLabel": "Urbano / Oriental & Cyber",
       "tipo_estampado": "full",
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Gris Oscuro", "Azul Oscuro", "Blanco"],
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro",
+        "Blanco"
+      ],
       "previewUrl": "./assets/mockups/mockup_10_oni_neon.jpg",
       "artUrl": "./assets/artes_web/arte_25_oni_neon.png"
     },
@@ -151,10 +215,15 @@
       "story": "Arte editorial de Naruto en Modo Sabio con paleta cálida carmesí y acabado DTF mate.",
       "tendenciaCali": "Complementa el éxito de Valle del Fin dentro de la categoría Anime.",
       "edition": "anime",
-      "editionLabel": "Anime",
+      "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Hueso", "Beige", "Blanco"],
+      "curatedColors": [
+        "Negro",
+        "Hueso",
+        "Beige",
+        "Blanco"
+      ],
       "previewUrl": "./assets/mockups/mockup_01_naruto_sage.jpg",
       "artUrl": "./assets/artes_web/arte_05_naruto.png"
     },
@@ -167,10 +236,14 @@
       "story": "Composición oscura de Obito con contraste rojo y blanco en espaldar completo.",
       "tendenciaCali": "Personaje de culto con alta demanda en camisetas negras de alto gramaje.",
       "edition": "anime",
-      "editionLabel": "Anime",
+      "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Gris Oscuro", "Blanco"],
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Blanco"
+      ],
       "previewUrl": "./assets/mockups/mockup_02_obito_uchiha.jpg",
       "artUrl": "./assets/artes_web/arte_06_obito.png"
     },
@@ -182,11 +255,16 @@
       "subcollection": "Marca · Minimal",
       "story": "Estampado sencillo minimalista en pecho con identidad gráfica ON RAD4R Wave.",
       "tendenciaCali": "Abre el ticket de entrada Sencillo ($55k–$70k) para clientes que buscan algo limpio.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "edition": "minimalista",
+      "editionLabel": "Minimalista, Culto & Frases",
       "tipo_estampado": "sencillo",
       "defaultBase": "oversize_esencial",
-      "curatedColors": ["Negro", "Blanco", "Hueso", "Beige"],
+      "curatedColors": [
+        "Negro",
+        "Blanco",
+        "Hueso",
+        "Beige"
+      ],
       "previewUrl": "./assets/mockups/mockup_08_rad_wave.jpg",
       "artUrl": "./assets/artes_web/sencillo_rad_wave.png"
     },
@@ -198,11 +276,16 @@
       "subcollection": "Tokyo Minimal",
       "story": "Sello gráfico de máscara Kitsune en pecho con acabado DTF mate limpio y versátil.",
       "tendenciaCali": "Diseño Sencillo ideal para uso diario en Clásica 200g y Oversize Esencial.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "edition": "minimalista",
+      "editionLabel": "Minimalista, Culto & Frases",
       "tipo_estampado": "sencillo",
-      "defaultBase": "clasica_200",
-      "curatedColors": ["Negro", "Blanco", "Hueso", "Gris Oscuro"],
+      "defaultBase": "clasica_250",
+      "curatedColors": [
+        "Negro",
+        "Blanco",
+        "Hueso",
+        "Gris Oscuro"
+      ],
       "previewUrl": "./assets/mockups/mockup_13_kitsune_neon.jpg",
       "artUrl": "./assets/artes_web/sencillo_kitsune_neon.png"
     },
@@ -214,11 +297,16 @@
       "subcollection": "Música / Rap",
       "story": "Tipografía urbana limpia de cultura rap en formato Sencillo para pecho.",
       "tendenciaCali": "Conecta con escena rap/freestyle de Cali en precio de entrada Sencillo.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "edition": "musica",
+      "editionLabel": "Música, Hip-Hop & Calle",
       "tipo_estampado": "sencillo",
       "defaultBase": "oversize_esencial",
-      "curatedColors": ["Negro", "Blanco", "Beige", "Gris Oscuro"],
+      "curatedColors": [
+        "Negro",
+        "Blanco",
+        "Beige",
+        "Gris Oscuro"
+      ],
       "previewUrl": "./assets/mockups/mockup_09_solo_barras.jpg",
       "artUrl": "./assets/artes_web/sencillo_barras_cali.png"
     },
@@ -230,11 +318,16 @@
       "subcollection": "Música / Rap",
       "story": "Gráfica retro hip-hop noventera con boombox y tipografía pesada en espalda completa.",
       "tendenciaCali": "Estética 90s rap muy fuerte en Boxy Fit 250g y Oversize 250g.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "edition": "musica",
+      "editionLabel": "Música, Hip-Hop & Calle",
       "tipo_estampado": "full",
       "defaultBase": "boxy_250",
-      "curatedColors": ["Negro", "Beige", "Blanco", "Gris Oscuro"],
+      "curatedColors": [
+        "Negro",
+        "Beige",
+        "Blanco",
+        "Gris Oscuro"
+      ],
       "previewUrl": "./assets/mockups/mockup_06_barras_boombox.jpg",
       "artUrl": "./assets/artes_web/musica_barras_boombox.png"
     },
@@ -246,11 +339,16 @@
       "subcollection": "Música / Underground",
       "story": "Ilustración underground de calavera con ondas de frecuencia en espalda completa.",
       "tendenciaCali": "Perfecta para público techno/rap y prendas pesadas 250g–310g.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental",
+      "edition": "musica",
+      "editionLabel": "Música, Hip-Hop & Calle",
       "tipo_estampado": "full",
       "defaultBase": "oversize_250",
-      "curatedColors": ["Negro", "Gris Oscuro", "Blanco", "Hueso"],
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Blanco",
+        "Hueso"
+      ],
       "previewUrl": "./assets/mockups/mockup_07_frecuencia_skull.jpg",
       "artUrl": "./assets/artes_web/musica_frecuencia_skull.png"
     },
@@ -262,11 +360,16 @@
       "subcollection": "Culto / Editorial",
       "story": "Diseño editorial minimalista inspirado en Las Puertas de la Percepción, formato Sencillo.",
       "tendenciaCali": "Estética intelectual/indie muy buscada en tonos hueso, blanco y negro.",
-      "edition": "pop",
-      "editionLabel": "Cultura Pop",
+      "edition": "minimalista",
+      "editionLabel": "Minimalista, Culto & Frases",
       "tipo_estampado": "sencillo",
-      "defaultBase": "clasica_200",
-      "curatedColors": ["Hueso", "Blanco", "Beige", "Negro"],
+      "defaultBase": "clasica_250",
+      "curatedColors": [
+        "Hueso",
+        "Blanco",
+        "Beige",
+        "Negro"
+      ],
       "previewUrl": "./assets/mockups/mockup_12_aldous_huxley.jpg",
       "artUrl": "./assets/artes_web/arte_28_aldous_huxley.png"
     }

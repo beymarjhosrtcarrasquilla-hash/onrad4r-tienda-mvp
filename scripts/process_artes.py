@@ -3,10 +3,11 @@
 crea el arte tipográfico Sencillo de Música/Rap (SIN RUIDO / SOLO BARRAS),
 y genera versiones web optimizadas de los 13 artes."""
 
+import argparse
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-ROOT = Path("/home/antigravity/onrad4r-tienda-mvp")
+ROOT = Path(__file__).resolve().parent.parent
 ARTES_DIR = ROOT / "assets" / "artes"
 OUT_WEB_ARTES = ROOT / "assets" / "artes_web"
 OUT_WEB_ARTES.mkdir(parents=True, exist_ok=True)
@@ -113,7 +114,101 @@ def export_web_optimized(src_path: Path, dst_path: Path, max_dim=440):
     im.save(dst_path, "PNG", optimize=True)
 
 
-def main():
+def parse_hex_rgba(hex_color: str) -> tuple[int, int, int, int]:
+    """Convierte un color hexadecimal (#RRGGBB o RRGGBB) a tupla RGBA opaca."""
+    cleaned = hex_color.strip().lstrip("#")
+    if len(cleaned) == 3:
+        cleaned = "".join(c * 2 for c in cleaned)
+    if len(cleaned) != 6:
+        raise ValueError(f"Color hexadecimal inválido: {hex_color}")
+    r = int(cleaned[0:2], 16)
+    g = int(cleaned[2:4], 16)
+    b = int(cleaned[4:6], 16)
+    return (r, g, b, 255)
+
+
+def add_alignment_guides(
+    src_path: Path,
+    dst_path: Path,
+    garment_hex: str = "#09090B",
+    guide_contrast: bool = False,
+    offset_px: int = 200,
+    stroke_px: int = 6,
+    arm_len: int = 95,
+) -> Path:
+    """Dibuja 4 escuadras de esquina (95 px) y 4 marcas en T centradas a 180-230 px
+    por fuera del bounding box del PNG (grosor 6 px a 300 DPI) sin alterar el arte ni su alfa."""
+    if not (180 <= offset_px <= 230):
+        raise ValueError(f"offset_px debe estar entre 180 y 230 px (recibido: {offset_px})")
+
+    im = Image.open(src_path).convert("RGBA")
+    bbox = im.getbbox() or (0, 0, im.width, im.height)
+    bx0, by0, bx1, by1 = bbox
+
+    gx0 = bx0 - offset_px
+    gy0 = by0 - offset_px
+    gx1 = bx1 + offset_px
+    gy1 = by1 + offset_px
+
+    stem_len = 45
+    margin = stem_len + 20
+    pad_left = max(0, margin - gx0)
+    pad_top = max(0, margin - gy0)
+    pad_right = max(0, (gx1 + margin) - im.width)
+    pad_bottom = max(0, (gy1 + margin) - im.height)
+
+    canvas = Image.new(
+        "RGBA",
+        (im.width + pad_left + pad_right, im.height + pad_top + pad_bottom),
+        (0, 0, 0, 0),
+    )
+    canvas.paste(im, (pad_left, pad_top))
+
+    x0 = gx0 + pad_left
+    y0 = gy0 + pad_top
+    x1 = gx1 + pad_left
+    y1 = gy1 + pad_top
+    cx = (x0 + x1) // 2
+    cy = (y0 + y1) // 2
+    half_arm = arm_len // 2
+
+    rgba = parse_hex_rgba(garment_hex)
+    if guide_contrast:
+        lum = 0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2]
+        rgba = (255, 255, 255, 255) if lum < 128 else (9, 9, 11, 255)
+
+    draw = ImageDraw.Draw(canvas)
+
+    # 4 escuadras de esquina (95 px de largo)
+    corners = [
+        [(x0, y0 + arm_len), (x0, y0), (x0 + arm_len, y0)],
+        [(x1 - arm_len, y0), (x1, y0), (x1, y0 + arm_len)],
+        [(x0, y1 - arm_len), (x0, y1), (x0 + arm_len, y1)],
+        [(x1 - arm_len, y1), (x1, y1), (x1, y1 - arm_len)],
+    ]
+    for pts in corners:
+        draw.line(pts, fill=rgba, width=stroke_px, joint="curve")
+
+    # 4 marcas en T centradas (superior, inferior, izquierda, derecha)
+    draw.line([(cx - half_arm, y0), (cx + half_arm, y0)], fill=rgba, width=stroke_px)
+    draw.line([(cx, y0), (cx, y0 - stem_len)], fill=rgba, width=stroke_px)
+
+    draw.line([(cx - half_arm, y1), (cx + half_arm, y1)], fill=rgba, width=stroke_px)
+    draw.line([(cx, y1), (cx, y1 + stem_len)], fill=rgba, width=stroke_px)
+
+    draw.line([(x0, cy - half_arm), (x0, cy + half_arm)], fill=rgba, width=stroke_px)
+    draw.line([(x0, cy), (x0 - stem_len, cy)], fill=rgba, width=stroke_px)
+
+    draw.line([(x1, cy - half_arm), (x1, cy + half_arm)], fill=rgba, width=stroke_px)
+    draw.line([(x1, cy), (x1 + stem_len, cy)], fill=rgba, width=stroke_px)
+
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(dst_path, "PNG", dpi=(300, 300), optimize=True)
+    print(f"Guides added ({garment_hex}, contrast={guide_contrast}): {dst_path.name} -> {canvas.size}")
+    return dst_path
+
+
+def run_batch_artes():
     pairs = [
         ("musica_barras_boombox_raw.jpg", "musica_barras_boombox.png", 18, 48),
         ("musica_frecuencia_skull_raw.jpg", "musica_frecuencia_skull.png", 18, 48),
@@ -143,6 +238,32 @@ def main():
     for name in all_artes:
         export_web_optimized(ARTES_DIR / name, OUT_WEB_ARTES / name, max_dim=440)
         print(f"Web art ready: {name}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Procesamiento de artes DTF ON RAD4R")
+    parser.add_argument("--add-guides", action="store_true", help="Agrega marcas finas de registro fuera del bounding box del PNG")
+    parser.add_argument("--input", type=Path, help="Ruta del PNG de entrada para --add-guides")
+    parser.add_argument("--output", type=Path, help="Ruta del PNG de salida para --add-guides")
+    parser.add_argument("--garment-hex", default="#09090B", help="Color hex de la prenda (ej. #09090B o #FFFFFF)")
+    parser.add_argument("--guide-contrast", action="store_true", help="Invierte el color de las guías a alto contraste para recorte manual")
+    parser.add_argument("--guide-offset", type=int, default=200, help="Distancia en px (180-230) por fuera del bounding box (default: 200)")
+    args = parser.parse_args()
+
+    if args.add_guides:
+        if not args.input:
+            parser.error("--add-guides requiere --input <ruta.png>")
+        out_path = args.output or args.input.with_name(f"{args.input.stem}_guides.png")
+        add_alignment_guides(
+            src_path=args.input,
+            dst_path=out_path,
+            garment_hex=args.garment_hex,
+            guide_contrast=args.guide_contrast,
+            offset_px=args.guide_offset,
+        )
+        return
+
+    run_batch_artes()
 
 
 if __name__ == "__main__":

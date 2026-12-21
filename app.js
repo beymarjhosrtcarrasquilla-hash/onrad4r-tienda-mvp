@@ -15,14 +15,15 @@
 
   const LEGACY_GARMENT_TO_NEW = {
     piel_durazno: "oversize_esencial",
-    basica_190: "clasica_200",
+    basica_190: "clasica_250",
+    clasica_200: "clasica_250",
     oversize_280: "oversize_250",
     algodon_310: "heavy_310"
   };
 
   const NEW_GARMENT_TO_3D = {
     oversize_esencial: "oversize_280",
-    clasica_200: "basica_190",
+    clasica_250: "basica_190",
     oversize_250: "oversize_280",
     boxy_250: "oversize_280",
     heavy_310: "algodon_310",
@@ -109,13 +110,17 @@
       all: active.length,
       anime: active.filter((d) => d.edition === "anime").length,
       urbano: active.filter((d) => d.edition === "urbano").length,
-      pop: active.filter((d) => d.edition === "pop").length
+      pop: active.filter((d) => d.edition === "pop").length,
+      musica: active.filter((d) => d.edition === "musica").length,
+      minimalista: active.filter((d) => d.edition === "minimalista").length
     };
     const labels = {
       all: `Todas (${counts.all})`,
-      anime: `Anime (${counts.anime})`,
-      urbano: `Urbano / Oriental (${counts.urbano})`,
-      pop: `Cultura Pop (${counts.pop})`
+      anime: `Anime & Manga (${counts.anime})`,
+      urbano: `Urbano / Oriental & Cyber (${counts.urbano})`,
+      pop: `Cultura Pop & Retro (${counts.pop})`,
+      musica: `Música, Hip-Hop & Calle (${counts.musica})`,
+      minimalista: `Minimalista, Culto & Frases (${counts.minimalista})`
     };
     Object.keys(labels).forEach((key) => {
       const btn = document.querySelector(`#edition-filters [data-edition="${key}"]`);
@@ -128,7 +133,7 @@
     editionFilter: "all",
     stampFilter: "all",
     selectedBaseId: null,
-    expandedSections: { anime: true, urbano: false, pop: false },
+    expandedSections: { anime: true, urbano: false, pop: false, musica: false, minimalista: false },
     cart: [],
     activeDesignId: null,
     cfg: {
@@ -261,7 +266,7 @@
     const container = document.getElementById("bases-strip");
     const hookMap = {
       oversize_esencial: "Mejor precio",
-      clasica_200: "100% Peruano",
+      clasica_250: "100% Peruano",
       oversize_250: "★ Más pedida",
       boxy_250: "Corte Boxy",
       heavy_310: "Edición Pro"
@@ -330,10 +335,32 @@
     });
   }
 
+  function buildEmptyCatalogHtml() {
+    const cleanNum = (state.whatsappNumber || "").replace(/\D/g, "");
+    const msg = encodeURIComponent("Hola ON RAD4R, tengo una idea / imagen para estampar en una camiseta.");
+    const waHref = cleanNum ? `https://wa.me/${cleanNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
+    return `
+      <div class="guide-card" style="text-align:center;padding:34px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="mono" style="font-size:11px;letter-spacing:0.14em;color:var(--lavender);">CATÁLOGO EN CURADURÍA · CALI</div>
+        <div style="font-size:18px;font-weight:700;color:var(--ink);">Estamos preparando el nuevo drop</div>
+        <p style="margin:0;max-width:440px;color:var(--muted);font-size:14px;line-height:1.5;">
+          ¿Tienes una idea? Mándanos tu imagen y te la montamos sobre algodón peruano con estampado DTF mate.
+        </p>
+        <a class="primary-btn" href="${waHref}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:6px;">
+          ¿Tienes una idea? Mándanos tu imagen y te la montamos
+        </a>
+      </div>
+    `;
+  }
+
   function renderFeatured() {
     const featContainer = document.getElementById("featured-grid");
     if (!featContainer) return;
     const activeList = getActiveDesigns();
+    if (!activeList.length) {
+      featContainer.innerHTML = "";
+      return;
+    }
     let featured;
     const customFavs = activeList.filter((d) => d.featured);
     if (state.selectedBaseId) {
@@ -353,7 +380,8 @@
 
   // Render Expandable Catalog Sections (at bottom, below Destacados)
   function renderCatalog() {
-    const filtered = getActiveDesigns().filter((d) => {
+    const activeAll = getActiveDesigns();
+    const filtered = activeAll.filter((d) => {
       const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
       const matchSt = state.stampFilter === "all" || d.tipo_estampado === state.stampFilter;
       return matchEd && matchSt;
@@ -363,33 +391,39 @@
       `${filtered.length} ${filtered.length === 1 ? "diseño" : "diseños"}`;
 
     const groups = [
-      { id: "anime", label: "Anime" },
-      { id: "urbano", label: "Urbano / Oriental" },
-      { id: "pop", label: "Cultura Pop" }
+      { id: "anime", label: "Anime & Manga" },
+      { id: "urbano", label: "Urbano / Oriental & Cyber" },
+      { id: "pop", label: "Cultura Pop & Retro" },
+      { id: "musica", label: "Música, Hip-Hop & Calle" },
+      { id: "minimalista", label: "Minimalista, Culto & Frases" }
     ].filter((g) => state.editionFilter === "all" || state.editionFilter === g.id);
 
     const grid = document.getElementById("catalog-grid");
-    grid.innerHTML = groups.map((g) => {
-      const items = filtered.filter((d) => d.edition === g.id);
-      if (!items.length) return "";
-      const isOpen = state.editionFilter !== "all" || !!state.expandedSections[g.id];
-      return `
-        <div class="cat-accordion ${isOpen ? "is-open" : ""}" data-cat-group="${g.id}">
-          <button class="cat-acc-head" data-toggle-cat="${g.id}" type="button" aria-expanded="${isOpen}">
-            <span class="cat-acc-left">
-              <span class="cat-acc-title">${g.label}</span>
-              <span class="mono cat-acc-count">${items.length}</span>
-            </span>
-            <span class="cat-acc-arrow">▾</span>
-          </button>
-          <div class="cat-acc-body">
-            <div class="catalog-grid">
-              ${items.map(renderDesignCard).join("")}
+    if (!activeAll.length) {
+      grid.innerHTML = buildEmptyCatalogHtml();
+    } else {
+      grid.innerHTML = groups.map((g) => {
+        const items = filtered.filter((d) => d.edition === g.id);
+        if (!items.length) return "";
+        const isOpen = state.editionFilter !== "all" || !!state.expandedSections[g.id];
+        return `
+          <div class="cat-accordion ${isOpen ? "is-open" : ""}" data-cat-group="${g.id}">
+            <button class="cat-acc-head" data-toggle-cat="${g.id}" type="button" aria-expanded="${isOpen}">
+              <span class="cat-acc-left">
+                <span class="cat-acc-title">${g.label}</span>
+                <span class="mono cat-acc-count">${items.length}</span>
+              </span>
+              <span class="cat-acc-arrow">▾</span>
+            </button>
+            <div class="cat-acc-body">
+              <div class="catalog-grid">
+                ${items.map(renderDesignCard).join("")}
+              </div>
             </div>
           </div>
-        </div>
-      `;
-    }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
+        `;
+      }).join("") || `<div class="guide-card" style="text-align:center;color:var(--muted);">No hay diseños con ese filtro.</div>`;
+    }
 
     wireDesignCards(grid);
 
@@ -508,6 +542,7 @@
 
   function openConfigurator(designId) {
     const design = getDesign(designId);
+    if (!design) return;
     state.activeDesignId = design.id;
     state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
     state.cfg.showAllColors = false;
@@ -726,8 +761,8 @@
   function renderSizeGuideModal() {
     const keys = [
       { key: "oversize_esencial", label: "Oversize Esencial" },
-      { key: "clasica_hombre", label: "Clásica 200g Hombre" },
-      { key: "clasica_dama", label: "Clásica 200g Dama" },
+      { key: "clasica_hombre", label: "Clásica 250g Hombre" },
+      { key: "clasica_dama", label: "Clásica 250g Dama" },
       { key: "oversize_250", label: "Oversize 250g" },
       { key: "boxy_250", label: "Boxy Fit 250g" },
       { key: "heavy_310", label: "Heavyweight 310g" }
@@ -933,7 +968,7 @@
     const toggleAllBtn = document.getElementById("toggle-all-sections-btn");
     if (toggleAllBtn) {
       toggleAllBtn.addEventListener("click", () => {
-        const keys = ["anime", "urbano", "pop"];
+        const keys = ["anime", "urbano", "pop", "musica", "minimalista"];
         const allOpen = keys.every((k) => state.expandedSections[k]);
         keys.forEach((k) => { state.expandedSections[k] = !allOpen; });
         renderCatalog();
