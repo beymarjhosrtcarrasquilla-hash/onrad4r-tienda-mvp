@@ -1,0 +1,69 @@
+# ON RAD4R — Cerebro Persistente del Proyecto
+
+> Lee este archivo y [`DIRECCION_ARTE_ON_RAD4R.md`](./DIRECCION_ARTE_ON_RAD4R.md) antes de proponer cambios, diseños o despliegues.
+
+## 1. Arquitectura y URLs en Vivo
+- **Repo local:** `C:\Users\beyma\Projects\onrad4r-tienda-mvp` (rama `main`, deploy automático en GitHub Pages)
+- **Tienda pública:** `https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/`
+- **Portal Admin:** `https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/admin.html`
+- **Firebase:** proyecto `onrad4r-tienda-cali` (Cloud Firestore + Google Auth restringido a `beymarjhosrtcarrasquilla@gmail.com`)
+- **Archivos clave:**
+  - Configuración y catálogo base: `config.js`, `app.js`, `index.html`, `preview_awwwards.html`
+  - Sincronización en vivo: `firebase-sync.js`, `admin.html`, `propuestas.json`
+  - Motores 3D WebGL: `vitrina3d_embed.html` (Ropero 3D), `editor3d_embed.html` (Editor 3D), `studio3d.html`
+  - Maniquíes 3D: `assets/mannequins/` (`m03`, `f03`, `shirt_f03_native`, máscaras `*_ao.png`)
+
+## 2. Carta de Precios y Proveedores (Uso Interno)
+> **REGLA ESTRICTA DE UI:** El cliente NUNCA ve nombres de proveedores (`Positex`, `Bocatto`, `Catálogo WA`) en la web, historias ni mockups.
+
+| id | Nombre UI | Sencilla | Full | Proveedor Interno | Estado |
+| --- | --- | ---: | ---: | --- | --- |
+| `oversize_esencial` | Oversize Esencial | `$55.000` | `$65.000` | Positex 801191 | Activa |
+| `clasica_200` | Clásica 200g (Hombre / Dama Especial) | `$60.000` | `$70.000` | Positex 801323 / Bocatto Dama | Activa |
+| `oversize_250` | Oversize 250g | `$70.000` | `$80.000` | CatalogoWA Qatar 250g | Activa |
+| `boxy_250` | Boxy Fit 250g | `$85.000` | `$95.000` | CatalogoWA Boxy 250g | Activa |
+| `heavy_310` | Heavyweight 310g | `$105.000` | `$115.000` | CatalogoWA Oversize 310g | Activa |
+| `acid_wash_250` | Acid Wash 250g | — | `$130.000` | Drop especial | `active: false` |
+
+**Referencias futuras investigadas (pendientes de integrar):**
+- Hoodies: Positex Saco París `801293` (`$55k` detal / `$44k` mayor 6+) y Buso Gabriela `801217` (`$41.25k` / `$33k`).
+- Crop Top Dama: Positex Crop Top Peruano `801367` (`$30.25k` detal / `$24.2k` mayor 6+).
+
+## 3. Reglas de Dirección de Arte y Marca en Prenda
+Ver detalle completo en [`DIRECCION_ARTE_ON_RAD4R.md`](./DIRECCION_ARTE_ON_RAD4R.md).
+- Estética de la tienda: **Obsidian & Bone 60/30/10** + flujo `#config-modal` de exactamente 4 pasos.
+- **Prohibido en la prenda:** fechas/años inventados (`1998`), `CALI // LAB`, `SPECIMEN // ARCHIVE 04`, `EDITION` o rellenos de marca.
+- **Logo en prenda:** solo un pequeño **ON RAD4R** (`assets/logos/isotipo_radar.png`, `logo_negativo.png` o `logo_negro.png`) en ubicación estratégica adaptable (dobladillo trasero, nuca exterior, borde de manga o esquina).
+- **Todo lo demás en la prenda** debe salir 100% del universo/concepto del diseño (referencias, íconos, kanji/tipografía temática, micro-frases del lore).
+- **Coherencia Frente ↔ Espalda:** `frontMain: false` pone **FRENTE atrás / ESPALDA adelante** en flat-lay y abre espalda en Ropero 3D; `frontMain: true` pone **ESPALDA atrás / FRENTE adelante** y abre frente en Ropero 3D.
+
+## 4. Banco de Bases Limpias y Pipeline 0-Cuota
+Para no agotar la cuota de `image-generator` (máximo **1 llamada IA por diseño nuevo**, solo la ilustración héroe):
+- **Bases limpias (`assets/bases/`):**
+  - `flatlay_bg_concrete_9x16.jpg` (`1080×1920`, concreto gris neutro sin logos)
+  - `flatlay_shirt_front_blank.png` (RGBA maestra gris, cuello escotado real)
+  - `flatlay_shirt_back_blank.png` (RGBA maestra gris, cuello alto real)
+- **Logos oficiales (`assets/logos/`):** `isotipo_radar.png`, `logo_negro.png`, `logo_negativo.png`, `logo_lineal.png`, `logo_maestro.png`.
+- **Scripts reutilizables (`scripts/`):**
+  - `scripts/build_clean_bases.py` — regenera las 3 bases limpias desde `flat_01_valle_del_fin.jpg`.
+  - `scripts/render_aux_layers.py` — genera PNG RGBA vectoriales (HTML/SVG → Chrome headless) en `assets/artes_frente/`.
+  - `scripts/assemble_drop.py` — tiñe las camisetas maestras a cualquier color real, apila frente/espalda según `frontMain`, modula pliegues y estampa `logo_negro.png` (`1080×1920`, 0 cuota IA).
+  - `scripts/render_drop_story.py` — genera historias oficiales `1080×1920` Dual-Look (`assets/redes/promo_*.jpg` y `media/historias/historia_*.png`).
+  - `scripts/clean_f03_mask.py` — regenera `assets/mannequins/f03_ao.png` libre de manchas desde `f03.bin`.
+
+## 5. Reglas Técnicas del Entorno (Windows)
+- Shell PowerShell 5.1: NO usar `&&` ni `||`; usar `; if ($LASTEXITCODE -eq 0) { ... }`.
+- Python: `C:\Python315\python.exe` (Pillow 13.0.0). **NO importar `numpy`** (CPU sin soporte `X86_V2`).
+- Chrome headless (`C:\Program Files\Google\Chrome\Application\chrome.exe`): usar solo para HTML estático (`--screenshot` / fondo transparente), **NUNCA** sobre páginas WebGL (`requestAnimationFrame` se cuelga).
+- Cualquier modificación futura a `firestore.rules` debe delegarse al subagente `firestore-rules-author`.
+- No ejecutar `-Recurse` sobre `C:\Users\beyma\Mi unidad\`.
+
+## 6. Estado Vivo de Avance
+| Área | Estado | Notas |
+| --- | --- | --- |
+| Carta de precios 5 bases + stock dinámico | ✅ En producción | `config.js`, `app.js`, `index.html` |
+| Portal Admin + Firestore (`#4R-XXXX`, aprobaciones) | ✅ En producción | `admin.html` + `firebase-sync.js` |
+| Ropero 3D (`Mis Diseños`, drawer expandible, flip, 360°) | ✅ En producción | `vitrina3d_embed.html` + `editor3d_embed.html` |
+| Fix manchas maniquí mujer `f03` (máscara + shader + carga atómica) | ✅ Corregido | `f03_ao.png` + `realManFS`/`manFS` |
+| Propuestas `#27 Kuma 04` y `#28 Apex 98` | 🟡 Listas para aprobación | Sin `1998`/`CALI // LAB`/`ARCHIVE`, `#28` alineado frente/espalda |
+| Hoodies y Crop Top (Positex `801293`/`801217`/`801367`) | ⏳ Pendiente | Definir precios finales y siluetas al aprobar proveedor |

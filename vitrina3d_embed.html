@@ -2194,10 +2194,13 @@ void main() {
   vec3 tz = texture2D(uManTex, vUV).rgb;
   float wPed  = step(0.20, vZone) * (1.0 - step(0.45, vZone));
   if (wPed > 0.5) discard;
-  float wPant = smoothstep(0.28, 0.72, tz.g) * (1.0 - wPed);
-  float isHead = step(0.0, vObjPos.y);
-  float wHair = smoothstep(0.28, 0.72, tz.b) * isHead * (1.0 - wPed);
-  float wShoe = smoothstep(0.28, 0.72, tz.b) * (1.0 - isHead) * (1.0 - wPed);
+  float wPant = 0.0;
+  float isLegZone  = (1.0 - smoothstep(-0.20, -0.16, vObjPos.y)) * (1.0 - smoothstep(0.155, 0.185, abs(vObjPos.x)));
+  float isHairZone = smoothstep(0.26, 0.30, vObjPos.y);
+  float isFootZone = 1.0 - smoothstep(-0.908, -0.878, vObjPos.y);
+  wPant = smoothstep(0.28, 0.72, tz.g) * isLegZone * (1.0 - wPed);
+  float wHair = smoothstep(0.28, 0.72, tz.b) * isHairZone * (1.0 - wPed);
+  float wShoe = smoothstep(0.28, 0.72, tz.b) * isFootZone * (1.0 - wPed);
 
   float specPow = mix(mix(12.0, 8.0, max(wPant, wHair)), 22.0, wShoe);
   float isWhite = step(0.5, uFinish) * (1.0 - step(1.5, uFinish));
@@ -2540,7 +2543,14 @@ async function loadRealMannequin(id) {
         reqs.push(fetch(`./assets/mannequins/shirt_f03_native.json?v=20261213k`).then(r => r.json()));
         reqs.push(fetch(`./assets/mannequins/shirt_f03_native.bin?v=20261213k`).then(r => r.arrayBuffer()));
       }
-      const [meta, binBuf, shMeta, shBuf] = await Promise.all(reqs);
+      const aoImgP = new Promise(res => {
+        const im = new Image();
+        im.crossOrigin = "anonymous";
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = `./assets/mannequins/${id}_ao.png?v=20261221a`;
+      });
+      const [[meta, binBuf, shMeta, shBuf], aoImg] = await Promise.all([Promise.all(reqs), aoImgP]);
       const V = meta.verts, sc = meta.posScale || 10000.0;
       const pQ = new Int16Array(binBuf, meta.posOffset, V * 3);
       const nQ = new Int8Array(binBuf, meta.nrmOffset, V * 3);
@@ -2571,7 +2581,7 @@ async function loadRealMannequin(id) {
         suF.fill(0.5);
         shirtMesh = { spF, snF, suF, siU };
       }
-      realManCache[id] = { meta, pF, nF, uF, zF, iU, shirtMesh };
+      realManCache[id] = { meta, pF, nF, uF, zF, iU, shirtMesh, aoImg };
     }
     const d = realManCache[id];
     if (activeRealManId !== id) return;
@@ -2595,15 +2605,11 @@ async function loadRealMannequin(id) {
       f03ShirtReady = false;
     }
 
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (activeRealManId !== id) return;
+    if (d.aoImg) {
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, texRealManAO);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    };
-    img.src = `./assets/mannequins/${id}_ao.png?v=20261213i`;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, d.aoImg);
+    }
     realManReady = true;
   } catch (err) {
     console.warn("Real mannequin fallback active:", err);
@@ -2894,7 +2900,7 @@ function renderUI() {
     scEl.innerHTML = `
       <div class="sc3d-head">
         <div class="sc3d-title-wrap">
-          <div class="sc3d-kicker">ON RAD4R · DTF MATE · ${item.garment.tag || "BOCATTO"}</div>
+          <div class="sc3d-kicker">ON RAD4R · DTF MATE · ${item.garment.tag || "ALGODÓN PERUANO"}</div>
           <div class="sc3d-title">${item.design.name}</div>
         </div>
         <div class="sc3d-price-box">
@@ -2903,7 +2909,7 @@ function renderUI() {
         </div>
       </div>
       <div class="sc3d-divider"></div>
-      <div class="sc3d-row" aria-label="Telas Bocatto">${fabBtns}</div>
+      <div class="sc3d-row" aria-label="Telas disponibles">${fabBtns}</div>
       <div class="sc3d-colors-wrap">
         <div class="sc3d-swatches" aria-label="Colores disponibles">${swatchBtns}</div>
         <span class="sc3d-color-lbl">${item.color}</span>
@@ -3653,6 +3659,7 @@ function toggleTheme() {
 
       if (camParam === "mannequin") {
         camMode = "mannequin";
+        camBlend = 1.0;
         manOrbitYaw = (targetItem && targetItem.backMain) ? Math.PI + 0.08 : 0.08;
         manOrbitYawCur = manOrbitYaw;
         manOrbitPitch = 0.02;

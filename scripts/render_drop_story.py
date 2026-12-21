@@ -508,7 +508,7 @@ def main():
     drops = [
         {
             "id": "27_cyber_bear_neon",
-            "edition_text": "KUMA 04 EDITION",
+            "edition_text": "KUMA 04",
             "raw_flatlay": Path(raw_flats["27"]) if raw_flats.get("27") else None,
             "mockup_path": MOCKUPS_DIR / "mockup_27_cyber_bear_neon.jpg",
             "model_path": MODELS_DIR / "model_27_cyber_bear_neon.jpg",
@@ -516,7 +516,7 @@ def main():
             "flatlay_out": FLATLAYS_DIR / "flat_27_cyber_bear_neon.jpg",
             "story_png": HIST_DIR / "historia_27_cyber_bear_neon.png",
             "story_jpg": REDES_DIR / "promo_27_cyber_bear_neon.jpg",
-            "eyebrow": "URBANO · ARCHIVE GLITCH",
+            "eyebrow": "URBANO · MECHA-KUMA",
             "title": "KUMA 04",
             "stamp_pill": "MULTI-ZONA FULL",
             "hero_pill": "PRENDA REAL · OVERSIZE 250g",
@@ -529,7 +529,7 @@ def main():
         },
         {
             "id": "28_racing_98_y2k",
-            "edition_text": "APEX 98 EDITION",
+            "edition_text": "APEX 98",
             "raw_flatlay": Path(raw_flats["28"]) if raw_flats.get("28") else None,
             "mockup_path": MOCKUPS_DIR / "mockup_28_racing_98_y2k.jpg",
             "model_path": MODELS_DIR / "model_28_racing_98_y2k.jpg",
@@ -537,7 +537,7 @@ def main():
             "flatlay_out": FLATLAYS_DIR / "flat_28_racing_98_y2k.jpg",
             "story_png": HIST_DIR / "historia_28_racing_98_y2k.png",
             "story_jpg": REDES_DIR / "promo_28_racing_98_y2k.jpg",
-            "eyebrow": "URBANO · MOTORSPORT Y2K",
+            "eyebrow": "URBANO · CIRCUITO NOCTURNO",
             "title": "APEX 98",
             "stamp_pill": "MULTI-ZONA FULL",
             "hero_pill": "PRENDA REAL · ALGODÓN PERUANO",
