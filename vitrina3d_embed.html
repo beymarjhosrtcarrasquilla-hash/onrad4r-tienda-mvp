@@ -251,15 +251,44 @@
   }
   .cat-backdrop.open { opacity: 1; pointer-events: auto; }
   .cat-drawer {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 50vh; z-index: 45;
+    position: fixed; left: 0; right: 0; bottom: 0; height: 54vh; z-index: 45;
     background: var(--bg0); border-top: 1px solid var(--pill-b); border-radius: 22px 22px 0 0;
-    transform: translateY(105%); transition: transform .24s ease;
-    display: flex; flex-direction: column; padding: 14px 14px 10px;
+    transform: translateY(105%); transition: transform .24s ease, height .24s ease;
+    display: flex; flex-direction: column; padding: 8px 14px 10px;
     box-shadow: 0 -12px 36px rgba(0,0,0,.44);
   }
+  .cat-drawer.expanded { height: 88vh; }
   .cat-drawer.open { transform: translateY(0); }
-  .cat-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-  .cat-hdr h3 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .cat-handle {
+    width: 42px; height: 4px; border-radius: 999px; margin: 0 auto 8px;
+    background: rgba(255,255,255,0.22); cursor: pointer; flex-shrink: 0;
+  }
+  .cat-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-shrink: 0; }
+  .cat-hdr h3 { margin: 0; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-hdr-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .cat-rack-bar {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0 10px;
+    margin-bottom: 6px; border-bottom: 1px solid var(--pill-b); flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .cat-rack-bar::-webkit-scrollbar { display: none; }
+  .cat-rack-pill {
+    flex-shrink: 0; padding: 7px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    cursor: pointer; border: 1px solid var(--pill-b); background: var(--pill); color: var(--ink);
+    font-family: inherit; transition: all .15s ease; white-space: nowrap;
+  }
+  .cat-rack-pill.active {
+    border-color: var(--accent); background: rgba(168,85,247,0.22); color: #fff;
+    box-shadow: 0 0 0 1px rgba(168,85,247,0.35);
+  }
+  .cat-album-row { grid-column: 1 / -1; display: flex; align-items: stretch; gap: 6px; }
+  .cat-album-row .cat-album-btn { flex: 1; grid-column: auto; }
+  .cat-hang-btn {
+    flex-shrink: 0; padding: 0 11px; border-radius: 10px; font-size: 11px; font-weight: 800;
+    cursor: pointer; border: 1px solid rgba(168,85,247,0.45); background: rgba(168,85,247,0.16);
+    color: #e9d5ff; font-family: inherit; white-space: nowrap;
+  }
+  .cat-hang-btn.active { background: #a855f7; border-color: #a855f7; color: #fff; }
   .cat-grid {
     flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px;
     padding-bottom: 16px;
@@ -1272,9 +1301,9 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
       <span>Centrar</span>
     </button>
-    <button class="pill-btn" type="button" onclick="toggleCatalog(true)" title="Ver los 16 diseños">
+    <button class="pill-btn" id="btn-open-cat" type="button" onclick="toggleCatalog(true)" title="Ver catálogos y cambiar prendas del Ropero 3D">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span>16</span>
+      <span id="btn-open-cat-label">Catálogo</span>
     </button>
   </div>
 </div>
@@ -1383,11 +1412,16 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
 </aside>
 
 <div class="cat-backdrop" id="cat-backdrop" onclick="toggleCatalog(false)"></div>
-<div class="cat-drawer" id="cat-drawer">
+<div class="cat-drawer" id="cat-drawer" onpointerdown="event.stopPropagation()">
+  <div class="cat-handle" onclick="toggleExpandCatalog()" title="Expandir o compactar catálogo"></div>
   <div class="cat-hdr">
-    <h3>Catálogo ON RAD4R (16 diseños)</h3>
-    <button class="pill-btn" onclick="toggleCatalog(false)">Cerrar ✕</button>
+    <h3>Catálogo ON RAD4R</h3>
+    <div class="cat-hdr-actions">
+      <button class="pill-btn" id="btn-expand-cat" type="button" onclick="toggleExpandCatalog()">⤢ Expandir</button>
+      <button class="pill-btn" type="button" onclick="toggleCatalog(false)">Cerrar ✕</button>
+    </div>
   </div>
+  <div class="cat-rack-bar" id="cat-rack-bar" aria-label="Elegir álbum para el Ropero 3D"></div>
   <div class="cat-grid" id="cat-grid"></div>
 </div>
 
@@ -3083,13 +3117,22 @@ function loadRackCategory(catId, focusId, closeDrawer) {
   rackScrollPrev = targetIdx;
   protruded = false;
 
-  const badgeEl = document.querySelector(".pill-btn[onclick*='toggleCatalog'] span");
-  if (badgeEl) badgeEl.textContent = String(real.length + loadSavedDesignsLocal().length);
+  const badgeEl = document.getElementById("btn-open-cat-label");
+  if (badgeEl) badgeEl.textContent = `${label} (${RACK.length})`;
 
   renderUI();
   if (closeDrawer) toggleCatalog(false);
   else renderRoperoCatalog();
-  showTouchToast(`Ropero: ${label} (${RACK.length} ${RACK.length === 1 ? "prenda" : "prendas"})`);
+  showTouchToast(`Ropero 3D: ${label} (${RACK.length} ${RACK.length === 1 ? "prenda" : "prendas"})`);
+}
+
+let catDrawerExpanded = false;
+function toggleExpandCatalog(force) {
+  catDrawerExpanded = typeof force === "boolean" ? force : !catDrawerExpanded;
+  const dr = document.getElementById("cat-drawer");
+  if (dr) dr.classList.toggle("expanded", catDrawerExpanded);
+  const btn = document.getElementById("btn-expand-cat");
+  if (btn) btn.textContent = catDrawerExpanded ? "⤡ Compactar" : "⤢ Expandir";
 }
 
 function toggleRoperoCat(cid) {
@@ -3124,43 +3167,55 @@ function renderRoperoCatalog() {
     { id: "pop", label: "Cultura Pop" }
   ];
   const filterPills = [
-    { id: "featured", label: "Destacados" },
+    { id: "featured", label: "★ Destacados" },
     { id: "anime", label: `Anime (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "anime").length})` },
     { id: "urbano", label: `Urbano (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "urbano").length})` },
-    { id: "pop", label: `Pop (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "pop").length})` },
+    { id: "pop", label: `Cultura Pop (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "pop").length})` },
     { id: "mis-disenos", label: `Mis Diseños (${saved.length})` }
   ];
   const isMisOpen = !!roperoOpenCats["mis-disenos"];
 
+  const rackBar = document.getElementById("cat-rack-bar");
+  if (rackBar) {
+    rackBar.innerHTML = filterPills.map(p => `
+      <button type="button" class="cat-rack-pill ${activeRackCategory === p.id ? "active" : ""}" onclick="loadRackCategory('${p.id}', null, true)">
+        ${p.label}
+      </button>
+    `).join("");
+  }
+
   document.getElementById("cat-grid").innerHTML = `
-    <div class="cat-sec-lbl">Colgar catálogo en el Ropero 3D</div>
-    <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-      ${filterPills.map(p => `
-        <button type="button" onclick="loadRackCategory('${p.id}', null, true)" style="padding:7px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid ${activeRackCategory===p.id?'#a855f7':'rgba(255,255,255,0.14)'};background:${activeRackCategory===p.id?'rgba(168,85,247,0.22)':'rgba(255,255,255,0.05)'};color:#fff;">
-          ${p.label}
-        </button>
-      `).join("")}
-    </div>
     <div class="cat-sec-lbl">Lo Destacado</div>
     ${feat.map(d => roperoCardHTML(d, curId, "featured")).join("")}
-    <div class="cat-sec-lbl" style="margin-top:10px;">Álbumes</div>
+    <div class="cat-sec-lbl" style="margin-top:10px;">Álbumes (toca «En Ropero» para colgar todo el álbum)</div>
     ${cats.map(c => {
       const items = real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === c.id);
       const isOpen = !!roperoOpenCats[c.id];
+      const isHanging = activeRackCategory === c.id;
       return `
-        <button class="cat-album-btn" onclick="toggleRoperoCat('${c.id}')">
-          <span>${c.label} (${items.length})</span>
-          <span>${isOpen ? "▴" : "▾"}</span>
-        </button>
+        <div class="cat-album-row">
+          <button class="cat-album-btn" onclick="toggleRoperoCat('${c.id}')">
+            <span>${c.label} (${items.length})</span>
+            <span>${isOpen ? "▴" : "▾"}</span>
+          </button>
+          <button type="button" class="cat-hang-btn ${isHanging ? "active" : ""}" onclick="loadRackCategory('${c.id}', null, true)">
+            ${isHanging ? "✓ En Ropero" : "En Ropero →"}
+          </button>
+        </div>
         <div class="cat-album-grid ${isOpen ? "open" : ""}">
           ${items.map(d => roperoCardHTML(d, curId, c.id)).join("")}
         </div>
       `;
     }).join("")}
-    <button class="cat-album-btn" onclick="toggleRoperoCat('mis-disenos')">
-      <span>Mis Diseños (${saved.length})</span>
-      <span>${isMisOpen ? "▴" : "▾"}</span>
-    </button>
+    <div class="cat-album-row">
+      <button class="cat-album-btn" onclick="toggleRoperoCat('mis-disenos')">
+        <span>Mis Diseños (${saved.length})</span>
+        <span>${isMisOpen ? "▴" : "▾"}</span>
+      </button>
+      <button type="button" class="cat-hang-btn ${activeRackCategory === 'mis-disenos' ? 'active' : ''}" onclick="loadRackCategory('mis-disenos', null, true)">
+        ${activeRackCategory === "mis-disenos" ? "✓ En Ropero" : "En Ropero →"}
+      </button>
+    </div>
     <div class="cat-album-grid ${isMisOpen ? "open" : ""}">
       ${saved.length
         ? saved.map(s => roperoSavedCardHTML(s, curId)).join("")
