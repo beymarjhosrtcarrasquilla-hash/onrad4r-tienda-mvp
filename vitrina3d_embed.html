@@ -2765,7 +2765,9 @@ function buildItemAtlas(item) {
   const designBackLayers = (Array.isArray(item.design.backLayers) && item.design.backLayers.length)
     ? item.design.backLayers
     : null;
-  const customF = item.backMain ? (designFrontLayers || CUSTOM_FRONTS[item.design.id]) : null;
+  const customF = item.backMain
+    ? (designFrontLayers || CUSTOM_FRONTS[item.design.id])
+    : (designFrontLayers && designFrontLayers.length ? designFrontLayers : null);
   const frontSpecs = customF && customF.length
     ? customF
     : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []);
@@ -2803,7 +2805,9 @@ function buildItemAtlas(item) {
     const sc = item.artScale || 1.0;
     const oy = item.artOffsetY || 0;
     if (!item.backMain) {
-      if (mainImg.naturalWidth) {
+      if (frontImgs.length) {
+        frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
+      } else if (mainImg.naturalWidth) {
         const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
         const w = 155 * sc, h = Math.min(220, w * asp);
         ctx.drawImage(mainImg, 128 - w/2, 118 + oy - h/2, w, h);

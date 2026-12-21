@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T00:50:00-05:00",
+  "updatedAt": "2026-12-21T18:09:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,142 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "senal-nocturna-full-mangas",
+      "code": "31",
+      "fecha": "2026-12-21",
+      "titulo": "Señal Nocturna (Full Mangas)",
+      "subcollection": "Radar Nocturno · Drop Cali",
+      "story": "Diseño técnico full espalda + ambas mangas sobre prenda negra: radar táctico rojo/blanco en espalda con coordenadas de Cali (3.45°N 76.53°W), frase FUERA DE RADAR y franjas verticales coordinadas para manga izquierda y derecha.",
+      "tendenciaCali": "Estética cyber-táctica propia de ON RAD4R ideal para buzo/oversize negro con estampado en 3 zonas.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negativo.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "sleeveLayers": [
+        {
+          "name": "Manga Izquierda Señal Nocturna",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png"
+        },
+        {
+          "name": "Manga Derecha Señal Nocturna",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png"
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_31_senal_nocturna.jpg",
+      "artUrl": "./assets/artes_web/arte_31_senal_nocturna_espalda.png",
+      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg"
+    },
+    {
+      "id": "oni-varsity-01",
+      "code": "32",
+      "fecha": "2026-12-21",
+      "titulo": "Oni Varsity 01",
+      "subcollection": "Anime Street · Drop Cali",
+      "story": "Personaje oni varsity con chaqueta azul, bate con púas y cabello blanco ubicado al FRENTE en costado lateral asimétrico sobre tela negra, dejando la espalda 100% limpia.",
+      "tendenciaCali": "Composición asimétrica lateral muy buscada en anime streetwear sobre algodón negro 250g.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": true,
+      "frontLayers": [
+        {
+          "name": "Oni Varsity Costado Lateral",
+          "img": "./assets/artes_web/arte_32_oni_varsity.png",
+          "x": 0.075,
+          "y": -0.015,
+          "scale": 0.44
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_32_oni_varsity.jpg",
+      "artUrl": "./assets/artes_web/arte_32_oni_varsity.png",
+      "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg"
+    },
+    {
+      "id": "alma-tinta",
+      "code": "33",
+      "fecha": "2026-12-21",
+      "titulo": "Alma Tinta",
+      "subcollection": "Blackwork Ink · Drop Cali",
+      "story": "Ilustración en tinta negra pura estilo blackwork/tattoo en espalda protagonista con tipografía gótica ALMA TINTA y retrato con cuernos, diseñada para resaltar sobre tela blanca o hueso.",
+      "tendenciaCali": "Estética dark-ink de alto contraste sobre blanco puro con acabado DTF mate sin fondo.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negro.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Blanco",
+        "Hueso",
+        "Beige",
+        "Gris Jaspe"
+      ],
+      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg",
+      "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
+      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg"
+    },
+    {
+      "id": "espiritu-del-rio",
+      "code": "34",
+      "fecha": "2026-12-21",
+      "titulo": "Espíritu del Río",
+      "subcollection": "Anime Místico · Drop Cali",
+      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra, con escamas perladas, crines turquesa luminosas y detalles lila neón frente a una pequeña silueta humana.",
+      "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negativo.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "defaultBase": "boxy_250",
+      "curatedColors": [
+        "Negro",
+        "Azul Oscuro",
+        "Gris Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
+      "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
+      "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
+    },
     {
       "id": "looney-trio-caos",
       "code": "29",
