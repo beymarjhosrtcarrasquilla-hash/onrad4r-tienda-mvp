@@ -48,6 +48,7 @@ Para no agotar la cuota de `image-generator` (máximo **1 llamada IA por diseño
   - `scripts/build_clean_bases.py` — regenera las 3 bases limpias desde `flat_01_valle_del_fin.jpg`.
   - `scripts/render_aux_layers.py` — genera PNG RGBA vectoriales (HTML/SVG → Chrome headless) en `assets/artes_frente/`.
   - `scripts/assemble_drop.py` — tiñe las camisetas maestras a cualquier color real, apila frente/espalda según `frontMain`, modula pliegues y estampa `logo_negro.png` (`1080×1920`, 0 cuota IA).
+  - `scripts/render_feed_poster.py` — genera posts Feed Redes `1080×1350` (4:5) estilo **Poster-Backdrop** (arte principal ampliado de fondo o fondo temático `--bg-mode custom` + 2 vistas de camiseta con sombra profunda + sello circular ON RAD4R, 0 cuota IA).
   - `scripts/render_drop_story.py` — genera historias oficiales `1080×1920` Dual-Look (`assets/redes/promo_*.jpg` y `media/historias/historia_*.png`).
   - `scripts/clean_f03_mask.py` — regenera `assets/mannequins/f03_ao.png` libre de manchas desde `f03.bin`.
 
