@@ -576,6 +576,7 @@
       <h2>Portal Privado del Administrador</h2>
       <p id="auth-gate-msg">Inicia sesión con tu cuenta autorizada (<strong>beymarjhosrtcarrasquilla@gmail.com</strong>) para autorizar pedidos, controlar stock y aprobar diseños del catálogo.</p>
       <button id="admin-google-signin-btn" class="primary-btn" type="button" style="width:100%;">Iniciar sesión con Google</button>
+      <button id="admin-redirect-signin-btn" class="secondary-btn" type="button" style="width:100%;margin-top:8px;display:none;">Probar acceso por redirección</button>
 
       <div class="auth-divider">o con correo y contraseña</div>
 
@@ -602,11 +603,11 @@
             type="password"
             name="password"
             autocomplete="current-password"
-            required
             placeholder="Contraseña de administrador"
           />
         </div>
         <button id="admin-email-signin-btn" class="secondary-btn" type="submit" style="width:100%;margin-top:2px;">Ingresar con correo y contraseña</button>
+        <button id="admin-reset-password-btn" class="secondary-btn" type="button" style="width:100%;margin-top:4px;font-size:12px;">Crear / restablecer mi contraseña</button>
       </form>
 
       <div id="auth-gate-status" class="auth-status-box" role="status" aria-live="polite"></div>
@@ -856,8 +857,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261220c"></script>
-  <script type="module" src="./firebase-sync.js?v=20261220c"></script>
+  <script src="./config.js?v=20261221d"></script>
+  <script type="module" src="./firebase-sync.js?v=20261221d"></script>
   <script type="module">
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -868,71 +869,245 @@
       signInWithPopup,
       signInWithRedirect,
       getRedirectResult,
-      signInWithEmailAndPassword
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut as fbSignOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const DEFAULT_ADMIN_EMAIL = "beymarjhosrtcarrasquilla@gmail.com";
+    const signInBtnEl = document.getElementById("admin-google-signin-btn");
+    const redirectBtnEl = document.getElementById("admin-redirect-signin-btn");
+    const emailFormEl = document.getElementById("admin-email-login-form");
+    const emailInputEl = document.getElementById("admin-login-email");
+    const passInputEl = document.getElementById("admin-login-password");
+    const emailSubmitBtnEl = document.getElementById("admin-email-signin-btn");
+    const resetPassBtnEl = document.getElementById("admin-reset-password-btn");
+    const signOutBtnEl = document.getElementById("admin-signout-btn");
+    const statusBoxEl = document.getElementById("auth-gate-status");
+    const errBoxEl = document.getElementById("auth-gate-error");
+
+    function showAuthStatus(msg) {
+      if (!statusBoxEl) return;
+      if (msg) {
+        statusBoxEl.textContent = msg;
+        statusBoxEl.style.display = "block";
+      } else {
+        statusBoxEl.style.display = "none";
+      }
+    }
+
+    function showAuthError(msg) {
+      if (!errBoxEl) return;
+      if (msg) {
+        errBoxEl.textContent = msg;
+        errBoxEl.style.display = "block";
+      } else {
+        errBoxEl.style.display = "none";
+      }
+    }
+
+    function setAuthBusy(busy) {
+      if (signInBtnEl) signInBtnEl.disabled = busy;
+      if (redirectBtnEl) redirectBtnEl.disabled = busy;
+      if (emailSubmitBtnEl) emailSubmitBtnEl.disabled = busy;
+      if (resetPassBtnEl) resetPassBtnEl.disabled = busy;
+    }
+
+    function formatAuthError(err) {
+      const code = err && err.code ? String(err.code) : "";
+      const raw = err && err.message ? String(err.message) : String(err || "Error desconocido");
+      const suffix = code ? ` [${code}]` : "";
+      switch (code) {
+        case "auth/operation-not-allowed":
+          return "El proveedor Correo/Contraseña no está activado en Firebase Console (auth/operation-not-allowed). Actívalo en Authentication → Sign-in method, o usa Iniciar sesión con Google.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Correo o contraseña incorrectos. Verifica tus datos, usa \"Crear / restablecer mi contraseña\" o inicia sesión con Google." + suffix;
+        case "auth/weak-password":
+          return "La contraseña debe tener al menos 6 caracteres." + suffix;
+        case "auth/email-already-in-use":
+          return "Ese correo ya tiene cuenta registrada. Usa \"Crear / restablecer mi contraseña\" sin escribir clave para recibir el enlace de restablecimiento." + suffix;
+        case "auth/invalid-email":
+          return "El formato del correo electrónico no es válido." + suffix;
+        case "auth/too-many-requests":
+          return "Demasiados intentos seguidos. Espera unos minutos antes de volver a intentar." + suffix;
+        case "auth/popup-closed-by-user":
+          return "Se cerró la ventana de Google antes de completar el acceso. Intenta de nuevo o usa el botón de redirección." + suffix;
+        case "auth/popup-blocked":
+          return "Chrome bloqueó la ventana emergente de Google. Toca \"Probar acceso por redirección\"." + suffix;
+        case "auth/cancelled-popup-request":
+          return "Se canceló la solicitud de ventana emergente. Toca de nuevo o usa \"Probar acceso por redirección\"." + suffix;
+        case "auth/unauthorized-domain":
+          return "Este dominio no está autorizado en Firebase Authentication (Authorized domains)." + suffix;
+        case "auth/network-request-failed":
+          return "Sin conexión a internet o Firebase bloqueado por la red." + suffix;
+        default:
+          return "No se pudo completar el acceso: " + raw + suffix;
+      }
+    }
 
     function getAdminAuth() {
       if (!getApps().length) return null;
       return getAuth(getApp());
     }
 
-    let persistencePromise = null;
-    async function ensureLocalPersistence() {
-      const auth = getAdminAuth();
-      if (!auth) return null;
-      if (!persistencePromise) {
-        persistencePromise = setPersistence(auth, browserLocalPersistence).catch((err) => {
-          console.warn("[ON RAD4R Admin Auth] setPersistence LOCAL:", err);
-        });
-      }
-      await persistencePromise;
-      return auth;
+    const auth = getAdminAuth();
+    if (auth) {
+      setPersistence(auth, browserLocalPersistence).catch((err) => {
+        console.warn("[ON RAD4R Admin Auth] setPersistence LOCAL:", err);
+      });
+      getRedirectResult(auth).catch((err) => {
+        if (err) {
+          showAuthStatus("");
+          showAuthError(formatAuthError(err));
+        }
+      });
     }
 
-    const redirectResultPromise = (async () => {
-      const auth = await ensureLocalPersistence();
-      if (!auth) return null;
-      try {
-        return await getRedirectResult(auth);
-      } catch (err) {
-        return { error: err };
-      }
-    })();
+    function buildGoogleProvider() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return provider;
+    }
 
-    window.ON_RAD4R_ADMIN_AUTH = {
-      ensureLocalPersistence,
-      redirectResultPromise,
-      async signInWithGoogle(onStatus) {
-        const auth = await ensureLocalPersistence();
-        if (!auth) throw new Error("Firebase Auth no está inicializado.");
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        const isMobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
-        try {
-          if (typeof onStatus === "function") onStatus("Abriendo acceso con Google...");
-          return await signInWithPopup(auth, provider);
-        } catch (err) {
-          const code = err && err.code ? err.code : "";
-          const shouldRedirect =
-            code === "auth/popup-blocked" ||
-            code === "auth/operation-not-supported-in-this-environment" ||
-            code === "auth/cancelled-popup-request" ||
-            (isMobileUa && code === "auth/internal-error");
-          if (shouldRedirect) {
-            if (typeof onStatus === "function") onStatus("Redirigiendo a Google para iniciar sesión...");
-            await signInWithRedirect(auth, provider);
-            return { redirected: true };
-          }
-          throw err;
+    // Gesto táctil síncrono: NUNCA hacer await antes de signInWithPopup
+    if (signInBtnEl) {
+      signInBtnEl.addEventListener("click", () => {
+        showAuthError("");
+        const currentAuth = auth || getAdminAuth();
+        if (!currentAuth) {
+          showAuthStatus("");
+          showAuthError("Firebase Auth no está inicializado. Recarga la página o revisa tu conexión.");
+          return;
         }
-      },
-      async signInWithEmail(email, password) {
-        const auth = await ensureLocalPersistence();
-        if (!auth) throw new Error("Firebase Auth no está inicializado.");
-        return await signInWithEmailAndPassword(auth, email, password);
-      }
+        showAuthStatus("Abriendo Google...");
+        setAuthBusy(true);
+        const provider = buildGoogleProvider();
+        signInWithPopup(currentAuth, provider)
+          .then(() => {
+            showAuthStatus("Verificando permisos de administrador...");
+          })
+          .catch((err) => {
+            showAuthStatus("");
+            showAuthError(formatAuthError(err));
+            if (redirectBtnEl) redirectBtnEl.style.display = "block";
+          })
+          .finally(() => {
+            setAuthBusy(false);
+          });
+      });
+    }
+
+    if (redirectBtnEl) {
+      redirectBtnEl.addEventListener("click", () => {
+        showAuthError("");
+        const currentAuth = auth || getAdminAuth();
+        if (!currentAuth) {
+          showAuthError("Firebase Auth no está inicializado. Recarga la página.");
+          return;
+        }
+        showAuthStatus("Redirigiendo a Google...");
+        setAuthBusy(true);
+        signInWithRedirect(currentAuth, buildGoogleProvider()).catch((err) => {
+          showAuthStatus("");
+          showAuthError(formatAuthError(err));
+          setAuthBusy(false);
+        });
+      });
+    }
+
+    if (emailFormEl) {
+      emailFormEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showAuthError("");
+        const email = (emailInputEl?.value || "").trim();
+        const password = passInputEl?.value || "";
+        if (!email || !password) {
+          showAuthError("Ingresa tu correo y contraseña (o toca \"Crear / restablecer mi contraseña\").");
+          return;
+        }
+        const currentAuth = auth || getAdminAuth();
+        if (!currentAuth) {
+          showAuthError("Firebase Auth no está inicializado.");
+          return;
+        }
+        showAuthStatus("Iniciando sesión con correo y contraseña...");
+        setAuthBusy(true);
+        try {
+          await signInWithEmailAndPassword(currentAuth, email, password);
+          showAuthStatus("Verificando permisos de administrador...");
+        } catch (err) {
+          showAuthStatus("");
+          showAuthError(formatAuthError(err));
+        } finally {
+          setAuthBusy(false);
+        }
+      });
+    }
+
+    if (resetPassBtnEl) {
+      resetPassBtnEl.addEventListener("click", async () => {
+        showAuthError("");
+        const email = (emailInputEl?.value || DEFAULT_ADMIN_EMAIL).trim() || DEFAULT_ADMIN_EMAIL;
+        const password = passInputEl?.value || "";
+        const currentAuth = auth || getAdminAuth();
+        if (!currentAuth) {
+          showAuthError("Firebase Auth no está inicializado.");
+          return;
+        }
+        if (password && password.length < 6) {
+          showAuthError("La contraseña nueva debe tener al menos 6 caracteres.");
+          return;
+        }
+        setAuthBusy(true);
+        try {
+          if (password) {
+            showAuthStatus(`Creando contraseña para ${email}...`);
+            try {
+              await createUserWithEmailAndPassword(currentAuth, email, password);
+              showAuthStatus("Contraseña creada. Verificando permisos de administrador...");
+              return;
+            } catch (createErr) {
+              if (createErr && createErr.code === "auth/email-already-in-use") {
+                showAuthStatus(`La cuenta ya existe. Enviando correo de restablecimiento a ${email}...`);
+                await sendPasswordResetEmail(currentAuth, email);
+                showAuthStatus(`Correo enviado a ${email}. Revisa tu bandeja de entrada o spam para crear/restablecer tu contraseña.`);
+                return;
+              }
+              throw createErr;
+            }
+          } else {
+            showAuthStatus(`Enviando enlace para crear/restablecer contraseña a ${email}...`);
+            await sendPasswordResetEmail(currentAuth, email);
+            showAuthStatus(`Correo enviado a ${email}. Revisa tu bandeja de entrada o spam para crear o cambiar tu contraseña.`);
+          }
+        } catch (err) {
+          showAuthStatus("");
+          showAuthError(formatAuthError(err));
+        } finally {
+          setAuthBusy(false);
+        }
+      });
+    }
+
+    if (signOutBtnEl) {
+      signOutBtnEl.addEventListener("click", async () => {
+        const currentAuth = auth || getAdminAuth();
+        if (currentAuth) {
+          try { await fbSignOut(currentAuth); } catch (_) {}
+        }
+        showAuthStatus("");
+        showAuthError("");
+      });
+    }
+
+    window.ON_RAD4R_AUTH_UI = {
+      showAuthStatus,
+      showAuthError,
+      formatAuthError
     };
-    window.dispatchEvent(new CustomEvent("onrad4r-admin-auth-ready", { detail: window.ON_RAD4R_ADMIN_AUTH }));
   </script>
   <script>
   (function () {
@@ -1343,7 +1518,12 @@
 
     function getCalc() {
       const allD = getAllCatalogDesigns();
-      const d = allD.find((x) => x.id === selDesign.value) || allD[0];
+      const d = allD.find((x) => x.id === selDesign.value) || allD[0] || {
+        id: "",
+        code: "00",
+        title: "Sin diseño",
+        tipo_estampado: "full"
+      };
       const baseG = GARMENTS.find((x) => x.id === selGarment.value) || GARMENTS[0];
       const ovG = overrides.garments?.[baseG.id] || {};
       const pS = ovG.priceSencilla ?? baseG.priceSencilla;
@@ -1992,118 +2172,20 @@
     const mainShellEl = document.getElementById("admin-main-shell");
     const navTabsEl = document.getElementById("admin-nav-tabs");
     const signOutBtnEl = document.getElementById("admin-signout-btn");
-    const signInBtnEl = document.getElementById("admin-google-signin-btn");
-    const emailFormEl = document.getElementById("admin-email-login-form");
-    const emailInputEl = document.getElementById("admin-login-email");
-    const passInputEl = document.getElementById("admin-login-password");
-    const emailSubmitBtnEl = document.getElementById("admin-email-signin-btn");
-    const statusBoxEl = document.getElementById("auth-gate-status");
-    const errBoxEl = document.getElementById("auth-gate-error");
 
     function showAuthStatus(msg) {
-      if (!statusBoxEl) return;
-      if (msg) {
-        statusBoxEl.textContent = msg;
-        statusBoxEl.style.display = "block";
-      } else {
-        statusBoxEl.style.display = "none";
-      }
+      if (window.ON_RAD4R_AUTH_UI) window.ON_RAD4R_AUTH_UI.showAuthStatus(msg);
     }
 
     function showAuthError(msg) {
-      if (!errBoxEl) return;
-      if (msg) {
-        errBoxEl.textContent = msg;
-        errBoxEl.style.display = "block";
-      } else {
-        errBoxEl.style.display = "none";
-      }
+      if (window.ON_RAD4R_AUTH_UI) window.ON_RAD4R_AUTH_UI.showAuthError(msg);
     }
-
-    function setAuthBusy(busy) {
-      if (signInBtnEl) signInBtnEl.disabled = busy;
-      if (emailSubmitBtnEl) emailSubmitBtnEl.disabled = busy;
-    }
-
-    async function waitForCloudOrAuth(timeoutMs = 5000) {
-      if (window.ON_RAD4R_ADMIN_AUTH || window.ON_RAD4R_CLOUD) return true;
-      return new Promise((resolve) => {
-        const done = () => resolve(true);
-        window.addEventListener("onrad4r-admin-auth-ready", done, { once: true });
-        window.addEventListener("onrad4r-cloud-ready", done, { once: true });
-        setTimeout(() => resolve(Boolean(window.ON_RAD4R_ADMIN_AUTH || window.ON_RAD4R_CLOUD)), timeoutMs);
-      });
-    }
-
-    signInBtnEl.addEventListener("click", async () => {
-      showAuthError("");
-      showAuthStatus("Preparando sesión persistente con Google...");
-      setAuthBusy(true);
-      try {
-        const ready = await waitForCloudOrAuth(5000);
-        if (!ready) {
-          throw new Error("No se pudo conectar con Firebase (verifica tu conexión o recarga la página).");
-        }
-        if (window.ON_RAD4R_ADMIN_AUTH) {
-          const res = await window.ON_RAD4R_ADMIN_AUTH.signInWithGoogle((msg) => showAuthStatus(msg));
-          if (res && res.redirected) return;
-        } else if (window.ON_RAD4R_CLOUD?.admin) {
-          await window.ON_RAD4R_CLOUD.admin.signInWithGoogle();
-        } else {
-          throw new Error("Servicio de autenticación no disponible.");
-        }
-        showAuthStatus("Verificando permisos de administrador...");
-      } catch (err) {
-        showAuthStatus("");
-        showAuthError(formatAuthError(err));
-      } finally {
-        setAuthBusy(false);
-      }
-    });
-
-    emailFormEl.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      showAuthError("");
-      const email = (emailInputEl.value || "").trim();
-      const password = passInputEl.value || "";
-      if (!email || !password) {
-        showAuthError("Ingresa tu correo y contraseña.");
-        return;
-      }
-      showAuthStatus("Iniciando sesión con correo y contraseña...");
-      setAuthBusy(true);
-      try {
-        const ready = await waitForCloudOrAuth(5000);
-        if (!ready || !window.ON_RAD4R_ADMIN_AUTH) {
-          throw new Error("No se pudo conectar con Firebase Auth.");
-        }
-        await window.ON_RAD4R_ADMIN_AUTH.signInWithEmail(email, password);
-        showAuthStatus("Verificando permisos de administrador...");
-      } catch (err) {
-        showAuthStatus("");
-        showAuthError(formatAuthError(err));
-      } finally {
-        setAuthBusy(false);
-      }
-    });
 
     function initCloud(cloud) {
       if (cloudInitialized) return;
       cloudInitialized = true;
 
-      if (window.ON_RAD4R_ADMIN_AUTH?.redirectResultPromise) {
-        window.ON_RAD4R_ADMIN_AUTH.redirectResultPromise.then((res) => {
-          if (res && res.error) {
-            showAuthStatus("");
-            showAuthError(formatAuthError(res.error));
-          }
-        });
-      }
-
-      signOutBtnEl.addEventListener("click", async () => {
-        await cloud.admin.signOut();
-        showAuthStatus("");
-        showAuthError("");
+      signOutBtnEl.addEventListener("click", () => {
         toast("Sesión cerrada");
       });
 
