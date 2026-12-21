@@ -21,10 +21,11 @@ Cuando Beymar pida crear uno o varios diseños (o un álbum completo) a partir d
 
 ## Paso a Paso de Ejecución
 
-### Paso 1 — Diseño Conceptual y Briefing
-Por cada pieza nueva (asignando el siguiente `code` libre en `propuestas.json`, ej. `29`, `30`, ...):
-- Define: `id` (slug), `titulo`, `edition` (`anime | urbano | pop`), `tipo_estampado` (`full | sencillo`), `frontMain` (`true | false`), `defaultBase` (`oversize_250 | clasica_200 | boxy_250 | oversize_esencial | heavy_310`), `curatedColors` (3–4 colores reales de alto contraste) y la paleta editorial de 2–3 tintas.
-- Decide si el diseño lleva narrativa multi-zona (`frontLayers` o `backLayers`) o enfoque minimalista/Sencillo limpio.
+### Paso 1 — Investigación Web y Briefing Creativo
+- **Investiga referencias reales en la web (`search_web`)** sobre el personaje, serie, manga o temática antes de diseñar (símbolos canónicos, kanjis correctos, frases reales, paletas y tendencias de streetwear), para enriquecer el diseño y evitar inventar datos o errores de lore/ortografía.
+- Por cada pieza nueva (asignando el siguiente `code` libre en `propuestas.json`, ej. `29`, `30`, ...):
+  - Define: `id` (slug), `titulo`, `edition` (`anime | urbano | pop`), `tipo_estampado` (`full | sencillo`), `frontMain` (`true | false`), `defaultBase` (`oversize_250 | clasica_200 | boxy_250 | oversize_esencial | heavy_310`), `curatedColors` (3–4 colores reales de alto contraste) y la paleta editorial de 2–3 tintas.
+  - Decide si el diseño lleva narrativa multi-zona (`frontLayers` o `backLayers`) o enfoque minimalista/Sencillo limpio.
 
 ### Paso 2 — Arte Héroe (1 sola llamada IA por diseño)
 - Invoca `image-generator` pidiendo **únicamente la ilustración DTF aislada** sobre fondo sólido uniforme de alto contraste (negro `#000000` si el diseño es para tela oscura; blanco `#FFFFFF` si es para tela clara) sin camiseta, sin maniquí y sin texto de marca. **Indica explícitamente al subagente que haga exactamente 1 generación y NO haga reintentos** para ahorrar cuota.
@@ -48,7 +49,10 @@ Por cada pieza nueva (asignando el siguiente `code` libre en `propuestas.json`, 
    *(Usa `subprocess.run` desde Python si pasas JSON complejos en PowerShell 5.1 para evitar pérdida de comillas).*
 
 ### Paso 5 — Integración en Bandeja Admin y Ropero 3D
-- Agrega las nuevas entradas al inicio del arreglo `propuestas` en `propuestas.json` con `previewUrl` (`./assets/flatlays/flat_*.jpg`), `artUrl` (`./assets/artes_web/arte_*.png`), `promoUrl` (`./assets/redes/story_poster_*.jpg`), `frontMain`, `frontLayers` / `backLayers` y `curatedColors`.
+- Agrega las nuevas entradas al inicio del arreglo `propuestas` en `propuestas.json` usando **el estilo Poster-Backdrop (diseño como fondo) tanto para portada como para historia**:
+  - `previewUrl`: `./assets/redes/feed_<code_slug>.jpg` (`4:5` Poster-Backdrop con logo `ON RAD4R` arriba-derecha — portada oficial de catálogo en la app y admin)
+  - `promoUrl`: `./assets/redes/story_poster_<code_slug>.jpg` (`9:16` Poster-Backdrop con zonas seguras IG)
+  - `artUrl`: `./assets/artes_web/arte_<code_slug>.png`, más `frontMain`, `frontLayers` / `backLayers` y `curatedColors`.
 - **Inspección visual obligatoria** con `read_file` de cada `arte_*.png`, `flat_*.jpg`, `feed_*.jpg` y `story_poster_*.jpg` antes de commitear.
 - Verifica con PowerShell que el JSON sea válido y existan 100% de los archivos referenciados.
 

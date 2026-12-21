@@ -40,7 +40,7 @@
       ],
       "defaultBase": "oversize_250",
       "curatedColors": ["Gris Jaspe", "Blanco", "Hueso", "Negro"],
-      "previewUrl": "./assets/flatlays/flat_29_looney_trio.jpg",
+      "previewUrl": "./assets/redes/feed_29_looney_trio.jpg",
       "artUrl": "./assets/artes_web/arte_29_looney_trio.png",
       "promoUrl": "./assets/redes/story_poster_29_looney_trio.jpg"
     },
@@ -61,7 +61,7 @@
       ],
       "defaultBase": "oversize_250",
       "curatedColors": ["Blanco", "Hueso", "Gris Jaspe", "Negro"],
-      "previewUrl": "./assets/flatlays/flat_30_madness_bunny.jpg",
+      "previewUrl": "./assets/redes/feed_30_madness_bunny.jpg",
       "artUrl": "./assets/artes_web/arte_30_madness_bunny.png",
       "promoUrl": "./assets/redes/story_poster_30_madness_bunny.jpg"
     },
@@ -83,9 +83,9 @@
       ],
       "defaultBase": "oversize_250",
       "curatedColors": ["Negro", "Gris Oscuro", "Hueso", "Azul Oscuro"],
-      "previewUrl": "./assets/flatlays/flat_27_cyber_bear_neon.jpg",
+      "previewUrl": "./assets/redes/feed_27_cyber_bear_neon.jpg",
       "artUrl": "./assets/artes_web/arte_27_cyber_bear_neon.png",
-      "promoUrl": "./assets/redes/promo_27_cyber_bear_neon.jpg",
+      "promoUrl": "./assets/redes/story_poster_27_cyber_bear_neon.jpg",
       "modelUrl": "./assets/models/model_27_cyber_bear_neon.jpg"
     },
     {
@@ -105,9 +105,9 @@
       ],
       "defaultBase": "clasica_200",
       "curatedColors": ["Verde Botella", "Negro", "Gris Oscuro", "Azul Oscuro"],
-      "previewUrl": "./assets/flatlays/flat_28_racing_98_y2k.jpg",
+      "previewUrl": "./assets/redes/feed_28_racing_98_y2k.jpg",
       "artUrl": "./assets/artes_web/arte_28_racing_98_y2k.png",
-      "promoUrl": "./assets/redes/promo_28_racing_98_y2k.jpg",
+      "promoUrl": "./assets/redes/story_poster_28_racing_98_y2k.jpg",
       "modelUrl": "./assets/models/model_28_racing_98_y2k.jpg"
     },
     {

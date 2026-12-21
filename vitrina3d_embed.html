@@ -2684,10 +2684,30 @@ const CUSTOM_FRONTS = {
   ]
 };
 
+const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic")
+  || gl.getExtension("MOZ_EXT_texture_filter_anisotropic")
+  || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
+const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 0;
+
+function uploadCrispAtlas(tex, canvasEl) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasEl);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  if (anisoExt && maxAniso > 1) {
+    gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+  }
+}
+
 function buildItemAtlas(item) {
+  const ATLAS_SCALE = 4; // 2048x2048 HD (16x mas pixeles que 512x512 para maxima nitidez DTF en 3D)
   const c = document.createElement("canvas");
-  c.width = 512; c.height = 512;
+  c.width = 512 * ATLAS_SCALE; c.height = 512 * ATLAS_SCALE;
   const ctx = c.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.setTransform(ATLAS_SCALE, 0, 0, ATLAS_SCALE, 0, 0);
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -2729,8 +2749,7 @@ function buildItemAtlas(item) {
         ctx.drawImage(im, -w / 2, -h / 2, w, h);
         ctx.restore();
       });
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      uploadCrispAtlas(tex, c);
     }
     loadedEntries.forEach(({ l, im }) => {
       im.onload = drawSavedAtlas;
@@ -2798,8 +2817,7 @@ function buildItemAtlas(item) {
       const w = 160 * sc, h = Math.min(224, w * asp);
       ctx.drawImage(mainImg, 256 + 128 - w/2, 118 + oy - h/2, w, h);
     }
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    uploadCrispAtlas(tex, c);
   }
   mainImg.onload = tryDraw; mainImg.onerror = tryDraw;
   frontImgs.forEach(({ sp, im }) => {
