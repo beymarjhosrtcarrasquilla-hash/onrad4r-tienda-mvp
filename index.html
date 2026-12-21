@@ -613,14 +613,23 @@ img {
 .sheet {
   width: 100%;
   max-width: 540px;
-  max-height: 92vh;
+  max-height: 98dvh;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 20px 20px 0 0;
+  border-radius: 16px 16px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+@media (max-width: 639px) {
+  #config-modal .sheet,
+  #saved-modal .sheet {
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0 !important;
+  }
 }
 
 @media (min-width: 640px) {
@@ -2543,21 +2552,39 @@ html[data-theme="dark"] .toast {
 .editor-modal-sheet {
   width: 100%;
   max-width: 960px;
-  height: 94dvh;
-  max-height: 94dvh;
+  height: 100dvh;
+  max-height: 100dvh;
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 18px 18px 0 0;
+  border: 0;
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
+@media (max-width: 639px) {
+  #custom-editor-modal .editor-modal-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  #custom-editor-modal .sheet-head {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  #custom-editor-modal .sheet-kicker {
+    display: none;
+  }
+  #custom-editor-modal .sheet-title {
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
 @media (min-width: 640px) {
   .editor-modal-sheet {
+    border: 1px solid var(--border);
     border-radius: 18px;
-    height: 90vh;
-    max-height: 90vh;
+    height: 94vh;
+    max-height: 94vh;
   }
 }
 .editor-frame-wrap {
