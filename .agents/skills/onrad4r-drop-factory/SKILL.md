@@ -19,6 +19,12 @@ Cuando Beymar pida crear uno o varios diseños (o un álbum completo) a partir d
 
 ---
 
+## Modo Ejecución Directa (`ON_RAD4R_BRIEF`)
+Si Beymar pega uno o varios bloques `---ON_RAD4R_BRIEF---` estructurados previamente con Gemini:
+- **NO deliberes ni repitas lluvia de ideas:** valida rápidamente que no haya fechas/textos de marca prohibidos ni typos, asigna los siguientes `code` disponibles en `propuestas.json`, y ejecuta directamente los Pasos 2 → 6 (1 sola llamada a `image-generator` sin reintentos por diseño + ensamblaje local 0-cuota + verificación visual + `git push origin main`).
+
+---
+
 ## Paso a Paso de Ejecución
 
 ### Paso 1 — Investigación Web y Briefing Creativo
