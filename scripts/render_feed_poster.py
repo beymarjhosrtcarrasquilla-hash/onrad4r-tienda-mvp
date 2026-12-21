@@ -106,36 +106,32 @@ def build_poster_background(
     return canvas.convert("RGBA")
 
 
-def stamp_corner_seal(canvas_rgba: Image.Image, seal_pos: str = "bottom-left"):
-    """Estampa sello circular limpio ON RAD4R (isotipo oficial) en la esquina sin saturar."""
-    W, H = canvas_rgba.size
-    diam = 108
-    seal = Image.new("RGBA", (diam, diam), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(seal)
-    # Fondo circular oscuro translúcido + doble aro hueso sutil
-    sd.ellipse((2, 2, diam - 2, diam - 2), fill=(10, 10, 14, 205), outline=(240, 236, 228, 210), width=3)
-    sd.ellipse((9, 9, diam - 9, diam - 9), outline=(240, 236, 228, 95), width=1)
-
-    iso = Image.open(LOGOS_DIR / "isotipo_radar.png").convert("RGBA")
-    a = iso.getchannel("A")
-    bbox = a.getbbox()
+def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-left", is_light_bg: bool = False):
+    """Estampa el logo completo horizontal oficial (isotipo + ON RAD4R) en la parte superior con sombra sutil."""
+    W, _ = canvas_rgba.size
+    logo_file = "logo_negro.png" if is_light_bg else "logo_negativo.png"
+    logo = Image.open(LOGOS_DIR / logo_file).convert("RGBA")
+    bbox = logo.getchannel("A").getbbox()
     if bbox:
-        iso = iso.crop(bbox)
-        a = a.crop(bbox)
-    iso_sz = 68
-    a = a.resize((iso_sz, iso_sz), Image.Resampling.LANCZOS)
-    white_iso = Image.new("RGBA", (iso_sz, iso_sz), (242, 238, 232, 255))
-    white_iso.putalpha(a)
-    seal.alpha_composite(white_iso, ((diam - iso_sz) // 2, (diam - iso_sz) // 2))
+        logo = logo.crop(bbox)
+    logo_h = 62
+    logo_w = max(1, int(logo.width * (logo_h / logo.height)))
+    logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
 
-    margin = 46
-    if seal_pos == "bottom-left":
-        pos = (margin, H - diam - margin)
-    elif seal_pos == "top-left":
-        pos = (margin, margin)
+    margin_x = 52
+    margin_y = 46
+    if logo_pos == "top-right":
+        px, py = W - logo_w - margin_x, margin_y
+    elif logo_pos == "top-center":
+        px, py = (W - logo_w) // 2, margin_y
     else:
-        pos = (W - diam - margin, H - diam - margin)
-    canvas_rgba.alpha_composite(seal, pos)
+        px, py = margin_x, margin_y
+
+    # Sombra suave detrás del logo para 100% legibilidad sobre cualquier arte de fondo
+    if not is_light_bg:
+        sh, pad = ad.make_drop_shadow(logo, offset=(0, 4), blur=12, opacity=0.72)
+        canvas_rgba.alpha_composite(sh, (px - pad, py - pad))
+    canvas_rgba.alpha_composite(logo, (px, py))
 
 
 def main():
@@ -151,6 +147,7 @@ def main():
     ap.add_argument("--accent", default="#D92338", help="Color acento del halo de fondo (#RRGGBB)")
     ap.add_argument("--bg-image", default="", help="Imagen personalizada si --bg-mode custom")
     ap.add_argument("--blend", type=float, default=0.16, help="Modulación de pliegues")
+    ap.add_argument("--logo-pos", default="top-left", choices=["top-left", "top-right", "top-center"], help="Ubicación del logo completo ON RAD4R")
     ap.add_argument("--out", required=True, help="Ruta de salida JPG 1080x1350")
     args = ap.parse_args()
 
@@ -204,8 +201,8 @@ def main():
     hero_h = int(hero_shirt.height * (hero_w / hero_shirt.width))
     hero_rs = hero_shirt.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
 
-    rx, ry = 28, 128
-    hx, hy = 336, 512
+    rx, ry = 28, 174
+    hx, hy = 336, 548
 
     sh_rear, pr = ad.make_drop_shadow(rear_rs, offset=(12, 22), blur=28, opacity=0.62)
     bg.alpha_composite(sh_rear, (rx - pr, ry - pr))
@@ -215,7 +212,7 @@ def main():
     bg.alpha_composite(sh_hero, (hx - ph, hy - ph))
     bg.alpha_composite(hero_rs, (hx, hy))
 
-    stamp_corner_seal(bg, seal_pos="bottom-left")
+    stamp_brand_logo(bg, logo_pos=args.logo_pos, is_light_bg=(args.bg_mode == "concrete"))
 
     out_path = Path(args.out)
     if not out_path.is_absolute():
