@@ -31,12 +31,13 @@
       "edition": "urbano",
       "editionLabel": "Urbano / Oriental",
       "tipo_estampado": "full",
+      "frontMain": false,
       "defaultBase": "oversize_250",
       "curatedColors": ["Negro", "Gris Oscuro", "Azul Oscuro", "Blanco"],
-      "previewUrl": "./assets/mockups/mockup_27_cyber_bear_neon.jpg",
+      "previewUrl": "./assets/flatlays/flat_27_cyber_bear_neon.jpg",
       "artUrl": "./assets/artes_web/arte_27_cyber_bear_neon.png",
       "promoUrl": "./assets/redes/promo_27_cyber_bear_neon.jpg",
-      "modelUrl": "./assets/redes/promo_27_cyber_bear_neon.jpg"
+      "modelUrl": "./assets/models/model_27_cyber_bear_neon.jpg"
     },
     {
       "id": "racing-98-y2k",
@@ -49,12 +50,13 @@
       "edition": "urbano",
       "editionLabel": "Urbano / Oriental",
       "tipo_estampado": "full",
+      "frontMain": true,
       "defaultBase": "clasica_200",
-      "curatedColors": ["Negro", "Verde Botella", "Blanco", "Hueso"],
-      "previewUrl": "./assets/mockups/mockup_28_racing_98_y2k.jpg",
+      "curatedColors": ["Verde Botella", "Negro", "Gris Oscuro", "Azul Oscuro"],
+      "previewUrl": "./assets/flatlays/flat_28_racing_98_y2k.jpg",
       "artUrl": "./assets/artes_web/arte_28_racing_98_y2k.png",
       "promoUrl": "./assets/redes/promo_28_racing_98_y2k.jpg",
-      "modelUrl": "./assets/redes/promo_28_racing_98_y2k.jpg"
+      "modelUrl": "./assets/models/model_28_racing_98_y2k.jpg"
     },
     {
       "id": "gengar-sumie",

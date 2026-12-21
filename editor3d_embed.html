@@ -3012,6 +3012,7 @@ function syncCloudDesignsIntoEditor() {
         id: cd.id,
         name: cd.title || cd.id,
         special: Boolean(cd.specialEdition),
+        frontMain: Boolean(cd.frontMain),
         curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
         defaultColor: cd.defaultColor || "Negro",
         defaultGarment: gMap[cd.defaultBase] || "oversize_280",

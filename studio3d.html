@@ -436,6 +436,58 @@ function b64ToBytes(b) {
   return u.buffer;
 }
 
+// Hydrate cloud-approved designs and optional URL-passed preview art before picking initDesignId
+(function hydrateStudio3DDesigns() {
+  const gMap = {
+    oversize_esencial: "oversize_280",
+    clasica_200: "basica_190",
+    oversize_250: "oversize_280",
+    boxy_250: "oversize_280",
+    heavy_310: "algodon_310",
+    acid_wash_250: "oversize_280"
+  };
+  try {
+    const raw = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr)) {
+      arr.forEach(cd => {
+        if (!cd || !cd.id || DESIGNS.some(x => x.id === cd.id)) return;
+        DESIGNS.push({
+          id: cd.id,
+          name: cd.title || cd.id,
+          special: Boolean(cd.specialEdition),
+          frontMain: Boolean(cd.frontMain),
+          sencillo: cd.tipo_estampado === "sencillo",
+          curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
+          defaultColor: cd.defaultColor || "Negro",
+          defaultGarment: gMap[cd.defaultBase] || "oversize_280",
+          img: cd.artUrl || cd.mockupUrl || "./assets/logos/logo_negativo.png"
+        });
+      });
+    }
+  } catch (_) {}
+
+  const urlArt = URL_PARAMS.get("art");
+  if (urlArt) {
+    const dynId = URL_PARAMS.get("design") || "preview";
+    const dynColor = URL_PARAMS.get("color") || "Negro";
+    const dynGarment = gMap[URL_PARAMS.get("garment")] || URL_PARAMS.get("garment") || "oversize_280";
+    const dynObj = {
+      id: dynId,
+      name: URL_PARAMS.get("name") || "Vista Previa",
+      special: false,
+      frontMain: URL_PARAMS.get("side") === "front",
+      curated: [dynColor, "Negro", "Blanco", "Beige"],
+      defaultColor: dynColor,
+      defaultGarment: dynGarment,
+      img: urlArt
+    };
+    const idx = DESIGNS.findIndex(x => x.id === dynId);
+    if (idx >= 0) DESIGNS[idx] = dynObj;
+    else DESIGNS.push(dynObj);
+  }
+})();
+
 // ==================== STATE ====================
 const initDesignId  = URL_PARAMS.get("design") || "koi-dual";
 let activeDesign    = DESIGNS.find(d => d.id === initDesignId) || DESIGNS[3];
@@ -445,9 +497,12 @@ const initColor     = URL_PARAMS.get("color") || activeDesign.defaultColor;
 let activeColor     = COLORS_HEX[initColor] ? initColor : activeGarment.colors[0];
 
 let showAllColors = false;
-let viewSide = "back";
+let viewSide = (activeDesign && (activeDesign.frontMain || activeDesign.sencillo)) ? "front" : "back";
 let moveMode = false;
-let yaw = Math.PI, pitch = 0.04, targetYaw = Math.PI, targetPitch = 0.04;
+let yaw = viewSide === "front" ? 0 : Math.PI;
+let pitch = 0.04;
+let targetYaw = yaw;
+let targetPitch = 0.04;
 let paraX = 0, paraY = 0, targetParaX = 0, targetParaY = 0;
 let gyroActive = true;
 
@@ -1200,6 +1255,10 @@ function loadCompleteShirt(d) {
     const yPos = d.center ? 0.055 : 0.082;
     const sc = d.center ? 0.56 : 0.28;
     addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc });
+    return;
+  }
+  if (d.frontMain) {
+    addLayerFromDesign(d, "front", { x: 0.0, y: 0.03, scale: 0.88 });
     return;
   }
   addLayerFromDesign(d, "back", {});

@@ -3018,6 +3018,7 @@ function syncCloudDesignsIntoRopero() {
         id: cd.id,
         name: cd.title || cd.id,
         special: Boolean(cd.specialEdition),
+        frontMain: Boolean(cd.frontMain),
         curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
         defaultColor: cd.defaultColor || "Negro",
         defaultGarment: gMap[cd.defaultBase] || "oversize_280",
@@ -3042,7 +3043,7 @@ function makeRackItemFromDesign(d) {
     design: d,
     garment: g,
     color: d.defaultColor || g.colors[0],
-    backMain: (d.id !== "valle-del-fin"),
+    backMain: !(d.frontMain || d.id === "valle-del-fin"),
     savedData: null,
     savedLayers: null,
     atlasTex: null,
@@ -3250,7 +3251,7 @@ function pickCatalogDesign(id, catId) {
   RACK[activeIdx].design = d;
   RACK[activeIdx].garment = g;
   RACK[activeIdx].color = d.defaultColor || g.colors[0];
-  RACK[activeIdx].backMain = (id !== "valle-del-fin");
+  RACK[activeIdx].backMain = !(d.frontMain || id === "valle-del-fin");
   RACK[activeIdx].savedData = null;
   RACK[activeIdx].savedLayers = null;
   buildItemAtlas(RACK[activeIdx]);
@@ -3542,12 +3543,105 @@ function toggleTheme() {
   window.addEventListener("message", e => {
     if (!e.data) return;
     if (e.data.type === "set-theme") applyRoperoTheme(e.data.theme === "light", false);
+    if (e.data.type === "cloud-designs-updated") {
+      syncCloudDesignsIntoRopero();
+      if (document.getElementById("cat-drawer")?.classList.contains("open")) renderRoperoCatalog();
+    }
     if (e.data.type === "open-custom-studio") {
       if (typeof toggleEditDrawer === "function") toggleEditDrawer(true);
       if (typeof setEditTab === "function") setEditTab("arte");
       if (typeof showTouchToast === "function") showTouchToast("Sube tu arte o ajusta el estampado en 3D");
     }
   });
+})();
+
+(function initProposalsPreviewMode() {
+  const params = new URLSearchParams(location.search);
+  const proposalId = params.get("proposal");
+  const mode = params.get("mode");
+  const camParam = params.get("cam");
+  if (!proposalId && mode !== "proposals") return;
+
+  const gMap = {
+    oversize_esencial: "oversize_280",
+    clasica_200: "basica_190",
+    oversize_250: "oversize_280",
+    boxy_250: "oversize_280",
+    heavy_310: "algodon_310",
+    acid_wash_250: "oversize_280"
+  };
+
+  fetch("./propuestas.json?t=" + Date.now())
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => {
+      const list = data && Array.isArray(data.propuestas) ? data.propuestas : [];
+      if (!list.length) return;
+      const converted = [];
+      list.forEach(pr => {
+        if (!pr || !pr.id) return;
+        const colors = Array.isArray(pr.curatedColors) && pr.curatedColors.length
+          ? pr.curatedColors
+          : ["Negro", "Blanco", "Beige"];
+        const dObj = {
+          id: pr.id,
+          name: pr.titulo || pr.title || pr.id,
+          special: Boolean(pr.specialEdition),
+          frontMain: Boolean(pr.frontMain),
+          curated: colors,
+          defaultColor: (colors[0] && COLORS_HEX[colors[0]]) ? colors[0] : "Negro",
+          defaultGarment: gMap[pr.defaultBase] || "oversize_280",
+          img: pr.artUrl || pr.previewUrl || "./assets/logos/logo_negativo.png"
+        };
+        const existing = DESIGNS.findIndex(x => x.id === dObj.id);
+        if (existing >= 0) DESIGNS[existing] = dObj;
+        else DESIGNS.push(dObj);
+        if (pr.previewUrl) FLATLAY_MAP[dObj.id] = pr.previewUrl;
+        ROPERO_CAT_META[dObj.id] = pr.edition || "urbano";
+        converted.push(dObj);
+      });
+
+      if (!converted.length) return;
+      RACK.forEach(it => {
+        try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+      });
+      const nextItems = converted.map(makeRackItemFromDesign);
+      RACK.splice(0, RACK.length, ...nextItems);
+      RACK.forEach(buildItemAtlas);
+
+      let targetIdx = 0;
+      if (proposalId) {
+        const fi = RACK.findIndex(x => x.design.id === proposalId);
+        if (fi >= 0) targetIdx = fi;
+      }
+      activeIdx = targetIdx;
+      rackScrollCur = targetIdx;
+      rackScrollPrev = targetIdx;
+      protruded = false;
+      activeRackCategory = "proposals";
+
+      const targetItem = RACK[activeIdx];
+      if (targetItem) {
+        rackSideMode = targetItem.backMain ? "back" : "front";
+        const topSideLbl = document.getElementById("lbl-rack-side");
+        if (topSideLbl) topSideLbl.textContent = rackSideMode === "back" ? "Espalda" : "Frente";
+      }
+      const badgeEl = document.getElementById("btn-open-cat-label");
+      if (badgeEl) badgeEl.textContent = `Propuestas (${RACK.length})`;
+
+      if (camParam === "mannequin") {
+        camMode = "mannequin";
+        manOrbitYaw = (targetItem && targetItem.backMain) ? Math.PI + 0.08 : 0.08;
+        manOrbitYawCur = manOrbitYaw;
+        manOrbitPitch = 0.02;
+      }
+      renderUI();
+      if (proposalId && targetItem) {
+        showTouchToast(`Ropero 3D · Propuesta: ${targetItem.design.name}`);
+      } else {
+        showTouchToast(`Ropero 3D · ${RACK.length} propuestas cargadas`);
+      }
+    })
+    .catch(err => console.warn("[ON RAD4R Ropero] propuestas:", err));
 })();
 
 // ==================== CLIENT CONTROLS: ROPERO TÁCTIL + CÁMARA LIBRE + GIROSCOPIO NATURAL ====================
