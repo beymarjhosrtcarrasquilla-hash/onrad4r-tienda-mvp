@@ -1251,7 +1251,7 @@
         tipo_estampado: p.tipo_estampado === "sencillo" ? "sencillo" : "full",
         placementLabel: p.tipo_estampado === "sencillo" ? "Pecho Minimal" : "Espaldar Full HD",
         mockupUrl: p.previewUrl || p.mockupUrl || "./assets/mockups/mockup_08_rad_wave.jpg",
-        modelUrl: p.modelUrl || p.previewUrl || "",
+        modelUrl: p.modelUrl || p.promoUrl || p.previewUrl || "",
         artUrl: p.artUrl || "",
         defaultColor: colors[0],
         recommendedColors: colors,
@@ -1274,23 +1274,41 @@
       }
 
       list.innerHTML = [
-        ...pending.map((p) => `
+        ...pending.map((p) => {
+          const thumbs = [
+            p.previewUrl ? { url: p.previewUrl, label: "Portada", bg: "#D8D8DC" } : null,
+            p.artUrl ? { url: p.artUrl, label: "Arte DTF 3D", bg: "#141418" } : null,
+            p.promoUrl ? { url: p.promoUrl, label: "Promo Redes", bg: "#0E0E12" } : null
+          ].filter(Boolean);
+          const hasPack = Boolean(p.promoUrl);
+          return `
           <div class="admin-card">
             <div style="display:flex; gap:11px; align-items:flex-start;">
-              ${p.previewUrl ? `<img src="${p.previewUrl}" alt="${p.titulo}" style="width:76px;height:96px;object-fit:cover;border-radius:8px;background:#1A1A1E;flex-shrink:0;" />` : ""}
+              ${!hasPack && p.previewUrl ? `<img src="${p.previewUrl}" alt="${p.titulo}" style="width:76px;height:96px;object-fit:cover;border-radius:8px;background:#1A1A1E;flex-shrink:0;" />` : ""}
               <div style="flex:1;min-width:0;">
-                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">#${p.code || ""} · ${(p.editionLabel || p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "full").toUpperCase()}</div>
+                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">#${p.code || ""} · ${(p.editionLabel || p.edition || "urbano").toUpperCase()} · ${(p.tipo_estampado || "full").toUpperCase()}${hasPack ? " · PACK COMPLETO" : ""}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:2px;">${p.titulo}</div>
                 <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || p.story || ""}</div>
                 <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base sugerida: ${p.defaultBase || "oversize_250"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
               </div>
             </div>
+            ${hasPack && thumbs.length ? `
+              <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:10px;">
+                ${thumbs.map((t) => `
+                  <a href="${t.url}" target="_blank" rel="noopener noreferrer" style="display:flex;flex-direction:column;gap:4px;text-decoration:none;min-width:0;">
+                    <img src="${t.url}" alt="${p.titulo} - ${t.label}" style="width:100%;aspect-ratio:4/5;object-fit:${t.label === "Arte DTF 3D" ? "contain" : "cover"};padding:${t.label === "Arte DTF 3D" ? "6px" : "0"};border-radius:8px;background:${t.bg};border:1px solid var(--border);" />
+                    <span class="mono" style="font-size:9px;color:var(--muted);text-align:center;letter-spacing:0.04em;text-transform:uppercase;">${t.label} ↗</span>
+                  </a>
+                `).join("")}
+              </div>
+            ` : ""}
             <div class="btn-row" style="margin-top:10px;">
               <button class="secondary-btn" data-prop-act="discard" data-prop-id="${p.id}" type="button">✕ Descartar</button>
               <button class="primary-btn" data-prop-act="approve" data-prop-id="${p.id}" type="button">✓ Aprobar y Publicar</button>
             </div>
           </div>
-        `),
+        `;
+        }),
         published.length ? `<div class="mono opt-label" style="margin:14px 0 8px;">Publicados en Tienda (${published.length})</div>` : "",
         ...published.map((p) => `
           <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
@@ -1301,7 +1319,10 @@
                 <div class="order-sub">EN VIVO · ${(p.tipo_estampado || "full").toUpperCase()} · ${p.defaultBase}</div>
               </div>
             </div>
-            <button class="act-btn danger" data-prop-act="unpublish" data-prop-id="${p.id}" type="button">Retirar</button>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              ${p.promoUrl ? `<a class="act-btn" href="${p.promoUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Promo IG ↗</a>` : ""}
+              <button class="act-btn danger" data-prop-act="unpublish" data-prop-id="${p.id}" type="button">Retirar</button>
+            </div>
           </div>
         `),
         discarded.length ? `<div class="mono opt-label" style="margin:14px 0 8px;">Descartadas (${discarded.length})</div>` : "",

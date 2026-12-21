@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-20T19:15:00-05:00",
-  "note": "Bandeja de propuestas listas con mockup y arte DTF web en el repo. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
+  "updatedAt": "2026-12-20T21:20:00-05:00",
+  "note": "Bandeja de propuestas listas con mockup, arte DTF web y pieza promo redes en el repo. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
-    "code": "17..26",
+    "code": "17..28",
     "fecha": "YYYY-MM-DD",
     "titulo": "Nombre del diseño",
     "subcollection": "Subcolección",
@@ -15,9 +15,47 @@
     "defaultBase": "oversize_esencial | clasica_200 | oversize_250 | boxy_250 | heavy_310",
     "curatedColors": ["Negro", "Blanco", "Beige"],
     "previewUrl": "./assets/mockups/...",
-    "artUrl": "./assets/artes_web/..."
+    "artUrl": "./assets/artes_web/...",
+    "promoUrl": "./assets/redes/...",
+    "modelUrl": "./assets/redes/..."
   },
   "propuestas": [
+    {
+      "id": "cyber-bear-neon",
+      "code": "27",
+      "fecha": "2026-12-20",
+      "titulo": "Cyber Bear — Neón Glitch",
+      "subcollection": "Street Neon · Drop Cali",
+      "story": "Oso urbano cyberpunk en trazos vectoriales cian, púrpura y magenta con sello frontal minimalista ON RAD4R y espalda completa en DTF mate.",
+      "tendenciaCali": "Alto impacto en reels nocturnos y streetwear oversize oscuro; 100% marca propia ON RAD4R sin licencias externas.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental",
+      "tipo_estampado": "full",
+      "defaultBase": "oversize_250",
+      "curatedColors": ["Negro", "Gris Oscuro", "Azul Oscuro", "Blanco"],
+      "previewUrl": "./assets/mockups/mockup_27_cyber_bear_neon.jpg",
+      "artUrl": "./assets/artes_web/arte_27_cyber_bear_neon.png",
+      "promoUrl": "./assets/redes/promo_27_cyber_bear_neon.jpg",
+      "modelUrl": "./assets/redes/promo_27_cyber_bear_neon.jpg"
+    },
+    {
+      "id": "racing-98-y2k",
+      "code": "28",
+      "fecha": "2026-12-20",
+      "titulo": "Racing 98 — Y2K Drop",
+      "subcollection": "Y2K Racing · Drop Cali",
+      "story": "Adaptación 100% algodón estampable en DTF que fusiona estética blokecore varsity 98 con gráficos Y2K Racing en dorado metálico y blanco hueso.",
+      "tendenciaCali": "Reemplaza mallas/sublimación por algodón real de alta calidad; funciona espectacular en verde botella y negro tanto en corte corto/dama como unisex.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental",
+      "tipo_estampado": "full",
+      "defaultBase": "clasica_200",
+      "curatedColors": ["Negro", "Verde Botella", "Blanco", "Hueso"],
+      "previewUrl": "./assets/mockups/mockup_28_racing_98_y2k.jpg",
+      "artUrl": "./assets/artes_web/arte_28_racing_98_y2k.png",
+      "promoUrl": "./assets/redes/promo_28_racing_98_y2k.jpg",
+      "modelUrl": "./assets/redes/promo_28_racing_98_y2k.jpg"
+    },
     {
       "id": "gengar-sumie",
       "code": "17",
