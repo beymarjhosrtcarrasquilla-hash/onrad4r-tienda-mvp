@@ -66,5 +66,6 @@ Para no agotar la cuota de `image-generator` (máximo **1 llamada IA por diseño
 | Portal Admin + Firestore (`#4R-XXXX`, aprobaciones) | ✅ En producción | `admin.html` + `firebase-sync.js` |
 | Ropero 3D (`Mis Diseños`, drawer expandible, flip, 360°) | ✅ En producción | `vitrina3d_embed.html` + `editor3d_embed.html` |
 | Fix manchas maniquí mujer `f03` (máscara + shader + carga atómica) | ✅ Corregido | `f03_ao.png` + `realManFS`/`manFS` |
-| Propuestas `#27 Kuma 04` y `#28 Apex 98` | 🟡 Listas para aprobación | Sin `1998`/`CALI // LAB`/`ARCHIVE`, `#28` alineado frente/espalda |
+| Propuestas `#27`–`#30` (`Kuma 04`, `Apex 98`, `Looney Trío`, `Madness Skate`) | 🟡 Listas para aprobación | Multi-zona en `propuestas.json` + Feed 4:5 + Historias 9:16 |
+| Skill automática `onrad4r-drop-factory` | ✅ Activa | `.agents/skills/onrad4r-drop-factory/SKILL.md` (1 llamada IA + 0-cuota local) |
 | Hoodies y Crop Top (Positex `801293`/`801217`/`801367`) | ⏳ Pendiente | Definir precios finales y siluetas al aprobar proveedor |

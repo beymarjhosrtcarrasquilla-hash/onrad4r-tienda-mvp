@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T22:15:00-05:00",
+  "updatedAt": "2026-12-21T00:50:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -23,6 +23,48 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "looney-trio-caos",
+      "code": "29",
+      "fecha": "2026-12-21",
+      "titulo": "Looney — Trío Caos",
+      "subcollection": "Cómic Street · Drop Cali",
+      "story": "Trío rebelde en 3 viñetas horizontales estilo cómic tinta negra (Daffy, Bugs y Taz) en espalda completa con pequeño isotipo ON RAD4R en dobladillo trasero, y tira horizontal de los 3 paneles en centro pecho.",
+      "tendenciaCali": "Altísima demanda en streetwear juvenil sobre Gris Jaspe y Hueso; lista también para escalar a Hoodie.",
+      "edition": "pop",
+      "editionLabel": "Cultura Pop",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        { "name": "Tira Pecho Looney Trío", "img": "./assets/artes_frente/front_29_looney_strip.png", "x": 0.0, "y": 0.095, "scale": 0.50 }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": ["Gris Jaspe", "Blanco", "Hueso", "Negro"],
+      "previewUrl": "./assets/flatlays/flat_29_looney_trio.jpg",
+      "artUrl": "./assets/artes_web/arte_29_looney_trio.png",
+      "promoUrl": "./assets/redes/story_poster_29_looney_trio.jpg"
+    },
+    {
+      "id": "madness-skate-bunny",
+      "code": "30",
+      "fecha": "2026-12-21",
+      "titulo": "Madness — Skate Bunny",
+      "subcollection": "Street Skate · Drop Cali",
+      "story": "Conejo skater urbano con hoodie técnico, gafas espejo morado lila y patineta al FRENTE bajo tipografía graffiti MADNESS, más corona minimalista con pequeño isotipo ON RAD4R en nuca exterior.",
+      "tendenciaCali": "Estética skate/graffiti con acentos morado ON RAD4R que resalta brutal sobre algodón Blanco y Hueso.",
+      "edition": "pop",
+      "editionLabel": "Cultura Pop",
+      "tipo_estampado": "full",
+      "frontMain": true,
+      "backLayers": [
+        { "name": "Nuca Corona Madness", "img": "./assets/artes_frente/back_30_madness_nape.png", "x": 0.0, "y": 0.14, "scale": 0.28 }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": ["Blanco", "Hueso", "Gris Jaspe", "Negro"],
+      "previewUrl": "./assets/flatlays/flat_30_madness_bunny.jpg",
+      "artUrl": "./assets/artes_web/arte_30_madness_bunny.png",
+      "promoUrl": "./assets/redes/story_poster_30_madness_bunny.jpg"
+    },
     {
       "id": "cyber-bear-neon",
       "code": "27",
