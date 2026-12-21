@@ -2962,6 +2962,7 @@ function toggleCatDrawer(force) {
   const open = typeof force === "boolean" ? force : !dr.classList.contains("open");
   dr.classList.toggle("open", open);
   document.getElementById("cat-drawer-backdrop")?.classList.toggle("open", open);
+  if (open && typeof renderDrawer === "function") renderDrawer();
 }
 
 function stepDesign(dir) {
@@ -2989,7 +2990,59 @@ function selectMainDesign(d) {
 }
 
 const DRAWER_META = {"valle-del-fin": ["01", "anime", "./assets/flatlays/flat_01_valle_del_fin.jpg"], "rei-ayanami": ["02", "anime", "./assets/flatlays/flat_02_rei_ayanami.jpg"], "luffy-gear5": ["03", "anime", "./assets/flatlays/flat_03_luffy_gear5.jpg"], "koi-dual": ["04", "urbano", "./assets/flatlays/flat_04_koi_dual.jpg"], "dragon-oriental": ["05", "urbano", "./assets/flatlays/flat_05_dragon_oriental.jpg"], "yakuza-samurai": ["06", "urbano", "./assets/flatlays/flat_06_yakuza_samurai.jpg"], "sakura-flores": ["07", "urbano", "./assets/flatlays/flat_07_sakura_flores.jpg"], "tokyo-grulla": ["08", "urbano", "./assets/flatlays/flat_08_tokyo_grulla.jpg"], "bonsai-neon": ["09", "urbano", "./assets/flatlays/flat_09_bonsai_neon.jpg"], "valid-rave": ["10", "urbano", "./assets/flatlays/flat_10_valid_rave.jpg"], "snoopy-samurai": ["11", "pop", "./assets/flatlays/flat_11_snoopy_samurai.jpg"], "south-park-pop": ["12", "pop", "./assets/flatlays/flat_12_south_park_pop.jpg"], "coraje-maradona": ["13", "pop", "./assets/flatlays/flat_13_coraje_maradona.jpg"], "mr-sparkle": ["14", "pop", "./assets/flatlays/flat_14_mr_sparkle.jpg"], "homer-isotopes": ["15", "pop", "./assets/flatlays/flat_15_homer_isotopes.jpg"], "kirby-star": ["16", "pop", "./assets/flatlays/flat_16_kirby_star.jpg"]};
-let drawerOpenCats = { anime: false, urbano: false, pop: false };
+let drawerOpenCats = { anime: false, urbano: false, pop: false, "mis-disenos": false };
+
+function loadSavedDesignsEditor() {
+  try {
+    const raw = localStorage.getItem("onrad4r_saved_designs_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function syncCloudDesignsIntoEditor() {
+  try {
+    const raw = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return;
+    const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310" };
+    arr.forEach(cd => {
+      if (!cd || !cd.id || DESIGNS.some(x => x.id === cd.id)) return;
+      DESIGNS.push({
+        id: cd.id,
+        name: cd.title || cd.id,
+        special: Boolean(cd.specialEdition),
+        curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
+        defaultColor: cd.defaultColor || "Negro",
+        defaultGarment: gMap[cd.defaultBase] || "oversize_280",
+        img: cd.artUrl || cd.mockupUrl || "./assets/logos/logo_negativo.png"
+      });
+      DRAWER_META[cd.id] = [cd.code || "NEW", cd.edition || "urbano", cd.mockupUrl || cd.artUrl || ""];
+    });
+  } catch (_) {}
+}
+syncCloudDesignsIntoEditor();
+
+function selectSavedDesignFromDrawer(savedId) {
+  const list = loadSavedDesignsEditor();
+  const found = list.find(s => String(s.id) === String(savedId));
+  if (!found) return;
+  const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310" };
+  if (typeof window._syncSavedDesignInEditor === "function") {
+    window._syncSavedDesignInEditor({
+      garmentId: gMap[found.garmentId] || found.garmentId || "oversize_280",
+      color: found.color || "Negro",
+      customTitle: found.title || "Mi Diseño 3D",
+      savedId: found.id,
+      savedLayers: Array.isArray(found.layers) ? found.layers : []
+    });
+  }
+  toggleCatDrawer(false);
+  if (typeof showSpatialToast === "function") {
+    showSpatialToast(`Cargado: ${found.title || "Mi Diseño 3D"}`);
+  }
+}
+
 function toggleDrawerCat(cat) {
   drawerOpenCats[cat] = !drawerOpenCats[cat];
   renderDrawer();
@@ -3007,10 +3060,27 @@ function drawerCardHTML(d) {
     </button>
   `;
 }
+function drawerSavedCardHTML(s) {
+  const safeId = String(s.id).replace(/'/g, "\\'");
+  const title = (s.title || "Mi Diseño 3D").replace(/</g, "&lt;");
+  const thumb = s.preview3dDataUrl || (s.layers && s.layers[0] && s.layers[0].src) || "./assets/logos/logo_negativo.png";
+  const sub = `${s.garmentName || "Oversize 250g"} · ${s.color || "Negro"}`;
+  return `
+    <button class="drawer-item" onclick="selectSavedDesignFromDrawer('${safeId}')">
+      <img src="${thumb}" alt="${title}">
+      <div>
+        <div class="drawer-item-name">${title}</div>
+        <div class="drawer-item-sub">${sub}</div>
+      </div>
+    </button>
+  `;
+}
 function renderDrawer() {
+  syncCloudDesignsIntoEditor();
   const list = document.getElementById("cat-drawer-list");
   if (!list) return;
   const real = DESIGNS.filter(d => !d.isLogo);
+  const saved = loadSavedDesignsEditor();
   const featIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
   const feat = featIds.map(id => real.find(d => d.id === id)).filter(Boolean);
   const cats = [
@@ -3018,6 +3088,7 @@ function renderDrawer() {
     { id: "urbano", label: "Urbano / Oriental" },
     { id: "pop", label: "Cultura Pop" }
   ];
+  const isMisOpen = !!drawerOpenCats["mis-disenos"];
   list.innerHTML = `
     <div class="drawer-sec-lbl">Lo Destacado</div>
     ${feat.map(drawerCardHTML).join("")}
@@ -3037,6 +3108,17 @@ function renderDrawer() {
         </div>
       `;
     }).join("")}
+    <div>
+      <button class="drawer-cat-btn" onclick="toggleDrawerCat('mis-disenos')">
+        <span>Mis Diseños (${saved.length})</span>
+        <span>${isMisOpen ? "▴" : "▾"}</span>
+      </button>
+      <div class="drawer-cat-items ${isMisOpen ? "open" : ""}">
+        ${saved.length
+          ? saved.map(drawerSavedCardHTML).join("")
+          : `<div style="grid-column:1/-1;padding:10px 6px;font-size:12px;color:rgba(255,255,255,0.6);">Aún no tienes prendas guardadas. Usa el botón <strong>Guardar</strong> arriba para guardar tu diseño aquí.</div>`}
+      </div>
+    </div>
   `;
 }
 renderDrawer();
@@ -4039,6 +4121,8 @@ render();
       }
     } catch (_) {}
   }
+
+  window._syncSavedDesignInEditor = syncItemFromParent;
 
   window.addEventListener("message", function(ev) {
     if (!ev.data) return;

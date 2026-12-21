@@ -7653,7 +7653,10 @@ window.ON_RAD4R_DATA = {
       openEditorModal({
         designId: ev.data.designId,
         garmentId: ev.data.garmentId,
-        color: ev.data.color
+        color: ev.data.color,
+        savedId: ev.data.savedId || null,
+        customTitle: ev.data.customTitle || "",
+        savedLayers: Array.isArray(ev.data.savedLayers) ? ev.data.savedLayers : null
       });
     }
   });

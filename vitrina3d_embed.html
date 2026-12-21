@@ -2654,6 +2654,48 @@ function buildItemAtlas(item) {
   item.atlasTex = tex;
 
   const isLight = LIGHT_COLORS.has(item.color);
+
+  // Custom saved design with multi-layer data from Editor 3D ("Mis Diseños")
+  if (Array.isArray(item.savedLayers) && item.savedLayers.length) {
+    const validLayers = item.savedLayers.filter(l => l && l.src);
+    if (!validLayers.length) return;
+    let loaded = 0;
+    const loadedEntries = validLayers.map(l => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      return { l, im };
+    });
+    function drawSavedAtlas() {
+      loaded++;
+      if (loaded < loadedEntries.length) return;
+      ctx.clearRect(0, 0, 512, 512);
+      loadedEntries.forEach(({ l, im }) => {
+        if (!im.naturalWidth) return;
+        const asp = im.naturalHeight / Math.max(1, im.naturalWidth);
+        const side = l.side || "front";
+        const baseX = side === "back" ? 256 : 0;
+        if (side === "left" || side === "right") return;
+        const w = 190 * (typeof l.scale === "number" ? l.scale : 0.65);
+        const h = w * asp;
+        const cx = baseX + ((typeof l.x === "number" ? l.x : 0) + 0.21) / 0.42 * 256;
+        const cy = (1.0 - ((typeof l.y === "number" ? l.y : 0.02) - (-0.30)) / 0.52) * 256;
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (l.rot) ctx.rotate(l.rot);
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      });
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    }
+    loadedEntries.forEach(({ l, im }) => {
+      im.onload = drawSavedAtlas;
+      im.onerror = drawSavedAtlas;
+      im.src = l.src;
+    });
+    return;
+  }
+
   const customF = item.backMain ? CUSTOM_FRONTS[item.design.id] : null;
   const frontSpecs = customF && customF.length
     ? customF
@@ -2915,17 +2957,165 @@ const ROPERO_CAT_META = {
   "snoopy-samurai": "pop", "south-park-pop": "pop", "coraje-maradona": "pop",
   "mr-sparkle": "pop", "homer-isotopes": "pop", "kirby-star": "pop"
 };
-let roperoOpenCats = { anime: true, urbano: false, pop: false };
+let roperoOpenCats = { anime: true, urbano: false, pop: false, "mis-disenos": false };
+let activeRackCategory = "featured";
+
+function loadSavedDesignsLocal() {
+  try {
+    const raw = localStorage.getItem("onrad4r_saved_designs_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) { return []; }
+}
+
+function syncCloudDesignsIntoRopero() {
+  try {
+    const raw = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return;
+    arr.forEach(cd => {
+      if (!cd || !cd.id || DESIGNS.some(x => x.id === cd.id)) return;
+      const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310" };
+      DESIGNS.push({
+        id: cd.id,
+        name: cd.title || cd.id,
+        special: Boolean(cd.specialEdition),
+        curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
+        defaultColor: cd.defaultColor || "Negro",
+        defaultGarment: gMap[cd.defaultBase] || "oversize_280",
+        img: cd.artUrl || cd.mockupUrl || "./assets/logos/logo_negativo.png"
+      });
+      if (cd.mockupUrl) FLATLAY_MAP[cd.id] = cd.mockupUrl;
+      ROPERO_CAT_META[cd.id] = cd.edition || "urbano";
+    });
+  } catch (_) {}
+}
+syncCloudDesignsIntoRopero();
+
+function normalize3DGarmentObj(gid) {
+  const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310", acid_wash_250: "oversize_280" };
+  const target = gMap[gid] || gid || "oversize_280";
+  return GARMENTS.find(x => x.id === target) || GARMENTS[0];
+}
+
+function makeRackItemFromDesign(d) {
+  const g = normalize3DGarmentObj(d.defaultGarment);
+  return {
+    design: d,
+    garment: g,
+    color: d.defaultColor || g.colors[0],
+    backMain: (d.id !== "valle-del-fin"),
+    savedData: null,
+    savedLayers: null,
+    atlasTex: null,
+    xCur: 0, yCur: 0, zCur: 0, yawCur: 0.45, dimCur: 0.72,
+    swingAngle: 0, swingVel: 0, pullCur: 0
+  };
+}
+
+function makeRackItemFromSaved(s) {
+  const g = normalize3DGarmentObj(s.garmentId);
+  const layers = Array.isArray(s.layers) ? s.layers : [];
+  const hasBack = layers.some(l => l && l.side === "back");
+  const hasFront = layers.some(l => l && l.side === "front");
+  return {
+    design: {
+      id: "saved:" + s.id,
+      name: s.title || "Mi Diseño 3D",
+      special: false,
+      curated: [s.color || "Negro", "Negro", "Blanco", "Beige"],
+      defaultColor: s.color || g.colors[0],
+      defaultGarment: g.id,
+      img: s.preview3dDataUrl || (layers[0] && layers[0].src) || "./assets/logos/logo_negativo.png"
+    },
+    garment: g,
+    color: (s.color && COLORS_HEX[s.color]) ? s.color : g.colors[0],
+    backMain: hasBack || !hasFront,
+    savedData: s,
+    savedLayers: layers,
+    atlasTex: null,
+    xCur: 0, yCur: 0, zCur: 0, yawCur: 0.45, dimCur: 0.72,
+    swingAngle: 0, swingVel: 0, pullCur: 0
+  };
+}
+
+function loadRackCategory(catId, focusId, closeDrawer) {
+  syncCloudDesignsIntoRopero();
+  const real = DESIGNS.filter(d => !d.isLogo);
+  let nextItems = [];
+  let label = "Destacados";
+  if (catId === "mis-disenos") {
+    const saved = loadSavedDesignsLocal();
+    if (!saved.length) {
+      showTouchToast("Aún no tienes prendas guardadas en Mis Diseños");
+      return;
+    }
+    nextItems = saved.map(makeRackItemFromSaved);
+    label = "Mis Diseños";
+  } else if (catId === "anime" || catId === "urbano" || catId === "pop") {
+    const filtered = real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === catId);
+    if (!filtered.length) return;
+    nextItems = filtered.map(makeRackItemFromDesign);
+    label = catId === "anime" ? "Anime" : (catId === "urbano" ? "Urbano / Oriental" : "Cultura Pop");
+  } else {
+    catId = "featured";
+    nextItems = RACK_IDS.map((id, i) => {
+      const d = DESIGNS.find(x => x.id === id) || real[i] || DESIGNS[0];
+      return makeRackItemFromDesign(d);
+    });
+    label = "Destacados";
+  }
+
+  RACK.forEach(it => {
+    try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+  });
+  RACK.splice(0, RACK.length, ...nextItems);
+  RACK.forEach(buildItemAtlas);
+
+  activeRackCategory = catId;
+  let targetIdx = 0;
+  if (focusId) {
+    const fi = RACK.findIndex(x => x.design.id === focusId);
+    if (fi >= 0) targetIdx = fi;
+  }
+  activeIdx = targetIdx;
+  rackScrollCur = targetIdx;
+  rackScrollPrev = targetIdx;
+  protruded = false;
+
+  const badgeEl = document.querySelector(".pill-btn[onclick*='toggleCatalog'] span");
+  if (badgeEl) badgeEl.textContent = String(real.length + loadSavedDesignsLocal().length);
+
+  renderUI();
+  if (closeDrawer) toggleCatalog(false);
+  else renderRoperoCatalog();
+  showTouchToast(`Ropero: ${label} (${RACK.length} ${RACK.length === 1 ? "prenda" : "prendas"})`);
+}
+
 function toggleRoperoCat(cid) {
   roperoOpenCats[cid] = !roperoOpenCats[cid];
   renderRoperoCatalog();
 }
-function roperoCardHTML(d, curId) {
-  return `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${d.id}')"><img src="${FLATLAY_MAP[d.id] || d.img}" alt="${d.name}" loading="lazy"><span>${d.name}</span></button>`;
+function roperoCardHTML(d, curId, catId) {
+  const safeId = String(d.id).replace(/'/g, "\\'");
+  const safeCat = String(catId || "featured").replace(/'/g, "\\'");
+  return `<button class="cat-card ${d.id===curId?'active':''}" onclick="pickCatalogDesign('${safeId}','${safeCat}')"><img src="${FLATLAY_MAP[d.id] || d.img}" alt="${d.name}" loading="lazy"><span>${d.name}</span></button>`;
+}
+function roperoSavedCardHTML(s, curId) {
+  const sid = "saved:" + s.id;
+  const safeId = sid.replace(/'/g, "\\'");
+  const thumb = s.preview3dDataUrl || (s.layers && s.layers[0] && s.layers[0].src) || "./assets/logos/logo_negativo.png";
+  const title = (s.title || "Mi Diseño 3D").replace(/</g, "&lt;");
+  return `<button class="cat-card ${sid===curId?'active':''}" onclick="pickCatalogDesign('${safeId}','mis-disenos')"><img src="${thumb}" alt="${title}" loading="lazy"><span>${title}</span></button>`;
 }
 function renderRoperoCatalog() {
-  const curId = RACK[activeIdx].design.id;
+  syncCloudDesignsIntoRopero();
+  const curId = RACK[activeIdx] && RACK[activeIdx].design ? RACK[activeIdx].design.id : "";
   const real = DESIGNS.filter(d => !d.isLogo);
+  const saved = loadSavedDesignsLocal();
+  const headH3 = document.querySelector("#cat-drawer h3");
+  if (headH3) headH3.textContent = `Catálogo ON RAD4R (${real.length + saved.length} diseños)`;
+
   const featIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
   const feat = featIds.map(id => real.find(d => d.id === id)).filter(Boolean);
   const cats = [
@@ -2933,9 +3123,26 @@ function renderRoperoCatalog() {
     { id: "urbano", label: "Urbano / Oriental" },
     { id: "pop", label: "Cultura Pop" }
   ];
+  const filterPills = [
+    { id: "featured", label: "Destacados" },
+    { id: "anime", label: `Anime (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "anime").length})` },
+    { id: "urbano", label: `Urbano (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "urbano").length})` },
+    { id: "pop", label: `Pop (${real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === "pop").length})` },
+    { id: "mis-disenos", label: `Mis Diseños (${saved.length})` }
+  ];
+  const isMisOpen = !!roperoOpenCats["mis-disenos"];
+
   document.getElementById("cat-grid").innerHTML = `
+    <div class="cat-sec-lbl">Colgar catálogo en el Ropero 3D</div>
+    <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      ${filterPills.map(p => `
+        <button type="button" onclick="loadRackCategory('${p.id}', null, true)" style="padding:7px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid ${activeRackCategory===p.id?'#a855f7':'rgba(255,255,255,0.14)'};background:${activeRackCategory===p.id?'rgba(168,85,247,0.22)':'rgba(255,255,255,0.05)'};color:#fff;">
+          ${p.label}
+        </button>
+      `).join("")}
+    </div>
     <div class="cat-sec-lbl">Lo Destacado</div>
-    ${feat.map(d => roperoCardHTML(d, curId)).join("")}
+    ${feat.map(d => roperoCardHTML(d, curId, "featured")).join("")}
     <div class="cat-sec-lbl" style="margin-top:10px;">Álbumes</div>
     ${cats.map(c => {
       const items = real.filter(d => (ROPERO_CAT_META[d.id] || "urbano") === c.id);
@@ -2946,10 +3153,19 @@ function renderRoperoCatalog() {
           <span>${isOpen ? "▴" : "▾"}</span>
         </button>
         <div class="cat-album-grid ${isOpen ? "open" : ""}">
-          ${items.map(d => roperoCardHTML(d, curId)).join("")}
+          ${items.map(d => roperoCardHTML(d, curId, c.id)).join("")}
         </div>
       `;
     }).join("")}
+    <button class="cat-album-btn" onclick="toggleRoperoCat('mis-disenos')">
+      <span>Mis Diseños (${saved.length})</span>
+      <span>${isMisOpen ? "▴" : "▾"}</span>
+    </button>
+    <div class="cat-album-grid ${isMisOpen ? "open" : ""}">
+      ${saved.length
+        ? saved.map(s => roperoSavedCardHTML(s, curId)).join("")
+        : `<div style="grid-column:1/-1;padding:12px;font-size:12px;color:rgba(255,255,255,0.65);text-align:center;">Aún no tienes prendas guardadas. Crea una en el Editor 3D y pulsa <strong>Guardar</strong>.</div>`}
+    </div>
   `;
 }
 function toggleCatalog(open) {
@@ -2958,7 +3174,11 @@ function toggleCatalog(open) {
   if (open) renderRoperoCatalog();
 }
 
-function pickCatalogDesign(id) {
+function pickCatalogDesign(id, catId) {
+  if (catId && (catId === "mis-disenos" || catId === "anime" || catId === "urbano" || catId === "pop")) {
+    loadRackCategory(catId, id, true);
+    return;
+  }
   toggleCatalog(false);
   const existingIdx = RACK.findIndex(x => x.design.id === id);
   if (existingIdx >= 0) {
@@ -2967,11 +3187,13 @@ function pickCatalogDesign(id) {
   }
   const d = DESIGNS.find(x => x.id === id);
   if (!d) return;
-  const g = GARMENTS.find(x => x.id === d.defaultGarment) || GARMENTS[0];
+  const g = normalize3DGarmentObj(d.defaultGarment);
   RACK[activeIdx].design = d;
   RACK[activeIdx].garment = g;
   RACK[activeIdx].color = d.defaultColor || g.colors[0];
   RACK[activeIdx].backMain = (id !== "valle-del-fin");
+  RACK[activeIdx].savedData = null;
+  RACK[activeIdx].savedLayers = null;
   buildItemAtlas(RACK[activeIdx]);
   renderUI();
 }
@@ -3020,12 +3242,18 @@ function flipPulledShirt() {
 function toggleEditDrawer(force) {
   if (force !== false && window.parent && window.parent !== window) {
     const item = RACK[activeIdx];
-    window.parent.postMessage({
+    const msg = {
       type: "open-editor-modal",
-      designId: item && item.design ? item.design.id : "luffy-gear5",
+      designId: item && item.savedData ? "custom-3d" : (item && item.design ? item.design.id : "luffy-gear5"),
       garmentId: item && item.garment ? item.garment.id : "oversize_280",
       color: item ? item.color : "Negro"
-    }, "*");
+    };
+    if (item && item.savedData) {
+      msg.savedId = item.savedData.id;
+      msg.customTitle = item.savedData.title || "Mi Diseño 3D";
+      msg.savedLayers = item.savedLayers || item.savedData.layers || [];
+    }
+    window.parent.postMessage(msg, "*");
     return;
   }
   editDrawerOpen = (typeof force === "boolean") ? force : !editDrawerOpen;
