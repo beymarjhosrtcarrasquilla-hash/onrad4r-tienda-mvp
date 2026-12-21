@@ -1259,6 +1259,8 @@
         modelUrl: p.modelUrl || p.previewUrl || "",
         artUrl: p.artUrl || "",
         frontMain: Boolean(p.frontMain),
+        frontLayers: Array.isArray(p.frontLayers) ? p.frontLayers : [],
+        backLayers: Array.isArray(p.backLayers) ? p.backLayers : [],
         defaultColor: colors[0],
         recommendedColors: colors,
         defaultBase: p.defaultBase || "oversize_250"

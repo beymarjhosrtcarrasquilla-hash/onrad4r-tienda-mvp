@@ -479,47 +479,71 @@ def render_story_with_chrome(browser: str, html_str: str, out_png: Path, out_jpg
     print(f"Story OK: {out_png.name} ({im.size}) | {out_jpg.name} ({out_jpg.stat().st_size // 1024} KB)")
 
 
+def stamp_seamless_flatlay(src_path: Path, edition_text: str, out_path: Path, size=(900, 1600)):
+    """Ajusta un flat-lay 9:16 integrado (sin recuadro pegado) y estampa el logo oficial ON RAD4R."""
+    src = Image.open(src_path).convert("RGB")
+    canvas = ImageOps.fit(src, size, method=Image.Resampling.LANCZOS)
+
+    logo = Image.open(LOGOS_DIR / "logo_negro.png").convert("RGBA")
+    logo_h = int(size[1] * 0.044)
+    logo_w = max(1, int(logo.width * (logo_h / logo.height)))
+    logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+    canvas.paste(logo, (54, 58), logo)
+
+    draw = ImageDraw.Draw(canvas)
+    font = load_font(23, bold=True)
+    draw.text((58, 58 + logo_h + 14), edition_text.upper(), fill=(78, 78, 88), font=font)
+
+    canvas.save(out_path, "JPEG", quality=90, optimize=True, progressive=True)
+    print(f"Flatlay 9:16 OK: {out_path.name} ({size[0]}x{size[1]}) -> {out_path.stat().st_size // 1024} KB")
+
+
 def main():
     browser = find_browser()
     print("Browser:", browser)
 
+    raw_flats_file = ROOT / "scripts" / "_raw_flatlays.json"
+    raw_flats = json.loads(raw_flats_file.read_text(encoding="utf-8")) if raw_flats_file.exists() else {}
+
     drops = [
         {
             "id": "27_cyber_bear_neon",
-            "edition_text": "CYBER BEAR EDITION",
+            "edition_text": "KUMA 04 EDITION",
+            "raw_flatlay": Path(raw_flats["27"]) if raw_flats.get("27") else None,
             "mockup_path": MOCKUPS_DIR / "mockup_27_cyber_bear_neon.jpg",
             "model_path": MODELS_DIR / "model_27_cyber_bear_neon.jpg",
             "art_path": ARTES_DIR / "arte_27_cyber_bear_neon.png",
             "flatlay_out": FLATLAYS_DIR / "flat_27_cyber_bear_neon.jpg",
             "story_png": HIST_DIR / "historia_27_cyber_bear_neon.png",
             "story_jpg": REDES_DIR / "promo_27_cyber_bear_neon.jpg",
-            "eyebrow": "URBANO · STREET NEON",
-            "title": "CYBER BEAR",
-            "stamp_pill": "ESTAMPA FULL",
+            "eyebrow": "URBANO · ARCHIVE GLITCH",
+            "title": "KUMA 04",
+            "stamp_pill": "MULTI-ZONA FULL",
             "hero_pill": "PRENDA REAL · OVERSIZE 250g",
             "model_pos": "center 24%",
             "zoom_bg": "#111116",
-            "chips": ["DTF MATE HD", "100% ALGODÓN PERUANO", "HOMBRE / DAMA", "S · M · L · XL"],
-            "colors": ["Negro", "Gris Oscuro", "Azul Oscuro", "Blanco"],
+            "chips": ["DTF MATE HD", "100% ALGODÓN PERUANO", "FRENTE + DOBLADILLO + ESPALDA", "S · M · L · XL"],
+            "colors": ["Negro", "Gris Oscuro", "Hueso", "Azul Oscuro"],
             "other_price": "DESDE $65.000",
             "rec_price": "OVERSIZE 250g · $80.000",
         },
         {
             "id": "28_racing_98_y2k",
-            "edition_text": "RACING 98 EDITION",
+            "edition_text": "APEX 98 EDITION",
+            "raw_flatlay": Path(raw_flats["28"]) if raw_flats.get("28") else None,
             "mockup_path": MOCKUPS_DIR / "mockup_28_racing_98_y2k.jpg",
             "model_path": MODELS_DIR / "model_28_racing_98_y2k.jpg",
             "art_path": ARTES_DIR / "arte_28_racing_98_y2k.png",
             "flatlay_out": FLATLAYS_DIR / "flat_28_racing_98_y2k.jpg",
             "story_png": HIST_DIR / "historia_28_racing_98_y2k.png",
             "story_jpg": REDES_DIR / "promo_28_racing_98_y2k.jpg",
-            "eyebrow": "URBANO · Y2K RACING",
-            "title": "RACING 98",
-            "stamp_pill": "ESTAMPA FULL",
+            "eyebrow": "URBANO · MOTORSPORT Y2K",
+            "title": "APEX 98",
+            "stamp_pill": "MULTI-ZONA FULL",
             "hero_pill": "PRENDA REAL · ALGODÓN PERUANO",
             "model_pos": "center 20%",
             "zoom_bg": "#143B2D",
-            "chips": ["DTF MATE HD", "100% ALGODÓN PERUANO", "HOMBRE / DAMA", "S · M · L · XL"],
+            "chips": ["DTF MATE HD", "100% ALGODÓN PERUANO", "FRENTE + COLUMNA ESPALDA", "S · M · L · XL"],
             "colors": ["Verde Botella", "Negro", "Gris Oscuro", "Azul Oscuro"],
             "other_price": "DESDE $65.000",
             "rec_price": "CLÁSICA 200g / DAMA · $70.000",
@@ -527,7 +551,10 @@ def main():
     ]
 
     for spec in drops:
-        build_official_flatlay(spec["mockup_path"], spec["edition_text"], spec["flatlay_out"])
+        if spec["raw_flatlay"] and spec["raw_flatlay"].exists():
+            stamp_seamless_flatlay(spec["raw_flatlay"], spec["edition_text"], spec["flatlay_out"])
+        elif not spec["flatlay_out"].exists():
+            build_official_flatlay(spec["mockup_path"], spec["edition_text"], spec["flatlay_out"])
         html_str = build_dual_look_story_html(spec)
         render_story_with_chrome(browser, html_str, spec["story_png"], spec["story_jpg"])
 

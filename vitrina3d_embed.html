@@ -2734,10 +2734,17 @@ function buildItemAtlas(item) {
     return;
   }
 
-  const customF = item.backMain ? CUSTOM_FRONTS[item.design.id] : null;
+  const designFrontLayers = (Array.isArray(item.design.frontLayers) && item.design.frontLayers.length)
+    ? item.design.frontLayers
+    : null;
+  const designBackLayers = (Array.isArray(item.design.backLayers) && item.design.backLayers.length)
+    ? item.design.backLayers
+    : null;
+  const customF = item.backMain ? (designFrontLayers || CUSTOM_FRONTS[item.design.id]) : null;
   const frontSpecs = customF && customF.length
     ? customF
     : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []);
+  const backSpecs = (!item.backMain && designBackLayers) ? designBackLayers : [];
 
   const mainImg = new Image();
   mainImg.crossOrigin = "anonymous";
@@ -2746,8 +2753,23 @@ function buildItemAtlas(item) {
     im.crossOrigin = "anonymous";
     return { sp, im };
   });
-  const totalNeed = 1 + frontImgs.length;
+  const backImgs = backSpecs.map(sp => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    return { sp, im };
+  });
+  const totalNeed = 1 + frontImgs.length + backImgs.length;
   let loaded = 0;
+
+  function drawLayerSpec(sp, im, baseX) {
+    if (!im.naturalWidth) return;
+    const asp = im.naturalHeight / (im.naturalWidth || 1);
+    const w = 190 * (sp.scale || 0.28);
+    const h = w * asp;
+    const cx = baseX + ((typeof sp.x === "number" ? sp.x : 0) + 0.21) / 0.42 * 256;
+    const cy = (1.0 - ((typeof sp.y === "number" ? sp.y : 0.02) - (-0.30)) / 0.52) * 256;
+    ctx.drawImage(im, cx - w/2, cy - h/2, w, h);
+  }
 
   function tryDraw() {
     loaded++;
@@ -2761,16 +2783,9 @@ function buildItemAtlas(item) {
         const w = 155 * sc, h = Math.min(220, w * asp);
         ctx.drawImage(mainImg, 128 - w/2, 118 + oy - h/2, w, h);
       }
+      backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     } else {
-      frontImgs.forEach(({ sp, im }) => {
-        if (!im.naturalWidth) return;
-        const asp = im.naturalHeight / (im.naturalWidth || 1);
-        const w = 190 * (sp.scale || 0.28);
-        const h = w * asp;
-        const cx = (sp.x + 0.21) / 0.42 * 256;
-        const cy = (1.0 - (sp.y - (-0.30)) / 0.52) * 256;
-        ctx.drawImage(im, cx - w/2, cy - h/2, w, h);
-      });
+      frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
     }
     if (item.backMain && mainImg.naturalWidth) {
       const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
@@ -2782,6 +2797,10 @@ function buildItemAtlas(item) {
   }
   mainImg.onload = tryDraw; mainImg.onerror = tryDraw;
   frontImgs.forEach(({ sp, im }) => {
+    im.onload = tryDraw; im.onerror = tryDraw;
+    im.src = sp.img;
+  });
+  backImgs.forEach(({ sp, im }) => {
     im.onload = tryDraw; im.onerror = tryDraw;
     im.src = sp.img;
   });
@@ -3019,6 +3038,8 @@ function syncCloudDesignsIntoRopero() {
         name: cd.title || cd.id,
         special: Boolean(cd.specialEdition),
         frontMain: Boolean(cd.frontMain),
+        frontLayers: Array.isArray(cd.frontLayers) ? cd.frontLayers : null,
+        backLayers: Array.isArray(cd.backLayers) ? cd.backLayers : null,
         curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
         defaultColor: cd.defaultColor || "Negro",
         defaultGarment: gMap[cd.defaultBase] || "oversize_280",
@@ -3587,6 +3608,8 @@ function toggleTheme() {
           name: pr.titulo || pr.title || pr.id,
           special: Boolean(pr.specialEdition),
           frontMain: Boolean(pr.frontMain),
+          frontLayers: Array.isArray(pr.frontLayers) ? pr.frontLayers : null,
+          backLayers: Array.isArray(pr.backLayers) ? pr.backLayers : null,
           curated: colors,
           defaultColor: (colors[0] && COLORS_HEX[colors[0]]) ? colors[0] : "Negro",
           defaultGarment: gMap[pr.defaultBase] || "oversize_280",

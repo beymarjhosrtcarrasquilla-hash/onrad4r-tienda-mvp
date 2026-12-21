@@ -457,6 +457,8 @@ function b64ToBytes(b) {
           name: cd.title || cd.id,
           special: Boolean(cd.specialEdition),
           frontMain: Boolean(cd.frontMain),
+          frontLayers: Array.isArray(cd.frontLayers) ? cd.frontLayers : null,
+          backLayers: Array.isArray(cd.backLayers) ? cd.backLayers : null,
           sencillo: cd.tipo_estampado === "sencillo",
           curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
           defaultColor: cd.defaultColor || "Negro",
@@ -1259,14 +1261,23 @@ function loadCompleteShirt(d) {
   }
   if (d.frontMain) {
     addLayerFromDesign(d, "front", { x: 0.0, y: 0.03, scale: 0.88 });
+    if (Array.isArray(d.backLayers) && d.backLayers.length) {
+      d.backLayers.forEach((bl, idx) => {
+        addLayerFromDesign(
+          { id: bl.id || (d.id + "-b" + idx), name: bl.name || "Espalda", img: bl.img, special: false, curated: activeGarment.colors },
+          "back",
+          { keepFocus: true, silent: true, x: bl.x, y: bl.y, scale: bl.scale }
+        );
+      });
+    }
     return;
   }
   addLayerFromDesign(d, "back", {});
-  const customF = CUSTOM_FRONTS[d.id];
+  const customF = (Array.isArray(d.frontLayers) && d.frontLayers.length) ? d.frontLayers : CUSTOM_FRONTS[d.id];
   if (customF && customF.length) {
-    customF.forEach(cf => {
+    customF.forEach((cf, idx) => {
       addLayerFromDesign(
-        { id: cf.id, name: cf.name, img: cf.img, special: false, curated: activeGarment.colors },
+        { id: cf.id || (d.id + "-f" + idx), name: cf.name || "Frente", img: cf.img, special: false, curated: activeGarment.colors },
         "front",
         { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale }
       );
