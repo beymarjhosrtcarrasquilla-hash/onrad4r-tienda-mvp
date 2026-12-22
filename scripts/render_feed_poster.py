@@ -147,6 +147,7 @@ def main():
     ap = argparse.ArgumentParser(description="Generador ON RAD4R Feed 4:5 (1080x1350) estilo Poster-Backdrop (0 cuota IA)")
     ap.add_argument("--color", required=True, help="Color de la camiseta (Negro, Verde Botella, Hueso, Blanco, etc.)")
     ap.add_argument("--front-main", action="store_true", help="Si el arte principal va al frente (ej. Apex 98)")
+    ap.add_argument("--front-only", action="store_true", help="Muestra SOLO la vista frontal centrada y grande (sin espalda detrás)")
     ap.add_argument("--main-art", required=True, help="PNG transparente principal")
     ap.add_argument("--main-box", default='{"cx":0.50,"cy":0.47,"w":0.47,"h":0.60}', help="JSON cx,cy,w,h")
     ap.add_argument("--front-layers", default="[]", help="JSON lista de capas frente")
@@ -189,56 +190,78 @@ def main():
     extra_front = json.loads(args.front_layers)
     extra_back = json.loads(args.back_layers)
 
-    if args.front_main:
-        for lyr in extra_back:
-            shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
+    if args.front_only:
         shirt_front = ad.apply_layer_on_shirt(shirt_front, main_layer, args.blend)
         for lyr in extra_front:
             shirt_front = ad.apply_layer_on_shirt(shirt_front, lyr, args.blend)
-        rear_shirt, hero_shirt = shirt_back, shirt_front
-    else:
-        for lyr in extra_front:
-            shirt_front = ad.apply_layer_on_shirt(shirt_front, lyr, args.blend)
-        shirt_back = ad.apply_layer_on_shirt(shirt_back, main_layer, args.blend)
-        for lyr in extra_back:
-            shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
-        rear_shirt, hero_shirt = shirt_front, shirt_back
 
-    # 2 layouts dedicados según enfoque del diseño (siempre logo ON RAD4R arriba-derecha):
-    # - frontMain = False (enfoque Espalda): Frente atrás (arriba-izq) + Espalda protagonista adelante (abajo-der)
-    # - frontMain = True  (enfoque Frente) : Espalda atrás (arriba-der) + Frente protagonista adelante (abajo-izq/centro, 100% destapado)
-    if args.aspect == "story":
-        rear_w, hero_w = 700, 810
-        top_logo_y = 175  # debajo de la barra de progreso/perfil de IG Stories
-        if args.front_main:
-            rx, ry = 356, 340
-            hx, hy = 38, 845
+        if args.aspect == "story":
+            hero_w = 940
+            top_logo_y = 175
+            hx = (out_size[0] - hero_w) // 2
+            hy = 480
         else:
-            rx, ry = 22, 330
-            hx, hy = 250, 865
+            hero_w = 880
+            top_logo_y = 42
+            hx = (out_size[0] - hero_w) // 2
+            hy = 230
+
+        hero_h = int(shirt_front.height * (hero_w / shirt_front.width))
+        hero_rs = shirt_front.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
+        sh_hero, ph = ad.make_drop_shadow(hero_rs, offset=(16, 28), blur=36, opacity=0.78)
+        bg.alpha_composite(sh_hero, (hx - ph, hy - ph))
+        bg.alpha_composite(hero_rs, (hx, hy))
     else:
-        rear_w, hero_w = 615, 725
-        top_logo_y = 42
         if args.front_main:
-            rx, ry = 438, 200
-            hx, hy = 34, 540
+            for lyr in extra_back:
+                shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
+            shirt_front = ad.apply_layer_on_shirt(shirt_front, main_layer, args.blend)
+            for lyr in extra_front:
+                shirt_front = ad.apply_layer_on_shirt(shirt_front, lyr, args.blend)
+            rear_shirt, hero_shirt = shirt_back, shirt_front
         else:
-            rx, ry = 28, 192
-            hx, hy = 328, 550
+            for lyr in extra_front:
+                shirt_front = ad.apply_layer_on_shirt(shirt_front, lyr, args.blend)
+            shirt_back = ad.apply_layer_on_shirt(shirt_back, main_layer, args.blend)
+            for lyr in extra_back:
+                shirt_back = ad.apply_layer_on_shirt(shirt_back, lyr, args.blend)
+            rear_shirt, hero_shirt = shirt_front, shirt_back
 
-    rear_h = int(rear_shirt.height * (rear_w / rear_shirt.width))
-    rear_rs = rear_shirt.resize((rear_w, rear_h), Image.Resampling.LANCZOS)
+        # 2 layouts dedicados según enfoque del diseño (siempre logo ON RAD4R arriba-derecha):
+        # - frontMain = False (enfoque Espalda): Frente atrás (arriba-izq) + Espalda protagonista adelante (abajo-der)
+        # - frontMain = True  (enfoque Frente) : Espalda atrás (arriba-der) + Frente protagonista adelante (abajo-izq/centro, 100% destapado)
+        if args.aspect == "story":
+            rear_w, hero_w = 700, 810
+            top_logo_y = 175  # debajo de la barra de progreso/perfil de IG Stories
+            if args.front_main:
+                rx, ry = 356, 340
+                hx, hy = 38, 845
+            else:
+                rx, ry = 22, 330
+                hx, hy = 250, 865
+        else:
+            rear_w, hero_w = 615, 725
+            top_logo_y = 42
+            if args.front_main:
+                rx, ry = 438, 200
+                hx, hy = 34, 540
+            else:
+                rx, ry = 28, 192
+                hx, hy = 328, 550
 
-    hero_h = int(hero_shirt.height * (hero_w / hero_shirt.width))
-    hero_rs = hero_shirt.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
+        rear_h = int(rear_shirt.height * (rear_w / rear_shirt.width))
+        rear_rs = rear_shirt.resize((rear_w, rear_h), Image.Resampling.LANCZOS)
 
-    sh_rear, pr = ad.make_drop_shadow(rear_rs, offset=(12, 22), blur=28, opacity=0.62)
-    bg.alpha_composite(sh_rear, (rx - pr, ry - pr))
-    bg.alpha_composite(rear_rs, (rx, ry))
+        hero_h = int(hero_shirt.height * (hero_w / hero_shirt.width))
+        hero_rs = hero_shirt.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
 
-    sh_hero, ph = ad.make_drop_shadow(hero_rs, offset=(16, 28), blur=34, opacity=0.74)
-    bg.alpha_composite(sh_hero, (hx - ph, hy - ph))
-    bg.alpha_composite(hero_rs, (hx, hy))
+        sh_rear, pr = ad.make_drop_shadow(rear_rs, offset=(12, 22), blur=28, opacity=0.62)
+        bg.alpha_composite(sh_rear, (rx - pr, ry - pr))
+        bg.alpha_composite(rear_rs, (rx, ry))
+
+        sh_hero, ph = ad.make_drop_shadow(hero_rs, offset=(16, 28), blur=34, opacity=0.74)
+        bg.alpha_composite(sh_hero, (hx - ph, hy - ph))
+        bg.alpha_composite(hero_rs, (hx, hy))
 
     stamp_brand_logo(bg, logo_pos=args.logo_pos, is_light_bg=(args.bg_mode == "concrete"), top_margin=top_logo_y)
 

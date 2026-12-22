@@ -4124,6 +4124,10 @@ render();
       } else if (data.designId && data.designId !== "custom-3d" && typeof DESIGNS !== "undefined" && typeof selectMainDesign === "function") {
         _currentBlankCustom = false;
         var found = DESIGNS.find(function(x) { return x.id === data.designId; });
+        if (!found && data.designData && data.designData.id && data.designData.img) {
+          found = Object.assign({ special: false }, data.designData);
+          DESIGNS.push(found);
+        }
         if (found) selectMainDesign(found);
       }
       if (data.color && typeof pickColor === "function") {

@@ -74,22 +74,29 @@
       "fecha": "2026-12-21",
       "titulo": "Oni Varsity 01",
       "subcollection": "Anime Street · Drop Cali",
-      "story": "Personaje oni varsity con chaqueta, bate con púas y cabello blanco al FRENTE en posición asimétrica cerca del dobladillo inferior sobre tela negra, complementado con kanji 鬼 · ONI 01 y pequeño isotipo ON RAD4R en nuca exterior.",
+      "story": "Diseño SOLO FRENTE sobre tela negra: personaje oni varsity cargado hacia el costado izquierdo y cerca del borde inferior, equilibrado con micro-icono 鬼 ONI · 01 en el pecho derecho y pequeño isotipo ON RAD4R junto al borde inferior.",
       "tendenciaCali": "Composición anime streetwear de alto contraste sobre algodón negro 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
       "frontMain": true,
-      "frontLayers": [],
-      "backLayers": [
+      "frontLayers": [
         {
-          "name": "Nuca Kanji Oni 01",
-          "img": "./assets/artes_frente/back_32_oni_nape.png",
-          "x": 0.0,
-          "y": 0.12,
-          "scale": 0.24
+          "name": "Icono Pecho Oni 01",
+          "img": "./assets/artes_frente/front_32_oni_icon.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.18
+        },
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.13,
+          "y": -0.22,
+          "scale": 0.08
         }
       ],
+      "backLayers": [],
       "defaultBase": "oversize_250",
       "curatedColors": [
         "Negro",
@@ -99,8 +106,9 @@
       "previewUrl": "./assets/redes/feed_32_oni_varsity.jpg",
       "artUrl": "./assets/artes_web/arte_32_oni_varsity.png",
       "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg",
-      "artOffsetX": 24,
-      "artOffsetY": 44
+      "artOffsetX": -42,
+      "artOffsetY": 46,
+      "frontOnly": true
     },
     {
       "id": "alma-tinta",

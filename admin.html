@@ -2117,6 +2117,26 @@
       }
     });
 
+    function getDiscardedProposalIds() {
+      const ids = [];
+      if (propDecisions && typeof propDecisions === "object") {
+        Object.keys(propDecisions).forEach((k) => {
+          if (propDecisions[k] === "discarded") ids.push(k);
+        });
+      }
+      return ids;
+    }
+
+    function syncProposalDecisionsToStorageAndFrame() {
+      try { localStorage.setItem("onrad4r_proposal_decisions_v1", JSON.stringify(propDecisions || {})); } catch (_) {}
+      const frame = document.getElementById("admin-ropero3d-frame");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({ type: "proposals-decisions-updated", discarded: getDiscardedProposalIds() }, "*");
+        } catch (_) {}
+      }
+    }
+
     function openProposalInRopero3D(propId, title, isNew) {
       const modal = document.getElementById("admin-ropero3d-modal");
       const frame = document.getElementById("admin-ropero3d-frame");
@@ -2125,17 +2145,49 @@
       if (lbl) lbl.textContent = isNew
         ? "Ropero 3D · Nueva Propuesta"
         : (title ? `Ropero 3D · ${title}` : "Ropero 3D · Todas las Propuestas");
+      const excl = encodeURIComponent(getDiscardedProposalIds().join(","));
       if (isNew) {
         frame.src = `./studio3d.html?embed=1&adminMode=1&newProposal=1&t=${Date.now()}`;
       } else if (propId) {
         frame.src = `./studio3d.html?embed=1&adminMode=1&proposalId=${encodeURIComponent(propId)}&t=${Date.now()}`;
       } else {
-        frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&t=${Date.now()}`;
+        frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}&t=${Date.now()}`;
       }
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
       }
+    }
+
+    function openAdminEditor3D(payload) {
+      const modal = document.getElementById("admin-editor3d-modal");
+      const frame = document.getElementById("admin-editor3d-frame");
+      const lbl = document.getElementById("admin-editor3d-title");
+      if (!modal || !frame) return;
+      const dName = (payload && payload.designData && payload.designData.name) || (payload && payload.customTitle) || "Editor 3D";
+      if (lbl) lbl.textContent = `Editor 3D · ${dName}`;
+      const sendPayload = () => {
+        if (!frame.contentWindow) return;
+        const msg = Object.assign({ type: "sync-editor-item", theme: "dark" }, payload || {});
+        try { frame.contentWindow.postMessage(msg, "*"); } catch (_) {}
+      };
+      if (!frame.dataset.loaded) {
+        frame.dataset.loaded = "1";
+        frame.addEventListener("load", () => setTimeout(sendPayload, 280), { once: true });
+        frame.src = `./editor3d_embed.html?v=20261221a&t=${Date.now()}`;
+      } else {
+        sendPayload();
+      }
+      if (modal.style.display !== "flex") {
+        modal.style.display = "flex";
+        pushBackLayer("admin-editor3d", () => closeAdminEditor3D(true));
+      }
+    }
+
+    function closeAdminEditor3D(fromPop) {
+      const modal = document.getElementById("admin-editor3d-modal");
+      if (modal) modal.style.display = "none";
+      if (!fromPop) popBackLayer("admin-editor3d", { cascade: true });
     }
 
     function closeProposalRopero3D(fromPop) {
@@ -2150,6 +2202,18 @@
       const msg = ev.data;
       if (!msg || typeof msg !== "object") return;
       const frame = document.getElementById("admin-ropero3d-frame");
+      if (msg.type === "open-editor-modal") {
+        openAdminEditor3D({
+          designId: msg.designId,
+          garmentId: msg.garmentId,
+          color: msg.color,
+          savedId: msg.savedId || null,
+          customTitle: msg.customTitle || "",
+          savedLayers: Array.isArray(msg.savedLayers) ? msg.savedLayers : null,
+          designData: msg.designData || null
+        });
+        return;
+      }
       const isOpenMsg = (msg.type === "onrad4r-studio-layer-open" || msg.type === "studio3d-layer-push") && msg.layer;
       const isCloseMsg = (msg.type === "onrad4r-studio-layer-close" || msg.type === "studio3d-layer-pop") && msg.layer;
       if (isOpenMsg) {
@@ -2246,6 +2310,8 @@
     if (createProp3DBtn) createProp3DBtn.addEventListener("click", () => openProposalInRopero3D(null, "", true));
     const close3DBtn = document.getElementById("close-admin-ropero3d-btn");
     if (close3DBtn) close3DBtn.addEventListener("click", () => closeProposalRopero3D(false));
+    const closeEditor3DBtn = document.getElementById("close-admin-editor3d-btn");
+    if (closeEditor3DBtn) closeEditor3DBtn.addEventListener("click", () => closeAdminEditor3D(false));
 
     fetch("./propuestas.json?t=" + Date.now())
       .then((r) => r.ok ? r.json() : null)
@@ -2352,6 +2418,7 @@
         }),
         cloud.admin.subscribeProposalDecisions((map) => {
           propDecisions = map || {};
+          syncProposalDecisionsToStorageAndFrame();
           renderProposals();
         }),
         cloud.admin.subscribeProposalEdits((data) => {
@@ -2479,6 +2546,14 @@
       <button id="close-admin-ropero3d-btn" type="button" style="border:1px solid rgba(255,255,255,0.22);background:#1E1D24;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">Cerrar ✕</button>
     </div>
     <iframe id="admin-ropero3d-frame" title="Vista previa en Ropero 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer" style="flex:1;width:100%;height:100%;border:0;background:#090612;"></iframe>
+  </div>
+  <!-- MODAL EDITOR 3D ACTUALIZADO PARA EDITAR DESDE ROPERO 3D EN ADMIN -->
+  <div id="admin-editor3d-modal" style="display:none;position:fixed;inset:0;z-index:2100;background:rgba(9,6,18,0.97);flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#111016;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
+      <div id="admin-editor3d-title" style="font-size:13px;font-weight:800;color:#F4F4F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Editor 3D</div>
+      <button id="close-admin-editor3d-btn" type="button" style="border:1px solid rgba(255,255,255,0.22);background:#1E1D24;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">Cerrar ✕</button>
+    </div>
+    <iframe id="admin-editor3d-frame" title="Editor 3D ON RAD4R" style="flex:1;width:100%;height:100%;border:0;background:#090612;"></iframe>
   </div>
 </body>
 </html>

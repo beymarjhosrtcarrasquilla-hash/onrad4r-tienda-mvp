@@ -2960,7 +2960,7 @@ function renderUI() {
     if (isMan) {
       hint.textContent = walkingMode
         ? "Caminando en sitio · Arrastra para rotar 360°"
-        : "Arrastra para girar 360° · Activa Caminar";
+        : "Arrastra para girar 360°";
     } else {
       hint.textContent = protruded
         ? "Prenda destacada · Entra al Maniquí o tócala para guardarla"
@@ -3001,10 +3001,6 @@ function renderUI() {
     }
   } else {
     ctaRow.innerHTML = `
-      <button class="cta-sec ${walkingMode ? 'walk-on' : ''}" onclick="toggleWalk()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 20 2-6 3 2v4M13 10l-3 2-2-1M13 10l3 2 2-1M12 9v5"/></svg>
-        <span>${walkingMode ? "Detener" : "Caminar"}</span>
-      </button>
       <button class="cta-sec ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         <span>Editar prenda</span>
@@ -3363,6 +3359,18 @@ function toggleEditDrawer(force) {
       msg.savedId = item.savedData.id;
       msg.customTitle = item.savedData.title || "Mi Diseño 3D";
       msg.savedLayers = item.savedLayers || item.savedData.layers || [];
+    } else if (item && item.design) {
+      msg.designData = {
+        id: item.design.id,
+        name: item.design.name,
+        img: item.design.img || "",
+        frontMain: Boolean(item.design.frontMain),
+        frontLayers: Array.isArray(item.design.frontLayers) ? item.design.frontLayers : [],
+        backLayers: Array.isArray(item.design.backLayers) ? item.design.backLayers : [],
+        curated: Array.isArray(item.design.curated) ? item.design.curated : ["Negro", "Blanco", "Beige"],
+        defaultColor: item.color || item.design.defaultColor || "Negro",
+        defaultGarment: item.garment ? item.garment.id : (item.design.defaultGarment || "oversize_280")
+      };
     }
     window.parent.postMessage(msg, "*");
     return;
@@ -3622,6 +3630,41 @@ function toggleTheme() {
     acid_wash_250: "oversize_280"
   };
 
+  const excludedParam = (params.get("exclude") || "").split(",").map(s => s.trim()).filter(Boolean);
+  const discardedSet = new Set(excludedParam);
+  try {
+    const rawDec = localStorage.getItem("onrad4r_proposal_decisions_v1");
+    if (rawDec) {
+      const decMap = JSON.parse(rawDec);
+      if (decMap && typeof decMap === "object") {
+        Object.keys(decMap).forEach(id => {
+          if (decMap[id] === "discarded") discardedSet.add(id);
+        });
+      }
+    }
+  } catch (_) {}
+
+  window.addEventListener("message", ev => {
+    if (!ev.data || ev.data.type !== "proposals-decisions-updated") return;
+    const list = Array.isArray(ev.data.discarded) ? ev.data.discarded : [];
+    const nextDiscarded = new Set(list);
+    const keep = RACK.filter(it => !it || !it.design || !nextDiscarded.has(it.design.id));
+    if (keep.length !== RACK.length) {
+      RACK.forEach(it => {
+        if (it && it.design && nextDiscarded.has(it.design.id)) {
+          try { if (it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+        }
+      });
+      RACK.splice(0, RACK.length, ...keep);
+      if (activeIdx >= RACK.length) activeIdx = Math.max(0, RACK.length - 1);
+      rackScrollCur = activeIdx;
+      rackScrollPrev = activeIdx;
+      const badgeEl = document.getElementById("btn-open-cat-label");
+      if (badgeEl) badgeEl.textContent = `Propuestas (${RACK.length})`;
+      renderUI();
+    }
+  });
+
   fetch("./propuestas.json?t=" + Date.now())
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
@@ -3630,6 +3673,7 @@ function toggleTheme() {
       const converted = [];
       list.forEach(pr => {
         if (!pr || !pr.id) return;
+        if (discardedSet.has(pr.id) && pr.id !== proposalId) return;
         const colors = Array.isArray(pr.curatedColors) && pr.curatedColors.length
           ? pr.curatedColors
           : ["Negro", "Blanco", "Beige"];
@@ -3638,6 +3682,7 @@ function toggleTheme() {
           name: pr.titulo || pr.title || pr.id,
           special: Boolean(pr.specialEdition),
           frontMain: Boolean(pr.frontMain),
+          frontOnly: Boolean(pr.frontOnly),
           frontLayers: Array.isArray(pr.frontLayers) ? pr.frontLayers : null,
           backLayers: Array.isArray(pr.backLayers) ? pr.backLayers : null,
           artOffsetX: typeof pr.artOffsetX === "number" ? pr.artOffsetX : 0,
@@ -4305,103 +4350,105 @@ function render(now) {
     }
   });
 
-  // 3. Draw 3D Closet Rod & Frame Posts (with live rackX + rackYaw transform!)
-  const rackYawRad = (sceneCfg.rackYaw || 0) * Math.PI / 180;
-  const rackCos = Math.cos(rackYawRad), rackSin = Math.sin(rackYawRad);
-  const rodMat = mul4(tr4(sceneCfg.rackX || 0, RACK_BASE_Y, RACK_BASE_Z), rotY4(rackYawRad));
-  const rodDim = 1.0 - b * 0.25;
-  drawProp(bRod, rodMat, PV, [0.76, 0.78, 0.84], 0.92, rodDim);
-  drawProp(bPostL, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
-  drawProp(bPostR, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
+  // 3. Draw 3D Closet Rod & Frame Posts + Hanging Shirts (hidden in Mannequin view for unobstructed 360° back view)
+  if (b < 0.35) {
+    const rackYawRad = (sceneCfg.rackYaw || 0) * Math.PI / 180;
+    const rackCos = Math.cos(rackYawRad), rackSin = Math.sin(rackYawRad);
+    const rodMat = mul4(tr4(sceneCfg.rackX || 0, RACK_BASE_Y, RACK_BASE_Z), rotY4(rackYawRad));
+    const rodDim = 1.0 - b * 0.25;
+    drawProp(bRod, rodMat, PV, [0.76, 0.78, 0.84], 0.92, rodDim);
+    drawProp(bPostL, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
+    drawProp(bPostR, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
 
-  // 4. Draw All 7 Hanging Shirts on the Rack
-  const sideBaseYaw = rackSideMode === "back" ? Math.PI : 0.0;
-  const activePull = RACK[activeIdx] ? RACK[activeIdx].pullCur : 0.0;
-  RACK.forEach((it, i) => {
-    const delta = i - rackScrollCur;
-    const isAct = (i === activeIdx);
-    const pull = it.pullCur;
-    const pullEase = pull * pull * (3 - 2 * pull);
-    const unhookArc = Math.sin(pull * Math.PI) * 0.16;
+    // 4. Draw All Hanging Shirts on the Rack
+    const sideBaseYaw = rackSideMode === "back" ? Math.PI : 0.0;
+    const activePull = RACK[activeIdx] ? RACK[activeIdx].pullCur : 0.0;
+    RACK.forEach((it, i) => {
+      const delta = i - rackScrollCur;
+      const isAct = (i === activeIdx);
+      const pull = it.pullCur;
+      const pullEase = pull * pull * (3 - 2 * pull);
+      const unhookArc = Math.sin(pull * Math.PI) * 0.16;
 
-    // Local position along the rack rod, then rotated & translated by rackX / rackYaw
-    let lx = delta * sceneCfg.spacing;
-    if (Math.abs(delta) > 0.35) {
-      lx += Math.sign(delta) * (0.14 + activePull * 0.13);
-    }
-    const lz = isAct ? 0.06 : -Math.abs(delta) * 0.025;
-    const xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
-    const zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
+      // Local position along the rack rod, then rotated & translated by rackX / rackYaw
+      let lx = delta * sceneCfg.spacing;
+      if (Math.abs(delta) > 0.35) {
+        lx += Math.sign(delta) * (0.14 + activePull * 0.13);
+      }
+      const lz = isAct ? 0.06 : -Math.abs(delta) * 0.025;
+      const xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
+      const zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
 
-    // Exact 3D Camera-Ray target: places the pulled shirt dead-center in front of the lens (adapts to mobile/desktop aspect & elevated camera!)
-    const fwdX = tgtX - eyeX;
-    const fwdY = tgtY - eyeY;
-    const fwdZ = tgtZ - eyeZ;
-    const fwdLen = Math.hypot(fwdX, fwdY, fwdZ) || 1;
-    const fx = fwdX / fwdLen, fy = fwdY / fwdLen, fz = fwdZ / fwdLen;
-    const pullDist = (aspect < 0.78) ? 2.18 : 1.78;
-    const pullGoalX = eyeX + fx * pullDist;
-    const pullGoalY = eyeY + fy * pullDist + ((aspect < 0.78) ? 0.08 : 0.05);
-    const pullGoalZ = eyeZ + fz * pullDist;
+      // Exact 3D Camera-Ray target: places the pulled shirt dead-center in front of the lens (adapts to mobile/desktop aspect & elevated camera!)
+      const fwdX = tgtX - eyeX;
+      const fwdY = tgtY - eyeY;
+      const fwdZ = tgtZ - eyeZ;
+      const fwdLen = Math.hypot(fwdX, fwdY, fwdZ) || 1;
+      const fx = fwdX / fwdLen, fy = fwdY / fwdLen, fz = fwdZ / fwdLen;
+      const pullDist = (aspect < 0.78) ? 2.18 : 1.78;
+      const pullGoalX = eyeX + fx * pullDist;
+      const pullGoalY = eyeY + fy * pullDist + ((aspect < 0.78) ? 0.08 : 0.05);
+      const pullGoalZ = eyeZ + fz * pullDist;
 
-    const xTarget = isAct ? (xBase + (pullGoalX - xBase) * pullEase) : xBase;
-    const yTarget = isAct ? (RACK_BASE_Y + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc) : RACK_BASE_Y;
-    const zTarget = isAct ? (zBase + (pullGoalZ - zBase) * pullEase) : zBase;
+      const xTarget = isAct ? (xBase + (pullGoalX - xBase) * pullEase) : xBase;
+      const yTarget = isAct ? (RACK_BASE_Y + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc) : RACK_BASE_Y;
+      const zTarget = isAct ? (zBase + (pullGoalZ - zBase) * pullEase) : zBase;
 
-    const camFacingYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget) + sideBaseYaw;
-    const rackIdleYaw = rackYawRad + sideBaseYaw + 0.14;
+      const camFacingYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget) + sideBaseYaw;
+      const rackIdleYaw = rackYawRad + sideBaseYaw + 0.14;
 
-    // Interpolate smoothly from hanging angle on rack -> dead-on facing Camera 1 when pulled out
-    let yawDiffPull = camFacingYaw - rackIdleYaw;
-    while (yawDiffPull > Math.PI) yawDiffPull -= Math.PI * 2;
-    while (yawDiffPull < -Math.PI) yawDiffPull += Math.PI * 2;
+      // Interpolate smoothly from hanging angle on rack -> dead-on facing Camera 1 when pulled out
+      let yawDiffPull = camFacingYaw - rackIdleYaw;
+      while (yawDiffPull > Math.PI) yawDiffPull -= Math.PI * 2;
+      while (yawDiffPull < -Math.PI) yawDiffPull += Math.PI * 2;
 
-    const yawTarget = isAct
-      ? (rackIdleYaw + yawDiffPull * pullEase)
-      : (sideBaseYaw + (delta > 0 ? 0.88 : -0.88));
+      const yawTarget = isAct
+        ? (rackIdleYaw + yawDiffPull * pullEase)
+        : (sideBaseYaw + (delta > 0 ? 0.88 : -0.88));
 
-    const dimTarget = (camMode === "mannequin")
-      ? (isAct ? 0.68 : 0.50)
-      : (isAct
-          ? (1.0 + pullEase * 0.12)
-          : Math.max(0.28, (0.76 - Math.abs(delta) * 0.08) * (1.0 - activePull * 0.48)));
+      const dimTarget = (camMode === "mannequin")
+        ? (isAct ? 0.68 : 0.50)
+        : (isAct
+            ? (1.0 + pullEase * 0.12)
+            : Math.max(0.28, (0.76 - Math.abs(delta) * 0.08) * (1.0 - activePull * 0.48)));
 
-    const kLerp = Math.min(1, dt * 11);
-    it.xCur += (xTarget - it.xCur) * kLerp;
-    it.yCur += (yTarget - it.yCur) * kLerp;
-    it.zCur += (zTarget - it.zCur) * kLerp;
-    // Shortest-arc angular lerp so flipping Frente <-> Espalda never spins wildly
-    let dYaw = yawTarget - it.yawCur;
-    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
-    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
-    it.yawCur += dYaw * kLerp;
-    it.dimCur += (dimTarget - it.dimCur) * kLerp;
+      const kLerp = Math.min(1, dt * 11);
+      it.xCur += (xTarget - it.xCur) * kLerp;
+      it.yCur += (yTarget - it.yCur) * kLerp;
+      it.zCur += (zTarget - it.zCur) * kLerp;
+      // Shortest-arc angular lerp so flipping Frente <-> Espalda never spins wildly
+      let dYaw = yawTarget - it.yawCur;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      it.yawCur += dYaw * kLerp;
+      it.dimCur += (dimTarget - it.dimCur) * kLerp;
 
-    // Pivot pendulum around top hook (0, HANGER_PIVOT_Y, 0); damp swing cleanly to 0° when pulled out!
-    const effectiveSwing = it.swingAngle * (1.0 - pullEase);
-    const M_piv = mul4(
-      tr4(it.xCur, it.yCur + HANGER_PIVOT_Y, it.zCur),
-      mul4(rotZ4(effectiveSwing), tr4(0, -HANGER_PIVOT_Y, 0))
-    );
-    // Pulled-out 360° inspection: upright turntable aligned to camera (zero sideways/diagonal tilt at any angle!)
-    const extraSpinY = isAct ? (pullSpinYawCur * pullEase) : 0;
-    const extraTiltX = isAct ? (pullSpinPitchCur * pullEase) : 0;
-    let M_orient;
-    if (isAct && pullEase > 0.001) {
-      const camYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget);
-      M_orient = mul4(
-        rotY4(camYaw),
-        mul4(rotX4(extraTiltX), rotY4((it.yawCur - camYaw) + extraSpinY))
+      // Pivot pendulum around top hook (0, HANGER_PIVOT_Y, 0); damp swing cleanly to 0° when pulled out!
+      const effectiveSwing = it.swingAngle * (1.0 - pullEase);
+      const M_piv = mul4(
+        tr4(it.xCur, it.yCur + HANGER_PIVOT_Y, it.zCur),
+        mul4(rotZ4(effectiveSwing), tr4(0, -HANGER_PIVOT_Y, 0))
       );
-    } else {
-      M_orient = rotY4(it.yawCur);
-    }
-    const M = mul4(M_piv, M_orient);
+      // Pulled-out 360° inspection: upright turntable aligned to camera (zero sideways/diagonal tilt at any angle!)
+      const extraSpinY = isAct ? (pullSpinYawCur * pullEase) : 0;
+      const extraTiltX = isAct ? (pullSpinPitchCur * pullEase) : 0;
+      let M_orient;
+      if (isAct && pullEase > 0.001) {
+        const camYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget);
+        M_orient = mul4(
+          rotY4(camYaw),
+          mul4(rotX4(extraTiltX), rotY4((it.yawCur - camYaw) + extraSpinY))
+        );
+      } else {
+        M_orient = rotY4(it.yawCur);
+      }
+      const M = mul4(M_piv, M_orient);
 
-    drawShirt(it, M, PV, it.dimCur, [0, 0, 0], 0.0);
-    drawProp(bHanger, M, PV, [0.46, 0.30, 0.18], 0.12, it.dimCur);
-    drawProp(bHook, M, PV, [0.80, 0.82, 0.88], 0.95, it.dimCur);
-  });
+      drawShirt(it, M, PV, it.dimCur, [0, 0, 0], 0.0);
+      drawProp(bHanger, M, PV, [0.46, 0.30, 0.18], 0.12, it.dimCur);
+      drawProp(bHook, M, PV, [0.80, 0.82, 0.88], 0.95, it.dimCur);
+    });
+  }
 
   // 5. Draw the Real Frosted-Acrylic Ghost Mannequin wearing the Active Garment!
   // Stands at MAN_POS (0, 0.14, -1.26) facing -Z (away from the rack behind him).
