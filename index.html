@@ -4843,41 +4843,62 @@ html[data-theme="light"] .primary-btn:disabled {
         <div id="cart-items-list" class="cart-list"></div>
       </div>
 
-      <div id="cart-foot" class="sheet-foot" style="display:none;">
-        <div class="cart-summary-rows">
-          <div class="sum-row">
-            <span>Prendas</span>
-            <span id="cart-qty-total" class="mono num">0</span>
+      <div id="cart-foot" class="sheet-foot" style="display:none;padding:12px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;">TOTAL A PAGAR</div>
+            <div id="cart-subtotal-val" class="num" style="font-size:20px;font-weight:900;color:var(--ink);line-height:1.15;">$0</div>
           </div>
-          <div class="sum-row">
-            <span>Envío Cali</span>
-            <span id="cart-ship-summary">A cargo del cliente</span>
-          </div>
-          <div class="sum-row total">
-            <span>Subtotal</span>
-            <span id="cart-subtotal-val" class="num">$0</span>
-          </div>
-          <div class="sum-row deposit">
-            <span>Separas hoy (50%)</span>
-            <span id="cart-deposit-val" class="num">$0</span>
-          </div>
-          <div class="sum-row">
-            <span>Saldo contra entrega</span>
-            <span id="cart-balance-val" class="num">$0</span>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--lavender);font-weight:700;">SEPARAS HOY (50%)</div>
+            <div id="cart-deposit-val" class="num" style="font-size:16px;font-weight:800;color:var(--lavender);line-height:1.15;">$0</div>
           </div>
         </div>
-        <div class="cart-customer-fields">
-          <input id="cart-customer-name" class="cart-quick-input" type="text" placeholder="Tu nombre (opcional)" autocomplete="name" />
-          <input id="cart-customer-contact" class="cart-quick-input" type="tel" placeholder="Tu WhatsApp / Teléfono (para confirmar)" autocomplete="tel" />
-          <input id="cart-customer-address" class="cart-quick-input" type="text" placeholder="Barrio / Ciudad o Recogida Cali (opcional)" />
-        </div>
-        <div class="checkout-btns">
-          <a id="wa-checkout-btn" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
-            Pedir por WhatsApp
-          </a>
-          <button id="copy-order-btn" class="secondary-btn" type="button">
-            Copiar pedido
+
+        <details id="cart-invoice-details" style="margin-bottom:10px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--surface-2);">
+          <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--text-soft);display:flex;justify-content:space-between;align-items:center;list-style:none;">
+            <span>Ver factura y datos de envío</span>
+            <span class="mono" style="font-size:10.5px;color:var(--lavender);">Desplegar ▾</span>
+          </summary>
+          <div class="cart-summary-rows" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div class="sum-row">
+              <span>Prendas</span>
+              <span id="cart-qty-total" class="mono num">0</span>
+            </div>
+            <div class="sum-row">
+              <span>Envío Cali</span>
+              <span id="cart-ship-summary">A cargo del cliente</span>
+            </div>
+            <div class="sum-row">
+              <span>Saldo contra entrega</span>
+              <span id="cart-balance-val" class="num">$0</span>
+            </div>
+          </div>
+          <div class="cart-customer-fields" style="margin-top:8px;">
+            <input id="cart-customer-name" class="cart-quick-input" type="text" placeholder="Tu nombre (opcional)" autocomplete="name" />
+            <input id="cart-customer-contact" class="cart-quick-input" type="tel" placeholder="Tu WhatsApp / Teléfono * (obligatorio)" autocomplete="tel" />
+            <input id="cart-customer-address" class="cart-quick-input" type="text" placeholder="Barrio / Dirección en Cali * (obligatorio)" />
+          </div>
+        </details>
+
+        <div id="cart-step1-box">
+          <button id="cart-request-order-btn" class="primary-btn" type="button" style="width:100%;">
+            Solicitar pedido
           </button>
+        </div>
+
+        <div id="cart-step2-box" style="display:none;flex-direction:column;gap:8px;">
+          <div id="cart-order-ready-pill" class="mono" style="font-size:11px;text-align:center;padding:6px 10px;border-radius:8px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.38);color:#86EFAC;font-weight:700;">
+            ✓ Pedido registrado · Confirma por WhatsApp
+          </div>
+          <div class="checkout-btns">
+            <a id="wa-checkout-btn" class="primary-btn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+              Confirmar pedido por WhatsApp →
+            </a>
+            <button id="copy-order-btn" class="secondary-btn" type="button">
+              Copiar pedido
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -5662,6 +5683,7 @@ window.ON_RAD4R_DATA = {
   }
 
   function saveCart() {
+    state.pendingConfirmedOrder = null;
     try {
       const uKey = getActiveCartKey();
       if (uKey) {
@@ -6603,7 +6625,7 @@ window.ON_RAD4R_DATA = {
             </div>
           </div>
           <div class="cart-item-meta">
-            ${item.garmentName} · ${item.cutLabel} · Talla <strong>${item.size}</strong> · ${item.color} · ${item.stampLabel}
+            ${item.garmentName} · ${item.cutLabel} · Talla <strong>${item.size}</strong> · ${item.color}
           </div>
           <div class="cart-item-row">
             <div class="qty-ctrl">
@@ -6718,6 +6740,7 @@ window.ON_RAD4R_DATA = {
     if (depEl) depEl.textContent = formatCOP(depositVal);
     if (balEl) balEl.textContent = formatCOP(subtotal - depositVal);
     document.getElementById("wa-checkout-btn").setAttribute("href", buildWhatsAppUrl());
+    if (typeof window._refreshCartWaLink === "function") window._refreshCartWaLink();
   }
 
   // Wire Event Listeners
@@ -7003,9 +7026,13 @@ window.ON_RAD4R_DATA = {
       saveCart();
       updateCartBadge();
       document.getElementById("config-modal").classList.remove("open");
-      showToast(wasEditing ? "Prenda actualizada en el carrito" : "Agregado al carrito");
-      renderCartModal();
-      document.getElementById("cart-modal").classList.add("open");
+      if (wasEditing) {
+        showToast("Prenda actualizada en el carrito");
+        renderCartModal();
+        document.getElementById("cart-modal").classList.add("open");
+      } else {
+        showToast("✓ Agregado al carrito");
+      }
     });
 
     // Guide modal
@@ -7028,30 +7055,62 @@ window.ON_RAD4R_DATA = {
       if (e.target.id === "cart-modal") e.target.classList.remove("open");
     });
 
-    window._refreshCartWaLink = () => {
+    function syncCartCheckoutSteps() {
+      const step1 = document.getElementById("cart-step1-box");
+      const step2 = document.getElementById("cart-step2-box");
+      const readyPill = document.getElementById("cart-order-ready-pill");
       const waBtn = document.getElementById("wa-checkout-btn");
-      if (waBtn) waBtn.href = buildWhatsAppUrl();
+      const conf = state.pendingConfirmedOrder;
+      if (step1 && step2) {
+        step1.style.display = conf ? "none" : "block";
+        step2.style.display = conf ? "flex" : "none";
+      }
+      if (conf && readyPill) {
+        readyPill.textContent = conf.orderCode
+          ? `✓ Pedido #${conf.orderCode} registrado · Confirma por WhatsApp`
+          : `✓ Pedido listo · Confirma por WhatsApp`;
+      }
+      if (conf && waBtn && conf.waUrl) {
+        waBtn.href = conf.waUrl;
+      }
+    }
+    window._refreshCartWaLink = () => {
+      syncCartCheckoutSteps();
     };
 
-    const waCheckoutBtn = document.getElementById("wa-checkout-btn");
-    if (waCheckoutBtn) {
-      waCheckoutBtn.addEventListener("click", async (ev) => {
-        if (!state.cart.length) {
-          ev.preventDefault();
+    const reqOrderBtn = document.getElementById("cart-request-order-btn");
+    if (reqOrderBtn) {
+      reqOrderBtn.addEventListener("click", async () => {
+        if (!state.cart.length) return;
+        const detailsEl = document.getElementById("cart-invoice-details");
+        const nameInp = document.getElementById("cart-customer-name");
+        const phoneInp = document.getElementById("cart-customer-contact");
+        const addrInp = document.getElementById("cart-customer-address");
+        const customerName = (nameInp?.value || "").trim() || "Cliente Web";
+        const customerContact = (phoneInp?.value || "").trim();
+        const customerAddress = (addrInp?.value || "").trim();
+
+        if (normCustPhone(customerContact).length < 7) {
+          if (detailsEl) detailsEl.open = true;
+          phoneInp?.focus();
+          showToast("Ingresa tu número de WhatsApp para solicitar el pedido");
           return;
         }
-        ev.preventDefault();
-        if (waCheckoutBtn.dataset.busy === "1") return;
-        waCheckoutBtn.dataset.busy = "1";
-        const origLabel = waCheckoutBtn.textContent;
-        waCheckoutBtn.textContent = "Enviando pedido...";
+        if (customerAddress.length < 3) {
+          if (detailsEl) detailsEl.open = true;
+          addrInp?.focus();
+          showToast("Ingresa tu dirección o barrio en Cali para solicitar el pedido");
+          return;
+        }
+
+        if (reqOrderBtn.dataset.busy === "1") return;
+        reqOrderBtn.dataset.busy = "1";
+        const origLabel = reqOrderBtn.textContent;
+        reqOrderBtn.textContent = "Solicitando pedido...";
 
         const { qty, subtotal, freeShipping } = getCartTotals();
         const deposit = Math.round(subtotal * 0.5);
         const balance = subtotal - deposit;
-        const customerName = (document.getElementById("cart-customer-name")?.value || "").trim() || "Cliente Web";
-        const customerContact = (document.getElementById("cart-customer-contact")?.value || "").trim();
-        const customerAddress = (document.getElementById("cart-customer-address")?.value || "").trim();
         let orderCode = "";
 
         try {
@@ -7080,11 +7139,6 @@ window.ON_RAD4R_DATA = {
         }
 
         const waUrl = buildWhatsAppUrl(orderCode);
-        waCheckoutBtn.href = waUrl;
-        waCheckoutBtn.textContent = origLabel;
-        waCheckoutBtn.dataset.busy = "0";
-
-        // Auto-create / link customer account & store order history by phone
         const cleanCustPhone = normCustPhone(customerContact);
         if (cleanCustPhone.length >= 7) {
           setCustomerSession(cleanCustPhone, customerName, customerAddress);
@@ -7108,10 +7162,12 @@ window.ON_RAD4R_DATA = {
           if (typeof window.__syncCustomerUI === "function") window.__syncCustomerUI();
         }
 
-        if (orderCode) {
-          showToast(`Pedido #${orderCode} enviado para autorización`);
-        }
-        window.open(waUrl, "_blank", "noopener,noreferrer");
+        state.pendingConfirmedOrder = { orderCode, waUrl };
+        reqOrderBtn.textContent = origLabel;
+        reqOrderBtn.dataset.busy = "0";
+        if (detailsEl) detailsEl.open = false;
+        syncCartCheckoutSteps();
+        showToast(orderCode ? `Pedido #${orderCode} listo · Confirma por WhatsApp` : "Pedido listo · Confirma por WhatsApp");
       });
     }
     window.addEventListener("onrad4r-search", (ev) => {
