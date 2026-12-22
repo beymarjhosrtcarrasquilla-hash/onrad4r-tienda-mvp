@@ -58,6 +58,8 @@
         min-height: 30px;
         padding: 0 9px;
         font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
     }
     .admin-badge {
@@ -125,6 +127,8 @@
         min-height: 30px;
         padding: 0 9px;
         font-size: 11px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
     }
     .admin-badge { display: inline-block; }
@@ -774,8 +778,9 @@
           <span id="dispatch-total-badge" class="mono" style="font-size:11px;color:var(--purple);">0 uds pendientes</span>
         </div>
         <p class="section-sub" style="margin-bottom:10px;">
-          Agrupa pedidos por proveedor, valida MOQ y abre WhatsApp con el mensaje listo.
+          Copia el prompt completo para que Gemini evalúe MOQ, consolide proveedores, calcule costos y te entregue el link directo de WhatsApp listo para enviar.
         </p>
+        <button id="dispatch-gemini-prompt-btn" class="primary-btn" type="button" style="width:100%;margin-bottom:10px;justify-content:center;">🤖 Copiar Prompt Proveedores para Gemini</button>
         <div id="supplier-dispatch-list"></div>
       </section>
 
@@ -1573,6 +1578,56 @@
       ].join("\n");
       try { await navigator.clipboard.writeText(promptTxt); } catch (_) {}
       toast(`✓ Pliego + Prompt de ${targetOrders.length} pedido(s) copiado para Gemini`);
+    });
+
+    document.getElementById("dispatch-gemini-prompt-btn")?.addEventListener("click", async () => {
+      const targetOrders = getOrdersForPliego();
+      if (!targetOrders.length) { toast("No hay pedidos seleccionados o pendientes para proveedores"); return; }
+      const itemLines = [];
+      let totalUnits = 0;
+      let totalCostEst = 0;
+      targetOrders.forEach((o) => {
+        (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+          const qty = Math.max(1, Number(it.qty) || 1);
+          const normId = LEGACY_GARMENT_TO_NEW[it.garmentId] || it.garmentId;
+          const g = GARMENTS.find((x) => x.id === normId || x.name === it.garmentName) || GARMENTS[0];
+          const isClasica = g?.id === "clasica_250";
+          const isClasicaDama = isClasica && /dama/i.test(it.cutLabel || "");
+          const supKey = isClasicaDama ? "bocatto" : (g?.supplierKey || "otros");
+          const supName = SUPPLIERS_DIRECTORY[supKey]?.name || supKey;
+          const supRef = isClasica ? (isClasicaDama ? "Bocatto Dama" : "Aritex 804462") : (g?.supplierInternal || g?.name);
+          const unitCost = Number(g?.cost) || 0;
+          totalUnits += qty;
+          totalCostEst += unitCost * qty;
+          const cutNote = isClasica && it.cutLabel ? ` | Corte: ${it.cutLabel}` : " | Corte: Unisex";
+          const fbNote = g?.fallback ? ` | Fallback: ${g.fallback}` : "";
+          itemLines.push(`- ${qty}x ${g?.name || "Prenda"} [Ref: ${supRef} · Sugerido: ${supName}] | Talla: ${it.size || "M"} | Color: ${it.color || "Negro"}${cutNote} | Costo unit: ${fmt(unitCost)}${fbNote} | Pedido: ${o.orderCode || "#4R"}`);
+        });
+      });
+
+      const supDirectoryLines = Object.values(SUPPLIERS_DIRECTORY || {}).map((s) => {
+        const wa = String(s.whatsapp || "").replace(/[^\d]/g, "");
+        return `- ${s.name} | MOQ: ${s.moq || "N/A"} uds | WhatsApp: ${wa || "N/A"}${wa ? ` (wa.me/${wa})` : ""}${s.web ? ` | Web: ${s.web}` : ""}`;
+      });
+
+      const promptTxt = [
+        `Gemini, eres el encargado de compras de ON RAD4R (Cali). Evalúa estos ${targetOrders.length} pedido(s) (${totalUnits} prendas en total, costo base estimado ${fmt(totalCostEst)}):`,
+        ``,
+        `TU TAREA:`,
+        `1) Evalúa cada prenda vs el MOQ de cada proveedor y sus opciones de fallback. Decide a qué proveedor(es) conviene pedir para minimizar envíos y cumplir MOQ (o sugiere cuántas unidades de relleno en Negro M/L agregar si hace falta).`,
+        `2) Calcula el costo exacto por proveedor y el total a pagar en blancos.`,
+        `3) Redacta el mensaje corto y directo de pedido por cada proveedor elegido (incluyendo referencias, tallas y colores). REGLA: Solo menciona corte Dama/Hombre cuando sea Clásica 250g (Bocatto = Dama, Aritex = Hombre); las demás siluetas son Unisex.`,
+        `4) Al final de cada proveedor, entrégame un enlace clickeable con el formato exacto https://wa.me/<NUMERO_SIN_MAS>?text=<MENSAJE_URL_ENCODED> para que yo solo toque el link y le dé Enviar en WhatsApp.`,
+        ``,
+        `=== DIRECTORIO DE PROVEEDORES ===`,
+        ...supDirectoryLines,
+        ``,
+        `=== PRENDAS A EVALUAR (${totalUnits} uds) ===`,
+        ...itemLines
+      ].join("\n");
+
+      try { await navigator.clipboard.writeText(promptTxt); } catch (_) {}
+      toast(`✓ Prompt de Proveedores (${totalUnits} uds) copiado para Gemini`);
     });
 
     function renderSupplierDispatch() {
