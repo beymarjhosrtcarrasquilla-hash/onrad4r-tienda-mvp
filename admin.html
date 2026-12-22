@@ -2147,12 +2147,11 @@
         : (title ? `Ropero 3D · ${title}` : "Ropero 3D · Todas las Propuestas");
       const excl = encodeURIComponent(getDiscardedProposalIds().join(","));
       if (isNew) {
-        frame.src = `./studio3d.html?embed=1&adminMode=1&newProposal=1&t=${Date.now()}`;
-      } else if (propId) {
-        frame.src = `./studio3d.html?embed=1&adminMode=1&proposalId=${encodeURIComponent(propId)}&t=${Date.now()}`;
-      } else {
-        frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}&t=${Date.now()}`;
+        openAdminEditor3D({ blank: true, garmentId: "oversize_280", color: "Negro", customTitle: "Nueva Propuesta 3D" });
+        return;
       }
+      const propParam = propId ? `&proposal=${encodeURIComponent(propId)}` : "";
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261221b&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
@@ -2174,7 +2173,7 @@
       if (!frame.dataset.loaded) {
         frame.dataset.loaded = "1";
         frame.addEventListener("load", () => setTimeout(sendPayload, 280), { once: true });
-        frame.src = `./editor3d_embed.html?v=20261221a&t=${Date.now()}`;
+        frame.src = `./editor3d_embed.html?v=20261221b&t=${Date.now()}`;
       } else {
         sendPayload();
       }

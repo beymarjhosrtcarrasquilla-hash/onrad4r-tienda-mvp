@@ -70,7 +70,7 @@ def main():
         (
             "oni-varsity-01", "32_oni_varsity", "Negro", True, True,
             "assets/artes_web/arte_32_oni_varsity.png",
-            {"cx": 0.37, "cy": 0.65, "w": 0.44, "h": 0.56},
+            {"cx": 0.425, "cy": 0.655, "w": 0.37, "h": 0.49},
             [{"img": "assets/artes_frente/front_32_oni_icon.png", "cx": 0.64, "cy": 0.32, "w": 0.13, "h": 0.13}],
             [], "#140B12", "#E11D48", False, 0.745, 0.922,
         ),
