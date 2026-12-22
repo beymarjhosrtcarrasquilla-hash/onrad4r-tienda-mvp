@@ -91,9 +91,9 @@
         {
           "name": "Isotipo Borde ON RAD4R",
           "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.13,
-          "y": -0.22,
-          "scale": 0.08
+          "x": 0.165,
+          "y": -0.255,
+          "scale": 0.048
         }
       ],
       "backLayers": [],
