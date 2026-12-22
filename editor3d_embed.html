@@ -2856,12 +2856,51 @@ function loadCompleteShirt(d) {
     addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc, loadToken: tok });
     return;
   }
+  const hasCustomF = Array.isArray(d.frontLayers) && d.frontLayers.length > 0;
+  const hasCustomB = Array.isArray(d.backLayers) && d.backLayers.length > 0;
+  if (d.frontMain) {
+    if (d.img) {
+      addLayerFromDesign(d, "front", { loadToken: tok });
+    }
+    if (hasCustomF) {
+      d.frontLayers.forEach(cf => {
+        if (!cf || !cf.img) return;
+        addLayerFromDesign(
+          { id: cf.id || cf.name || "front-layer", name: cf.name || "Capa Frontal", img: cf.img, special: false, curated: activeGarment.colors },
+          "front",
+          { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, loadToken: tok }
+        );
+      });
+    }
+    if (hasCustomB) {
+      d.backLayers.forEach(cb => {
+        if (!cb || !cb.img) return;
+        addLayerFromDesign(
+          { id: cb.id || cb.name || "back-layer", name: cb.name || "Capa Espalda", img: cb.img, special: false, curated: activeGarment.colors },
+          "back",
+          { keepFocus: true, silent: true, x: cb.x, y: cb.y, scale: cb.scale, loadToken: tok }
+        );
+      });
+    }
+    return;
+  }
   addLayerFromDesign(d, "back", { loadToken: tok });
-  const customF = CUSTOM_FRONTS[d.id];
+  if (hasCustomB) {
+    d.backLayers.forEach(cb => {
+      if (!cb || !cb.img) return;
+      addLayerFromDesign(
+        { id: cb.id || cb.name || "back-layer", name: cb.name || "Capa Espalda", img: cb.img, special: false, curated: activeGarment.colors },
+        "back",
+        { keepFocus: true, silent: true, x: cb.x, y: cb.y, scale: cb.scale, loadToken: tok }
+      );
+    });
+  }
+  const customF = hasCustomF ? d.frontLayers : CUSTOM_FRONTS[d.id];
   if (customF && customF.length) {
     customF.forEach(cf => {
+      if (!cf || !cf.img) return;
       addLayerFromDesign(
-        { id: cf.id, name: cf.name, img: cf.img, special: false, curated: activeGarment.colors },
+        { id: cf.id || cf.name || "front-layer", name: cf.name || "Capa Frontal", img: cf.img, special: false, curated: activeGarment.colors },
         "front",
         { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, loadToken: tok }
       );
