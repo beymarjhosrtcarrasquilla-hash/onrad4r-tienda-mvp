@@ -1371,17 +1371,18 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
 
 </head>
 <body>
-<canvas id="gl"></canvas>
+<div id="scene-bg-photo" style="position:fixed;inset:0;z-index:0;background-size:cover;background-position:50% 50%;pointer-events:none;opacity:0;transition:opacity 0.28s ease;background-repeat:no-repeat;"></div>
+<canvas id="gl" style="position:relative;z-index:1;"></canvas>
 <div class="horizon-guide" id="horizon-guide"><span class="horizon-tag">HORIZONTE 34%</span></div>
 
 <!-- BARRA SUPERIOR LIMPIA PARA CLIENTE: CÁMARA LIBRE + GIROSCOPIO + CATÁLOGO -->
 <div class="clean-topbar">
   <div class="clean-top-actions">
-    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span id="lbl-man-gender-top">Hombre</span></button>
-    <button class="pill-btn man-back-btn" id="btn-man-back" type="button" onclick="setCameraMode('rack')" title="Volver al ropero">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    <button class="pill-btn man-back-btn" id="btn-man-back" type="button" onclick="setCameraMode('rack')" title="Volver al ropero" style="padding-left:6px !important;padding-right:8px !important;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       <span>Ropero</span>
     </button>
+    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span id="lbl-man-gender-top">H</span></button>
     <button class="pill-btn cam-free-btn" id="btn-free-cam" type="button" onclick="toggleFreeCam()" title="Activar movimiento libre de cámara" aria-label="Mover cámara">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       <span id="lbl-free-cam">Cámara</span>
@@ -2626,7 +2627,7 @@ async function loadRealMannequin(id) {
   const mb = document.getElementById("btn-man-model");
   if (mb) mb.textContent = id === "f03" ? "Maniquí: Mujer" : "Maniquí: Hombre";
   const gt = document.getElementById("lbl-man-gender-top");
-  if (gt) gt.textContent = id === "f03" ? "Mujer" : "Hombre";
+  if (gt) gt.textContent = id === "f03" ? "M" : "H";
   try { localStorage.setItem("onrad4r_mannequin", id); } catch (_) {}
   try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "mannequin-changed", mannequinId: id }, "*"); } catch (_) {}
   try {
@@ -2814,6 +2815,12 @@ function buildItemAtlas(item) {
   item.atlasTex = tex;
 
   const isLight = LIGHT_COLORS.has(item.color);
+
+  if (item.design && item.design.isBlankDefault) {
+    ctx.clearRect(0, 0, 512, 512);
+    uploadCrispAtlas(tex, c);
+    return;
+  }
 
   // Custom saved design with multi-layer data from Editor 3D ("Mis Diseños")
   if (Array.isArray(item.savedLayers) && item.savedLayers.length) {
@@ -3106,10 +3113,11 @@ function renderUI() {
       return `<button type="button" class="man-q-dot ${c === item.color ? "active" : ""}" style="background:${hex};" title="${c}" aria-label="Color ${c}" onclick="setFocusColor('${safeC}')"></button>`;
     }).join("");
     const isLightNow = document.body.classList.contains("light");
+    const scLabel = ENV_SCENES[envSceneIdx] ? ENV_SCENES[envSceneIdx].name : (isLightNow ? "Claro" : "Estudio");
     ctaRow.innerHTML = `
       <div class="man-quick-bar" aria-label="Colores y escena">
         <div class="man-q-swatches">${swatchBtns}</div>
-        <button type="button" class="man-q-scene-btn" onclick="toggleTheme()" title="Cambiar escena del estudio">${isLightNow ? "Escena: Claro" : "Escena: Oscuro"}</button>
+        <button type="button" class="man-q-scene-btn" onclick="cycleEnvScene()" title="Cambiar escena del fondo">Escena: ${scLabel}</button>
       </div>
       <div style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
         <button class="cta-sec ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()">
@@ -3163,6 +3171,35 @@ function loadSavedDesignsLocal() {
   } catch (_) { return []; }
 }
 
+// ==================== ESCENAS DE FONDO (ESTUDIO / CALLE / NOCHE / NEÓN / MIRADOR) ====================
+const ENV_SCENES = [
+  { name: "Estudio", img: "" },
+  { name: "Calle Día", img: "./assets/scenes/calle_dia.jpg" },
+  { name: "Calle Noche", img: "./assets/scenes/calle_noche.jpg" },
+  { name: "Fiesta Neón", img: "./assets/scenes/fiesta_neon.jpg" },
+  { name: "Mirador", img: "./assets/scenes/mirador.jpg" }
+];
+let envSceneIdx = 0;
+
+function applyEnvScene(idx) {
+  envSceneIdx = ((idx % ENV_SCENES.length) + ENV_SCENES.length) % ENV_SCENES.length;
+  const sc = ENV_SCENES[envSceneIdx];
+  const bgEl = document.getElementById("scene-bg-photo");
+  if (bgEl) {
+    if (sc && sc.img) {
+      bgEl.style.backgroundImage = `linear-gradient(180deg, rgba(9,9,14,0.22) 0%, rgba(9,9,14,0.14) 55%, rgba(9,9,14,0.48) 100%), url('${sc.img}')`;
+      bgEl.style.opacity = "1";
+    } else {
+      bgEl.style.opacity = "0";
+    }
+  }
+  renderUI();
+}
+function cycleEnvScene() {
+  applyEnvScene(envSceneIdx + 1);
+  showTouchToast(`Escena: ${ENV_SCENES[envSceneIdx].name}`);
+}
+
 function syncCloudDesignsIntoRopero() {
   try {
     const raw = localStorage.getItem("onrad4r_cloud_designs_v1");
@@ -3189,6 +3226,65 @@ function syncCloudDesignsIntoRopero() {
   } catch (_) {}
 }
 syncCloudDesignsIntoRopero();
+
+function rebuildClientCatalogRack() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("mode") === "proposals" || params.get("proposal")) return;
+  let cloudArr = [];
+  try {
+    const raw = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) cloudArr = parsed.filter(cd => cd && cd.id);
+  } catch (_) {}
+
+  RACK.forEach(it => {
+    try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+  });
+
+  if (cloudArr.length > 0) {
+    const nextItems = cloudArr.map(cd => {
+      const dObj = DESIGNS.find(x => x.id === cd.id) || {
+        id: cd.id,
+        name: cd.title || cd.id,
+        frontMain: Boolean(cd.frontMain),
+        frontLayers: Array.isArray(cd.frontLayers) ? cd.frontLayers : null,
+        backLayers: Array.isArray(cd.backLayers) ? cd.backLayers : null,
+        curated: Array.isArray(cd.recommendedColors) && cd.recommendedColors.length ? cd.recommendedColors : ["Negro", "Blanco", "Beige"],
+        defaultColor: cd.defaultColor || "Negro",
+        defaultGarment: cd.defaultBase || "oversize_280",
+        img: cd.artUrl || cd.mockupUrl || ""
+      };
+      return makeRackItemFromDesign(dObj);
+    });
+    RACK.splice(0, RACK.length, ...nextItems);
+    RACK.forEach(buildItemAtlas);
+  } else {
+    // Catálogo vacío: mostrar únicamente 1 prenda gris lisa por defecto + el maniquí
+    const blankDesign = {
+      id: "blank-default",
+      name: "Prenda Base",
+      special: false,
+      frontMain: true,
+      frontLayers: [],
+      backLayers: [],
+      curated: ["Gris Medio", "Negro", "Blanco", "Beige"],
+      defaultColor: "Gris Medio",
+      defaultGarment: "oversize_280",
+      img: "",
+      isBlankDefault: true
+    };
+    RACK.splice(0, RACK.length, makeRackItemFromDesign(blankDesign));
+    buildItemAtlas(RACK[0]);
+  }
+  activeIdx = 0;
+  rackScrollCur = 0;
+  rackScrollPrev = 0;
+  protruded = false;
+  const badgeEl = document.getElementById("btn-open-cat-label");
+  if (badgeEl) badgeEl.textContent = cloudArr.length > 0 ? `Catálogo (${cloudArr.length})` : "Catálogo";
+  renderUI();
+}
+rebuildClientCatalogRack();
 
 function normalize3DGarmentObj(gid) {
   const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310", acid_wash_250: "oversize_280" };
@@ -3716,6 +3812,7 @@ function toggleTheme() {
     if (e.data.type === "set-theme") applyRoperoTheme(e.data.theme === "light", false);
     if (e.data.type === "cloud-designs-updated") {
       syncCloudDesignsIntoRopero();
+      rebuildClientCatalogRack();
       if (document.getElementById("cat-drawer")?.classList.contains("open")) renderRoperoCatalog();
     }
     if (e.data.type === "open-custom-studio") {
@@ -4440,9 +4537,17 @@ function render(now) {
   prevPulseKey = curPulseKey;
   if (dropPulse > 0.0) dropPulse = Math.max(0.0, dropPulse - dt * 1.15);
 
-  // 0. Flagship Studio Atmospheric Backdrop (Aura + Light Shafts + Silk Wave + Horizon Shimmer)
+  // 0. Flagship Studio Atmospheric Backdrop (or live photo environment parallax)
   const camYaw = Math.atan2(eyeX - tgtX, eyeZ - tgtZ);
-  drawBackdrop(tSec, isLight, aspect, camYaw);
+  if (envSceneIdx > 0 && ENV_SCENES[envSceneIdx] && ENV_SCENES[envSceneIdx].img) {
+    const bgEl = document.getElementById("scene-bg-photo");
+    if (bgEl) {
+      const shiftPct = 50 + Math.sin(camYaw) * 14;
+      bgEl.style.backgroundPosition = `${shiftPct.toFixed(2)}% 50%`;
+    }
+  } else {
+    drawBackdrop(tSec, isLight, aspect, camYaw);
+  }
 
   // 1. Flagship ON RAD4R Radar Floor Pedestal (centered dynamically under mannequin)
   const floorY = MAN_POS[1] + realManMinY * sceneCfg.manScale;
