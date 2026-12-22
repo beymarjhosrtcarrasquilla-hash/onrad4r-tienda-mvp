@@ -791,7 +791,7 @@
           👕 Ver todas en Ropero 3D
         </button>
         <button id="create-proposal-3d-btn" class="primary-btn" type="button" style="flex:1;min-width:190px;background:linear-gradient(135deg,#7C3AED,#A855F7);border-color:rgba(255,255,255,0.28);">
-          + Crear propuesta en 3D
+          + Crear diseño desde cero
         </button>
         <button id="calib-camera-3d-btn" class="secondary-btn" type="button" style="width:100%;">
           📐 Calibrar Cámara 3D (con Mediciones)
@@ -2395,7 +2395,211 @@
     const openAll3DBtn = document.getElementById("open-all-proposals-3d-btn");
     if (openAll3DBtn) openAll3DBtn.addEventListener("click", () => openProposalInRopero3D(null, "", false));
     const createProp3DBtn = document.getElementById("create-proposal-3d-btn");
-    if (createProp3DBtn) createProp3DBtn.addEventListener("click", () => openProposalInRopero3D(null, "", true));
+    if (createProp3DBtn) createProp3DBtn.addEventListener("click", () => openDiyStudio());
+
+    // ==================== DIY CREADOR DESDE CERO (0 CUOTA) ====================
+    let diyAssets = [];
+    let diyCoverDataUrl = "";
+    let diyPublishOnSave = false;
+    let diySelectedColors = new Set(["Negro", "Blanco", "Beige"]);
+
+    function compressFileToDataUrl(file, maxW, asPng) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Imagen inválida"));
+          img.onload = () => {
+            const scale = Math.min(1, maxW / Math.max(1, img.width));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const cv = document.createElement("canvas");
+            cv.width = w; cv.height = h;
+            cv.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(asPng ? cv.toDataURL("image/png") : cv.toDataURL("image/jpeg", 0.88));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDiyColorChips() {
+      const box = document.getElementById("diy-colors-box");
+      if (!box) return;
+      const pool = ["Negro", "Blanco", "Beige", "Gris Jaspe", "Gris Medio", "Gris Oscuro", "Verde Botella", "Azul Oscuro", "Hueso", "Vinotinto"];
+      box.innerHTML = pool.map((c) => {
+        const on = diySelectedColors.has(c);
+        return `<button type="button" class="pill-btn ${on ? "active" : ""}" data-diy-col="${c}" style="font-size:10px;padding:4px 9px;">${c}</button>`;
+      }).join("");
+      box.querySelectorAll("[data-diy-col]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const c = b.dataset.diyCol;
+          if (diySelectedColors.has(c)) {
+            if (diySelectedColors.size > 1) diySelectedColors.delete(c);
+          } else {
+            diySelectedColors.add(c);
+          }
+          renderDiyColorChips();
+        });
+      });
+    }
+
+    function renderDiyAssetsGrid() {
+      const grid = document.getElementById("diy-assets-grid");
+      if (!grid) return;
+      const q = (document.getElementById("diy-asset-search")?.value || "").trim().toLowerCase();
+      const filtered = diyAssets.filter((x) => !q || x.name.toLowerCase().includes(q) || x.kind.includes(q)).slice(0, 36);
+      grid.innerHTML = filtered.length ? filtered.map((a) => `
+        <button type="button" data-diy-src="${a.src}" data-diy-name="${a.name}" style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border-radius:8px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);color:#F4F4F5;cursor:pointer;min-width:68px;flex-shrink:0;" title="Agregar ${a.name} al Editor 3D">
+          <img src="${a.src}" alt="${a.name}" loading="lazy" style="width:48px;height:48px;object-fit:contain;background:repeating-conic-gradient(#27272A 0% 25%, #18181B 0% 50%) 50%/10px 10px;border-radius:5px;" />
+          <span style="font-size:9px;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.name}</span>
+        </button>
+      `).join("") : `<span class="mono" style="font-size:11px;color:var(--muted);">Sin PNGs coincidentes</span>`;
+      grid.querySelectorAll("[data-diy-src]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const fr = document.getElementById("diy-editor-frame");
+          if (fr && fr.contentWindow) {
+            fr.contentWindow.postMessage({ type: "add-diy-layer", src: btn.dataset.diySrc, name: btn.dataset.diyName }, "*");
+          }
+        });
+      });
+    }
+
+    function openDiyStudio() {
+      const modal = document.getElementById("admin-diy-modal");
+      const frame = document.getElementById("diy-editor-frame");
+      if (!modal || !frame) return;
+      diyCoverDataUrl = "";
+      const coverLbl = document.getElementById("diy-cover-status");
+      if (coverLbl) coverLbl.textContent = "Sin portada subida (usará captura 3D)";
+      renderDiyColorChips();
+      if (!diyAssets.length) {
+        fetch("./assets/artes_sin_fondo.json?t=" + Date.now())
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && Array.isArray(d.items)) { diyAssets = d.items; renderDiyAssetsGrid(); }
+          }).catch(() => {});
+      } else {
+        renderDiyAssetsGrid();
+      }
+      const sendBlank = () => {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage({
+          type: "sync-editor-item",
+          theme: "dark",
+          blank: true,
+          garmentId: "oversize_280",
+          color: Array.from(diySelectedColors)[0] || "Negro"
+        }, "*");
+      };
+      if (!frame.dataset.loaded) {
+        frame.dataset.loaded = "1";
+        frame.addEventListener("load", () => setTimeout(sendBlank, 320), { once: true });
+        frame.src = `./editor3d_embed.html?v=20261222k&blank=1&t=${Date.now()}`;
+      } else {
+        sendBlank();
+      }
+      modal.style.display = "flex";
+      pushBackLayer("admin-diy", () => closeDiyStudio(true));
+    }
+
+    function closeDiyStudio(fromPop) {
+      const modal = document.getElementById("admin-diy-modal");
+      if (modal) modal.style.display = "none";
+      if (!fromPop) popBackLayer("admin-diy", { cascade: true });
+    }
+
+    document.getElementById("close-admin-diy-btn")?.addEventListener("click", () => closeDiyStudio(false));
+    document.getElementById("diy-asset-search")?.addEventListener("input", renderDiyAssetsGrid);
+    document.getElementById("diy-cover-file")?.addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        diyCoverDataUrl = await compressFileToDataUrl(f, 960, false);
+        const lbl = document.getElementById("diy-cover-status");
+        if (lbl) lbl.textContent = `✓ Portada lista (${f.name})`;
+      } catch (err) { toast("Error portada: " + err.message); }
+    });
+    document.getElementById("diy-png-file")?.addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      try {
+        const pngData = await compressFileToDataUrl(f, 1100, true);
+        const fr = document.getElementById("diy-editor-frame");
+        if (fr && fr.contentWindow) {
+          fr.contentWindow.postMessage({ type: "add-diy-layer", src: pngData, name: f.name.replace(/\.[^.]+$/, "") }, "*");
+        }
+        toast(`PNG "${f.name}" agregado al 3D`);
+      } catch (err) { toast("Error PNG: " + err.message); }
+    });
+    document.getElementById("diy-save-draft-btn")?.addEventListener("click", () => {
+      diyPublishOnSave = false;
+      document.getElementById("diy-editor-frame")?.contentWindow?.postMessage({ type: "request-editor-save" }, "*");
+    });
+    document.getElementById("diy-save-publish-btn")?.addEventListener("click", () => {
+      diyPublishOnSave = true;
+      document.getElementById("diy-editor-frame")?.contentWindow?.postMessage({ type: "request-editor-save" }, "*");
+    });
+
+    window.addEventListener("message", async (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.type !== "editor-save-design") return;
+      const diyModal = document.getElementById("admin-diy-modal");
+      if (!diyModal || diyModal.style.display !== "flex") return;
+      const title = (document.getElementById("diy-title")?.value || "").trim() || msg.customTitle || "Diseño Personalizado";
+      const edition = document.getElementById("diy-edition")?.value || "urbano";
+      const defaultBase = document.getElementById("diy-base")?.value || "oversize_250";
+      const colors = Array.from(diySelectedColors);
+      const edLabels = { anime: "Anime & Manga", urbano: "Urbano / Oriental & Cyber", pop: "Cultura Pop & Retro", musica: "Música, Hip-Hop & Calle", minimalista: "Minimalista, Culto & Frases" };
+      const allL = Array.isArray(msg.savedLayers) ? msg.savedLayers : [];
+      const toPropLayer = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65 });
+      const frontLayers = allL.filter((l) => l.side === "front").map(toPropLayer);
+      const backLayers = allL.filter((l) => l.side === "back").map(toPropLayer);
+      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map(toPropLayer);
+      const propId = "diy-" + Date.now();
+      const propObj = {
+        id: propId,
+        _isCustom: true,
+        code: "DIY",
+        titulo: title,
+        title,
+        edition,
+        editionLabel: edLabels[edition] || "Urbano",
+        frontLayers,
+        backLayers,
+        sideLayers,
+        defaultBase,
+        defaultColor: msg.color || colors[0] || "Negro",
+        curatedColors: colors,
+        frontMain: frontLayers.length > 0 && backLayers.length === 0,
+        tipo_estampado: allL.length <= 1 && (!allL[0] || (allL[0].scale || 0.65) <= 0.45) ? "sencillo" : "full",
+        artUrl: (backLayers[0] && backLayers[0].img) || (frontLayers[0] && frontLayers[0].img) || "",
+        previewDataUrl: diyCoverDataUrl || msg.preview3dDataUrl || "",
+        editedAt: new Date().toISOString()
+      };
+      if (!proposalEdits || typeof proposalEdits !== "object") proposalEdits = { edits: {} };
+      if (!proposalEdits.edits || typeof proposalEdits.edits !== "object") proposalEdits.edits = {};
+      proposalEdits.edits[propId] = propObj;
+      try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
+      try {
+        if (window.ON_RAD4R_CLOUD?.admin?.saveProposalEdits) {
+          await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
+        }
+        if (diyPublishOnSave && window.ON_RAD4R_CLOUD?.admin?.publishDesign) {
+          await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(propObj));
+          await window.ON_RAD4R_CLOUD.admin.setProposalDecision(propId, "approved");
+          toast(`✓ "${title}" creado y PUBLICADO en la tienda`);
+        } else {
+          toast(`✓ "${title}" guardado en Aprobar Ideas (borrador)`);
+        }
+      } catch (err) {
+        toast("Guardado local: " + (err?.message || err));
+      }
+      renderProposals();
+      closeDiyStudio(false);
+    });
     const calibCamBtn = document.getElementById("calib-camera-3d-btn");
     if (calibCamBtn) calibCamBtn.addEventListener("click", () => {
       const modal = document.getElementById("admin-ropero3d-modal");
@@ -2656,6 +2860,47 @@
       <button id="close-admin-editor3d-btn" type="button" style="border:1px solid rgba(255,255,255,0.22);background:#1E1D24;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">Cerrar ✕</button>
     </div>
     <iframe id="admin-editor3d-frame" title="Editor 3D ON RAD4R" style="flex:1;width:100%;height:100%;border:0;background:#090612;"></iframe>
+  </div>
+  <!-- MODAL CREADOR DIY DESDE CERO (0 CUOTA) -->
+  <div id="admin-diy-modal" style="display:none;position:fixed;inset:0;z-index:2150;background:#090612;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#111016;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
+      <div style="font-size:13px;font-weight:800;color:#F4F4F5;">Crear Diseño desde Cero</div>
+      <button id="close-admin-diy-btn" type="button" style="border:1px solid rgba(255,255,255,0.22);background:#1E1D24;color:#fff;border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;">Cerrar ✕</button>
+    </div>
+    <div style="padding:8px 10px;background:#14131A;border-bottom:1px solid rgba(255,255,255,0.1);display:grid;gap:6px;flex-shrink:0;max-height:40vh;overflow-y:auto;">
+      <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;">
+        <input id="diy-title" class="field-ctrl" type="text" placeholder="Nombre del diseño (ej. Akaza Street)" style="min-height:34px;font-size:12px;" />
+        <select id="diy-edition" class="field-ctrl" style="min-height:34px;font-size:11px;">
+          <option value="anime">Anime</option>
+          <option value="urbano" selected>Urbano</option>
+          <option value="pop">Pop</option>
+          <option value="musica">Música</option>
+          <option value="minimalista">Minimalista</option>
+        </select>
+        <select id="diy-base" class="field-ctrl" style="min-height:34px;font-size:11px;">
+          <option value="oversize_esencial">Ov. Esencial</option>
+          <option value="clasica_200">Clásica 200g</option>
+          <option value="oversize_250" selected>Oversize 250g</option>
+          <option value="boxy_250">Boxy 250g</option>
+          <option value="heavy_310">Heavy 310g</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <label class="mini-link" style="cursor:pointer;">📷 Portada Catálogo <input id="diy-cover-file" type="file" accept="image/*" style="display:none;" /></label>
+        <span id="diy-cover-status" class="mono" style="font-size:10px;color:var(--muted);">Sin portada subida</span>
+        <label class="mini-link" style="cursor:pointer;margin-left:auto;">⬆ Subir PNG sin fondo <input id="diy-png-file" type="file" accept="image/png,image/webp,image/*" style="display:none;" /></label>
+      </div>
+      <div id="diy-colors-box" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input id="diy-asset-search" class="field-ctrl" type="search" placeholder="Buscar en los 70 PNGs sin fondo del repo..." style="min-height:30px;font-size:11px;flex:1;" />
+      </div>
+      <div id="diy-assets-grid" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;"></div>
+    </div>
+    <iframe id="diy-editor-frame" title="Editor 3D DIY ON RAD4R" style="flex:1;width:100%;border:0;background:#090612;"></iframe>
+    <div style="display:flex;gap:8px;padding:8px 10px;background:#111016;border-top:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
+      <button id="diy-save-draft-btn" class="secondary-btn" type="button" style="flex:1;padding:10px;">💾 Guardar borrador</button>
+      <button id="diy-save-publish-btn" class="primary-btn" type="button" style="flex:1;padding:10px;">✓ Guardar y Publicar</button>
+    </div>
   </div>
 </body>
 </html>

@@ -1,0 +1,354 @@
+{
+  "items": [
+    {
+      "name": "arte 05 naruto",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_05_naruto.png"
+    },
+    {
+      "name": "arte 06 obito",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_06_obito.png"
+    },
+    {
+      "name": "arte 08 valle del fin",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_08_valle_del_fin.png"
+    },
+    {
+      "name": "arte 10 tokyo grulla",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_10_tokyo_grulla.png"
+    },
+    {
+      "name": "arte 11 bonsai neon",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_11_bonsai_neon.png"
+    },
+    {
+      "name": "arte 12 coraje maradona",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_12_coraje_maradona.png"
+    },
+    {
+      "name": "arte 13 mr sparkle",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_13_mr_sparkle.png"
+    },
+    {
+      "name": "arte 14 homer isotopes",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_14_homer_isotopes.png"
+    },
+    {
+      "name": "arte 15 south park pop",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_15_south_park_pop.png"
+    },
+    {
+      "name": "arte 16 snoopy samurai",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_16_snoopy_samurai.png"
+    },
+    {
+      "name": "arte 17 kirby star",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_17_kirby_star.png"
+    },
+    {
+      "name": "arte 19 valid rave",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_19_valid_rave.png"
+    },
+    {
+      "name": "arte 20 gengar sumie",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_20_gengar_sumie.png"
+    },
+    {
+      "name": "arte 21 luffy gear5",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_21_luffy_gear5.png"
+    },
+    {
+      "name": "arte 22 dragon oriental",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_22_dragon_oriental.png"
+    },
+    {
+      "name": "arte 23 yakuza samurai",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_23_yakuza_samurai.png"
+    },
+    {
+      "name": "arte 24 rei ayanami",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_24_rei_ayanami.png"
+    },
+    {
+      "name": "arte 25 oni neon",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_25_oni_neon.png"
+    },
+    {
+      "name": "arte 26 sakura flores",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_26_sakura_flores.png"
+    },
+    {
+      "name": "arte 27 cyber bear neon",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_27_cyber_bear_neon.png"
+    },
+    {
+      "name": "arte 27 koi espalda",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_27_koi_espalda.png"
+    },
+    {
+      "name": "arte 28 aldous huxley",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_28_aldous_huxley.png"
+    },
+    {
+      "name": "arte 28 racing 98 y2k",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_28_racing_98_y2k.png"
+    },
+    {
+      "name": "arte 29 looney trio",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_29_looney_trio.png"
+    },
+    {
+      "name": "arte 30 madness bunny",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_30_madness_bunny.png"
+    },
+    {
+      "name": "arte 31 senal nocturna espalda",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_31_senal_nocturna_espalda.png"
+    },
+    {
+      "name": "arte 32 oni varsity",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_32_oni_varsity.png"
+    },
+    {
+      "name": "arte 33 alma tinta",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_33_alma_tinta.png"
+    },
+    {
+      "name": "arte 36 peace never option",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_36_peace_never_option.png"
+    },
+    {
+      "name": "arte 38 lain oso",
+      "kind": "principal",
+      "src": "./assets/artes_web/arte_38_lain_oso.png"
+    },
+    {
+      "name": "front 31 senal nocturna",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_31_senal_nocturna.png"
+    },
+    {
+      "name": "front 33 alma tinta",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_33_alma_tinta.png"
+    },
+    {
+      "name": "front 34 espiritu rio",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_34_espiritu_rio.png"
+    },
+    {
+      "name": "front 35 refugio lluvia",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_35_refugio_lluvia.png"
+    },
+    {
+      "name": "front 36 peace never option",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_36_peace_never_option.png"
+    },
+    {
+      "name": "front 37 neon caido",
+      "kind": "principal",
+      "src": "./assets/artes_web/front_37_neon_caido.png"
+    },
+    {
+      "name": "musica barras boombox",
+      "kind": "principal",
+      "src": "./assets/artes_web/musica_barras_boombox.png"
+    },
+    {
+      "name": "musica frecuencia skull",
+      "kind": "principal",
+      "src": "./assets/artes_web/musica_frecuencia_skull.png"
+    },
+    {
+      "name": "respaldo 37 neon caido orig",
+      "kind": "principal",
+      "src": "./assets/artes_web/respaldo_37_neon_caido_orig.png"
+    },
+    {
+      "name": "sencillo barras cali",
+      "kind": "principal",
+      "src": "./assets/artes_web/sencillo_barras_cali.png"
+    },
+    {
+      "name": "sencillo kitsune neon",
+      "kind": "principal",
+      "src": "./assets/artes_web/sencillo_kitsune_neon.png"
+    },
+    {
+      "name": "sencillo rad wave",
+      "kind": "principal",
+      "src": "./assets/artes_web/sencillo_rad_wave.png"
+    },
+    {
+      "name": "arte 27 bonsai pecho",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/arte_27_bonsai_pecho.png"
+    },
+    {
+      "name": "arte 27 olas frente",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/arte_27_olas_frente.png"
+    },
+    {
+      "name": "back 28 apex spine",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/back_28_apex_spine.png"
+    },
+    {
+      "name": "back 30 madness nape",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/back_30_madness_nape.png"
+    },
+    {
+      "name": "back 32 oni nape",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/back_32_oni_nape.png"
+    },
+    {
+      "name": "front 21 onepiece jp",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_21_onepiece_jp.png"
+    },
+    {
+      "name": "front 22 dragon jp",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_22_dragon_jp.png"
+    },
+    {
+      "name": "front 23 yakuza txt",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_23_yakuza_txt.png"
+    },
+    {
+      "name": "front 24 evangelion jp",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_24_evangelion_jp.png"
+    },
+    {
+      "name": "front 26 sakura flor",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_26_sakura_flor.png"
+    },
+    {
+      "name": "front 27 kuma chest",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_27_kuma_chest.png"
+    },
+    {
+      "name": "front 29 looney strip",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_29_looney_strip.png"
+    },
+    {
+      "name": "front 31 senal pecho",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_31_senal_pecho.png"
+    },
+    {
+      "name": "front 32 oni icon",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_32_oni_icon.png"
+    },
+    {
+      "name": "front 33 alma pecho",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_33_alma_pecho.png"
+    },
+    {
+      "name": "front 36 peace pecho",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_36_peace_pecho.png"
+    },
+    {
+      "name": "front 38 lain cables",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_38_lain_cables.png"
+    },
+    {
+      "name": "front 38 lain pecho",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/front_38_lain_pecho.png"
+    },
+    {
+      "name": "hem 21 hanko jp",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/hem_21_hanko_jp.png"
+    },
+    {
+      "name": "hem 27 kuma tag",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/hem_27_kuma_tag.png"
+    },
+    {
+      "name": "sleeve 31 senal nocturna der",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png"
+    },
+    {
+      "name": "sleeve 31 senal nocturna izq",
+      "kind": "complemento",
+      "src": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png"
+    },
+    {
+      "name": "isotipo radar",
+      "kind": "marca",
+      "src": "./assets/logos/isotipo_radar.png"
+    },
+    {
+      "name": "isotipo radar negro",
+      "kind": "marca",
+      "src": "./assets/logos/isotipo_radar_negro.png"
+    },
+    {
+      "name": "logo lineal",
+      "kind": "marca",
+      "src": "./assets/logos/logo_lineal.png"
+    },
+    {
+      "name": "logo maestro",
+      "kind": "marca",
+      "src": "./assets/logos/logo_maestro.png"
+    },
+    {
+      "name": "logo negativo",
+      "kind": "marca",
+      "src": "./assets/logos/logo_negativo.png"
+    },
+    {
+      "name": "logo negro",
+      "kind": "marca",
+      "src": "./assets/logos/logo_negro.png"
+    }
+  ]
+}

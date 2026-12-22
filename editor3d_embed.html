@@ -4216,6 +4216,18 @@ render();
       } catch (_) {}
       return;
     }
+    if (ev.data.type === "add-diy-layer" && ev.data.src) {
+      try {
+        var targetSide = ev.data.side || (typeof viewSide === "string" ? viewSide : "front");
+        addLayerFromDesign(
+          { id: "diy-" + Date.now(), name: ev.data.name || "Arte PNG", img: ev.data.src, special: false, curated: (activeGarment && activeGarment.colors) || ["Negro", "Blanco"] },
+          targetSide,
+          { isCustomArt: String(ev.data.src).indexOf("data:") === 0 }
+        );
+        if (typeof showSpatialToast === "function") showSpatialToast("PNG agregado (" + targetSide + ")");
+      } catch (_) {}
+      return;
+    }
     if (ev.data.type === "request-editor-save") {
       try {
         window.parent.postMessage(buildEditorPayload("editor-save-design"), "*");
