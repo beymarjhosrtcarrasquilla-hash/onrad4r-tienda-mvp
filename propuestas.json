@@ -66,7 +66,16 @@
       ],
       "previewUrl": "./assets/redes/feed_31_senal_nocturna.jpg",
       "artUrl": "./assets/artes_web/arte_31_senal_nocturna_espalda.png",
-      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg"
+      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg",
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "oni-varsity-01",
@@ -91,9 +100,9 @@
         {
           "name": "Isotipo Borde ON RAD4R",
           "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.165,
-          "y": -0.255,
-          "scale": 0.048
+          "x": 0.18,
+          "y": -0.275,
+          "scale": 0.04
         }
       ],
       "backLayers": [],
@@ -140,7 +149,16 @@
       ],
       "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg",
       "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
-      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg"
+      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg",
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "peace-was-never-an-option",
@@ -163,7 +181,15 @@
           "scale": 0.28
         }
       ],
-      "backLayers": [],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ],
       "defaultBase": "oversize_esencial",
       "curatedColors": [
         "Negro",
@@ -204,7 +230,16 @@
       ],
       "previewUrl": "./assets/redes/feed_29_looney_trio.jpg",
       "artUrl": "./assets/artes_web/arte_29_looney_trio.png",
-      "promoUrl": "./assets/redes/story_poster_29_looney_trio.jpg"
+      "promoUrl": "./assets/redes/story_poster_29_looney_trio.jpg",
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "madness-skate-bunny",
@@ -236,7 +271,16 @@
       ],
       "previewUrl": "./assets/redes/feed_30_madness_bunny.jpg",
       "artUrl": "./assets/artes_web/arte_30_madness_bunny.png",
-      "promoUrl": "./assets/redes/story_poster_30_madness_bunny.jpg"
+      "promoUrl": "./assets/redes/story_poster_30_madness_bunny.jpg",
+      "frontLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "cyber-bear-neon",
@@ -276,7 +320,16 @@
       "previewUrl": "./assets/redes/feed_27_cyber_bear_neon.jpg",
       "artUrl": "./assets/artes_web/arte_27_cyber_bear_neon.png",
       "promoUrl": "./assets/redes/story_poster_27_cyber_bear_neon.jpg",
-      "modelUrl": "./assets/models/model_27_cyber_bear_neon.jpg"
+      "modelUrl": "./assets/models/model_27_cyber_bear_neon.jpg",
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "racing-98-y2k",
@@ -309,7 +362,16 @@
       "previewUrl": "./assets/redes/feed_28_racing_98_y2k.jpg",
       "artUrl": "./assets/artes_web/arte_28_racing_98_y2k.png",
       "promoUrl": "./assets/redes/story_poster_28_racing_98_y2k.jpg",
-      "modelUrl": "./assets/models/model_28_racing_98_y2k.jpg"
+      "modelUrl": "./assets/models/model_28_racing_98_y2k.jpg",
+      "frontLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
     },
     {
       "id": "gengar-sumie",
