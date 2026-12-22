@@ -1615,11 +1615,11 @@ const RACK = RACK_IDS.map((id, i) => {
 // Escena Calibrable (Ropero + Maniquí Real de Cuerpo Completo + Cámaras 1 y 2)
 const SCENE_PRESETS = {
   boceto: {
-    eyeX: -1.68, eyeY: 1.08, eyeZ: 2.34,
-    tgtX: 0.14, tgtY: 0.06, tgtZ: -0.04,
-    fov: 35,
-    manX: 1.22, manY: 0.14, manZ: -1.66, manYaw: -38, manScale: 0.98,
-    rackX: 0.06, rackY: -0.20, rackZ: 0.28, rackYaw: -6, spacing: 0.29,
+    eyeX: -1.81, eyeY: 0.99, eyeZ: 2.03,
+    tgtX: 0.12, tgtY: -0.09, tgtZ: -0.07,
+    fov: 34,
+    manX: 1.42, manY: 0.10, manZ: -1.62, manYaw: -42, manScale: 1.00,
+    rackX: 0.04, rackY: -0.22, rackZ: 0.26, rackYaw: -4, spacing: 0.28,
     c2Dist: 2.52, c2Y: -0.14
   },
   der: {
@@ -2814,7 +2814,11 @@ const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic")
   || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
 const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 0;
 
+let _atlasBuildToken = 0;
+
 function uploadCrispAtlas(tex, canvasEl) {
+  if (!tex || tex._dead) return;
+  gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasEl);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -2823,9 +2827,13 @@ function uploadCrispAtlas(tex, canvasEl) {
   if (anisoExt && maxAniso > 1) {
     gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
   }
+  gl.activeTexture(gl.TEXTURE0);
 }
 
 function buildItemAtlas(item) {
+  const myToken = ++_atlasBuildToken;
+  item._atlasToken = myToken;
+  if (item.atlasTex) { item.atlasTex._dead = true; }
   const ATLAS_SCALE = 4; // 2048x2048 HD (16x mas pixeles que 512x512 para maxima nitidez DTF en 3D)
   const c = document.createElement("canvas");
   c.width = 512 * ATLAS_SCALE; c.height = 512 * ATLAS_SCALE;
@@ -2834,12 +2842,15 @@ function buildItemAtlas(item) {
   ctx.imageSmoothingQuality = "high";
   ctx.setTransform(ATLAS_SCALE, 0, 0, ATLAS_SCALE, 0, 0);
   const tex = gl.createTexture();
+  tex._dead = false;
+  gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+  gl.activeTexture(gl.TEXTURE0);
   item.atlasTex = tex;
 
   const isLight = LIGHT_COLORS.has(item.color);
@@ -2863,6 +2874,7 @@ function buildItemAtlas(item) {
     function drawSavedAtlas() {
       loaded++;
       if (loaded < loadedEntries.length) return;
+      if (item._atlasToken !== myToken || tex._dead) return;
       ctx.clearRect(0, 0, 512, 512);
       loadedEntries.forEach(({ l, im }) => {
         if (!im.naturalWidth) return;
@@ -2932,6 +2944,7 @@ function buildItemAtlas(item) {
   function tryDraw() {
     loaded++;
     if (loaded < totalNeed) return;
+    if (item._atlasToken !== myToken || tex._dead) return;
     ctx.clearRect(0, 0, 512, 512);
     const sc = item.artScale || 1.0;
     const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
@@ -2970,7 +2983,15 @@ function buildItemAtlas(item) {
   });
   mainImg.src = item.customImg || item.design.img;
 }
-RACK.forEach(buildItemAtlas);
+const _initParams = new URLSearchParams(location.search);
+if (_initParams.get("mode") !== "proposals" && !_initParams.get("proposal")) {
+  // Only build demo textures in normal mode if cloud catalog will NOT immediately replace them
+  try {
+    const _rawC = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const _arrC = _rawC ? JSON.parse(_rawC) : [];
+    if (Array.isArray(_arrC) && _arrC.length > 0) RACK.forEach(buildItemAtlas);
+  } catch (_) {}
+}
 
 // ==================== 3D MATH HELPERS ====================
 function mul4(a, b) {
@@ -3256,7 +3277,10 @@ function rebuildClientCatalogRack() {
   } catch (_) {}
 
   RACK.forEach(it => {
-    try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+    try {
+      if (it) it._atlasToken = -1;
+      if (it && it.atlasTex) { it.atlasTex._dead = true; gl.deleteTexture(it.atlasTex); }
+    } catch (_) {}
   });
 
   if (cloudArr.length > 0) {
@@ -3275,7 +3299,15 @@ function rebuildClientCatalogRack() {
       return makeRackItemFromDesign(dObj);
     });
     RACK.splice(0, RACK.length, ...nextItems);
-    RACK.forEach(buildItemAtlas);
+    const _initParams = new URLSearchParams(location.search);
+if (_initParams.get("mode") !== "proposals" && !_initParams.get("proposal")) {
+  // Only build demo textures in normal mode if cloud catalog will NOT immediately replace them
+  try {
+    const _rawC = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const _arrC = _rawC ? JSON.parse(_rawC) : [];
+    if (Array.isArray(_arrC) && _arrC.length > 0) RACK.forEach(buildItemAtlas);
+  } catch (_) {}
+}
   } else {
     // Catálogo vacío: mostrar únicamente 1 prenda gris lisa por defecto + el maniquí
     const blankDesign = {
@@ -3379,10 +3411,21 @@ function loadRackCategory(catId, focusId, closeDrawer) {
   }
 
   RACK.forEach(it => {
-    try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+    try {
+      if (it) it._atlasToken = -1;
+      if (it && it.atlasTex) { it.atlasTex._dead = true; gl.deleteTexture(it.atlasTex); }
+    } catch (_) {}
   });
   RACK.splice(0, RACK.length, ...nextItems);
-  RACK.forEach(buildItemAtlas);
+  const _initParams = new URLSearchParams(location.search);
+if (_initParams.get("mode") !== "proposals" && !_initParams.get("proposal")) {
+  // Only build demo textures in normal mode if cloud catalog will NOT immediately replace them
+  try {
+    const _rawC = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const _arrC = _rawC ? JSON.parse(_rawC) : [];
+    if (Array.isArray(_arrC) && _arrC.length > 0) RACK.forEach(buildItemAtlas);
+  } catch (_) {}
+}
 
   activeRackCategory = catId;
   let targetIdx = 0;
@@ -3929,11 +3972,22 @@ function toggleTheme() {
 
       if (!converted.length) return;
       RACK.forEach(it => {
-        try { if (it && it.atlasTex) gl.deleteTexture(it.atlasTex); } catch (_) {}
+        try {
+          if (it) it._atlasToken = -1;
+          if (it && it.atlasTex) { it.atlasTex._dead = true; gl.deleteTexture(it.atlasTex); }
+        } catch (_) {}
       });
       const nextItems = converted.map(makeRackItemFromDesign);
       RACK.splice(0, RACK.length, ...nextItems);
-      RACK.forEach(buildItemAtlas);
+      const _initParams = new URLSearchParams(location.search);
+if (_initParams.get("mode") !== "proposals" && !_initParams.get("proposal")) {
+  // Only build demo textures in normal mode if cloud catalog will NOT immediately replace them
+  try {
+    const _rawC = localStorage.getItem("onrad4r_cloud_designs_v1");
+    const _arrC = _rawC ? JSON.parse(_rawC) : [];
+    if (Array.isArray(_arrC) && _arrC.length > 0) RACK.forEach(buildItemAtlas);
+  } catch (_) {}
+}
 
       let targetIdx = 0;
       if (proposalId) {
