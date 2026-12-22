@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T16:06:42-05:00",
+  "updatedAt": "2026-12-22",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,189 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "south-park-classic-pop",
+      "code": "45",
+      "fecha": "2026-12-22",
+      "titulo": "South Park — Classic Pop",
+      "subcollection": "Cultura Pop · Retro Drop",
+      "story": "Camiseta negra doble cara con pecho limpio, escena de Kenny junto al letrero de madera en el borde inferior izquierdo frontal, arte pop de los 4 personajes en espalda con semitonos DTF y micro-isotipo blanco en el borde inferior central trasero.",
+      "tendenciaCali": "Referencia retro pop de alto impacto sobre Oversize Qatar 250g Negro.",
+      "edition": "pop",
+      "editionLabel": "Cultura Pop & Retro",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Negro",
+      "curatedColors": [
+        "Negro",
+        "Blanco",
+        "Arena",
+        "Gris Medio"
+      ],
+      "previewUrl": "./assets/redes/feed_45_south_park_pop.jpg",
+      "artUrl": "./assets/artes_web/arte_45_south_park_pop_dtf.png",
+      "promoUrl": "./assets/redes/story_poster_45_south_park_pop.jpg",
+      "frontLayers": [
+        {
+          "name": "Escena Cartel + Kenny (Frente Inf. Izq.)",
+          "img": "./assets/artes_frente/front_45_south_park_escena.png",
+          "x": -0.105,
+          "y": -0.215,
+          "scale": 0.22
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.325,
+          "scale": 0.028
+        }
+      ]
+    },
+    {
+      "id": "sakura-flores-editorial",
+      "code": "44",
+      "fecha": "2026-12-22",
+      "titulo": "Sakura Flores — Editorial",
+      "subcollection": "Oriental · Editorial Drop",
+      "story": "Camiseta negra doble cara con kanji Sakura y petalos rosados en pecho izquierdo, triptico floral sin fondos negros en espalda con semitonos DTF y micro-isotipo blanco en el borde inferior central trasero.",
+      "tendenciaCali": "Estetica japonesa limpia y combinable sobre Oversize Qatar 250g Negro.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Negro",
+      "curatedColors": [
+        "Negro",
+        "Gris Medio",
+        "Arena"
+      ],
+      "previewUrl": "./assets/redes/feed_44_sakura_flores.jpg",
+      "artUrl": "./assets/artes_web/arte_44_sakura_flores_dtf.png",
+      "promoUrl": "./assets/redes/story_poster_44_sakura_flores.jpg",
+      "frontLayers": [
+        {
+          "name": "Kanji Sakura + Petalos (Pecho Izq.)",
+          "img": "./assets/artes_frente/front_44_sakura_kanji_borde.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.13
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.325,
+          "scale": 0.028
+        }
+      ]
+    },
+    {
+      "id": "rei-ayanami-evangelion-00",
+      "code": "43",
+      "fecha": "2026-12-22",
+      "titulo": "Rei Ayanami — Evangelion 00",
+      "subcollection": "Anime · Cult 90s Drop",
+      "story": "Camiseta negra doble cara con emblema rojo NERV en pecho izquierdo, EVA-01 Berserk en trazo blanco en el borde inferior izquierdo frontal, arte principal de Rei Ayanami en espalda con semitonos DTF y micro-isotipo blanco en borde inferior central trasero.",
+      "tendenciaCali": "Clasico anime 90s en rojo carmesi y blanco sobre Oversize Qatar 250g Negro.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Negro",
+      "curatedColors": [
+        "Negro",
+        "Gris Medio"
+      ],
+      "previewUrl": "./assets/redes/feed_43_rei_ayanami.jpg",
+      "artUrl": "./assets/artes_web/arte_43_rei_ayanami_dtf.png",
+      "promoUrl": "./assets/redes/story_poster_43_rei_ayanami.jpg",
+      "frontLayers": [
+        {
+          "name": "Emblema NERV Rojo (Pecho Izq.)",
+          "img": "./assets/artes_frente/front_43_nerv_pecho.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.115
+        },
+        {
+          "name": "EVA-01 Berserk (Frente Inf. Izq.)",
+          "img": "./assets/artes_frente/front_43_eva01_berserk.png",
+          "x": -0.105,
+          "y": -0.175,
+          "scale": 0.22
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.325,
+          "scale": 0.028
+        }
+      ]
+    },
+    {
+      "id": "koi-dual-edition",
+      "code": "42",
+      "fecha": "2026-12-22",
+      "titulo": "Koi Dual Edition",
+      "subcollection": "Oriental · Signature Drop",
+      "story": "Camiseta negra doble cara con bonsai en rombo en pecho izquierdo, franja vertical de olas limpias transparentes en costado inferior izquierdo frontal, pez koi con sol rojo en espalda sin manchas negras y con semitonos DTF, mas micro-isotipo blanco en borde inferior central trasero.",
+      "tendenciaCali": "Uno de los modelos orientales mas pedidos de la marca sobre Oversize Qatar 250g Negro.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Negro",
+      "curatedColors": [
+        "Negro",
+        "Blanco",
+        "Arena",
+        "Gris Medio"
+      ],
+      "previewUrl": "./assets/redes/feed_42_koi_dual.jpg",
+      "artUrl": "./assets/artes_web/arte_42_koi_espalda_dtf.png",
+      "promoUrl": "./assets/redes/story_poster_42_koi_dual.jpg",
+      "frontLayers": [
+        {
+          "name": "Bonsai Rombo (Pecho Izq.)",
+          "img": "./assets/artes_frente/arte_27_bonsai_pecho.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.135
+        },
+        {
+          "name": "Olas Verticales Transparentes (Frente Inf. Izq.)",
+          "img": "./assets/artes_frente/front_42_koi_olas_limpias.png",
+          "x": -0.115,
+          "y": -0.135,
+          "scale": 0.12
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar.png",
+          "x": 0.0,
+          "y": -0.325,
+          "scale": 0.028
+        }
+      ]
+    },
     {
       "id": "garfield-classic-attitude",
       "code": "41",
