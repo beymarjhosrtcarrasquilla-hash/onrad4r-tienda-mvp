@@ -1238,6 +1238,102 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
   #btn-free-cam, #btn-gyro {
     display: none !important;
   }
+  body.mannequin-cam .clean-topbar {
+    padding: max(8px, env(safe-area-inset-top)) 8px 0 !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+  }
+  body.mannequin-cam .clean-top-actions {
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    min-width: 0 !important;
+  }
+  body.mannequin-cam .clean-topbar .pill-btn {
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.mannequin-cam .clean-topbar .pill-btn svg {
+    width: 13px !important;
+    height: 13px !important;
+    flex-shrink: 0 !important;
+  }
+  body.mannequin-cam .cta-row {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+  .man-quick-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    background: rgba(14, 14, 18, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
+    flex-wrap: wrap;
+  }
+  body.light .man-quick-bar {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: rgba(17, 17, 20, 0.14);
+  }
+  .man-q-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .man-q-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  body.light .man-q-dot {
+    border-color: rgba(17, 17, 20, 0.24);
+  }
+  .man-q-dot.active {
+    transform: scale(1.16);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 0 2px #8B5CF6;
+  }
+  body.light .man-q-dot.active {
+    border-color: #111114;
+    box-shadow: 0 0 0 2px #6D28D9;
+  }
+  .man-q-scene-btn {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F4F4F5;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  body.light .man-q-scene-btn {
+    border-color: rgba(17, 17, 20, 0.2);
+    background: rgba(17, 17, 20, 0.06);
+    color: #111114;
+  }
   body:not(.mannequin-cam):not(.is-pulled-sales) .cta-row {
     display: none !important;
   }
@@ -2806,12 +2902,15 @@ function buildItemAtlas(item) {
     const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
     const oy = item.artOffsetY || (item.design && item.design.artOffsetY) || 0;
     if (!item.backMain) {
+      if (mainImg.naturalWidth) {
+        const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
+        const isFrontOnly = Boolean(item.design && item.design.frontOnly);
+        const w = (isFrontOnly ? 114 : 155) * sc;
+        const h = Math.min(isFrontOnly ? 168 : 220, w * asp);
+        ctx.drawImage(mainImg, 128 + ox - w/2, (isFrontOnly ? 132 : 118) + oy - h/2, w, h);
+      }
       if (frontImgs.length) {
         frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
-      } else if (mainImg.naturalWidth) {
-        const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
-        const w = 155 * sc, h = Math.min(220, w * asp);
-        ctx.drawImage(mainImg, 128 + ox - w/2, 118 + oy - h/2, w, h);
       }
       backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     } else {
@@ -3000,15 +3099,28 @@ function renderUI() {
       ctaRow.innerHTML = "";
     }
   } else {
+    const colorPool = (item.garment.colors || ["Negro", "Blanco"]).slice(0, 7);
+    const swatchBtns = colorPool.map(c => {
+      const hex = (typeof COLORS_HEX !== "undefined" && COLORS_HEX[c]) ? COLORS_HEX[c] : "#18181B";
+      const safeC = c.replace(/'/g, "\\'");
+      return `<button type="button" class="man-q-dot ${c === item.color ? "active" : ""}" style="background:${hex};" title="${c}" aria-label="Color ${c}" onclick="setFocusColor('${safeC}')"></button>`;
+    }).join("");
+    const isLightNow = document.body.classList.contains("light");
     ctaRow.innerHTML = `
-      <button class="cta-sec ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        <span>Editar prenda</span>
-      </button>
-      <button class="cta-main buy-btn" onclick="sendToCartFromStudio()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-        <span>Comprar</span>
-      </button>
+      <div class="man-quick-bar" aria-label="Colores y escena">
+        <div class="man-q-swatches">${swatchBtns}</div>
+        <button type="button" class="man-q-scene-btn" onclick="toggleTheme()" title="Cambiar escena del estudio">${isLightNow ? "Escena: Claro" : "Escena: Oscuro"}</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
+        <button class="cta-sec ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Editar prenda</span>
+        </button>
+        <button class="cta-main buy-btn" onclick="sendToCartFromStudio()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span>Comprar</span>
+        </button>
+      </div>
     `;
   }
   renderEditDrawer();
@@ -4013,22 +4125,41 @@ function handlePointerEnd(e) {
     }
   }
 
-  // Tap detection in Rack mode: tap mannequin -> switch to Mannequin view; tap shirt -> pull out / return!
+  // Tap detection in Rack mode: tap mannequin -> Mannequin view; tap ANY hanging shirt -> select & pull out that exact shirt!
   if (wasSingle && totalMove < 11 && camMode === "rack" && downPos && !freeCamMode) {
     const nx = downPos.x / window.innerWidth;
     const ny = downPos.y / window.innerHeight;
+    if (protruded) {
+      toggleProtrude();
+      return;
+    }
     const mp = projectPoint(sceneCfg.manX, sceneCfg.manY - 0.05, sceneCfg.manZ);
     if (mp && Math.hypot(nx - mp.nx, ny - mp.ny) < 0.14) {
       setCameraMode("mannequin");
       return;
     }
-    const act = RACK[activeIdx];
-    const sp = act ? projectPoint(act.xCur, act.yCur, act.zCur) : null;
-    if (protruded) {
-      // Tapping outside the shirt (or tapping the shirt) returns it cleanly to the rack
-      toggleProtrude();
-    } else if (sp && Math.hypot(nx - sp.nx, ny - sp.ny) < 0.24) {
-      toggleProtrude();
+    let bestIdx = -1;
+    let bestDist = 0.22;
+    RACK.forEach((it, idx) => {
+      const sp = projectPoint(it.xCur, it.yCur, it.zCur);
+      if (!sp) return;
+      const d = Math.hypot(nx - sp.nx, ny - sp.ny);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx >= 0) {
+      if (bestIdx !== activeIdx) {
+        activeIdx = bestIdx;
+        protruded = true;
+        pullSpinYaw = 0;
+        pullSpinPitch = 0;
+        if (RACK[activeIdx]) RACK[activeIdx].swingVel += -1.35;
+        renderUI();
+      } else {
+        toggleProtrude();
+      }
     }
   }
 }
