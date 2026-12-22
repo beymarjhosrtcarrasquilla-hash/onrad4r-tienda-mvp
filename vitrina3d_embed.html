@@ -4824,7 +4824,7 @@ function render(now) {
       if (isAct && camMode === "rack") {
         const dxC = eyeX - xBase, dzC = eyeZ - zBase;
         const dLen = Math.hypot(dxC, dzC) || 1;
-        const stepFwd = 0.22 * (1.0 - pullEase);
+        const stepFwd = 0.36 * (1.0 - pullEase);
         xBase += (dxC / dLen) * stepFwd;
         zBase += (dzC / dLen) * stepFwd;
       }
@@ -4841,7 +4841,8 @@ function render(now) {
       const pullGoalZ = eyeZ + fz * pullDist;
 
       const xTarget = isAct ? (xBase + (pullGoalX - xBase) * pullEase) : xBase;
-      const yTarget = isAct ? (RACK_BASE_Y + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc * 0.45) : RACK_BASE_Y;
+      const yLiftRest = (isAct && camMode === "rack") ? 0.08 * (1.0 - pullEase) : 0.0;
+      const yTarget = isAct ? (RACK_BASE_Y + yLiftRest + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc * 0.45) : RACK_BASE_Y;
       const zTarget = isAct ? (zBase + (pullGoalZ - zBase) * pullEase) : zBase;
 
       const camFacingYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget) + sideBaseYaw;
