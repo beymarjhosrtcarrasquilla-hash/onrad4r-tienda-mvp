@@ -1350,31 +1350,126 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
   body:not(.mannequin-cam):not(.is-pulled-sales) .cta-row {
     display: none !important;
   }
-  body:not(.mannequin-cam):not(.is-pulled-sales) .garment-meta {
-    background: rgba(14, 14, 18, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-radius: 999px;
-    padding: 6px 14px;
-    margin-bottom: 4px;
-    display: inline-flex;
-    flex-direction: column;
+  /* === v9 HOLOGRAPHIC 3D SIDE CARD (frees bottom of hanging shirt!) === */
+  .holo-rack-card {
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+    right: 12px;
+    width: 146px;
+    z-index: 9;
+    pointer-events: none;
+    padding: 10px 11px 11px;
+    border-radius: 14px;
+    background: linear-gradient(155deg, rgba(168, 85, 247, 0.14) 0%, rgba(15, 13, 24, 0.38) 65%, rgba(15, 13, 24, 0.24) 100%);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
+    border: 1px solid rgba(196, 181, 253, 0.34);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 22px rgba(124, 58, 237, 0.16);
+    transform: perspective(640px) rotateY(-12deg) rotateX(3deg);
+    transform-origin: right center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, transform 0.28s ease;
+    color: #F4F4F5;
+    box-sizing: border-box;
+  }
+  .holo-rack-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+    pointer-events: none;
+  }
+  body:not(.mannequin-cam):not(.is-pulled-sales) .holo-rack-card {
+    opacity: 1;
+    visibility: visible;
+  }
+  body.light .holo-rack-card {
+    background: linear-gradient(155deg, rgba(109, 40, 217, 0.10) 0%, rgba(255, 255, 255, 0.56) 70%, rgba(255, 255, 255, 0.42) 100%);
+    border-color: rgba(109, 40, 217, 0.28);
+    color: #111114;
+    box-shadow: 0 12px 28px rgba(17, 17, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .holo-kicker {
+    display: flex;
     align-items: center;
-    gap: 1px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    gap: 5px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C4B5FD;
+    margin-bottom: 5px;
   }
-  body.light:not(.mannequin-cam):not(.is-pulled-sales) .garment-meta {
-    background: rgba(255, 255, 255, 0.82);
-    border-color: rgba(17, 17, 19, 0.12);
+  body.light .holo-kicker { color: #6D28D9; }
+  .holo-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #A78BFA;
+    box-shadow: 0 0 8px #A78BFA;
+    flex-shrink: 0;
   }
-  body:not(.mannequin-cam):not(.is-pulled-sales) .garment-title {
-    font-size: 11.5px !important;
-    letter-spacing: 0.12em !important;
+  .holo-title {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.18;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    word-break: break-word;
   }
-  body:not(.mannequin-cam):not(.is-pulled-sales) .garment-sub {
-    font-size: 9.5px !important;
-    opacity: 0.72 !important;
+  .holo-line {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(196, 181, 253, 0.45), transparent);
+    margin: 7px 0;
+  }
+  body.light .holo-line {
+    background: linear-gradient(90deg, rgba(109, 40, 217, 0.35), transparent);
+  }
+  .holo-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 9.8px;
+    opacity: 0.88;
+  }
+  .holo-color-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .holo-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+  }
+  body.light .holo-swatch { border-color: rgba(17, 17, 20, 0.35); }
+  .holo-price {
+    margin-top: 7px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .holo-deposit {
+    margin-top: 3px;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #C4B5FD;
+    letter-spacing: 0.04em;
+  }
+  body.light .holo-deposit { color: #6D28D9; }
+  body:not(.mannequin-cam):not(.is-pulled-sales) .garment-meta {
+    display: none !important;
   }
 </style>
 
@@ -1426,6 +1521,17 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
 </div>
 
 <div class="touch-toast" id="touch-toast"></div>
+<aside class="holo-rack-card" id="holo-rack-card" aria-live="polite">
+  <div class="holo-kicker"><span class="holo-dot"></span><span>ON RAD4R</span></div>
+  <div class="holo-title" id="holo-title">Prenda Base</div>
+  <div class="holo-line"></div>
+  <div class="holo-meta">
+    <span id="holo-base">Oversize 280g</span>
+    <span class="holo-color-row"><span class="holo-swatch" id="holo-swatch"></span><span id="holo-color">Negro</span></span>
+  </div>
+  <div class="holo-price" id="holo-price">$60.000</div>
+  <div class="holo-deposit" id="holo-deposit">Separa 50%: $30.000</div>
+</aside>
 <div style="display:none;"><button id="tab-ropero"></button><button id="tab-maniqui"></button><span id="lbl-side"></span><button id="btn-full"></button></div>
 
 <!-- Hidden rack-strip container kept empty so JS stays 100% compatible without eating screen space -->
@@ -3057,6 +3163,24 @@ function renderUI() {
   const price = (item.garment.pFull || 60000).toLocaleString("es-CO");
   document.getElementById("g-title").textContent = item.design.name;
   document.getElementById("g-sub").textContent = `${item.garment.name} · ${item.color} · $${price}`;
+
+  const hTitle = document.getElementById("holo-title");
+  if (hTitle) {
+    const rawP = item.garment.pFull || 60000;
+    const depS = Math.round(rawP * 0.5).toLocaleString("es-CO");
+    const cHex = (typeof COLORS_HEX !== "undefined" && COLORS_HEX[item.color]) ? COLORS_HEX[item.color] : "#18181B";
+    hTitle.textContent = item.design.name;
+    const hBase = document.getElementById("holo-base");
+    if (hBase) hBase.textContent = item.garment.name;
+    const hCol = document.getElementById("holo-color");
+    if (hCol) hCol.textContent = item.color;
+    const hSw = document.getElementById("holo-swatch");
+    if (hSw) hSw.style.background = cHex;
+    const hPr = document.getElementById("holo-price");
+    if (hPr) hPr.textContent = `$${price}`;
+    const hDep = document.getElementById("holo-deposit");
+    if (hDep) hDep.textContent = `Separa 50%: $${depS}`;
+  }
 
   const isMan = camMode === "mannequin";
   document.body.classList.toggle("mannequin-cam", isMan);
