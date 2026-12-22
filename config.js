@@ -4,9 +4,9 @@ window.ON_RAD4R_DATA = {
   STORE_CONFIG: {
     brandName: "ON RAD4R",
     brandVariants: ["ON RAD4R", "RAD4R", "RAD", "4R"],
-    // Dejar vacío hasta activar SIM/eSIM comercial (+573XXXXXXXXX).
+    // WhatsApp comercial activo (+57 321 626 1452).
     // También editable en vivo desde la pestaña interna "Kit & Config".
-    whatsappNumber: "",
+    whatsappNumber: "573216261452",
     city: "Cali, Valle del Cauca",
     shippingSingleRange: "$10.000 – $15.000",
     freeShippingMinQty: 2,

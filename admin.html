@@ -644,12 +644,18 @@
         </div>
       </div>
 
-      <div id="order-status-filters" class="filter-row" style="margin-bottom:12px;">
+      <div id="order-status-filters" class="filter-row" style="margin-bottom:8px;">
         <button class="pill-btn active" data-ord-filter="all" type="button">Todos</button>
         <button class="pill-btn" data-ord-filter="pendiente" type="button">Pendientes</button>
         <button class="pill-btn" data-ord-filter="anticipo" type="button">Autorizados 50%</button>
         <button class="pill-btn" data-ord-filter="estampado" type="button">En Estampado</button>
         <button class="pill-btn" data-ord-filter="entregado" type="button">Entregados</button>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.28);">
+        <button id="ord-sel-pending-btn" class="mini-link" type="button">✓ Sel. Pendientes</button>
+        <button id="ord-sel-clear-btn" class="mini-link" type="button">Limpiar (<span id="ord-sel-count">0</span>)</button>
+        <button id="ord-gen-pliego-btn" class="primary-btn" type="button" style="margin-left:auto;padding:7px 12px;font-size:12px;">📋 Generar Pliego + Prompt Gemini</button>
       </div>
 
       <div id="orders-list"></div>
@@ -1282,15 +1288,19 @@
           actionBtns = `<button class="act-btn" data-ord-st="pendiente" data-ord-id="${o.id}" type="button">↺ Reabrir</button>`;
         }
 
+        const isChecked = selectedOrderIds.has(o.id);
         return `
-          <div class="order-card ${o.status === "pendiente" ? "is-pending" : ""}">
+          <div class="order-card ${o.status === "pendiente" ? "is-pending" : ""}" style="${isChecked ? "border-color:rgba(168,85,247,0.7);box-shadow:0 0 0 1px rgba(168,85,247,0.35);" : ""}">
             <div class="order-card-head">
-              <div>
-                <div class="order-title">
-                  <span class="mono" style="color:var(--purple);">${o.orderCode || "#4R"}</span> · ${o.customerName || "Cliente Web"}
+              <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;flex:1;min-width:0;">
+                <input type="checkbox" data-ord-chk="${o.id}" ${isChecked ? "checked" : ""} style="margin-top:3px;width:16px;height:16px;accent-color:#A855F7;flex-shrink:0;" />
+                <div style="min-width:0;">
+                  <div class="order-title">
+                    <span class="mono" style="color:var(--purple);">${o.orderCode || "#4R"}</span> · ${o.customerName || "Cliente Web"}
+                  </div>
+                  <div class="order-sub">${dt}${o.customerContact ? " · " + o.customerContact : ""}${o.customerAddress ? " · " + o.customerAddress : ""} · ${o.source === "admin_manual" ? "Manual" : "Tienda Web"}</div>
                 </div>
-                <div class="order-sub">${dt}${o.customerContact ? " · " + o.customerContact : ""}${o.customerAddress ? " · " + o.customerAddress : ""} · ${o.source === "admin_manual" ? "Manual" : "Tienda Web"}</div>
-              </div>
+              </label>
               <span class="status-pill ${st.cls}">${st.label}</span>
             </div>
             <div class="order-items-box">${itemsHtml}</div>
@@ -1354,15 +1364,88 @@
         });
       });
 
+      list.querySelectorAll("[data-ord-chk]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const id = chk.dataset.ordChk;
+          if (chk.checked) selectedOrderIds.add(id); else selectedOrderIds.delete(id);
+          const cntEl = document.getElementById("ord-sel-count");
+          if (cntEl) cntEl.textContent = String(selectedOrderIds.size);
+          renderOrders();
+        });
+      });
+
+      const cntEl = document.getElementById("ord-sel-count");
+      if (cntEl) cntEl.textContent = String(selectedOrderIds.size);
+
       renderSupplierDispatch();
     }
+
+    const selectedOrderIds = new Set();
+
+    function resolvePublicUrl(rel) {
+      if (!rel) return "";
+      if (/^(https?:|data:|blob:)/i.test(rel)) return rel;
+      return "https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/" + String(rel).replace(/^\.\//, "");
+    }
+
+    function getOrdersForPliego() {
+      if (selectedOrderIds.size > 0) {
+        const sel = cloudOrders.filter((o) => selectedOrderIds.has(o.id));
+        if (sel.length) return sel;
+      }
+      return cloudOrders.filter((o) => o.status === "pendiente" || o.status === "anticipo");
+    }
+
+    document.getElementById("ord-sel-pending-btn")?.addEventListener("click", () => {
+      cloudOrders.filter((o) => o.status === "pendiente" || o.status === "anticipo").forEach((o) => selectedOrderIds.add(o.id));
+      renderOrders();
+    });
+    document.getElementById("ord-sel-clear-btn")?.addEventListener("click", () => {
+      selectedOrderIds.clear();
+      renderOrders();
+    });
+    document.getElementById("ord-gen-pliego-btn")?.addEventListener("click", async () => {
+      const targetOrders = getOrdersForPliego();
+      if (!targetOrders.length) { toast("No hay pedidos seleccionados o pendientes"); return; }
+      const allD = [...getAllCatalogDesigns(), ...getMergedProposals()];
+      const dtfLines = [];
+      const blankLines = [];
+      targetOrders.forEach((o) => {
+        (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+          const qty = Math.max(1, Number(it.qty) || 1);
+          const normId = LEGACY_GARMENT_TO_NEW[it.garmentId] || it.garmentId;
+          const g = GARMENTS.find((x) => x.id === normId || x.name === it.garmentName) || GARMENTS[0];
+          const d = allD.find((x) => x.id === it.designId || x.title === it.designTitle || x.titulo === it.designTitle);
+          const urls = [];
+          if (d?.artUrl) urls.push(`Principal: ${resolvePublicUrl(d.artUrl)}`);
+          (d?.frontLayers || []).forEach((l) => { if (l?.img) urls.push(`Frente(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
+          (d?.backLayers || []).forEach((l) => { if (l?.img) urls.push(`Espalda(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
+          blankLines.push(`- ${qty}x ${g?.supplierInternal || g?.name} | Talla ${it.size || "M"} | Color ${it.color || "Negro"}${it.cutLabel ? " (" + it.cutLabel + ")" : ""} [${o.orderCode || "#4R"}]`);
+          dtfLines.push(`- ${qty}x ${it.designTitle || it.designId} (${it.stampLabel || "Full"} ${it.cmSpecs || ""}) | Prenda ${it.color || "Negro"} ${it.size || "M"} [${o.orderCode || "#4R"}]${urls.length ? "\n   PNGs: " + urls.join(" | ") : ""}`);
+        });
+      });
+      const promptTxt = [
+        `Gemini, organiza estos ${targetOrders.length} pedidos de ON RAD4R en:`,
+        `1) Mensaje corto de WhatsApp agrupado por proveedor de prendas en blanco (verificando MOQ).`,
+        `2) Pliego técnico para el taller DTF con medidas en cm, ubicación y los enlaces PNG adjuntos.`,
+        `3) Resumen rápido de costo estimado vs cobro total.`,
+        ``,
+        `=== CAMISETAS EN BLANCO ===`,
+        ...blankLines,
+        ``,
+        `=== ESTAMPADOS DTF + IMÁGENES PNG HD ===`,
+        ...dtfLines
+      ].join("\n");
+      try { await navigator.clipboard.writeText(promptTxt); } catch (_) {}
+      toast(`✓ Pliego + Prompt de ${targetOrders.length} pedido(s) copiado para Gemini`);
+    });
 
     function renderSupplierDispatch() {
       const box = document.getElementById("supplier-dispatch-list");
       const badge = document.getElementById("dispatch-total-badge");
       if (!box) return;
 
-      const dispatchOrders = cloudOrders.filter((o) => o.status === "pendiente" || o.status === "anticipo");
+      const dispatchOrders = getOrdersForPliego();
       const groups = {};
       let totalUnitsAll = 0;
 

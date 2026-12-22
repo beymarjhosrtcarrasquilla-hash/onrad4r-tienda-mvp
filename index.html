@@ -4941,9 +4941,9 @@ window.ON_RAD4R_DATA = {
   STORE_CONFIG: {
     brandName: "ON RAD4R",
     brandVariants: ["ON RAD4R", "RAD4R", "RAD", "4R"],
-    // Dejar vacío hasta activar SIM/eSIM comercial (+573XXXXXXXXX).
+    // WhatsApp comercial activo (+57 321 626 1452).
     // También editable en vivo desde la pestaña interna "Kit & Config".
-    whatsappNumber: "",
+    whatsappNumber: "573216261452",
     city: "Cali, Valle del Cauca",
     shippingSingleRange: "$10.000 – $15.000",
     freeShippingMinQty: 2,
@@ -5429,13 +5429,13 @@ window.ON_RAD4R_DATA = {
       previewMode: "mockup" // "mockup" | "color"
     },
     activeGuideKey: "oversize_250",
-    whatsappNumber: ""
+    whatsappNumber: "573216261452"
   };
 
   // Load saved WhatsApp number & cart from localStorage safely
   try {
     const savedWa = localStorage.getItem("onrad4r_wa_number");
-    state.whatsappNumber = savedWa !== null ? savedWa : STORE_CONFIG.whatsappNumber;
+    state.whatsappNumber = (savedWa && savedWa.trim()) ? savedWa : STORE_CONFIG.whatsappNumber;
     const savedCart = localStorage.getItem("onrad4r_cart_v1");
     if (savedCart) {
       const parsed = JSON.parse(savedCart);
