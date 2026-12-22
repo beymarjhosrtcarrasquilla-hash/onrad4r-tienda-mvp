@@ -29,34 +29,35 @@
     }
     @media (max-width: 639px) {
       .topbar-inner {
-        padding: 9px 12px;
-        gap: 8px;
+        padding: 8px 12px;
+        gap: 6px;
+        flex-wrap: nowrap;
       }
       .brand-lockup {
-        flex: 1 1 100%;
-        justify-content: space-between;
-      }
-      .brand-lockup img {
-        height: 24px;
-      }
-      .topbar-actions {
-        flex: 1 1 100%;
-        justify-content: flex-start;
+        flex: 0 1 auto;
+        min-width: 0;
         gap: 6px;
       }
+      .brand-lockup img {
+        height: 22px;
+      }
+      .admin-badge { display: none !important; }
+      .topbar-actions {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        gap: 5px;
+        flex-wrap: nowrap;
+      }
       .topbar-actions .theme-toggle {
-        width: 32px;
-        height: 32px;
-        font-size: 14px;
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
       }
       .topbar-actions .mode-toggle,
       .topbar-actions .portal-btn {
-        min-height: 32px;
-        padding: 0 10px;
+        min-height: 30px;
+        padding: 0 9px;
         font-size: 11px;
-      }
-      .topbar-actions .portal-btn {
-        margin-left: auto;
       }
     }
     .admin-badge {
@@ -95,34 +96,35 @@
     }
     @media (max-width: 639px) {
       .topbar-inner {
-        padding: 9px 12px;
-        gap: 8px;
+        padding: 8px 12px;
+        gap: 6px;
+        flex-wrap: nowrap;
       }
       .brand-lockup {
-        flex: 1 1 100%;
-        justify-content: space-between;
-      }
-      .brand-lockup img {
-        height: 24px;
-      }
-      .topbar-actions {
-        flex: 1 1 100%;
-        justify-content: flex-start;
+        flex: 0 1 auto;
+        min-width: 0;
         gap: 6px;
       }
+      .brand-lockup img {
+        height: 22px;
+      }
+      .admin-badge { display: none !important; }
+      .topbar-actions {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+        gap: 5px;
+        flex-wrap: nowrap;
+      }
       .topbar-actions .theme-toggle {
-        width: 32px;
-        height: 32px;
-        font-size: 14px;
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
       }
       .topbar-actions .mode-toggle,
       .topbar-actions .portal-btn {
-        min-height: 32px;
-        padding: 0 10px;
+        min-height: 30px;
+        padding: 0 9px;
         font-size: 11px;
-      }
-      .topbar-actions .portal-btn {
-        margin-left: auto;
       }
     }
     .admin-badge { display: inline-block; }
@@ -540,6 +542,109 @@
       font-weight: 700;
     }
     details.manual-calc-details > summary::-webkit-details-marker { display: none; }
+
+    /* Bottom App Navigation Dock */
+    body {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-nav-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 950;
+      background: rgba(17, 16, 22, 0.94);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: space-around;
+      align-items: stretch;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .bottom-nav-dock::-webkit-scrollbar { display: none; }
+    html[data-theme="light"] .bottom-nav-dock {
+      background: rgba(255, 255, 255, 0.95);
+      border-top-color: rgba(17, 17, 22, 0.1);
+    }
+    .bottom-nav-dock .nav-tab {
+      position: relative;
+      flex: 1 0 auto;
+      min-width: 52px;
+      max-width: 96px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 6px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .bottom-nav-dock .nav-tab .bnav-ico {
+      font-size: 16px;
+      line-height: 1;
+    }
+    .bottom-nav-dock .nav-tab.active {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #F3E8FF;
+    }
+    html[data-theme="light"] .bottom-nav-dock .nav-tab.active {
+      background: rgba(109, 40, 217, 0.12);
+      border-color: rgba(109, 40, 217, 0.35);
+      color: #5B21B6;
+    }
+    .bottom-nav-dock .nav-tab .priv-dot {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #A855F7;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .order-line-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .order-line-thumb {
+      width: 42px;
+      height: 52px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #18181B;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+    .order-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .order-actions .del-btn {
+      margin-left: auto;
+    }
   </style>
 </head>
 <body>
@@ -552,22 +657,22 @@
       </div>
       <div class="topbar-actions">
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">☾</button>
-        <button id="admin-signout-btn" class="mode-toggle" type="button" style="display:none;">Salir</button>
-        <button id="copy-store-link-btn" class="mode-toggle" type="button">Copiar Link</button>
-        <a id="portal-client-link" class="portal-btn" href="./index.html" target="_blank" rel="noopener">Portal Cliente ↗</a>
+        <button id="admin-signout-btn" class="mode-toggle" type="button" style="display:none;" title="Cerrar sesión">Salir</button>
+        <button id="copy-store-link-btn" class="mode-toggle" type="button">🔗 Link</button>
+        <a id="portal-client-link" class="portal-btn" href="./index.html" target="_blank" rel="noopener">Tienda ↗</a>
       </div>
     </div>
-
-    <nav id="admin-nav-tabs" class="nav-tabs" aria-label="Secciones de administración" style="display:none;">
-      <button class="nav-tab active" data-view="orders" type="button">Pedidos <span id="orders-badge" class="mono priv-dot">0</span></button>
-      <button class="nav-tab" data-view="inventory" type="button">Inventario &amp; Precios</button>
-      <button class="nav-tab" data-view="proposals" type="button">Aprobar Ideas <span id="prop-badge" class="mono priv-dot">0</span></button>
-      <button class="nav-tab" data-view="social" type="button">Redes IG/WA</button>
-      <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
-      <button class="nav-tab" data-view="config" type="button">Config WA</button>
-      <button class="nav-tab" data-view="proveedores" type="button">Proveedores y Tanda</button>
-    </nav>
   </header>
+
+  <nav id="admin-nav-tabs" class="bottom-nav-dock" aria-label="Secciones de administración" style="display:none;">
+    <button class="nav-tab active" data-view="orders" type="button"><span class="bnav-ico">🧾</span><span>Pedidos</span><span id="orders-badge" class="mono priv-dot">0</span></button>
+    <button class="nav-tab" data-view="inventory" type="button"><span class="bnav-ico">👕</span><span>Catálogo</span></button>
+    <button class="nav-tab" data-view="proposals" type="button"><span class="bnav-ico">✨</span><span>Ideas</span><span id="prop-badge" class="mono priv-dot">0</span></button>
+    <button class="nav-tab" data-view="proveedores" type="button"><span class="bnav-ico">📦</span><span>Tanda</span></button>
+    <button class="nav-tab" data-view="social" type="button"><span class="bnav-ico">📣</span><span>Redes</span></button>
+    <button class="nav-tab" data-view="kit" type="button"><span class="bnav-ico">🖼</span><span>Kit</span></button>
+    <button class="nav-tab" data-view="config" type="button"><span class="bnav-ico">⚙</span><span>WA</span></button>
+  </nav>
 
   <!-- PANTALLA DE LOGIN GOOGLE + CORREO SOLO ADMIN -->
   <section id="admin-auth-gate" class="app-shell">
@@ -669,7 +774,7 @@
           <span id="dispatch-total-badge" class="mono" style="font-size:11px;color:var(--purple);">0 uds pendientes</span>
         </div>
         <p class="section-sub" style="margin-bottom:10px;">
-          Agrupa automáticamente los pedidos pendientes/autorizados por proveedor, valida el MOQ mínimo, sugiere consolidación vía fallback o relleno Negro M/L y genera el mensaje directo a WhatsApp.
+          Agrupa pedidos por proveedor, valida MOQ y abre WhatsApp con el mensaje listo.
         </p>
         <div id="supplier-dispatch-list"></div>
       </section>
@@ -1262,17 +1367,25 @@
         return;
       }
 
+      const allDesignRef = [...getAllCatalogDesigns(), ...getMergedProposals()];
       list.innerHTML = visible.map((o) => {
         const st = STATUSES[o.status] || STATUSES.pendiente;
         const dt = o.createdAtIso
           ? new Date(o.createdAtIso).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
           : "Recién llegado";
-        const itemsHtml = (Array.isArray(o.items) ? o.items : []).map((it) => `
-          <div class="order-line">
-            <strong>${it.qty || 1}× ${it.designTitle || it.designCode || "Prenda"}</strong> · ${it.garmentName || ""} (${it.cutLabel || ""}) · Talla <strong>${it.size || ""}</strong> · ${it.color || ""}
-            <small>${it.stampLabel || ""}${it.cmSpecs ? " · " + it.cmSpecs : ""} — ${fmt((it.unitPrice || 0) * (it.qty || 1))}</small>
+        const itemsHtml = (Array.isArray(o.items) ? o.items : []).map((it) => {
+          const refD = allDesignRef.find((x) => x.id === it.designId || x.code === it.designCode || x.title === it.designTitle || x.titulo === it.designTitle);
+          const thumbUrl = it.previewUrl || it.mockupUrl || refD?.previewDataUrl || refD?.previewUrl || refD?.mockupUrl || refD?.artUrl || "./assets/logos/logo_negativo.png";
+          return `
+          <div class="order-line order-line-row">
+            <img class="order-line-thumb" src="${thumbUrl}" alt="${it.designTitle || "Diseño"}" loading="lazy" />
+            <div style="min-width:0;flex:1;">
+              <strong>${it.qty || 1}× ${it.designTitle || it.designCode || "Prenda"}</strong> · ${it.garmentName || ""} (${it.cutLabel || ""}) · Talla <strong>${it.size || ""}</strong> · ${it.color || ""}
+              <small style="display:block;">${it.stampLabel || ""}${it.cmSpecs ? " · " + it.cmSpecs : ""} — ${fmt((it.unitPrice || 0) * (it.qty || 1))}</small>
+            </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
 
         let actionBtns = "";
         if (o.status === "pendiente") {
@@ -1410,28 +1523,44 @@
       const allD = [...getAllCatalogDesigns(), ...getMergedProposals()];
       const dtfLines = [];
       const blankLines = [];
+      let totalRevenue = 0;
+      let totalBlankCost = 0;
       targetOrders.forEach((o) => {
+        totalRevenue += Number(o.subtotal) || 0;
         (Array.isArray(o.items) ? o.items : []).forEach((it) => {
           const qty = Math.max(1, Number(it.qty) || 1);
           const normId = LEGACY_GARMENT_TO_NEW[it.garmentId] || it.garmentId;
           const g = GARMENTS.find((x) => x.id === normId || x.name === it.garmentName) || GARMENTS[0];
-          const d = allD.find((x) => x.id === it.designId || x.title === it.designTitle || x.titulo === it.designTitle);
+          totalBlankCost += (Number(g?.cost) || 0) * qty;
+          const d = allD.find((x) => x.id === it.designId || x.code === it.designCode || x.title === it.designTitle || x.titulo === it.designTitle);
+          const fmtUrl = (raw) => {
+            if (!raw) return "";
+            if (/^data:/i.test(raw)) return "[PNG personalizado en Admin/3D]";
+            return resolvePublicUrl(raw);
+          };
           const urls = [];
-          if (d?.artUrl) urls.push(`Principal: ${resolvePublicUrl(d.artUrl)}`);
-          (d?.frontLayers || []).forEach((l) => { if (l?.img) urls.push(`Frente(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
-          (d?.backLayers || []).forEach((l) => { if (l?.img) urls.push(`Espalda(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
-          const supCut = (g?.id === "clasica_250" && it.cutLabel) ? ` (${it.cutLabel})` : "";
-          blankLines.push(`- ${qty}x ${g?.supplierInternal || g?.name} | Talla ${it.size || "M"} | Color ${it.color || "Negro"}${supCut} [${o.orderCode || "#4R"}]`);
+          if (d?.artUrl) urls.push(`Principal: ${fmtUrl(d.artUrl)}`);
+          (d?.frontLayers || []).forEach((l) => { if (l?.img) urls.push(`Frente(${l.name || "capa"}): ${fmtUrl(l.img)}`); });
+          (d?.backLayers || []).forEach((l) => { if (l?.img) urls.push(`Espalda(${l.name || "capa"}): ${fmtUrl(l.img)}`); });
+          (d?.sideLayers || []).forEach((l) => { if (l?.img) urls.push(`Manga(${l.name || "capa"}): ${fmtUrl(l.img)}`); });
+          const isClasica = g?.id === "clasica_250";
+          const isClasicaDama = isClasica && /dama/i.test(it.cutLabel || "");
+          const supRef = isClasica ? (isClasicaDama ? "Bocatto Dama" : "Aritex 804462") : (g?.supplierInternal || g?.name);
+          const supCut = (isClasica && it.cutLabel) ? ` (${it.cutLabel})` : "";
+          blankLines.push(`- ${qty}x ${supRef} (${g?.name || "Prenda"}) | Talla ${it.size || "M"} | Color ${it.color || "Negro"}${supCut} [${o.orderCode || "#4R"}]`);
           dtfLines.push(`- ${qty}x ${it.designTitle || it.designId} (${it.stampLabel || "Full"} ${it.cmSpecs || ""}) | Prenda ${it.color || "Negro"} ${it.size || "M"}${it.cutLabel ? " | Cliente: " + it.cutLabel : ""} [${o.orderCode || "#4R"}]${urls.length ? "\n   PNGs: " + urls.join(" | ") : ""}`);
         });
       });
-      const supDir = Object.values(SUPPLIERS_DIRECTORY || {}).map((s) => `- ${s.name}: https://wa.me/${String(s.whatsapp || "").replace(/[^\d]/g, "")}${s.moq ? ` (MOQ ${s.moq} uds)` : ""}`);
+      const supDir = Object.values(SUPPLIERS_DIRECTORY || {}).map((s) => {
+        const wa = String(s.whatsapp || "").replace(/[^\d]/g, "");
+        return `- ${s.name}: ${wa ? `https://wa.me/${wa}` : (s.web || s.linktree || "Sin WA")}${s.moq ? ` (MOQ ${s.moq} uds)` : ""}`;
+      });
       const promptTxt = [
         `Gemini, planifica estos ${targetOrders.length} pedidos de ON RAD4R:`,
-        `1) Agrupa las prendas en blanco por proveedor verificando el MOQ. REGLA CLAVE: Solo menciona corte Dama/Hombre al proveedor cuando la prenda sea Clásica 250g; las demás siluetas (Oversize Esencial, Oversize 250g, Boxy Fit, Heavyweight 310g) son Unisex.`,
+        `1) Agrupa las prendas en blanco por proveedor verificando el MOQ (Positex, Aritex, Bocatto, Urbantex). REGLA CLAVE: Solo menciona corte Dama/Hombre al proveedor cuando la prenda sea Clásica 250g (Bocatto = Dama, Aritex = Hombre); las demás siluetas (Oversize Esencial, Oversize 250g, Boxy Fit, Heavyweight 310g) son Unisex.`,
         `2) Para cada proveedor que toque pedir, entrégame el mensaje corto exacto Y un enlace clickeable https://wa.me/<NUM>?text=<MENSAJE_URL_ENCODED> con el mensaje ya pegado.`,
         `3) Pliego técnico para el taller DTF con medidas en cm, ubicación y los enlaces PNG HD adjuntos.`,
-        `4) Resumen rápido de costo estimado vs cobro total.`,
+        `4) Resumen rápido de finanzas: Cobro total clientes ${fmt(totalRevenue)} vs Costo estimado blancos ${fmt(totalBlankCost)} (margen bruto antes de DTF/envío: ${fmt(totalRevenue - totalBlankCost)}).`,
         ``,
         `=== DIRECTORIO PROVEEDORES (WHATSAPP) ===`,
         ...(supDir.length ? supDir : ["- Sin proveedores configurados"]),
@@ -1460,7 +1589,9 @@
           const qty = Math.max(1, Number(it.qty) || 1);
           const normId = LEGACY_GARMENT_TO_NEW[it.garmentId] || it.garmentId;
           const g = GARMENTS.find((x) => x.id === normId || x.name === it.garmentName) || GARMENTS[0];
-          const supKey = g?.supplierKey || "otros";
+          const isClasica = g?.id === "clasica_250";
+          const isClasicaDama = isClasica && /dama/i.test(it.cutLabel || "");
+          const supKey = isClasicaDama ? "bocatto" : (g?.supplierKey || "otros");
           const supMeta = SUPPLIERS_DIRECTORY[supKey] || {
             id: supKey,
             name: (g?.supplierInternal || "Proveedor").split(" ")[0],
@@ -1486,10 +1617,10 @@
             orderCode: o.orderCode || "#4R",
             qty,
             garmentName: g?.name || it.garmentName || "Prenda",
-            ref: g?.supplierInternal || it.garmentId || "",
+            ref: isClasica ? (isClasicaDama ? "Bocatto Dama" : "Aritex 804462") : (g?.supplierInternal || it.garmentId || ""),
             size: it.size || "M",
             color: it.color || "Negro",
-            cutLabel: (g?.id === "clasica_250") ? (it.cutLabel || "") : ""
+            cutLabel: isClasica ? (it.cutLabel || "") : ""
           });
         });
       });
@@ -1522,10 +1653,10 @@
         const waLines = [
           `Hola ${sup.name}, te envío pedido ON RAD4R (Cali):`,
           ...grp.lines.map((l) => `- ${l.qty}x ${l.ref || l.garmentName} · Talla ${l.size} · Color ${l.color}${l.cutLabel ? ` (${l.cutLabel})` : ""} [${l.orderCode}]`),
-          `Total unidades: ${grp.totalQty}`
+          `Total pedido: ${grp.totalQty} uds`
         ];
         if (belowMoq) {
-          waLines.push(`(Completando MOQ ${grp.moq}: +${missing} uds Negro M/L para stock)`);
+          waLines.push(`(Si falta para MOQ ${grp.moq}, completar +${missing} uds Negro M/L)`);
         }
         const waText = waLines.join("\n");
         const cleanPhone = (sup.whatsapp || "").replace(/[^\d]/g, "");
@@ -1547,7 +1678,7 @@
 
         const linesHtml = grp.lines.map((l) => `
           <div class="order-line">
-            <strong>${l.qty}× ${l.ref || l.garmentName}</strong> · Talla <strong>${l.size}</strong> · ${l.color} <span class="mono" style="color:var(--muted);">(${l.orderCode})</span>
+            <strong>${l.qty}× ${l.ref || l.garmentName}</strong> · Talla <strong>${l.size}</strong> · ${l.color}${l.cutLabel ? ` (${l.cutLabel})` : ""} <span class="mono" style="color:var(--muted);">(${l.orderCode})</span>
           </div>
         `).join("");
 
@@ -1578,7 +1709,7 @@
           if (!grp) return;
           const txt = [
             `Pedido ON RAD4R — ${grp.meta.name} (${grp.totalQty} uds)`,
-            ...grp.lines.map((l) => `- ${l.qty}x ${l.ref || l.garmentName} · ${l.size} · ${l.color} [${l.orderCode}]`)
+            ...grp.lines.map((l) => `- ${l.qty}x ${l.ref || l.garmentName} · ${l.size} · ${l.color}${l.cutLabel ? ` (${l.cutLabel})` : ""} [${l.orderCode}]`)
           ].join("\n");
           try { await navigator.clipboard.writeText(txt); } catch (_) {}
           toast(`Pedido de ${grp.meta.name} copiado`);
