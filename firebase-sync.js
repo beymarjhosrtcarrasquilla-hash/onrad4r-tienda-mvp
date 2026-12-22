@@ -5,6 +5,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import {
   getAuth,
   GoogleAuthProvider,
+  setPersistence,
+  browserLocalPersistence,
   signInWithPopup,
   signInWithRedirect,
   signOut as fbSignOut,
@@ -44,6 +46,7 @@ let db = null;
 if (isConfigured) {
   app = initializeApp(FIREBASE_CONFIG);
   auth = getAuth(app);
+  setPersistence(auth, browserLocalPersistence).catch(() => {});
   db = getFirestore(app);
 }
 
@@ -182,7 +185,7 @@ const cloudApi = {
     async signInWithGoogle() {
       if (!auth) throw new Error("Firebase no está configurado todavía.");
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
+      await setPersistence(auth, browserLocalPersistence).catch(() => {});
       try {
         return await signInWithPopup(auth, provider);
       } catch (err) {
