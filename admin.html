@@ -2904,25 +2904,31 @@
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
       }
     });
-    const close3DBtn = document.getElementById("close-admin-ropero3d-btn");
-    if (close3DBtn) close3DBtn.addEventListener("click", () => closeProposalRopero3D(false));
-    document.getElementById("admin-editor-update-btn")?.addEventListener("click", () => {
-      const btn = document.getElementById("admin-editor-update-btn");
-      const fr = document.getElementById("admin-editor3d-frame");
-      if (!fr || !fr.contentWindow) { toast("El editor 3D aún está cargando"); return; }
-      if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
-      if (adminEditorSaveTimer) clearTimeout(adminEditorSaveTimer);
-      adminEditorSaveTimer = setTimeout(() => {
-        if (btn && btn.disabled) {
-          btn.disabled = false;
-          btn.textContent = "↻ Actualizar diseño";
-          toast("El editor no respondió; intenta de nuevo");
-        }
-      }, 5000);
-      fr.contentWindow.postMessage({ type: "request-editor-save" }, "*");
+    document.addEventListener("click", (ev) => {
+      if (ev.target && ev.target.closest("#close-admin-ropero3d-btn")) {
+        closeProposalRopero3D(false);
+        return;
+      }
+      if (ev.target && ev.target.closest("#close-admin-editor3d-btn")) {
+        closeAdminEditor3D(false);
+        return;
+      }
+      if (ev.target && ev.target.closest("#admin-editor-update-btn")) {
+        const btn = document.getElementById("admin-editor-update-btn");
+        const fr = document.getElementById("admin-editor3d-frame");
+        if (!fr || !fr.contentWindow) { toast("El editor 3D aún está cargando"); return; }
+        if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
+        if (adminEditorSaveTimer) clearTimeout(adminEditorSaveTimer);
+        adminEditorSaveTimer = setTimeout(() => {
+          if (btn && btn.disabled) {
+            btn.disabled = false;
+            btn.textContent = "↻ Actualizar diseño";
+            toast("El editor no respondió; intenta de nuevo");
+          }
+        }, 5000);
+        fr.contentWindow.postMessage({ type: "request-editor-save" }, "*");
+      }
     });
-    const closeEditor3DBtn = document.getElementById("close-admin-editor3d-btn");
-    if (closeEditor3DBtn) closeEditor3DBtn.addEventListener("click", () => closeAdminEditor3D(false));
 
     fetch("./propuestas.json?t=" + Date.now())
       .then((r) => r.ok ? r.json() : null)
