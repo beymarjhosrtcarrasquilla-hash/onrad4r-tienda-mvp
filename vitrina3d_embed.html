@@ -4416,7 +4416,7 @@ let _pEnv = null, _bEnv = null, _bEnvUV = null, _bEnvFace = null, _envCount = 0;
 const _envBg = {};
 (function initEnvCube3D() {
   try {
-    _pEnv = mkProg(_envVS, _envFS);
+    _pEnv = makeProg(_envVS, _envFS);
     _bEnv = gl.createBuffer();
     _bEnvUV = gl.createBuffer();
     _bEnvFace = gl.createBuffer();
