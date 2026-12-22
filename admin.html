@@ -1420,15 +1420,21 @@
           if (d?.artUrl) urls.push(`Principal: ${resolvePublicUrl(d.artUrl)}`);
           (d?.frontLayers || []).forEach((l) => { if (l?.img) urls.push(`Frente(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
           (d?.backLayers || []).forEach((l) => { if (l?.img) urls.push(`Espalda(${l.name || "capa"}): ${resolvePublicUrl(l.img)}`); });
-          blankLines.push(`- ${qty}x ${g?.supplierInternal || g?.name} | Talla ${it.size || "M"} | Color ${it.color || "Negro"}${it.cutLabel ? " (" + it.cutLabel + ")" : ""} [${o.orderCode || "#4R"}]`);
-          dtfLines.push(`- ${qty}x ${it.designTitle || it.designId} (${it.stampLabel || "Full"} ${it.cmSpecs || ""}) | Prenda ${it.color || "Negro"} ${it.size || "M"} [${o.orderCode || "#4R"}]${urls.length ? "\n   PNGs: " + urls.join(" | ") : ""}`);
+          const supCut = (g?.id === "clasica_250" && it.cutLabel) ? ` (${it.cutLabel})` : "";
+          blankLines.push(`- ${qty}x ${g?.supplierInternal || g?.name} | Talla ${it.size || "M"} | Color ${it.color || "Negro"}${supCut} [${o.orderCode || "#4R"}]`);
+          dtfLines.push(`- ${qty}x ${it.designTitle || it.designId} (${it.stampLabel || "Full"} ${it.cmSpecs || ""}) | Prenda ${it.color || "Negro"} ${it.size || "M"}${it.cutLabel ? " | Cliente: " + it.cutLabel : ""} [${o.orderCode || "#4R"}]${urls.length ? "\n   PNGs: " + urls.join(" | ") : ""}`);
         });
       });
+      const supDir = Object.values(SUPPLIERS_DIRECTORY || {}).map((s) => `- ${s.name}: https://wa.me/${String(s.whatsapp || "").replace(/[^\d]/g, "")}${s.moq ? ` (MOQ ${s.moq} uds)` : ""}`);
       const promptTxt = [
-        `Gemini, organiza estos ${targetOrders.length} pedidos de ON RAD4R en:`,
-        `1) Mensaje corto de WhatsApp agrupado por proveedor de prendas en blanco (verificando MOQ).`,
-        `2) Pliego técnico para el taller DTF con medidas en cm, ubicación y los enlaces PNG adjuntos.`,
-        `3) Resumen rápido de costo estimado vs cobro total.`,
+        `Gemini, planifica estos ${targetOrders.length} pedidos de ON RAD4R:`,
+        `1) Agrupa las prendas en blanco por proveedor verificando el MOQ. REGLA CLAVE: Solo menciona corte Dama/Hombre al proveedor cuando la prenda sea Clásica 250g; las demás siluetas (Oversize Esencial, Oversize 250g, Boxy Fit, Heavyweight 310g) son Unisex.`,
+        `2) Para cada proveedor que toque pedir, entrégame el mensaje corto exacto Y un enlace clickeable https://wa.me/<NUM>?text=<MENSAJE_URL_ENCODED> con el mensaje ya pegado.`,
+        `3) Pliego técnico para el taller DTF con medidas en cm, ubicación y los enlaces PNG HD adjuntos.`,
+        `4) Resumen rápido de costo estimado vs cobro total.`,
+        ``,
+        `=== DIRECTORIO PROVEEDORES (WHATSAPP) ===`,
+        ...(supDir.length ? supDir : ["- Sin proveedores configurados"]),
         ``,
         `=== CAMISETAS EN BLANCO ===`,
         ...blankLines,
@@ -1483,7 +1489,7 @@
             ref: g?.supplierInternal || it.garmentId || "",
             size: it.size || "M",
             color: it.color || "Negro",
-            cutLabel: it.cutLabel || ""
+            cutLabel: (g?.id === "clasica_250") ? (it.cutLabel || "") : ""
           });
         });
       });
