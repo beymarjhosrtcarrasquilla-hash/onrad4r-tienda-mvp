@@ -6521,20 +6521,23 @@ window.ON_RAD4R_DATA = {
 
   function buildWhatsAppMessage(orderCode) {
     const { qty, subtotal, freeShipping } = getCartTotals();
+    const deposit = Math.round(subtotal * 0.5);
+    const balance = subtotal - deposit;
     const lines = [
       orderCode
-        ? `Hola ON RAD4R, quiero confirmar mi pedido #${orderCode} en Cali:`
-        : "Hola ON RAD4R, quiero confirmar este pedido en Cali:",
+        ? `🔥 *ON RAD4R · Pedido #${orderCode}*`
+        : "🔥 *ON RAD4R · Nuevo Pedido (Cali)*",
       ""
     ];
     state.cart.forEach((item, idx) => {
+      const codeStr = item.designCode ? `${item.designCode} · ` : "";
+      const tag3d = (item.isCustomItem || item.isBlankCustom) ? " [3D Personalizado]" : "";
+      const stampShort = item.cmSpecs
+        ? "Estampado 3D"
+        : (String(item.stampLabel || "").includes("Sencillo") ? "Sencillo Pecho" : "Full Espalda");
       lines.push(
-        `${idx + 1}. ${item.isCustomItem ? "[PERSONALIZADO 3D] " : ""}${item.designCode} · ${item.designTitle} (${item.editionLabel})`,
-        item.flowTag && item.flowTag !== "Catálogo" ? `   - Origen: ${item.flowTag}` : null,
-        `   - Estampado: ${item.stampLabel}`,
-        item.cmSpecs ? `   - Medidas DTF (cm): ${item.cmSpecs}` : null,
-        `   - Prenda base: ${item.garmentName} | Corte: ${item.cutLabel}`,
-        `   - Talla: ${item.size} | Color: ${item.color} | Cant: ${item.qty} | Total ítem: ${formatCOP(item.unitPrice * item.qty)}`
+        `*${idx + 1}) ${item.qty}× ${codeStr}${item.designTitle}*${tag3d}`,
+        `   ${item.garmentName} (${item.cutLabel}) · Talla *${item.size}* · ${item.color} · ${stampShort} · *${formatCOP(item.unitPrice * item.qty)}*`
       );
     });
     const custName = (document.getElementById("cart-customer-name")?.value || "").trim();
@@ -6542,19 +6545,15 @@ window.ON_RAD4R_DATA = {
     const custAddr = (document.getElementById("cart-customer-address")?.value || "").trim();
     lines.push(
       "",
-      orderCode ? `Código de pedido: #${orderCode}` : null,
-      `Prendas totales: ${qty}`,
-      `Subtotal: ${formatCOP(subtotal)}`,
-      `Anticipo para separar (50%): ${formatCOP(Math.round(subtotal * 0.5))}`,
-      `Saldo contra entrega: ${formatCOP(subtotal - Math.round(subtotal * 0.5))}`,
-      freeShipping
-        ? "Envío en Cali: ¡Envío GRATIS en Cali desbloqueado! (2+ prendas)"
-        : `Envío en Cali: A cargo del cliente (${STORE_CONFIG.shippingSingleRange})`,
-      custName ? `Nombre: ${custName}` : null,
-      custContact ? `WhatsApp / Tel: ${custContact}` : null,
-      custAddr ? `Entrega / Barrio: ${custAddr}` : null,
-      state.cart.some((it) => it.isCustomItem) ? "📎 Nota: Adjunto mis archivos/imágenes de diseño personalizado en este chat." : null,
-      "Medio de pago preferido: Transferencia (Bancolombia / Nequi / Bre-B)"
+      `*Total (${qty} ${qty === 1 ? "prenda" : "prendas"}):* ${formatCOP(subtotal)}`,
+      `✅ *Anticipo 50% para iniciar:* ${formatCOP(deposit)}`,
+      `📦 *Saldo contra entrega:* ${formatCOP(balance)}`,
+      `🚚 *Envío Cali:* ${freeShipping ? "GRATIS (2+ prendas)" : STORE_CONFIG.shippingSingleRange}`,
+      custName ? `👤 *Cliente:* ${custName}` : null,
+      custContact ? `📱 *WhatsApp:* ${custContact}` : null,
+      custAddr ? `📍 *Entrega:* ${custAddr}` : null,
+      state.cart.some((it) => it.isCustomItem || it.isBlankCustom) ? "🎨 *Nota:* Envío mi referencia/diseño personalizado aquí." : null,
+      "💳 *Pago:* Nequi / Bancolombia / Bre-B"
     );
     return lines.filter((l) => l !== null).join("\n");
   }
@@ -6598,6 +6597,26 @@ window.ON_RAD4R_DATA = {
 
     shipBox.classList.toggle("unlocked", freeShipping);
     if (qty === 0) {
+      if (state.pendingConfirmedOrder) {
+        const ordRef = state.pendingConfirmedOrder.orderCode ? `#${state.pendingConfirmedOrder.orderCode}` : "";
+        shipTitle.textContent = `¡Pedido ${ordRef} solicitado!`;
+        shipSub.textContent = "Tu carrito quedó limpio. Envía la confirmación por WhatsApp para iniciar.";
+        shipFill.style.width = "100%";
+        listEl.innerHTML = `
+          <div class="guide-card" style="text-align:center; padding:22px 14px; border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.08);">
+            <div style="font-size:24px; margin-bottom:6px;">✅</div>
+            <div style="font-weight:800; font-size:15px; margin-bottom:4px;">Pedido ${ordRef} registrado</div>
+            <div style="font-size:12.5px; color:var(--text-soft);">Presiona <strong>Confirmar pedido por WhatsApp →</strong> abajo para enviarlo y separar tu prenda.</div>
+          </div>
+        `;
+        footEl.style.display = "block";
+        const detEl = document.getElementById("cart-invoice-details");
+        if (detEl) detEl.style.display = "none";
+        const sumParent = document.getElementById("cart-subtotal-val")?.parentElement?.parentElement;
+        if (sumParent) sumParent.style.display = "none";
+        if (typeof window._refreshCartWaLink === "function") window._refreshCartWaLink();
+        return;
+      }
       shipTitle.textContent = "Tu carrito está vacío";
       shipSub.textContent = "Agrega 2 o más prendas para desbloquear ENVÍO GRATIS en Cali.";
       shipFill.style.width = "0%";
@@ -6610,6 +6629,10 @@ window.ON_RAD4R_DATA = {
       footEl.style.display = "none";
       return;
     }
+    const detElRestore = document.getElementById("cart-invoice-details");
+    if (detElRestore) detElRestore.style.display = "";
+    const sumParentRestore = document.getElementById("cart-subtotal-val")?.parentElement?.parentElement;
+    if (sumParentRestore) sumParentRestore.style.display = "flex";
 
     if (qty === 1) {
       shipTitle.textContent = "Envío a cargo del cliente ($10.000 – $15.000 en Cali)";
@@ -7057,10 +7080,14 @@ window.ON_RAD4R_DATA = {
       document.getElementById("cart-modal").classList.add("open");
     });
     document.getElementById("close-cart-btn").addEventListener("click", () => {
+      state.pendingConfirmedOrder = null;
       document.getElementById("cart-modal").classList.remove("open");
     });
     document.getElementById("cart-modal").addEventListener("click", (e) => {
-      if (e.target.id === "cart-modal") e.target.classList.remove("open");
+      if (e.target.id === "cart-modal") {
+        state.pendingConfirmedOrder = null;
+        e.target.classList.remove("open");
+      }
     });
 
     function syncCartCheckoutSteps() {
@@ -7152,6 +7179,7 @@ window.ON_RAD4R_DATA = {
           console.warn("[ON RAD4R] Error enviando pedido a Firestore:", err?.message || err);
         }
 
+        const waText = buildWhatsAppMessage(orderCode);
         const waUrl = buildWhatsAppUrl(orderCode);
         const cleanCustPhone = normCustPhone(customerContact);
         if (cleanCustPhone.length >= 7) {
@@ -7182,12 +7210,15 @@ window.ON_RAD4R_DATA = {
           if (typeof window.__syncCustomerUI === "function") window.__syncCustomerUI();
         }
 
-        state.pendingConfirmedOrder = { orderCode, waUrl };
+        state.cart = [];
+        saveCart();
+        state.pendingConfirmedOrder = { orderCode, waUrl, waText };
+        updateCartBadge();
         reqOrderBtn.textContent = origLabel;
         reqOrderBtn.dataset.busy = "0";
         if (detailsEl) detailsEl.open = false;
-        syncCartCheckoutSteps();
-        showToast(orderCode ? `Pedido #${orderCode} listo · Confirma por WhatsApp` : "Pedido listo · Confirma por WhatsApp");
+        renderCartModal();
+        showToast(orderCode ? `Pedido #${orderCode} listo · Carrito limpio` : "Pedido listo · Carrito limpio");
       });
     }
     window.addEventListener("onrad4r-search", (ev) => {
@@ -7219,7 +7250,7 @@ window.ON_RAD4R_DATA = {
     } catch (_) {}
 
     document.getElementById("copy-order-btn").addEventListener("click", async () => {
-      const txt = buildWhatsAppMessage();
+      const txt = (state.pendingConfirmedOrder && state.pendingConfirmedOrder.waText) || buildWhatsAppMessage();
       try {
         await navigator.clipboard.writeText(txt);
         showToast("Pedido copiado al portapapeles");
