@@ -177,6 +177,17 @@
   body.embed-mode .btn-edit-embed { display:inline-flex; }
   .btn-save-prop { display:none; background:linear-gradient(135deg,#7C3AED,#A855F7) !important; border-color:rgba(255,255,255,.35) !important; color:#fff !important; font-weight:800 !important; }
   body.admin-mode .btn-save-prop { display:inline-flex; }
+  body.admin-mode #price-tag { display:none !important; }
+  .studio-toast {
+    position:absolute; top:56px; left:50%; transform:translateX(-50%) translateY(-8px);
+    z-index:40; padding:8px 14px; border-radius:999px;
+    background:rgba(16,12,28,.94); border:1px solid rgba(168,85,247,.65);
+    color:#F5F3FF; font-size:.74rem; font-weight:800; letter-spacing:.01em;
+    box-shadow:0 10px 28px rgba(0,0,0,.55); backdrop-filter:blur(12px);
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+    white-space:nowrap; max-width:92%; overflow:hidden; text-overflow:ellipsis;
+  }
+  .studio-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
   .side-rail {
     position:absolute; right:8px; top:68%; transform:translateY(-50%);
@@ -270,6 +281,7 @@
 <div class="stage">
   <canvas id="gl"></canvas>
   <div class="box-frame"></div>
+  <div id="studio-toast" class="studio-toast" role="status" aria-live="polite"></div>
 
   <div class="top-bar">
     <div class="top-left">
@@ -2033,9 +2045,17 @@ function applyProposalToStudio(prop) {
   syncUI();
 }
 
+function showStudioToast(msg) {
+  const el = document.getElementById("studio-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showStudioToast._t);
+  showStudioToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
 function capturePreviewSnapshot() {
   try {
-    render();
     const maxW = 420;
     const sc = Math.min(1, maxW / (canvas.width || 420));
     const c = document.createElement("canvas");
@@ -2065,13 +2085,19 @@ function serializeLayer(l) {
 function saveProposalChanges() {
   if (!IS_ADMIN_MODE) return;
   let propId = ADMIN_PROPOSAL_ID || (currentProposalObj && currentProposalObj.id) || "";
-  let titulo = (currentProposalObj && (currentProposalObj.titulo || currentProposalObj.title)) || activeDesign.name || "Propuesta 3D";
-  if (IS_NEW_PROPOSAL && !propId) {
-    const asked = window.prompt("Nombre de la nueva propuesta:", titulo === "Nueva Propuesta 3D" ? "" : titulo);
+  const isFirstNew = IS_NEW_PROPOSAL && !propId;
+  let title = (currentProposalObj && (currentProposalObj.titulo || currentProposalObj.title)) || activeDesign.name || "Propuesta 3D";
+  let category = (currentProposalObj && (currentProposalObj.category || currentProposalObj.edition)) || "urbano";
+
+  if (isFirstNew) {
+    const asked = window.prompt("Nombre de la nueva propuesta:", title === "Nueva Propuesta 3D" ? "" : title);
     if (asked === null) return;
-    titulo = asked.trim() || ("Propuesta 3D " + new Date().toLocaleTimeString("es-CO", { hour:"2-digit", minute:"2-digit" }));
+    title = asked.trim() || ("Propuesta 3D " + new Date().toLocaleTimeString("es-CO", { hour:"2-digit", minute:"2-digit" }));
     propId = "custom-prop-" + Date.now();
-    currentProposalObj = Object.assign({}, currentProposalObj || {}, { id: propId, titulo });
+    currentProposalObj = Object.assign({}, currentProposalObj || {}, { id: propId, titulo: title, title, edition: category, category });
+  } else if (!propId) {
+    propId = "custom-prop-" + Date.now();
+    currentProposalObj = Object.assign({}, currentProposalObj || {}, { id: propId, titulo: title, title, edition: category, category });
   }
 
   const frontLayers = layers.filter(l => l.side === "front").map(serializeLayer);
@@ -2086,26 +2112,27 @@ function saveProposalChanges() {
   const curatedColors = [activeColor, ...existingColors.filter(c => c !== activeColor)];
   if (!curatedColors.length) curatedColors.push("Negro");
 
-  const payload = {
-    type: "saveProposalEdit",
-    proposalId: propId,
-    isNew: IS_NEW_PROPOSAL && !ADMIN_PROPOSAL_ID,
-    titulo,
+  const proposal = {
+    id: propId,
+    title,
+    category,
+    color: activeColor,
     frontLayers,
     backLayers,
     sideLayers,
     defaultBase: activeGarment.id,
-    defaultColor: activeColor,
     curatedColors,
     frontMain,
     tipo_estampado,
     artUrl: (backLayers[0] && backLayers[0].img) || (frontLayers[0] && frontLayers[0].img) || (currentProposalObj && currentProposalObj.artUrl) || "",
-    previewDataUrl
+    previewDataUrl,
+    isNew: isFirstNew
   };
 
   if (window.parent && window.parent !== window) {
-    window.parent.postMessage(payload, "*");
+    window.parent.postMessage({ type: "onrad4r-admin-save-proposal", proposal }, "*");
   }
+  showStudioToast(isFirstNew ? `✓ Propuesta "${title}" guardada` : `✓ Cambios guardados en "${title}"`);
   const btn = document.getElementById("btn-save-proposal");
   if (btn) {
     const prev = btn.textContent;

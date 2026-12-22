@@ -861,7 +861,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./config.js?v=20261221e"></script>
-  <script type="module" src="./firebase-sync.js?v=20261221e"></script>
+  <script type="module" src="./firebase-sync.js?v=20261221f"></script>
   <script type="module">
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -2176,36 +2176,64 @@
         }
         return;
       }
-      if (msg.type === "saveProposalEdit" && msg.proposalId) {
+      if ((msg.type === "onrad4r-admin-save-proposal" && msg.proposal && typeof msg.proposal === "object") || (msg.type === "saveProposalEdit" && msg.proposalId)) {
+        const p = msg.type === "onrad4r-admin-save-proposal" ? msg.proposal : msg;
+        const propId = String(p.id || p.proposalId || ("custom-prop-" + Date.now())).trim();
+        if (!propId) return;
+        const edLabels = {
+          anime: "Anime & Manga",
+          urbano: "Urbano / Oriental & Cyber",
+          pop: "Cultura Pop & Retro",
+          musica: "Música, Hip-Hop & Calle",
+          minimalista: "Minimalista, Culto & Frases"
+        };
         if (!proposalEdits || typeof proposalEdits !== "object") proposalEdits = { edits: {} };
         if (!proposalEdits.edits || typeof proposalEdits.edits !== "object") proposalEdits.edits = {};
-        const prev = proposalEdits.edits[msg.proposalId] || {};
-        proposalEdits.edits[msg.proposalId] = {
-          id: msg.proposalId,
-          _isCustom: Boolean(msg.isNew || prev._isCustom),
-          code: prev.code || (msg.isNew ? "3D" : undefined),
-          titulo: msg.titulo || prev.titulo || "Propuesta 3D",
-          frontLayers: Array.isArray(msg.frontLayers) ? msg.frontLayers : [],
-          backLayers: Array.isArray(msg.backLayers) ? msg.backLayers : [],
-          sideLayers: Array.isArray(msg.sideLayers) ? msg.sideLayers : [],
-          defaultBase: msg.defaultBase || "oversize_280",
-          defaultColor: msg.defaultColor || "Negro",
-          curatedColors: Array.isArray(msg.curatedColors) ? msg.curatedColors : ["Negro"],
-          frontMain: Boolean(msg.frontMain),
-          tipo_estampado: msg.tipo_estampado === "sencillo" ? "sencillo" : "full",
-          artUrl: msg.artUrl || "",
-          previewDataUrl: msg.previewDataUrl || prev.previewDataUrl || "",
+        const prev = proposalEdits.edits[propId] || {};
+        const baseProp = proposalsData.find((x) => x.id === propId) || {};
+        const nextTitle = String(p.title || p.titulo || prev.titulo || baseProp.titulo || "Propuesta 3D").trim();
+        const nextCat = String(p.category || p.edition || prev.edition || baseProp.edition || "urbano").trim();
+        const nextColor = String(p.color || p.defaultColor || prev.defaultColor || baseProp.defaultColor || "Negro").trim();
+        const frontLayers = Array.isArray(p.frontLayers) ? p.frontLayers : [];
+        const backLayers = Array.isArray(p.backLayers) ? p.backLayers : [];
+        const sideLayers = Array.isArray(p.sideLayers) ? p.sideLayers : [];
+        const rawCurated = Array.isArray(p.curatedColors) && p.curatedColors.length
+          ? p.curatedColors
+          : (Array.isArray(baseProp.curatedColors) && baseProp.curatedColors.length ? baseProp.curatedColors : ["Negro", "Blanco", "Beige"]);
+        const curatedColors = [nextColor, ...rawCurated.filter((c) => c && c !== nextColor)];
+        const isCustom = Boolean(p.isNew || prev._isCustom || !baseProp.id);
+
+        proposalEdits.edits[propId] = {
+          id: propId,
+          _isCustom: isCustom,
+          code: prev.code || baseProp.code || (isCustom ? "3D" : undefined),
+          titulo: nextTitle,
+          title: nextTitle,
+          edition: nextCat,
+          editionLabel: edLabels[nextCat] || prev.editionLabel || baseProp.editionLabel || "Urbano / Oriental & Cyber",
+          frontLayers,
+          backLayers,
+          sideLayers,
+          defaultBase: p.defaultBase || prev.defaultBase || baseProp.defaultBase || "oversize_250",
+          defaultColor: nextColor,
+          curatedColors,
+          frontMain: typeof p.frontMain === "boolean" ? p.frontMain : (frontLayers.length > 0 && backLayers.length === 0),
+          tipo_estampado: p.tipo_estampado === "sencillo" ? "sencillo" : "full",
+          artUrl: p.artUrl || (backLayers[0] && backLayers[0].img) || (frontLayers[0] && frontLayers[0].img) || prev.artUrl || baseProp.artUrl || "",
+          previewDataUrl: p.previewDataUrl || prev.previewDataUrl || "",
           editedAt: new Date().toISOString()
         };
         try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
         renderProposals();
         const lbl = document.getElementById("admin-ropero3d-title");
-        if (lbl && msg.titulo) lbl.textContent = `Ropero 3D · ${msg.titulo}`;
+        if (lbl && nextTitle) lbl.textContent = `Ropero 3D · ${nextTitle}`;
         try {
           if (window.ON_RAD4R_CLOUD && window.ON_RAD4R_CLOUD.admin && window.ON_RAD4R_CLOUD.admin.saveProposalEdits) {
             await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
           }
-          toast(`✓ Cambios guardados en "${msg.titulo || msg.proposalId}"`);
+          toast(isCustom && p.isNew
+            ? `✓ Nueva propuesta "${nextTitle}" guardada (pendiente de aprobación)`
+            : `✓ Cambios guardados en "${nextTitle}" (pendiente de aprobación)`);
         } catch (err) {
           toast("Guardado local (error nube): " + (err?.message || err));
         }

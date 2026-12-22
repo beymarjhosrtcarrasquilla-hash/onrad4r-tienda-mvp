@@ -296,6 +296,49 @@ const cloudApi = {
         });
       }
       return true;
+    },
+
+    subscribeProposalEdits(cb) {
+      if (!db) {
+        try {
+          const cached = localStorage.getItem("onrad4r_proposal_edits_v1");
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (parsed && typeof parsed.edits === "object") cb({ edits: parsed.edits });
+          }
+        } catch (_) {}
+        return () => {};
+      }
+      return onSnapshot(
+        doc(db, "store_state", "proposal_edits"),
+        (snap) => {
+          const data = snap.exists() ? (snap.data() || {}) : {};
+          const clean = {
+            edits: data.edits && typeof data.edits === "object" ? data.edits : {}
+          };
+          try {
+            localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(clean));
+          } catch (_) {}
+          cb(clean);
+        },
+        (err) => {
+          console.warn("[ON RAD4R Cloud] proposal_edits listener:", err?.message || err);
+        }
+      );
+    },
+
+    async saveProposalEdits(editsObj) {
+      const clean = {
+        edits: editsObj && editsObj.edits && typeof editsObj.edits === "object" ? editsObj.edits : {}
+      };
+      try {
+        localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(clean));
+      } catch (_) {}
+      if (!db) return false;
+      await setDoc(doc(db, "store_state", "proposal_edits"), Object.assign({}, clean, {
+        updatedAt: serverTimestamp()
+      }));
+      return true;
     }
   }
 };
