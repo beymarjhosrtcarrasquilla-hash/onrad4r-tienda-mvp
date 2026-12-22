@@ -140,7 +140,7 @@
       "fecha": "2026-12-21",
       "titulo": "Espíritu del Río",
       "subcollection": "Anime Místico · Drop Cali",
-      "story": "Póster editorial completo del dragón espíritu del río Haku (sin recortar cuerpo ni nubes) en espalda protagonista sobre tela negra con filete turquesa y pequeño isotipo cian, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
+      "story": "Dragón espíritu del río Haku recortado limpio SIN fondo sobre algodón negro Boxy 250g, con melena turquesa brillante, bigotes sinuosos, la silueta de Chihiro y pequeño isotipo cian debajo, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
       "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -227,7 +227,8 @@
       ],
       "previewUrl": "./assets/redes/feed_37_neon_caido.jpg",
       "artUrl": "./assets/artes_web/arte_37_neon_caido.png",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg"
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg",
+      "artOffsetY": 24
     },
     {
       "id": "looney-trio-caos",
