@@ -1619,7 +1619,7 @@ const SCENE_PRESETS = {
     tgtX: 0.12, tgtY: -0.09, tgtZ: -0.07,
     fov: 34,
     manX: 1.42, manY: 0.10, manZ: -1.62, manYaw: -42, manScale: 1.00,
-    rackX: 0.04, rackY: -0.22, rackZ: 0.26, rackYaw: -4, spacing: 0.28,
+    rackX: -0.18, rackY: -0.22, rackZ: 0.26, rackYaw: -4, spacing: 0.28,
     c2Dist: 2.52, c2Y: -0.14
   },
   der: {
@@ -1635,7 +1635,7 @@ const SCENE_PRESETS = {
     tgtX: 0.16, tgtY: 0.08, tgtZ: -0.04,
     fov: 34,
     manX: 1.42, manY: 0.10, manZ: -1.62, manYaw: -42, manScale: 1.00,
-    rackX: 0.04, rackY: -0.22, rackZ: 0.26, rackYaw: -4, spacing: 0.28,
+    rackX: -0.18, rackY: -0.22, rackZ: 0.26, rackYaw: -4, spacing: 0.28,
     c2Dist: 2.52, c2Y: -0.14
   }
 };
@@ -4815,25 +4815,18 @@ function render(now) {
       // Local position along the rack rod, then rotated & translated by rackX / rackYaw
       let lx = delta * sceneCfg.spacing;
       if (Math.abs(delta) > 0.35) {
-        lx += Math.sign(delta) * (0.14 + activePull * 0.13);
+        lx += Math.sign(delta) * (0.22 + activePull * 0.14);
       }
       const lz = isAct ? 0.04 : -Math.abs(delta) * 0.025;
       let xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
       let zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
-      // Gently pop the active hanging shirt forward toward the camera and closer to center
+      // Pop active shirt straight forward from its exact centered hanger slot
       if (isAct && camMode === "rack") {
         const dxC = eyeX - xBase, dzC = eyeZ - zBase;
         const dLen = Math.hypot(dxC, dzC) || 1;
         const stepFwd = 0.36 * (1.0 - pullEase);
         xBase += (dxC / dLen) * stepFwd;
         zBase += (dzC / dLen) * stepFwd;
-        // Nudge active shirt left in screen-space so it sits nicely centered
-        const centerShift = 0.16 * (1.0 - pullEase);
-        const fLenXZ = Math.hypot(tgtX - eyeX, tgtZ - eyeZ) || 1;
-        const fxz = (tgtX - eyeX) / fLenXZ, fzz = (tgtZ - eyeZ) / fLenXZ;
-        // camRight = normalize(cross(fwd, up)) = (-fzz, 0, fxz)
-        xBase += fzz * centerShift;
-        zBase -= fxz * centerShift;
       }
 
       // Pulled shirt glides STRAIGHT toward the viewer along the camera ray, slightly lifted to stay centered above the dock
