@@ -28,6 +28,48 @@
   },
   "propuestas": [
     {
+      "id": "lain-oso-cables",
+      "code": "38",
+      "fecha": "2026-12-22",
+      "titulo": "Lain Iwakura — Oso & Cables",
+      "subcollection": "Anime Cult · Drop Cali",
+      "story": "Frame original de anime de Lain con su pijama de oso café centrado en la espalda sobre algodón gris jaspe, acompañado al frente inferior derecho por el boceto a lápiz y tinta negra con postes eléctricos y su gancho en X sin fondo blanco.",
+      "tendenciaCali": "Referencia cult anime 90s con contraste suave de tinta grafito sobre gris jaspe 250g.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "frontLayers": [
+        {
+          "name": "Boceto Lain Cables (Frente Inf. Der.)",
+          "img": "./assets/artes_frente/front_38_lain_cables.png",
+          "x": 0.085,
+          "y": -0.145,
+          "scale": 0.42
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Gris Jaspe",
+        "Gris Medio",
+        "Hueso",
+        "Blanco"
+      ],
+      "previewUrl": "./assets/redes/feed_38_lain_oso_cables.jpg",
+      "artUrl": "./assets/artes_web/arte_38_lain_oso.png",
+      "promoUrl": "./assets/redes/story_poster_38_lain_oso_cables.jpg"
+    },
+    {
       "id": "senal-nocturna-full-mangas",
       "code": "31",
       "fecha": "2026-12-21",
