@@ -4553,6 +4553,10 @@ html[data-theme="light"] .primary-btn:disabled {
         <button id="toggle-theme-btn" class="theme-toggle" type="button" aria-label="Cambiar modo oscuro/claro" title="Modo oscuro / claro">
           ☾
         </button>
+        <button id="open-customer-btn" class="saved-hdr-btn" type="button" aria-label="Mi cuenta y pedidos" title="Mi cuenta y pedidos">
+          <span aria-hidden="true">👤</span>
+          <span id="customer-hdr-lbl" class="saved-hdr-lbl">Cuenta</span>
+        </button>
         <button id="open-saved-btn" class="saved-hdr-btn" type="button" aria-label="Mis diseños guardados" title="Mis diseños guardados">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           <span class="saved-hdr-lbl">Mis Diseños</span>
@@ -4874,6 +4878,46 @@ html[data-theme="light"] .primary-btn:disabled {
           <button id="copy-order-btn" class="secondary-btn" type="button">
             Copiar pedido
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CUENTA DE CLIENTE (OPCIONAL · TELÉFONO) -->
+  <div id="customer-auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customer-modal-title" style="z-index:1160;">
+    <div class="sheet" style="max-width:440px;">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="mono sheet-kicker">MI CUENTA ON RAD4R</div>
+          <div id="customer-modal-title" class="sheet-title">Mis Diseños y Pedidos</div>
+        </div>
+        <button id="close-customer-btn" class="close-btn" type="button" aria-label="Cerrar cuenta">✕</button>
+      </div>
+      <div class="sheet-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="customer-login-box" style="display:flex;flex-direction:column;gap:10px;">
+          <p style="margin:0;font-size:13px;color:var(--text-soft);line-height:1.45;">
+            Ingresa con tu número de WhatsApp para guardar tus diseños personalizados y ver el historial de tus pedidos. <strong>No es obligatorio</strong> para ver la tienda.
+          </p>
+          <input id="cust-login-phone" class="cart-quick-input" type="tel" inputmode="tel" placeholder="Tu número de WhatsApp (ej. 3216261452)" autocomplete="tel" />
+          <input id="cust-login-name" class="cart-quick-input" type="text" placeholder="Tu nombre (ej. Camilo)" autocomplete="name" />
+          <button id="cust-login-submit" class="primary-btn" type="button" style="width:100%;">Entrar / Crear cuenta</button>
+        </div>
+
+        <div id="customer-profile-box" style="display:none;flex-direction:column;gap:12px;">
+          <div class="guide-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;">
+            <div>
+              <div id="cust-prof-name" style="font-size:15px;font-weight:800;color:var(--ink);">Cliente</div>
+              <div id="cust-prof-phone" class="mono" style="font-size:11.5px;color:var(--lavender);"></div>
+            </div>
+            <button id="cust-logout-btn" class="secondary-btn" type="button" style="padding:6px 11px;font-size:11.5px;">Cerrar sesión</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="cust-open-saved-btn" class="secondary-btn" type="button" style="flex:1;font-size:12px;">Mis Diseños (<span id="cust-saved-cnt">0</span>)</button>
+          </div>
+          <div>
+            <div class="mono" style="font-size:10.5px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;">MIS PEDIDOS REALIZADOS</div>
+            <div id="cust-orders-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -5517,25 +5561,114 @@ window.ON_RAD4R_DATA = {
       previewMode: "mockup" // "mockup" | "color"
     },
     activeGuideKey: "oversize_250",
-    whatsappNumber: "573216261452"
+    whatsappNumber: "573216261452",
+    editingCartIndex: null
   };
 
-  // Load saved WhatsApp number & cart from localStorage safely
+  function normCustPhone(raw) {
+    return String(raw || "").replace(/[^\d]/g, "");
+  }
+  function getCustomerSession() {
+    try {
+      const raw = localStorage.getItem("onrad4r_customer_session_v1");
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return (obj && obj.phone && normCustPhone(obj.phone).length >= 7) ? obj : null;
+    } catch (_) { return null; }
+  }
+  function setCustomerSession(phone, name, address) {
+    const cleanPhone = normCustPhone(phone);
+    if (cleanPhone.length < 7) return null;
+    const prev = getCustomerSession();
+    const sess = {
+      phone: cleanPhone,
+      name: (name || (prev && prev.name) || "Cliente ON RAD4R").trim(),
+      address: (address || (prev && prev.address) || "").trim()
+    };
+    try {
+      localStorage.setItem("onrad4r_customer_session_v1", JSON.stringify(sess));
+      // Migrate guest saved designs if any
+      const guestRaw = localStorage.getItem("onrad4r_saved_designs_v1");
+      const userKey = "onrad4r_saved_designs_v1_" + cleanPhone;
+      if (guestRaw) {
+        const guestArr = JSON.parse(guestRaw);
+        const userArr = JSON.parse(localStorage.getItem(userKey) || "[]");
+        if (Array.isArray(guestArr) && guestArr.length) {
+          const ids = new Set((Array.isArray(userArr) ? userArr : []).map((x) => x && x.id));
+          const merged = [...(Array.isArray(userArr) ? userArr : [])];
+          guestArr.forEach((g) => { if (g && !ids.has(g.id)) merged.unshift(g); });
+          localStorage.setItem(userKey, JSON.stringify(merged));
+          localStorage.removeItem("onrad4r_saved_designs_v1");
+        }
+      }
+    } catch (_) {}
+    return sess;
+  }
+  function getSavedDesignsKey() {
+    const s = getCustomerSession();
+    return s ? ("onrad4r_saved_designs_v1_" + s.phone) : "onrad4r_saved_designs_v1";
+  }
+  function loadCustomerOrders(phone) {
+    const p = normCustPhone(phone);
+    if (!p) return [];
+    try {
+      const arr = JSON.parse(localStorage.getItem("onrad4r_customer_orders_" + p) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) { return []; }
+  }
+  function saveCustomerOrder(phone, orderRec) {
+    const p = normCustPhone(phone);
+    if (!p) return;
+    const list = loadCustomerOrders(p);
+    list.unshift(orderRec);
+    try { localStorage.setItem("onrad4r_customer_orders_" + p, JSON.stringify(list.slice(0, 30))); } catch (_) {}
+  }
+  window.__onrad4rCustomer = {
+    getSession: getCustomerSession,
+    setSession: setCustomerSession,
+    getSavedKey: getSavedDesignsKey,
+    normPhone: normCustPhone
+  };
+
+  function getActiveCartKey() {
+    const s = getCustomerSession();
+    return s ? ("onrad4r_cart_user_" + s.phone) : null;
+  }
+  function loadInitialCart() {
+    try {
+      const uKey = getActiveCartKey();
+      if (uKey) {
+        const raw = localStorage.getItem(uKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      }
+      const sessRaw = sessionStorage.getItem("onrad4r_session_cart_v1");
+      if (sessRaw) {
+        const parsed = JSON.parse(sessRaw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  // Every anonymous visitor starts with a clean cart; signed-in customer loads their own cart
   try {
     const savedWa = localStorage.getItem("onrad4r_wa_number");
     state.whatsappNumber = (savedWa && savedWa.trim()) ? savedWa : STORE_CONFIG.whatsappNumber;
-    const savedCart = localStorage.getItem("onrad4r_cart_v1");
-    if (savedCart) {
-      const parsed = JSON.parse(savedCart);
-      if (Array.isArray(parsed)) state.cart = parsed;
-    }
+    localStorage.removeItem("onrad4r_cart_v1");
+    state.cart = loadInitialCart();
   } catch (_) {
     state.whatsappNumber = STORE_CONFIG.whatsappNumber;
   }
 
   function saveCart() {
     try {
-      localStorage.setItem("onrad4r_cart_v1", JSON.stringify(state.cart));
+      const uKey = getActiveCartKey();
+      if (uKey) {
+        localStorage.setItem(uKey, JSON.stringify(state.cart));
+      } else {
+        sessionStorage.setItem("onrad4r_session_cart_v1", JSON.stringify(state.cart));
+      }
     } catch (_) {}
   }
 
@@ -5989,9 +6122,10 @@ window.ON_RAD4R_DATA = {
     }
   }
 
-  function openConfigurator(designId) {
+  function openConfigurator(designId, opts) {
     const design = getDesign(designId);
     if (!design) return;
+    state.editingCartIndex = (opts && typeof opts.editCartIdx === "number") ? opts.editCartIdx : null;
     state.activeDesignId = design.id;
     state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
     state.cfg.showAllColors = false;
@@ -6292,6 +6426,8 @@ window.ON_RAD4R_DATA = {
       addBtn.textContent = !allowedColors.length
         ? "Sin colores disponibles hoy"
         : `Agotado (${state.cfg.color} · Talla ${state.cfg.size})`;
+    } else if (state.editingCartIndex !== null) {
+      addBtn.textContent = `✓ Actualizar prenda — ${formatCOP(price)}`;
     } else {
       addBtn.textContent = `Agregar al carrito — ${formatCOP(price)}`;
     }
@@ -6456,18 +6592,18 @@ window.ON_RAD4R_DATA = {
     }
 
     listEl.innerHTML = state.cart.map((item, idx) => `
-      <div class="cart-item">
-        <img class="cart-item-img aw-cart-thumb-click" data-cart-view="${idx}" src="${item.mockupUrl}" alt="${item.designTitle}" title="Volver a ver esta prenda" />
+      <div class="cart-item" data-cart-card="${idx}" style="cursor:pointer;" title="Toca para editar talla, color o calidad">
+        <img class="cart-item-img aw-cart-thumb-click" data-cart-view="${idx}" src="${item.mockupUrl}" alt="${item.designTitle}" title="Editar prenda" />
         <div class="cart-item-info">
           <div class="cart-item-head-row">
             <div class="cart-item-title">${item.designTitle}</div>
             <div class="aw-cart-item-acts">
-              <button class="mono aw-cart-view-btn" data-cart-view="${idx}" type="button">Ver prenda</button>
+              <button class="mono aw-cart-view-btn" data-cart-view="${idx}" type="button">✎ Editar</button>
               <button class="aw-cart-del-btn" data-cart-del="${idx}" type="button" aria-label="Eliminar prenda" title="Eliminar prenda"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
             </div>
           </div>
           <div class="cart-item-meta">
-            ${item.garmentName} · ${item.cutLabel} · Talla ${item.size} · ${item.color} · ${item.stampLabel}
+            ${item.garmentName} · ${item.cutLabel} · Talla <strong>${item.size}</strong> · ${item.color} · ${item.stampLabel}
           </div>
           <div class="cart-item-row">
             <div class="qty-ctrl">
@@ -6513,39 +6649,59 @@ window.ON_RAD4R_DATA = {
       });
     });
 
-    listEl.querySelectorAll("[data-cart-view]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const i = Number(el.dataset.cartView);
-        const item = state.cart[i];
-        if (!item) return;
-        document.getElementById("cart-modal").classList.remove("open");
-        if (item.isBlankCustom || item.designId === "custom-3d") {
-          if (typeof window.openCustomStudio3D === "function") {
-            window.openCustomStudio3D({
-              blank: !(item.savedLayers && item.savedLayers.length),
-              savedLayers: item.savedLayers || [],
-              garmentId: item.garmentId,
-              color: item.color,
-              sceneIdx: typeof item.customSceneIdx === "number" ? item.customSceneIdx : 0,
-              mannequinId: item.customMannequinId || "m03",
-              viewSide: item.customViewSide || "front",
-              customTitle: item.designTitle
-            });
-          }
-          return;
-        }
-        openConfigurator(item.designId);
-        if (item.garmentId) state.cfg.garmentId = item.garmentId;
-        if (item.cutId) state.cfg.cutId = item.cutId;
-        if (item.size) state.cfg.size = item.size;
-        if (item.color) {
-          state.cfg.color = item.color;
+    function openCartItemEditor(i) {
+      const item = state.cart[i];
+      if (!item) return;
+      document.getElementById("cart-modal").classList.remove("open");
+      if (item.isBlankCustom || item.designId === "custom-3d") {
+        const baseFallback = getActiveDesigns()[0] || DESIGNS[0];
+        if (baseFallback) {
+          state.editingCartIndex = i;
+          state.activeDesignId = baseFallback.id;
+          state.cfg.garmentId = normalizeGarmentId(item.garmentId || "oversize_250");
+          state.cfg.isBlankCustom = true;
+          state.cfg.sourceFlow = "editor3d";
+          state.cfg.hasCustomArt = true;
+          state.cfg.customTitle = item.designTitle || "Mi Diseño Personalizado 3D";
+          state.cfg.customPreview3d = item.mockupUrl || "";
+          state.cfg.savedLayers = item.savedLayers || [];
+          state.cfg.customLayers = item.customLayers || [];
+          state.cfg.customSceneIdx = typeof item.customSceneIdx === "number" ? item.customSceneIdx : 0;
+          state.cfg.customMannequinId = item.customMannequinId || "m03";
+          state.cfg.customViewSide = item.customViewSide || "front";
+          state.cfg.cutId = item.cutId || "unisex";
+          state.cfg.size = item.size || "M";
+          state.cfg.color = item.color || "Negro";
           state.cfg.showAllColors = true;
+          renderConfigurator();
+          document.getElementById("config-modal").classList.add("open");
         }
-        if (Array.isArray(item.customLayers) && item.customLayers.length) {
-          state.cfg.customLayers = item.customLayers;
-        }
-        renderConfigurator();
+        return;
+      }
+      openConfigurator(item.designId, { editCartIdx: i });
+      if (item.garmentId) state.cfg.garmentId = normalizeGarmentId(item.garmentId);
+      if (item.cutId) state.cfg.cutId = item.cutId;
+      if (item.size) state.cfg.size = item.size;
+      if (item.color) {
+        state.cfg.color = item.color;
+        state.cfg.showAllColors = true;
+      }
+      if (Array.isArray(item.customLayers) && item.customLayers.length) {
+        state.cfg.customLayers = item.customLayers;
+      }
+      renderConfigurator();
+    }
+
+    listEl.querySelectorAll("[data-cart-view]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openCartItemEditor(Number(el.dataset.cartView));
+      });
+    });
+    listEl.querySelectorAll("[data-cart-card]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".qty-ctrl") || e.target.closest("[data-cart-del]")) return;
+        openCartItemEditor(Number(card.dataset.cartCard));
       });
     });
 
@@ -6803,43 +6959,51 @@ window.ON_RAD4R_DATA = {
         : (state.cfg.sourceFlow === "ropero3d" ? (state.cfg.hasCustomArt ? "Personalizado Ropero 3D" : "Ropero 3D") : "Catálogo");
       const isCustomItem = Boolean(state.cfg.hasCustomArt) || state.cfg.sourceFlow === "editor3d";
       const key = `${design.id}__${garment.id}__${cut.id}__${state.cfg.size}__${state.cfg.color}__${flowTag}__${stampLabel}__${cmSpecs}`;
-      const existing = state.cart.find((item) => item.key === key);
-      if (existing) {
-        existing.qty += 1;
+      const isBlank = Boolean(state.cfg.isBlankCustom);
+      const itemImg = (isBlank && state.cfg.customPreview3d) ? state.cfg.customPreview3d : (state.cfg.customPreview3d || design.mockupUrl);
+      const builtItem = {
+        key,
+        designId: isBlank ? "custom-3d" : design.id,
+        designCode: isBlank ? "CUSTOM-3D" : design.code,
+        designTitle: isBlank ? (state.cfg.customTitle || "Mi Diseño Personalizado 3D") : design.title,
+        editionLabel: isBlank ? "Personalizado 3D" : design.editionLabel,
+        flowTag,
+        isCustomItem,
+        isBlankCustom: isBlank,
+        savedLayers: isBlank ? (state.cfg.savedLayers || []) : [],
+        customSceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
+        customMannequinId: state.cfg.customMannequinId || "m03",
+        customViewSide: state.cfg.customViewSide || "front",
+        customLayers: state.cfg.customLayers || [],
+        cutId: cut.id,
+        stampLabel,
+        cmSpecs,
+        garmentId: garment.id,
+        garmentName: garment.name,
+        cutLabel: cut.label,
+        size: state.cfg.size,
+        color: state.cfg.color,
+        unitPrice,
+        mockupUrl: itemImg,
+        qty: 1
+      };
+      const wasEditing = state.editingCartIndex !== null && state.cart[state.editingCartIndex];
+      if (wasEditing) {
+        builtItem.qty = state.cart[state.editingCartIndex].qty || 1;
+        state.cart[state.editingCartIndex] = builtItem;
+        state.editingCartIndex = null;
       } else {
-        const isBlank = Boolean(state.cfg.isBlankCustom);
-        const itemImg = (isBlank && state.cfg.customPreview3d) ? state.cfg.customPreview3d : (state.cfg.customPreview3d || design.mockupUrl);
-        state.cart.push({
-          key,
-          designId: isBlank ? "custom-3d" : design.id,
-          designCode: isBlank ? "CUSTOM-3D" : design.code,
-          designTitle: isBlank ? (state.cfg.customTitle || "Mi Diseño Personalizado 3D") : design.title,
-          editionLabel: isBlank ? "Personalizado 3D" : design.editionLabel,
-          flowTag,
-          isCustomItem,
-          isBlankCustom: isBlank,
-          savedLayers: isBlank ? (state.cfg.savedLayers || []) : [],
-          customSceneIdx: typeof state.cfg.customSceneIdx === "number" ? state.cfg.customSceneIdx : 0,
-          customMannequinId: state.cfg.customMannequinId || "m03",
-          customViewSide: state.cfg.customViewSide || "front",
-          customLayers: state.cfg.customLayers || [],
-          cutId: cut.id,
-          stampLabel,
-          cmSpecs,
-          garmentId: garment.id,
-          garmentName: garment.name,
-          cutLabel: cut.label,
-          size: state.cfg.size,
-          color: state.cfg.color,
-          unitPrice,
-          mockupUrl: itemImg,
-          qty: 1
-        });
+        const existing = state.cart.find((item) => item.key === key);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push(builtItem);
+        }
       }
       saveCart();
       updateCartBadge();
       document.getElementById("config-modal").classList.remove("open");
-      showToast("Agregado al carrito");
+      showToast(wasEditing ? "Prenda actualizada en el carrito" : "Agregado al carrito");
       renderCartModal();
       document.getElementById("cart-modal").classList.add("open");
     });
@@ -6919,6 +7083,30 @@ window.ON_RAD4R_DATA = {
         waCheckoutBtn.href = waUrl;
         waCheckoutBtn.textContent = origLabel;
         waCheckoutBtn.dataset.busy = "0";
+
+        // Auto-create / link customer account & store order history by phone
+        const cleanCustPhone = normCustPhone(customerContact);
+        if (cleanCustPhone.length >= 7) {
+          setCustomerSession(cleanCustPhone, customerName, customerAddress);
+          saveCustomerOrder(cleanCustPhone, {
+            orderCode: orderCode || ("4R-" + Date.now().toString().slice(-4)),
+            createdAt: new Date().toISOString(),
+            items: state.cart.map((it) => ({
+              designTitle: it.designTitle,
+              garmentName: it.garmentName,
+              size: it.size,
+              color: it.color,
+              qty: it.qty,
+              unitPrice: it.unitPrice
+            })),
+            qty,
+            subtotal,
+            deposit,
+            status: "Pendiente",
+            waUrl
+          });
+          if (typeof window.__syncCustomerUI === "function") window.__syncCustomerUI();
+        }
 
         if (orderCode) {
           showToast(`Pedido #${orderCode} enviado para autorización`);
@@ -7319,12 +7507,102 @@ window.ON_RAD4R_DATA = {
     }
   }
 
+  function syncCustomerUI() {
+    const sess = getCustomerSession();
+    const hdrLbl = document.getElementById("customer-hdr-lbl");
+    if (hdrLbl) hdrLbl.textContent = sess ? (sess.name.split(" ")[0] || "Cuenta") : "Cuenta";
+    const loginBox = document.getElementById("customer-login-box");
+    const profBox = document.getElementById("customer-profile-box");
+    if (loginBox && profBox) {
+      loginBox.style.display = sess ? "none" : "flex";
+      profBox.style.display = sess ? "flex" : "none";
+    }
+    if (sess) {
+      const pn = document.getElementById("cust-prof-name");
+      const pp = document.getElementById("cust-prof-phone");
+      if (pn) pn.textContent = sess.name || "Cliente ON RAD4R";
+      if (pp) pp.textContent = sess.phone;
+      const nInp = document.getElementById("cart-customer-name");
+      const cInp = document.getElementById("cart-customer-contact");
+      const aInp = document.getElementById("cart-customer-address");
+      if (nInp && !nInp.value) nInp.value = sess.name || "";
+      if (cInp && !cInp.value) cInp.value = sess.phone || "";
+      if (aInp && !aInp.value && sess.address) aInp.value = sess.address;
+      const savedCnt = document.getElementById("cust-saved-cnt");
+      try {
+        const sList = JSON.parse(localStorage.getItem(getSavedDesignsKey()) || "[]");
+        if (savedCnt) savedCnt.textContent = String(Array.isArray(sList) ? sList.length : 0);
+      } catch (_) {}
+      const ordBox = document.getElementById("cust-orders-list");
+      if (ordBox) {
+        const ords = loadCustomerOrders(sess.phone);
+        ordBox.innerHTML = ords.length ? ords.map((o) => `
+          <div class="guide-card" style="padding:10px 12px;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong class="mono" style="color:var(--lavender);font-size:12px;">#${o.orderCode}</strong>
+              <span class="mono" style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(168,85,247,0.16);color:#E9D5FF;">${o.status || "Pendiente"}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink);">${(o.items || []).map((i) => `${i.qty}× ${i.designTitle} (${i.size} · ${i.color})`).join(", ")}</div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <span>Total: <strong style="color:var(--ink);">${formatCOP(o.subtotal)}</strong> · 50%: ${formatCOP(o.deposit)}</span>
+              ${o.waUrl ? `<a href="${o.waUrl}" target="_blank" rel="noopener" style="color:var(--lavender);font-weight:700;text-decoration:none;">WhatsApp ↗</a>` : ""}
+            </div>
+          </div>
+        `).join("") : `<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:12px;">Aún no has enviado pedidos con esta cuenta.</div>`;
+      }
+    }
+  }
+  window.__syncCustomerUI = syncCustomerUI;
+
+  document.getElementById("open-customer-btn")?.addEventListener("click", () => {
+    syncCustomerUI();
+    document.getElementById("customer-auth-modal")?.classList.add("open");
+  });
+  document.getElementById("close-customer-btn")?.addEventListener("click", () => {
+    document.getElementById("customer-auth-modal")?.classList.remove("open");
+  });
+  document.getElementById("customer-auth-modal")?.addEventListener("click", (e) => {
+    if (e.target && e.target.id === "customer-auth-modal") e.target.classList.remove("open");
+  });
+  document.getElementById("cust-login-submit")?.addEventListener("click", () => {
+    const phone = document.getElementById("cust-login-phone")?.value || "";
+    const name = document.getElementById("cust-login-name")?.value || "";
+    if (normCustPhone(phone).length < 7) {
+      showToast("Ingresa un número de WhatsApp válido");
+      return;
+    }
+    const sess = setCustomerSession(phone, name, "");
+    if (sess) {
+      state.cart = loadInitialCart();
+      updateCartBadge();
+      syncCustomerUI();
+      if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
+      showToast(`Bienvenido, ${sess.name}`);
+    }
+  });
+  document.getElementById("cust-logout-btn")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem("onrad4r_customer_session_v1");
+      sessionStorage.removeItem("onrad4r_session_cart_v1");
+    } catch (_) {}
+    state.cart = [];
+    updateCartBadge();
+    syncCustomerUI();
+    if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
+    showToast("Sesión cerrada · Carrito limpio");
+  });
+  document.getElementById("cust-open-saved-btn")?.addEventListener("click", () => {
+    document.getElementById("customer-auth-modal")?.classList.remove("open");
+    document.getElementById("open-saved-btn")?.click();
+  });
+
   renderBasesStrip();
   renderFeatured();
   renderCatalog();
   updateEditionFilterCounts();
   renderPricesView();
   updateCartBadge();
+  syncCustomerUI();
   bindEvents();
   initNgHero();
   initCloudSync();
@@ -7757,11 +8035,15 @@ window.ON_RAD4R_DATA = {
 
 <script>
 (function initSavedDesignsGallery() {
-  var STORAGE_KEY = "onrad4r_saved_designs_v1";
+  function getStorageKey() {
+    return (window.__onrad4rCustomer && typeof window.__onrad4rCustomer.getSavedKey === "function")
+      ? window.__onrad4rCustomer.getSavedKey()
+      : "onrad4r_saved_designs_v1";
+  }
 
   function loadSaved() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(getStorageKey());
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (_) { return []; }
@@ -7769,13 +8051,13 @@ window.ON_RAD4R_DATA = {
 
   function persistSaved(arr) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      localStorage.setItem(getStorageKey(), JSON.stringify(arr));
       return true;
     } catch (_) {
       // If localStorage is near quota, trim oldest item and retry once
       if (arr.length > 1) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(0, -1)));
+          localStorage.setItem(getStorageKey(), JSON.stringify(arr.slice(0, -1)));
           return true;
         } catch (__) {}
       }
@@ -8011,11 +8293,15 @@ window.ON_RAD4R_DATA = {
 
 <script>
 (function initOnRad4rUxV2() {
-  var STORAGE_KEY = "onrad4r_saved_designs_v1";
+  function getSavedKeyV2() {
+    return (window.__onrad4rCustomer && typeof window.__onrad4rCustomer.getSavedKey === "function")
+      ? window.__onrad4rCustomer.getSavedKey()
+      : "onrad4r_saved_designs_v1";
+  }
 
   function loadSavedList() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(getSavedKeyV2());
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (_) { return []; }
@@ -8231,7 +8517,7 @@ window.ON_RAD4R_DATA = {
         unmountInline3D();
         var idx = Number(el.dataset[prefix + "Del"]);
         list.splice(idx, 1);
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+        try { localStorage.setItem(getSavedKeyV2(), JSON.stringify(list)); } catch (_) {}
         updateMisCountPill();
         var badge = document.getElementById("saved-count-badge");
         if (badge) { badge.textContent = String(list.length); badge.style.display = list.length > 0 ? "inline-flex" : "none"; }
