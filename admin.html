@@ -2151,7 +2151,7 @@
         return;
       }
       const propParam = propId ? `&proposal=${encodeURIComponent(propId)}` : "";
-      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261221b&t=${Date.now()}`;
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261221c&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));

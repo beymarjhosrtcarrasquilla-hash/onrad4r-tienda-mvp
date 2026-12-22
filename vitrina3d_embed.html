@@ -4350,25 +4350,22 @@ function render(now) {
     }
   });
 
-  // 3. Draw 3D Closet Rod & Frame Posts + Hanging Shirts (hidden in Mannequin view & when inspecting a pulled shirt for unobstructed 360° view)
+  // 3. Draw 3D Closet Rod & Frame Posts + Hanging Shirts (visible in Rack view & when pulling a shirt; hidden ONLY in Mannequin view for unobstructed 360° back view)
+  const activePull = RACK[activeIdx] ? RACK[activeIdx].pullCur : 0.0;
   if (b < 0.35) {
     const rackYawRad = (sceneCfg.rackYaw || 0) * Math.PI / 180;
     const rackCos = Math.cos(rackYawRad), rackSin = Math.sin(rackYawRad);
     const rodMat = mul4(tr4(sceneCfg.rackX || 0, RACK_BASE_Y, RACK_BASE_Z), rotY4(rackYawRad));
     const rodDim = 1.0 - b * 0.25;
-    const activePull = RACK[activeIdx] ? RACK[activeIdx].pullCur : 0.0;
-    if (activePull < 0.25) {
-      drawProp(bRod, rodMat, PV, [0.76, 0.78, 0.84], 0.92, rodDim);
-      drawProp(bPostL, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
-      drawProp(bPostR, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
-    }
+    drawProp(bRod, rodMat, PV, [0.76, 0.78, 0.84], 0.92, rodDim);
+    drawProp(bPostL, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
+    drawProp(bPostR, rodMat, PV, [0.22, 0.23, 0.28], 0.72, rodDim * 0.9);
 
     // 4. Draw All Hanging Shirts on the Rack
     const sideBaseYaw = rackSideMode === "back" ? Math.PI : 0.0;
     RACK.forEach((it, i) => {
       const delta = i - rackScrollCur;
       const isAct = (i === activeIdx);
-      if (!isAct && activePull >= 0.25) return;
       const pull = it.pullCur;
       const pullEase = pull * pull * (3 - 2 * pull);
       const unhookArc = Math.sin(pull * Math.PI) * 0.16;
