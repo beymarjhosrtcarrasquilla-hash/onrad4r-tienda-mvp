@@ -337,21 +337,14 @@
       "fecha": "2026-12-21",
       "titulo": "Madness — Skate Bunny",
       "subcollection": "Street Skate · Drop Cali",
-      "story": "Conejo skater urbano con hoodie técnico, gafas espejo morado lila y patineta al FRENTE bajo tipografía graffiti MADNESS, más corona minimalista con pequeño isotipo ON RAD4R en nuca exterior.",
+      "story": "Conejo skater urbano con hoodie tecnico, gafas espejo morado lila y patineta al FRENTE bajo tipografia graffiti MADNESS, con pequeno isotipo ON RAD4R en el borde inferior derecho.",
       "tendenciaCali": "Estética skate/graffiti con acentos morado ON RAD4R que resalta brutal sobre algodón Blanco y Hueso.",
       "edition": "pop",
       "editionLabel": "Cultura Pop & Retro",
-      "tipo_estampado": "full",
+      "tipo_estampado": "sencilla",
       "frontMain": true,
-      "backLayers": [
-        {
-          "name": "Nuca Corona Madness",
-          "img": "./assets/artes_frente/back_30_madness_nape.png",
-          "x": 0.0,
-          "y": 0.14,
-          "scale": 0.28
-        }
-      ],
+      "frontOnly": true,
+      "backLayers": [],
       "defaultBase": "oversize_250",
       "curatedColors": [
         "Blanco",
@@ -366,7 +359,7 @@
         {
           "name": "Isotipo Borde ON RAD4R",
           "img": "./assets/logos/isotipo_radar_negro.png",
-          "x": 0.0,
+          "x": 0.18,
           "y": -0.275,
           "scale": 0.04
         }
