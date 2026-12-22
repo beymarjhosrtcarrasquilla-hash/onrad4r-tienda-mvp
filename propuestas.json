@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T13:18:10-05:00",
+  "updatedAt": "2026-12-22T15:11:57-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,56 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "luffy-gear5-nika",
+      "code": "40",
+      "fecha": "2026-12-22",
+      "titulo": "Luffy — Sun God Nika Gear 5",
+      "subcollection": "Anime · Gear 5 Drop",
+      "story": "Camiseta blanca doble cara: sombrero de paja minimalista en pecho izquierdo y nube Nika en el borde inferior frontal, con arte principal de Monkey D. Luffy Sun God Nika Gear 5 en espalda y micro-isotipo ON RAD4R en borde inferior trasero.",
+      "tendenciaCali": "Uno de los drops anime mas pedidos en Cali: contraste limpio sobre algodon blanco 250g con detalle frontal sutil.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontOnly": false,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Blanco",
+      "curatedColors": [
+        "Blanco",
+        "Hueso",
+        "Gris Jaspe",
+        "Negro"
+      ],
+      "previewUrl": "./assets/redes/feed_40_luffy_gear5_nika.jpg",
+      "artUrl": "./assets/artes_web/arte_21_luffy_gear5.png",
+      "promoUrl": "./assets/redes/story_poster_40_luffy_gear5_nika.jpg",
+      "frontLayers": [
+        {
+          "name": "Sombrero de Paja (Pecho Izq.)",
+          "img": "./assets/artes_frente/front_40_luffy_sombrero.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.13
+        },
+        {
+          "name": "Nube Nika (Frente Inf. Izq.)",
+          "img": "./assets/artes_frente/front_40_luffy_nube.png",
+          "x": -0.105,
+          "y": -0.185,
+          "scale": 0.26
+        }
+      ],
+      "backLayers": [
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.0,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ]
+    },
     {
       "id": "just-do-it-street-drip",
       "code": "39",

@@ -1263,6 +1263,10 @@ const CUSTOM_FRONTS = {
     { id:"luffy-jp",   name:"One Piece JP", img:"./assets/artes_frente/front_21_onepiece_jp.png", x:0.0,    y:0.095,  scale:0.36 },
     { id:"luffy-hem",  name:"Sello Hanko",  img:"./assets/artes_frente/hem_21_hanko_jp.png",      x:-0.100, y:-0.195, scale:0.17 }
   ],
+  "luffy-gear5-nika": [
+    { id:"luffy-nika-sombrero", name:"Sombrero de Paja (Pecho Izq.)", img:"./assets/artes_frente/front_40_luffy_sombrero.png", x:0.115,  y:0.115,  scale:0.13 },
+    { id:"luffy-nika-nube",     name:"Nube Nika (Frente Inf. Izq.)",  img:"./assets/artes_frente/front_40_luffy_nube.png",     x:-0.105, y:-0.185, scale:0.26 }
+  ],
   "rei-ayanami": [
     { id:"rei-front", name:"Evangelion JP", img:"./assets/artes_frente/front_24_evangelion_jp.png", x:0.0, y:0.095, scale:0.50 }
   ],
@@ -1296,14 +1300,23 @@ function loadCompleteShirt(d) {
   }
 
   if (hasExplicitLayers) {
-    (d.backLayers || []).forEach((bl, idx) => {
+    const backArr = Array.isArray(d.backLayers) ? d.backLayers : [];
+    const frontArr = Array.isArray(d.frontLayers) ? d.frontLayers : [];
+    const hasMainArtInLayers = Boolean(d.img) && (
+      backArr.some(l => l.img === d.img) ||
+      frontArr.some(l => l.img === d.img)
+    );
+    if (d.img && !d.frontMain && !d.frontOnly && !d.sencillo && !hasMainArtInLayers) {
+      addLayerFromDesign(d, "back", { keepFocus: false, silent: true });
+    }
+    backArr.forEach((bl, idx) => {
       addLayerFromDesign(
         { id: bl.id || (d.id + "-b" + idx), name: bl.name || "Espalda", img: bl.img, special: false, curated: activeGarment.colors },
         "back",
         { keepFocus: !!d.frontMain, silent: true, x: bl.x, y: bl.y, scale: bl.scale, rot: bl.rot }
       );
     });
-    (d.frontLayers || []).forEach((fl, idx) => {
+    frontArr.forEach((fl, idx) => {
       addLayerFromDesign(
         { id: fl.id || (d.id + "-f" + idx), name: fl.name || "Frente", img: fl.img, special: false, curated: activeGarment.colors },
         "front",
@@ -2026,6 +2039,7 @@ function applyProposalToStudio(prop) {
     name: prop.titulo || prop.title || prop.id || "Propuesta",
     special: false,
     frontMain: Boolean(prop.frontMain),
+    frontOnly: Boolean(prop.frontOnly),
     frontLayers: Array.isArray(prop.frontLayers) ? prop.frontLayers : null,
     backLayers: Array.isArray(prop.backLayers) ? prop.backLayers : null,
     sideLayers: Array.isArray(prop.sideLayers) ? prop.sideLayers : null,
