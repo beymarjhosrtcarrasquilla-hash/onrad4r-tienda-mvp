@@ -34,32 +34,32 @@ def upscale_for_dtf(im: Image.Image, target_long_side: int = 2000) -> Image.Imag
     return im
 
 
-def trim_outer_black_frame(im: Image.Image, thr: int = 45, max_scan: int = 40) -> Image.Image:
+def trim_outer_black_frame(im: Image.Image, thr: int = 55, max_scan: int = 40) -> Image.Image:
     rgb = im.convert("RGB")
     w, h = rgb.size
     px = rgb.load()
 
     def row_is_dark(y: int) -> bool:
         dark = 0
-        step = max(1, w // 40)
+        step = max(1, w // 60)
         total = 0
         for x in range(0, w, step):
             r, g, b = px[x, y]
             if max(r, g, b) <= thr:
                 dark += 1
             total += 1
-        return dark >= total * 0.85
+        return dark >= total * 0.65
 
     def col_is_dark(x: int) -> bool:
         dark = 0
-        step = max(1, h // 40)
+        step = max(1, h // 60)
         total = 0
         for y in range(0, h, step):
             r, g, b = px[x, y]
             if max(r, g, b) <= thr:
                 dark += 1
             total += 1
-        return dark >= total * 0.85
+        return dark >= total * 0.65
 
     top = 0
     while top < min(max_scan, h // 4) and row_is_dark(top):
@@ -74,7 +74,8 @@ def trim_outer_black_frame(im: Image.Image, thr: int = 45, max_scan: int = 40) -
     while right > max(w - max_scan, w * 3 // 4) and col_is_dark(right):
         right -= 1
 
-    return im.crop((min(left + 2, w - 1), min(top + 2, h - 1), max(right - 1, left + 3), max(bottom - 1, top + 3)))
+    # Add 6px inward margin to ensure zero black frame lines remain
+    return im.crop((min(left + 6, w - 1), min(top + 6, h - 1), max(right - 5, left + 7), max(bottom - 5, top + 7)))
 
 
 def process_31():
@@ -90,34 +91,35 @@ def process_31():
 
 
 def process_32_oni():
-    """#32 Oni Varsity: quitar marco negro, flood-fill fondo blanco y azul exterior
-    (incluyendo línea de transición azul-blanco) deteniéndose en el contorno negro."""
+    """#32 Oni Varsity: quitar marco negro completo (cero líneas verticales),
+    flood-fill fondo blanco superior y fondo azul cobalto inferior SIN tocar
+    el azul original de la chaqueta y gorra."""
     im = Image.open(SRC_DIR / "32_oni_varsity_orig.png").convert("RGBA")
-    im = trim_outer_black_frame(im, thr=50)
+    im = trim_outer_black_frame(im, thr=60)
     w, h = im.size
     px = im.load()
 
-    def is_bg_pixel(r: int, g: int, b: int) -> bool:
-        # Blanco o gris muy claro del fondo
-        if r >= 225 and g >= 225 and b >= 225:
-            return True
-        # Azul del fondo o transición azul-blanco (cualquier azul frío no negro)
-        if b >= 120 and (b - r) >= 22 and r <= 225 and (r < 85 or g >= r):
-            return True
-        return False
+    def is_white_bg(r: int, g: int, b: int) -> bool:
+        return min(r, g, b) >= 224 and (max(r, g, b) - min(r, g, b)) <= 24
+
+    def is_bottom_blue_bg(r: int, g: int, b: int) -> bool:
+        # Azul cobalto sólido del triángulo inferior (0, 78, 157) y su borde antialias
+        return b >= 115 and r <= 65 and g <= 130 and (b - r) >= 65
 
     bg = [[False] * w for _ in range(h)]
+
+    # Fase 1: Fondo blanco desde los bordes superior/laterales
     q = deque()
     for x in range(w):
         for y in (0, h - 1):
             r, g, b, _ = px[x, y]
-            if not bg[y][x] and is_bg_pixel(r, g, b):
+            if not bg[y][x] and is_white_bg(r, g, b):
                 bg[y][x] = True
                 q.append((x, y))
     for y in range(h):
         for x in (0, w - 1):
             r, g, b, _ = px[x, y]
-            if not bg[y][x] and is_bg_pixel(r, g, b):
+            if not bg[y][x] and is_white_bg(r, g, b):
                 bg[y][x] = True
                 q.append((x, y))
 
@@ -127,9 +129,67 @@ def process_32_oni():
             nx, ny = cx + dx, cy + dy
             if 0 <= nx < w and 0 <= ny < h and not bg[ny][nx]:
                 r, g, b, _ = px[nx, ny]
-                if is_bg_pixel(r, g, b):
+                if is_white_bg(r, g, b):
                     bg[ny][nx] = True
                     q.append((nx, ny))
+
+    # Fase 2: Fondo azul cobalto únicamente desde la mitad inferior (sin cruzar contorno negro)
+    q2 = deque()
+    for x in range(w):
+        r, g, b, _ = px[x, h - 1]
+        if not bg[h - 1][x] and is_bottom_blue_bg(r, g, b):
+            bg[h - 1][x] = True
+            q2.append((x, h - 1))
+    for y in range(int(h * 0.55), h):
+        for x in (0, w - 1):
+            r, g, b, _ = px[x, y]
+            if not bg[y][x] and is_bottom_blue_bg(r, g, b):
+                bg[y][x] = True
+                q2.append((x, y))
+
+    while q2:
+        cx, cy = q2.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < w and int(h * 0.45) <= ny < h and not bg[ny][nx]:
+                r, g, b, _ = px[nx, ny]
+                if is_bottom_blue_bg(r, g, b):
+                    bg[ny][nx] = True
+                    q2.append((nx, ny))
+
+    # Limpiar posibles píxeles de borde residuales en los 4 extremos (primeros 4px tras trim)
+    for y in range(h):
+        for x in range(w):
+            if x < 4 or x >= w - 4 or y < 4 or y >= h - 4:
+                bg[y][x] = True
+
+    # Limpiar línea diagonal de transición blanco<->azul cobalto y motitas aisladas
+    for _ in range(3):
+        to_clear = []
+        for y in range(h):
+            for x in range(w):
+                if not bg[y][x]:
+                    r, g, b, _ = px[x, y]
+                    # Si es azul claro/medio de transición o gris/negro aislado de borde
+                    is_diag_blue = (b > r + 18 and r > 70 and g > 110)
+                    is_edge_line = (x < 10 or x >= w - 10) and max(r, g, b) < 120
+                    if is_diag_blue or is_edge_line:
+                        n_bg = sum(
+                            1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                            if not (0 <= x + dx < w and 0 <= y + dy < h) or bg[y + dy][x + dx]
+                        )
+                        if n_bg >= 2:
+                            to_clear.append((x, y))
+        for x, y in to_clear:
+            bg[y][x] = True
+
+    # Limpiar ripples sueltos en la base inferior (y > 96.5% h) que quedan como puntos sueltos
+    for y in range(int(h * 0.965), h):
+        for x in range(w):
+            if not bg[y][x]:
+                r, g, b, _ = px[x, y]
+                if b > r + 10 or max(r, g, b) < 90:
+                    bg[y][x] = True
 
     for y in range(h):
         for x in range(w):
@@ -145,8 +205,8 @@ def process_32_oni():
                 if near_bg:
                     r, g, b, _ = px[x, y]
                     lum = 0.299 * r + 0.587 * g + 0.114 * b
-                    if lum > 155 or (b - r > 35):
-                        px[x, y] = (r, g, b, 90)
+                    if lum > 175 or is_bottom_blue_bg(r, g, b) or (b > r + 25 and lum > 120):
+                        px[x, y] = (0, 0, 0, 0)
 
     out = crop_bbox(im, pad=16)
     out = upscale_for_dtf(out, 2000)
@@ -203,36 +263,50 @@ def process_33_alma_tinta():
 
 def process_34_espiritu_rio():
     """#34 Espíritu del Río: aislar dragón Haku (cuerpo blanco/lavanda + crin turquesa) y Chihiro,
-    eliminando el cielo azul-morado oscuro y desvaneciendo el borde del agua."""
+    eliminando TODAS las nubes/manchas rosadas y sin corte circular ni rectángulo de agua."""
     im = Image.open(SRC_DIR / "34_espiritu_rio_orig.png").convert("RGBA")
-    im = trim_outer_black_frame(im, thr=50)
+    im = trim_outer_black_frame(im, thr=60)
     w, h = im.size
     px = im.load()
+
+    def in_chihiro_zone(x: int, y: int) -> bool:
+        return (w * 0.43 <= x <= w * 0.54) and (h * 0.80 <= y <= h * 0.945)
 
     def is_sky(x: int, y: int) -> bool:
         r, g, b, _ = px[x, y]
         lum = 0.299 * r + 0.587 * g + 0.114 * b
 
         # Crin turquesa del dragón (G y B altos, R más bajo)
-        if g >= r + 12 and b >= r + 25 and g >= 105:
+        if g >= r + 12 and b >= r + 25 and g >= 100:
             return False
-        # Cuernos dorados
-        if r > 175 and g > 135 and b < 150:
+        # Cuernos y garras doradas
+        if r > 170 and g > 130 and b < 145 and (r - b) > 35:
             return False
-        # Cuerpo del dragón (blanco / plata / lavanda muy claro: alta luminancia)
-        if lum >= 198 and b - r <= 48:
+        # Cuerpo del dragón (blanco / plata / lavanda claro) en zona superior/media
+        if y < h * 0.82 and lum >= 202 and (b - r) <= 42:
             return False
-
-        # Zona inferior (Chihiro y agua): preservar figura central con desvanecimiento suave luego
-        if y > int(h * 0.85):
-            if abs(x - w * 0.48) > w * 0.12:
-                return True
-            return False
-
-        # Cielo azul-morado y nubes oscuras/saturadas
-        if b > g + 16 and lum < 210:
+        # Figura de Chihiro (solo silueta real: pelo oscuro, short rojo, camiseta, piernas)
+        if in_chihiro_zone(x, y):
+            if r > g + 22 and r > 120 and b < 130:  # short rojo
+                return False
+            if lum < 162:  # pelo, sombras, ropa, piernas
+                return False
+            if abs(x - w * 0.483) <= w * 0.016 and h * 0.815 <= y <= h * 0.935:
+                return False
             return True
-        if b > r + 22 and lum < 205:
+
+        # Agua inferior fuera de Chihiro
+        if y >= h * 0.825 and not in_chihiro_zone(x, y):
+            return True
+        # Cielo azul-morado, nubes rosas/lila
+        if b > g + 12 and lum < 224:
+            return True
+        if b > r + 16 and lum < 224:
+            return True
+        # Nubes rosadas / durazno / rojizas
+        if r > g + 8 and lum < 238:
+            return True
+        if (x < w * 0.20 or x > w * 0.80) and lum < 236:
             return True
         return False
 
@@ -257,44 +331,72 @@ def process_34_espiritu_rio():
                 bg[ny][nx] = True
                 q.append((nx, ny))
 
-    # También limpiar huecos interiores de cielo profundo (ej. centro del bucle del dragón)
-    for y in range(int(h * 0.85)):
+    # Limpiar huecos interiores de cielo profundo y manchas rosadas/marrones en bordes
+    for y in range(h):
         for x in range(w):
             if not bg[y][x]:
                 r, g, b, _ = px[x, y]
                 lum = 0.299 * r + 0.587 * g + 0.114 * b
-                if b > g + 28 and b > r + 25 and lum < 175:
+                if b > g + 22 and b > r + 20 and lum < 190:
+                    bg[y][x] = True
+                elif (x < w * 0.16 or x > w * 0.84) and y > h * 0.10 and (r > g + 5 or lum < 190):
+                    bg[y][x] = True
+                elif y < h * 0.18 and (x < w * 0.30 or x > w * 0.72) and r > g + 4:
+                    bg[y][x] = True
+                elif y > h * 0.825 and not in_chihiro_zone(x, y):
                     bg[y][x] = True
 
-    # Aplicar transparencia y desvanecer suavemente la base del agua bajo Chihiro
-    cx_chihiro = w * 0.48
-    cy_chihiro = h * 0.90
+    # Filtrar componentes desconectados pequeños (manchas rosadas/nubes sueltas < 220 px)
+    visited = [[False] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if not bg[y][x] and not visited[y][x]:
+                comp = []
+                cq = deque([(x, y)])
+                visited[y][x] = True
+                while cq:
+                    cx, cy = cq.popleft()
+                    comp.append((cx, cy))
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < w and 0 <= ny < h and not bg[ny][nx] and not visited[ny][nx]:
+                            visited[ny][nx] = True
+                            cq.append((nx, ny))
+                # Si es un fragmento pequeño o una mancha rosada/marrón aislada, eliminar
+                if len(comp) < 220:
+                    for cx, cy in comp:
+                        bg[cy][cx] = True
+                elif len(comp) < 1500:
+                    avg_r = sum(px[cx, cy][0] for cx, cy in comp) / len(comp)
+                    avg_g = sum(px[cx, cy][1] for cx, cy in comp) / len(comp)
+                    avg_b = sum(px[cx, cy][2] for cx, cy in comp) / len(comp)
+                    # Conservar Chihiro (en zona inferior) y bigotes blancos/turquesa; borrar manchas rosadas/cafés
+                    if not any(in_chihiro_zone(cx, cy) for cx, cy in comp):
+                        if avg_r > avg_g + 12 and avg_b < avg_r + 10:
+                            for cx, cy in comp:
+                                bg[cy][cx] = True
+
+    # Aplicar transparencia y desvanecer suavemente solo los pies de Chihiro (y > 0.91*h)
     for y in range(h):
         for x in range(w):
             if bg[y][x]:
                 px[x, y] = (0, 0, 0, 0)
             else:
-                r, g, b, a = px[x, y]
-                if y > int(h * 0.85):
-                    dx = (x - cx_chihiro) / (w * 0.11)
-                    dy = (y - cy_chihiro) / (h * 0.095)
-                    dist = math.sqrt(dx * dx + dy * dy)
-                    if dist > 1.0:
-                        px[x, y] = (0, 0, 0, 0)
-                        continue
-                    elif dist > 0.65:
-                        fade = max(0.0, 1.0 - (dist - 0.65) / 0.35)
-                        px[x, y] = (r, g, b, int(round(fade * 255)))
-                        continue
-                # Suavizar 1px de borde
-                near_bg = False
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    nx, ny = x + dx, y + dy
-                    if 0 <= nx < w and 0 <= ny < h and bg[ny][nx]:
-                        near_bg = True
-                        break
-                if near_bg:
-                    px[x, y] = (r, g, b, 150)
+                r, g, b, _ = px[x, y]
+                alpha = 255
+                if y > int(h * 0.91):
+                    t = (y - h * 0.91) / (h * 0.035)
+                    alpha = max(0, min(255, int(round((1.0 - t) * 255))))
+                if alpha > 0:
+                    near_bg = False
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < w and 0 <= ny < h and bg[ny][nx]:
+                            near_bg = True
+                            break
+                    if near_bg:
+                        alpha = min(alpha, 145)
+                px[x, y] = (r, g, b, alpha)
 
     out = crop_bbox(im, pad=16)
     out = upscale_for_dtf(out, 2000)
@@ -303,28 +405,56 @@ def process_34_espiritu_rio():
 
 
 def process_35_refugio():
-    """#35 Refugio en la Lluvia (Sumi-e): remover papel crema hacia transparente usando el tono
-    real del papel (252, 240, 226) y suavizar bordes exteriores para fundir limpio en prenda hueso/crema."""
+    """#35 Refugio en la Lluvia (Sumi-e): remover papel crema hacia transparente y aplicar
+    máscara orgánica/difuminado amplio en los 4 bordes para eliminar por completo el efecto de cuadro."""
     im = Image.open(SRC_DIR / "35_refugio_lluvia_orig.png").convert("RGBA")
     im = trim_outer_black_frame(im, thr=65)
     w, h = im.size
     px = im.load()
 
-    # Tono real del papel crema (esquina superior izquierda e inferior izquierda)
+    # Tono real del papel crema
     samples = [px[30, 30], px[50, 50], px[30, h - 30], px[50, h - 50]]
     br = sum(c[0] for c in samples) / 4.0
     bg_g = sum(c[1] for c in samples) / 4.0
     bb = sum(c[2] for c in samples) / 4.0
 
-    dist_lo = 18.0
-    dist_hi = 48.0
-    edge_fade = 28.0
+    dist_lo = 22.0
+    dist_hi = 54.0
+
+    # Máscara orgánica suave en los 4 bordes (sin rectángulo visible)
+    cx_mid = w * 0.50
+    cy_mid = h * 0.52
 
     for y in range(h):
-        fy = min(y, h - 1 - y) / edge_fade
+        # Gradiente suave superior (0..13% h) e inferior (87%..100% h)
+        fy_top = min(1.0, max(0.0, (y - h * 0.02) / (h * 0.12)))
+        fy_bot = min(1.0, max(0.0, (h * 0.98 - y) / (h * 0.11)))
+        fy = min(fy_top, fy_bot)
+        ny = (y - cy_mid) / (h * 0.48)
         for x in range(w):
-            fx = min(x, w - 1 - x) / edge_fade
-            edge_alpha = min(1.0, fx, fy)
+            fx_left = min(1.0, max(0.0, (x - w * 0.02) / (w * 0.11)))
+            fx_right = min(1.0, max(0.0, (w * 0.98 - x) / (w * 0.12)))
+            fx = min(fx_left, fx_right)
+
+            # Viñeta super-elíptica suave para romper por completo las esquinas rectas
+            nx = (x - cx_mid) / (w * 0.48)
+            r_ell = (abs(nx) ** 3.2 + abs(ny) ** 3.2) ** (1.0 / 3.2)
+            # Modulación orgánica sutil tipo tinta sumi-e
+            wobble = 0.04 * math.sin(x * 0.035 + y * 0.02) + 0.03 * math.cos(y * 0.045 - x * 0.015)
+            r_eff = r_ell + wobble
+            if r_eff >= 1.02:
+                vignette = 0.0
+            elif r_eff <= 0.76:
+                vignette = 1.0
+            else:
+                t_v = (1.02 - r_eff) / (1.02 - 0.76)
+                vignette = t_v * t_v * (3.0 - 2.0 * t_v)
+
+            edge_alpha = min(fx, fy, vignette)
+            if edge_alpha <= 0.01:
+                px[x, y] = (0, 0, 0, 0)
+                continue
+
             r, g, b, _ = px[x, y]
             d = math.sqrt((r - br) ** 2 + (g - bg_g) ** 2 + (b - bb) ** 2)
             if d <= dist_lo:

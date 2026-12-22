@@ -2803,14 +2803,15 @@ function buildItemAtlas(item) {
     if (loaded < totalNeed) return;
     ctx.clearRect(0, 0, 512, 512);
     const sc = item.artScale || 1.0;
-    const oy = item.artOffsetY || 0;
+    const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
+    const oy = item.artOffsetY || (item.design && item.design.artOffsetY) || 0;
     if (!item.backMain) {
       if (frontImgs.length) {
         frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
       } else if (mainImg.naturalWidth) {
         const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
         const w = 155 * sc, h = Math.min(220, w * asp);
-        ctx.drawImage(mainImg, 128 - w/2, 118 + oy - h/2, w, h);
+        ctx.drawImage(mainImg, 128 + ox - w/2, 118 + oy - h/2, w, h);
       }
       backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     } else {
@@ -2818,8 +2819,9 @@ function buildItemAtlas(item) {
     }
     if (item.backMain && mainImg.naturalWidth) {
       const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
-      const w = 160 * sc, h = Math.min(224, w * asp);
-      ctx.drawImage(mainImg, 256 + 128 - w/2, 118 + oy - h/2, w, h);
+      const wideWing = (item.design && item.design.id === "neon-caido-alas") ? 1.32 : 1.0;
+      const w = Math.min(240, 160 * sc * wideWing), h = Math.min(224, w * asp);
+      ctx.drawImage(mainImg, 256 + 128 + ox - w/2, 118 + oy - h/2, w, h);
     }
     uploadCrispAtlas(tex, c);
   }
@@ -3638,6 +3640,8 @@ function toggleTheme() {
           frontMain: Boolean(pr.frontMain),
           frontLayers: Array.isArray(pr.frontLayers) ? pr.frontLayers : null,
           backLayers: Array.isArray(pr.backLayers) ? pr.backLayers : null,
+          artOffsetX: typeof pr.artOffsetX === "number" ? pr.artOffsetX : 0,
+          artOffsetY: typeof pr.artOffsetY === "number" ? pr.artOffsetY : 0,
           curated: colors,
           defaultColor: (colors[0] && COLORS_HEX[colors[0]]) ? colors[0] : "Negro",
           defaultGarment: gMap[pr.defaultBase] || "oversize_280",

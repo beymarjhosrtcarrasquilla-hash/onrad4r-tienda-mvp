@@ -4,6 +4,12 @@
 2) Historias verticales 1080x1920 Dual-Look (estilo 02_plantilla_dual_look_oni.png)
    actualizadas a la carta 100% Algodón Peruano (sin Bocatto / sin 280g).
 
+REGLA PERMANENTE DE MARCA Y PECHO:
+- El logo ON RAD4R (logo_negativo.png / logo_negro.png) aquí se usa ÚNICAMENTE en el
+  encabezado editorial de la pieza/historia, JAMÁS como estampado en el pecho de la camiseta.
+- En diseños de espalda protagonista, el pecho de la prenda lleva siempre un ícono/detalle
+  pequeño temático derivado del arte de la espalda (nunca logo de marca).
+
 Usa únicamente Pillow + Chrome/Edge Headless locales (cero dependencias externas).
 """
 

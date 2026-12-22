@@ -33,7 +33,8 @@
 Ver detalle completo en [`DIRECCION_ARTE_ON_RAD4R.md`](./DIRECCION_ARTE_ON_RAD4R.md).
 - Estética de la tienda: **Obsidian & Bone 60/30/10** + flujo `#config-modal` de exactamente 4 pasos.
 - **Prohibido en la prenda:** fechas/años inventados (`1998`), `CALI // LAB`, `SPECIMEN // ARCHIVE 04`, `EDITION` o rellenos de marca.
-- **Logo en prenda:** solo un pequeño **ON RAD4R** (`assets/logos/isotipo_radar.png`, `logo_negativo.png` o `logo_negro.png`) en ubicación estratégica adaptable (dobladillo trasero, nuca exterior, borde de manga o esquina).
+- **PROHIBIDO el logo `ON RAD4R` en el pecho delantero:** jamás poner `logo_negativo.png` / `logo_negro.png` / `isotipo_radar.png` en el pecho. A lo mucho, la marca va **pequeñita abajo en la espalda** (dobladillo trasero) según convenga al diseño.
+- **Frente / Pecho obligatorio en diseños de espalda protagonista (`frontMain: false`):** SIEMPRE lleva un **ícono o detalle pequeño complementario temático** referente al arte de la espalda (que conecte atrás ↔ adelante; nunca logo de marca ni pecho genérico).
 - **Todo lo demás en la prenda** debe salir 100% del universo/concepto del diseño (referencias, íconos, kanji/tipografía temática, micro-frases del lore).
 - **Coherencia Frente ↔ Espalda:** `frontMain: false` pone **FRENTE atrás / ESPALDA adelante** en flat-lay y abre espalda en Ropero 3D; `frontMain: true` pone **ESPALDA atrás / FRENTE adelante** y abre frente en Ropero 3D.
 

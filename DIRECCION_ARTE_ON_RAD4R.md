@@ -6,11 +6,10 @@ Estándar creativo permanente para **drops, ediciones especiales y álbumes comp
 
 ## 1. Regla de Oro de Marca en la Prenda (Estricta)
 - **Prohibido inventar datos de relleno de marca en la prenda:** NUNCA agregar fechas/años inventados (ej. `1998`), sellos de laboratorio (`CALI // LAB`), ni encabezados artificiales de colección/archivo (`SPECIMEN // ARCHIVE 04`, `EDITION`).
-- **Única presencia de la marca en la prenda:** solo un **logo pequeño de ON RAD4R** (`assets/logos/isotipo_radar.png`, `logo_negativo.png` o `logo_negro.png` en escala discreta) adaptado a cada diseño en una ubicación estratégica:
-  - **Dobladillo trasero centrado** (ej. debajo del marco principal, en el color acento del arte).
-  - **Nuca exterior** (espina alta debajo del cuello, ideal cuando el arte protagonista va al frente).
-  - **Borde de manga** (sello sutil en corte oversize/boxy).
-  - **Esquina inferior del dobladillo delantero** (micro-etiqueta discreta cuando el universo no usa sello propio).
+- **Única presencia de la marca en la prenda:**
+  - **PROHIBIDO poner el logo `ON RAD4R` en el pecho delantero de las camisetas.** Jamás usar `logo_negativo.png`, `logo_negro.png` ni `isotipo_radar.png` como estampado de pecho.
+  - **Ubicación permitida de la marca:** a lo mucho **pequeñita abajo en la espalda** (dobladillo trasero centrado) o nuca exterior/borde de manga según convenga al diseño, nunca al pecho.
+- **Frente / Pecho obligatorio en diseños de espalda protagonista (`frontMain: false`):** SIEMPRE lleva un **ícono o detalle pequeño complementario temático** referente al arte de la espalda (extraído del propio arte o derivado del universo del diseño) que conecte la prenda de atrás hacia adelante; NUNCA logo de marca ni pecho genérico.
 - **Todo lo demás en la prenda** pertenece **100% al universo/concepto del diseño**: referencias fieles al personaje o tema, íconos, símbolos, numeración propia del lore, kanji/tipografía temática y micro-frases del mismo universo.
 
 ## 2. Narrativa Multi-Zona (Obligatoria en Ediciones Full)

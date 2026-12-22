@@ -45,7 +45,7 @@
           "img": "./assets/artes_frente/front_31_senal_pecho.png",
           "x": 0.0,
           "y": 0.095,
-          "scale": 0.40
+          "scale": 0.4
         }
       ],
       "sleeveLayers": [
@@ -74,7 +74,7 @@
       "fecha": "2026-12-21",
       "titulo": "Oni Varsity 01",
       "subcollection": "Anime Street · Drop Cali",
-      "story": "Personaje oni varsity con chaqueta, bate con púas y cabello blanco protagonista al FRENTE sobre tela negra, complementado con kanji 鬼 · ONI 01 y pequeño isotipo ON RAD4R en nuca exterior.",
+      "story": "Personaje oni varsity con chaqueta, bate con púas y cabello blanco al FRENTE en posición asimétrica cerca del dobladillo inferior sobre tela negra, complementado con kanji 鬼 · ONI 01 y pequeño isotipo ON RAD4R en nuca exterior.",
       "tendenciaCali": "Composición anime streetwear de alto contraste sobre algodón negro 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -98,7 +98,9 @@
       ],
       "previewUrl": "./assets/redes/feed_32_oni_varsity.jpg",
       "artUrl": "./assets/artes_web/arte_32_oni_varsity.png",
-      "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg"
+      "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg",
+      "artOffsetX": 24,
+      "artOffsetY": 44
     },
     {
       "id": "alma-tinta",
@@ -138,7 +140,7 @@
       "fecha": "2026-12-21",
       "titulo": "Espíritu del Río",
       "subcollection": "Anime Místico · Drop Cali",
-      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra con crines turquesa luminosas y pequeño isotipo cian en dobladillo, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
+      "story": "Póster editorial completo del dragón espíritu del río Haku (sin recortar cuerpo ni nubes) en espalda protagonista sobre tela negra con filete turquesa y pequeño isotipo cian, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
       "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -164,38 +166,6 @@
       "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
     },
     {
-      "id": "refugio-en-la-lluvia-sumie",
-      "code": "35",
-      "fecha": "2026-12-21",
-      "titulo": "Refugio en la Lluvia (Sumi-e)",
-      "subcollection": "Sumi-e Culto · Drop Cali",
-      "story": "Ilustración original estilo sumi-e japonés en espalda protagonista sobre algodón pesado 310g color hueso sin fondo rectangular, más kanji vertical con sello rojo 雨 en pecho izquierdo.",
-      "tendenciaCali": "Estética de culto minimalista con trazo tinta y acento carmesí sobre gramaje Heavy 310g.",
-      "edition": "minimalista",
-      "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Kanji Vertical Lluvia",
-          "img": "./assets/artes_frente/front_35_lluvia_pecho.png",
-          "x": 0.082,
-          "y": 0.075,
-          "scale": 0.16
-        }
-      ],
-      "backLayers": [],
-      "defaultBase": "heavy_310",
-      "curatedColors": [
-        "Hueso",
-        "Beige",
-        "Blanco"
-      ],
-      "previewUrl": "./assets/redes/feed_35_refugio_lluvia.jpg",
-      "artUrl": "./assets/artes_web/arte_35_refugio_lluvia.png",
-      "promoUrl": "./assets/redes/story_poster_35_refugio_lluvia.jpg"
-    },
-    {
       "id": "peace-was-never-an-option",
       "code": "36",
       "fecha": "2026-12-21",
@@ -211,7 +181,7 @@
         {
           "name": "Detalle Pecho Peace?",
           "img": "./assets/artes_frente/front_36_peace_pecho.png",
-          "x": 0.080,
+          "x": 0.08,
           "y": 0.082,
           "scale": 0.28
         }
@@ -231,10 +201,10 @@
       "id": "neon-caido-alas",
       "code": "37",
       "fecha": "2026-12-21",
-      "titulo": "Neón Caído (Alas)",
+      "titulo": "Neón Caído (Alas Completas)",
       "subcollection": "Anime Cyber · Drop Cali",
-      "story": "Personaje anime original con alas oscuras y destellos verde neón en espalda protagonista con pequeño isotipo neón en dobladillo, más micro-cuernos FALLEN en pecho izquierdo.",
-      "tendenciaCali": "Contraste neón sobre negro intenso ideal para estética nocturna y streetwear anime en Cali.",
+      "story": "Personaje anime original con alas de ángel caído COMPLETAS desplegadas de hombro a hombro y destellos verde neón sobre algodón negro 250g, con pequeño isotipo neón debajo y micro-cuernos FALLEN en pecho izquierdo.",
+      "tendenciaCali": "Alas completas de ancho total sobre espalda negra 250g; máximo impacto visual en calle y Ropero 3D.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
@@ -243,7 +213,7 @@
         {
           "name": "Detalle Pecho Fallen",
           "img": "./assets/artes_frente/front_37_neon_pecho.png",
-          "x": 0.080,
+          "x": 0.08,
           "y": 0.082,
           "scale": 0.26
         }
