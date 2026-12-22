@@ -63,7 +63,7 @@ window.ON_RAD4R_DATA = {
       moq: 6,
       fallback: "Aritex 804310",
       priceSencilla: 55000,
-      priceFull: 65000,
+      priceFull: 62000,
       colorNote: "14 tonos disponibles según stock diario",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" },
@@ -90,8 +90,8 @@ window.ON_RAD4R_DATA = {
       cost: 27900,
       moq: 6,
       fallback: "Positex 801323 / Peruano Dama",
-      priceSencilla: 60000,
-      priceFull: 70000,
+      priceSencilla: 58000,
+      priceFull: 66000,
       colorNote: "12 tonos en 100% Algodón Peruano 250g y corte Dama",
       cuts: [
         { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
@@ -118,8 +118,8 @@ window.ON_RAD4R_DATA = {
       cost: 30000,
       moq: 4,
       fallback: "Aritex 804477 / Aritex 804310",
-      priceSencilla: 70000,
-      priceFull: 80000,
+      priceSencilla: 65000,
+      priceFull: 75000,
       colorNote: "7 tonos streetwear",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },
@@ -142,8 +142,8 @@ window.ON_RAD4R_DATA = {
       cost: 38000,
       moq: 4,
       fallback: "Urbantex Qatar 250g",
-      priceSencilla: 85000,
-      priceFull: 95000,
+      priceSencilla: 78000,
+      priceFull: 85000,
       colorNote: "5 tonos esenciales en corte Boxy",
       cuts: [
         { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
@@ -166,8 +166,8 @@ window.ON_RAD4R_DATA = {
       cost: 48000,
       moq: 4,
       fallback: null,
-      priceSencilla: 95000,
-      priceFull: 105000,
+      priceSencilla: 88000,
+      priceFull: 95000,
       colorNote: "4 tonos esenciales de colección Heavyweight",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" },
@@ -333,7 +333,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-01",
       category: "Historia Base 01",
-      title: "01 · Oversize Esencial ($55k / $65k)",
+      title: "01 · Oversize Esencial ($55k / $62k)",
       sizeLabel: "1080 × 1920 px · Mejor Precio",
       thumbUrl: "./media/thumbs/01_historia_piel_durazno.jpg",
       url: "./media/historias/01_historia_piel_durazno.png",
@@ -342,7 +342,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-02",
       category: "Historia Base 02",
-      title: "02 · Clásica 250g / Dama ($60k / $70k)",
+      title: "02 · Clásica 250g / Dama ($58k / $66k)",
       sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
       thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
       url: "./media/historias/02_historia_basica_190g.png",
@@ -351,7 +351,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-03",
       category: "Historia Base 03",
-      title: "03 · Oversize 250g ($70k / $80k)",
+      title: "03 · Oversize 250g ($65k / $75k)",
       sizeLabel: "1080 × 1920 px · Más Pedida · RIB 2.5 cm",
       thumbUrl: "./media/thumbs/03_historia_oversize_280g.jpg",
       url: "./media/historias/03_historia_oversize_280g.png",
@@ -360,7 +360,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-04",
       category: "Historia Base 04",
-      title: "04 · Boxy Fit 250g ($85k / $95k) & Heavy 310g ($95k / $105k)",
+      title: "04 · Boxy Fit 250g ($78k / $85k) & Heavy 310g ($88k / $95k)",
       sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
       thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
       url: "./media/historias/04_historia_algodon_310g.png",
