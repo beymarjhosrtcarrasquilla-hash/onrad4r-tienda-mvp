@@ -2858,9 +2858,14 @@ function loadCompleteShirt(d) {
   }
   const hasCustomF = Array.isArray(d.frontLayers) && d.frontLayers.length > 0;
   const hasCustomB = Array.isArray(d.backLayers) && d.backLayers.length > 0;
+  const ox = Number(d.artOffsetX || 0);
+  const oy = Number(d.artOffsetY || 0);
+  const mainNormX = (ox / 256) * 0.42;
+  const mainNormY = 0.02 - (oy / 256) * 0.52;
+  const mainScale = d.frontOnly ? 0.56 : 0.76;
   if (d.frontMain) {
     if (d.img) {
-      addLayerFromDesign(d, "front", { loadToken: tok });
+      addLayerFromDesign(d, "front", { x: mainNormX, y: mainNormY, scale: mainScale, loadToken: tok });
     }
     if (hasCustomF) {
       d.frontLayers.forEach(cf => {
