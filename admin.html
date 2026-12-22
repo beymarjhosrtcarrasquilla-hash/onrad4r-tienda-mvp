@@ -560,7 +560,7 @@
 
     <nav id="admin-nav-tabs" class="nav-tabs" aria-label="Secciones de administración" style="display:none;">
       <button class="nav-tab active" data-view="orders" type="button">Pedidos <span id="orders-badge" class="mono priv-dot">0</span></button>
-      <button class="nav-tab" data-view="inventory" type="button">Disponibilidad &amp; Precios</button>
+      <button class="nav-tab" data-view="inventory" type="button">Inventario &amp; Precios</button>
       <button class="nav-tab" data-view="proposals" type="button">Aprobar Ideas <span id="prop-badge" class="mono priv-dot">0</span></button>
       <button class="nav-tab" data-view="social" type="button">Redes IG/WA</button>
       <button class="nav-tab" data-view="kit" type="button">Kit Historias</button>
@@ -1782,26 +1782,33 @@
       document.getElementById("inv-total-count").textContent = String(allD.length);
       const term = (document.getElementById("inv-search").value || "").trim().toLowerCase();
       const items = allD.filter((d) => {
+        const ovCheck = overrides.designs[d.id] || {};
+        if (ovCheck.deleted) return false;
         const matchCat = invCat === "all" || d.edition === invCat;
         const matchTerm = !term || String(d.code || "").includes(term) || (d.title || "").toLowerCase().includes(term) || (d.editionLabel || "").toLowerCase().includes(term);
         return matchCat && matchTerm;
       });
 
-      document.getElementById("inventory-list").innerHTML = items.map((d) => {
+      document.getElementById("inventory-list").innerHTML = items.length ? items.map((d) => {
         const ov = overrides.designs[d.id] || {};
         const paused = !!ov.paused;
         const fav = !!ov.featured;
         const curTitle = ov.title || d.title;
         const isEditing = editingDesignId === d.id;
         const disCols = new Set(ov.disabledColors || []);
+        const baseColors = Array.isArray(ov.assignedColors) && ov.assignedColors.length
+          ? ov.assignedColors
+          : (d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]);
+        const assignedSet = new Set(baseColors);
+        const allPossibleColors = Object.keys(COLORS_HEX || { Negro: "#111", Blanco: "#fff", Beige: "#d8c7b0" });
         return `
           <div class="admin-card" style="padding:10px; margin-bottom:9px; ${paused ? "opacity:0.62;" : ""}">
             <div style="display:flex;align-items:center;gap:10px;">
               <img class="inv-thumb" src="${d.mockupUrl}" alt="${curTitle}" loading="lazy" />
               <div class="inv-info">
-                <div class="mono inv-code">CÓDIGO ${d.code} · ${(d.editionLabel || "").toUpperCase()}${d._cloud ? " · PUBLICADO DESDE ADMIN" : ""}</div>
+                <div class="mono inv-code">CÓDIGO ${d.code} · ${(d.editionLabel || "").toUpperCase()}${d._cloud ? " · PUBLICADO" : ""}</div>
                 <div class="inv-title">${curTitle}</div>
-                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.tipo_estampado || "full").toUpperCase()} · ${(d.recommendedColors || []).slice(0, 3).join(", ")}</div>
+                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.tipo_estampado || "full").toUpperCase()} · ${baseColors.slice(0, 3).join(", ")}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end;">
                 <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
@@ -1814,21 +1821,31 @@
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;gap:8px;">
                 <input class="field-ctrl" style="min-height:36px;font-size:13px;" type="text" data-edit-title="${d.id}" value="${curTitle}" />
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="mini-link" data-inv-fav="${d.id}" type="button">${fav ? "★ Destacado ON" : "☆ Marcar Destacado"}</button>
-                  <a class="mini-link" href="./studio3d.html?design=${d.id}" target="_blank" rel="noopener">Abrir 3D ↗</a>
+                  <button class="mini-link" data-inv-fav="${d.id}" type="button">${fav ? "★ Destacado ON" : "☆ Destacado"}</button>
+                  <button class="mini-link" data-inv-open3d="${d.id}" type="button">✎ Editor 3D</button>
+                  <button class="mini-link" data-inv-delete="${d.id}" type="button" style="color:#FCA5A5;border-color:rgba(248,113,113,0.45);">🗑 Borrar</button>
                 </div>
-                <div class="field-lbl">Colores disponibles para este diseño (toca para bloquear):</div>
+                <div class="field-lbl">Colores asignados (toca para marcar Agotado / Disponible, ✕ para quitar):</div>
                 <div class="color-swatches">
-                  ${(d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]).map((c) => {
+                  ${baseColors.map((c) => {
                     const off = disCols.has(c);
-                    return `<button class="swatch-btn ${off ? "" : "active"}" style="min-height:30px;font-size:11px;${off ? "opacity:0.4;text-decoration:line-through;" : ""}" data-dcol-id="${d.id}" data-dcol-name="${c}" type="button"><span class="swatch-dot" style="width:14px;height:14px;background:${COLORS_HEX[c] || "#111"};"></span>${c}</button>`;
+                    return `<div style="display:inline-flex;align-items:center;gap:2px;">
+                      <button class="swatch-btn ${off ? "" : "active"}" style="min-height:30px;font-size:11px;${off ? "opacity:0.4;text-decoration:line-through;" : ""}" data-dcol-id="${d.id}" data-dcol-name="${c}" type="button" title="${off ? "Marcar disponible" : "Marcar agotado"}"><span class="swatch-dot" style="width:14px;height:14px;background:${COLORS_HEX[c] || "#111"};"></span>${c}${off ? " (Agot.)" : ""}</button>
+                      <button type="button" data-dcol-remove="${d.id}" data-dcol-name="${c}" title="Quitar ${c} de este diseño" style="border:1px solid rgba(248,113,113,0.35);background:transparent;color:#FCA5A5;border-radius:999px;width:20px;height:20px;font-size:10px;cursor:pointer;padding:0;line-height:1;">✕</button>
+                    </div>`;
                   }).join("")}
+                </div>
+                <div class="field-lbl" style="margin-top:2px;">Agregar color al diseño:</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  ${allPossibleColors.filter((c) => !assignedSet.has(c)).slice(0, 12).map((c) => `
+                    <button type="button" class="mini-link" data-dcol-add="${d.id}" data-dcol-name="${c}" style="font-size:10px;padding:3px 7px;">+ ${c}</button>
+                  `).join("")}
                 </div>
               </div>
             ` : ""}
           </div>
         `;
-      }).join("");
+      }).join("") : `<div class="admin-card"><div class="mono opt-label">No hay diseños activos en el inventario. Aprueba ideas en la pestaña "Aprobar Ideas".</div></div>`;
 
       const box = document.getElementById("inventory-list");
       box.querySelectorAll("[data-inv-pause]").forEach((b) => b.addEventListener("click", () => {
@@ -1841,6 +1858,49 @@
       box.querySelectorAll("[data-inv-edit]").forEach((b) => b.addEventListener("click", () => {
         editingDesignId = editingDesignId === b.dataset.invEdit ? null : b.dataset.invEdit;
         renderInventory();
+      }));
+      box.querySelectorAll("[data-inv-open3d]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.invOpen3d;
+        const d = getAllCatalogDesigns().find((x) => x.id === id);
+        if (!d) return;
+        openAdminEditor3D({
+          designId: d.id,
+          garmentId: d.defaultBase || "oversize_280",
+          color: d.defaultColor || (d.recommendedColors && d.recommendedColors[0]) || "Negro",
+          customTitle: d.title,
+          designData: {
+            id: d.id,
+            name: d.title,
+            img: d.artUrl || d.mockupUrl || "",
+            frontMain: Boolean(d.frontMain),
+            frontLayers: Array.isArray(d.frontLayers) ? d.frontLayers : [],
+            backLayers: Array.isArray(d.backLayers) ? d.backLayers : [],
+            curated: Array.isArray(d.recommendedColors) ? d.recommendedColors : ["Negro", "Blanco", "Beige"]
+          }
+        });
+      }));
+      box.querySelectorAll("[data-inv-delete]").forEach((b) => b.addEventListener("click", async () => {
+        const id = b.dataset.invDelete;
+        const d = getAllCatalogDesigns().find((x) => x.id === id);
+        if (!d || !confirm(`¿Borrar "${d.title}" del inventario?`)) return;
+        try {
+          if (d._cloud && window.ON_RAD4R_CLOUD && window.ON_RAD4R_CLOUD.admin && window.ON_RAD4R_CLOUD.admin.unpublishDesign) {
+            await window.ON_RAD4R_CLOUD.admin.unpublishDesign(id);
+            if (window.ON_RAD4R_CLOUD.admin.setProposalDecision) {
+              await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, null);
+            }
+          } else {
+            overrides.designs[id] = overrides.designs[id] || {};
+            overrides.designs[id].deleted = true;
+            overrides.designs[id].paused = true;
+            persistOverrides(`"${d.title}" borrado del inventario`);
+          }
+          editingDesignId = null;
+          renderInventory();
+          toast(`"${d.title}" eliminado del inventario`);
+        } catch (err) {
+          toast("Error al borrar: " + (err?.message || err));
+        }
       }));
       box.querySelectorAll("[data-edit-title]").forEach((inp) => inp.addEventListener("change", () => {
         const id = inp.dataset.editTitle;
@@ -1862,7 +1922,33 @@
         if (set.has(c)) set.delete(c); else set.add(c);
         overrides.designs[id].disabledColors = Array.from(set);
         renderInventory();
-        persistOverrides("Color del diseño actualizado");
+        persistOverrides(set.has(c) ? `${c} marcado agotado` : `${c} disponible`);
+      }));
+      box.querySelectorAll("[data-dcol-remove]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.dcolRemove, c = b.dataset.dcolName;
+        const d = getAllCatalogDesigns().find((x) => x.id === id);
+        if (!d) return;
+        overrides.designs[id] = overrides.designs[id] || {};
+        const cur = Array.isArray(overrides.designs[id].assignedColors) && overrides.designs[id].assignedColors.length
+          ? overrides.designs[id].assignedColors
+          : (d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]);
+        const next = cur.filter((x) => x !== c);
+        if (!next.length) { toast("Debe quedar al menos 1 color asignado"); return; }
+        overrides.designs[id].assignedColors = next;
+        renderInventory();
+        persistOverrides(`${c} quitado del diseño`);
+      }));
+      box.querySelectorAll("[data-dcol-add]").forEach((b) => b.addEventListener("click", () => {
+        const id = b.dataset.dcolAdd, c = b.dataset.dcolName;
+        const d = getAllCatalogDesigns().find((x) => x.id === id);
+        if (!d) return;
+        overrides.designs[id] = overrides.designs[id] || {};
+        const cur = Array.isArray(overrides.designs[id].assignedColors) && overrides.designs[id].assignedColors.length
+          ? overrides.designs[id].assignedColors
+          : (d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]);
+        if (!cur.includes(c)) overrides.designs[id].assignedColors = [...cur, c];
+        renderInventory();
+        persistOverrides(`${c} asignado al diseño`);
       }));
     }
 
