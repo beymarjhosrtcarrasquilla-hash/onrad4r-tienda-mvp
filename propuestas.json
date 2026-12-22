@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T18:15:00-05:00",
+  "updatedAt": "2026-12-22T13:18:10-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,47 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "just-do-it-street-drip",
+      "code": "39",
+      "fecha": "2026-12-22",
+      "titulo": "Just Do It — Street Drip",
+      "subcollection": "Street Art · Drop Cali",
+      "story": "Diseño SOLO FRENTE sobre tela blanca: tipografia Just Do It estilo street art chorreado multicolor con charco negro al frente centrado y micro-isotipo circular ON RAD4R en el borde inferior derecho.",
+      "tendenciaCali": "Grafica urbana multicolor de alto contraste sobre algodon blanco 250g.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "sencilla",
+      "frontMain": true,
+      "frontOnly": true,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Blanco",
+      "curatedColors": [
+        "Blanco",
+        "Hueso",
+        "Gris Claro"
+      ],
+      "artUrl": "./assets/artes_web/arte_39_just_do_it_street_drip.png",
+      "previewUrl": "./assets/redes/feed_39_just_do_it_street_drip.jpg",
+      "promoUrl": "./assets/redes/story_poster_39_just_do_it_street_drip.jpg",
+      "frontLayers": [
+        {
+          "name": "Just Do It — Street Drip (Frente)",
+          "img": "./assets/artes_web/arte_39_just_do_it_street_drip.png",
+          "x": 0.0,
+          "y": 0.03,
+          "scale": 0.88
+        },
+        {
+          "name": "Isotipo Borde ON RAD4R",
+          "img": "./assets/logos/isotipo_radar_negro.png",
+          "x": 0.18,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ],
+      "backLayers": []
+    },
     {
       "id": "lain-oso-cables",
       "code": "38",
