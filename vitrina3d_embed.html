@@ -1251,6 +1251,14 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
     padding: 6px 9px !important;
     font-size: 11px !important;
   }
+  body.mannequin-cam #btn-rack-side,
+  body.mannequin-cam #btn-open-cat-label,
+  body.mannequin-cam .garment-meta {
+    display: none !important;
+  }
+  body.mannequin-cam #btn-open-cat {
+    padding: 7px 9px !important;
+  }
   body.mannequin-cam .clean-topbar {
     padding: max(8px, env(safe-area-inset-top)) 8px 0 !important;
     gap: 4px !important;
@@ -1284,6 +1292,121 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
     gap: 6px !important;
     width: 100% !important;
   }
+  .holo-man-dock {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: min(94vw, 370px);
+    padding: 10px 12px 11px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(168, 85, 247, 0.14) 0%, rgba(14, 13, 22, 0.56) 65%, rgba(14, 13, 22, 0.44) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(196, 181, 253, 0.32);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-sizing: border-box;
+    color: #F4F4F5;
+  }
+  body.light .holo-man-dock {
+    background: linear-gradient(155deg, rgba(109, 40, 217, 0.10) 0%, rgba(255, 255, 255, 0.72) 70%, rgba(255, 255, 255, 0.62) 100%);
+    border-color: rgba(109, 40, 217, 0.28);
+    color: #111114;
+  }
+  .holo-man-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
+  }
+  .holo-man-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .holo-man-sub {
+    font-size: 10px;
+    opacity: 0.78;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .holo-man-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+  .holo-col-dd-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .holo-col-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  body.light .holo-col-trigger {
+    border-color: rgba(17, 17, 20, 0.22);
+    background: rgba(17, 17, 20, 0.06);
+  }
+  .holo-col-popover {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    background: rgba(14, 13, 22, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(196, 181, 253, 0.36);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    z-index: 40;
+  }
+  .holo-col-popover.open {
+    display: flex;
+  }
+  body.light .holo-col-popover {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(109, 40, 217, 0.3);
+  }
+  .holo-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  body.light .holo-icon-btn {
+    border-color: rgba(17, 17, 20, 0.22);
+    background: rgba(17, 17, 20, 0.06);
+  }
+  .holo-icon-btn svg { width: 15px; height: 15px; }
   .man-quick-bar {
     display: flex;
     align-items: center;
@@ -1489,7 +1612,7 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       <span>Ropero</span>
     </button>
-    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg><span id="lbl-man-gender-top">H</span></button>
+    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" aria-label="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><span id="lbl-man-gender-top" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="m19 5-5.4 5.4"/><path d="M15 5h4v4"/></svg></span></button>
     <button class="pill-btn cam-free-btn" id="btn-free-cam" type="button" onclick="toggleFreeCam()" title="Activar movimiento libre de cámara" aria-label="Mover cámara">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       <span id="lbl-free-cam">Cámara</span>
@@ -2761,7 +2884,11 @@ async function loadRealMannequin(id) {
   const mb = document.getElementById("btn-man-model");
   if (mb) mb.textContent = id === "f03" ? "Maniquí: Mujer" : "Maniquí: Hombre";
   const gt = document.getElementById("lbl-man-gender-top");
-  if (gt) gt.textContent = id === "f03" ? "M" : "H";
+  if (gt) {
+    gt.innerHTML = id === "f03"
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M12 14v7"/><path d="M9 18h6"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="m19 5-5.4 5.4"/><path d="M15 5h4v4"/></svg>';
+  }
   try { localStorage.setItem("onrad4r_mannequin", id); } catch (_) {}
   try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: "mannequin-changed", mannequinId: id }, "*"); } catch (_) {}
   try {
@@ -3279,28 +3406,39 @@ function renderUI() {
       ctaRow.innerHTML = "";
     }
   } else {
-    const colorPool = (item.garment.colors || ["Negro", "Blanco"]).slice(0, 7);
+    const colorPool = (item.garment.colors || ["Negro", "Blanco"]).slice(0, 8);
+    const curHex = (typeof COLORS_HEX !== "undefined" && COLORS_HEX[item.color]) ? COLORS_HEX[item.color] : "#18181B";
     const swatchBtns = colorPool.map(c => {
       const hex = (typeof COLORS_HEX !== "undefined" && COLORS_HEX[c]) ? COLORS_HEX[c] : "#18181B";
       const safeC = c.replace(/'/g, "\\'");
-      return `<button type="button" class="man-q-dot ${c === item.color ? "active" : ""}" style="background:${hex};" title="${c}" aria-label="Color ${c}" onclick="setFocusColor('${safeC}')"></button>`;
+      return `<button type="button" class="man-q-dot ${c === item.color ? "active" : ""}" style="background:${hex};" title="${c}" aria-label="Color ${c}" onclick="setFocusColor('${safeC}');document.getElementById('man-col-pop')?.classList.remove('open')"></button>`;
     }).join("");
     const isLightNow = document.body.classList.contains("light");
     const scLabel = ENV_SCENES[envSceneIdx] ? ENV_SCENES[envSceneIdx].name : (isLightNow ? "Claro" : "Estudio");
     ctaRow.innerHTML = `
-      <div class="man-quick-bar" aria-label="Colores y escena">
-        <div class="man-q-swatches">${swatchBtns}</div>
-        <button type="button" class="man-q-scene-btn" onclick="cycleEnvScene()" title="Cambiar escena del fondo">Escena: ${scLabel}</button>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;">
-        <button class="cta-sec ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span>Editar prenda</span>
-        </button>
-        <button class="cta-main buy-btn" onclick="sendToCartFromStudio()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-          <span>Comprar</span>
-        </button>
+      <div class="holo-man-dock" aria-label="Controles del maniquí">
+        <div class="holo-man-head">
+          <span class="holo-man-title">${item.design.name}</span>
+          <span class="holo-man-sub">${item.garment.name} · $${price}</span>
+        </div>
+        <div class="holo-man-row">
+          <div class="holo-col-dd-wrap">
+            <button type="button" class="holo-col-trigger" onclick="document.getElementById('man-col-pop')?.classList.toggle('open')" title="Elegir color">
+              <span class="holo-swatch" style="background:${curHex};width:11px;height:11px;"></span>
+              <span>${item.color}</span>
+              <span style="opacity:0.7;font-size:9px;">▾</span>
+            </button>
+            <div class="holo-col-popover" id="man-col-pop" aria-label="Colores disponibles">${swatchBtns}</div>
+          </div>
+          <button type="button" class="man-q-scene-btn" onclick="cycleEnvScene()" title="Cambiar escena del fondo" style="padding:7px 10px;">${scLabel}</button>
+          <button type="button" class="holo-icon-btn ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()" title="Editar prenda" aria-label="Editar prenda">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="cta-main buy-btn" onclick="sendToCartFromStudio()" style="padding:8px 14px;font-size:12px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <span>Comprar</span>
+          </button>
+        </div>
       </div>
     `;
   }
