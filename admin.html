@@ -2240,7 +2240,7 @@
         return;
       }
       const propParam = propId ? `&proposal=${encodeURIComponent(propId)}` : "";
-      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261221i&t=${Date.now()}`;
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261221j&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
@@ -2404,7 +2404,7 @@
       if (!modal || !frame) return;
       if (lbl) lbl.textContent = "Calibrador Cámara 3D · Ropero + Maniquí";
       const excl = encodeURIComponent(getDiscardedProposalIds().join(","));
-      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&calibrar=1${excl ? `&exclude=${excl}` : ""}&v=20261221i&t=${Date.now()}`;
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&calibrar=1${excl ? `&exclude=${excl}` : ""}&v=20261221j&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
