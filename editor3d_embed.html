@@ -2864,7 +2864,7 @@ function loadCompleteShirt(d) {
       addLayerFromDesign(
         { id: cb.id || cb.name || "back-layer", name: cb.name || "Capa Espalda", img: cb.img, special: false, curated: activeGarment.colors },
         "back",
-        { keepFocus: true, silent: true, x: cb.x, y: cb.y, scale: cb.scale, loadToken: tok }
+        { keepFocus: true, silent: true, x: cb.x, y: cb.y, scale: cb.scale, rot: cb.rot || 0, loadToken: tok }
       );
     });
     (d.frontLayers || []).forEach(cf => {
@@ -2872,7 +2872,16 @@ function loadCompleteShirt(d) {
       addLayerFromDesign(
         { id: cf.id || cf.name || "front-layer", name: cf.name || "Capa Frontal", img: cf.img, special: false, curated: activeGarment.colors },
         "front",
-        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, loadToken: tok }
+        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, rot: cf.rot || 0, loadToken: tok }
+      );
+    });
+    (d.sideLayers || []).forEach(cs => {
+      if (!cs || !cs.img) return;
+      const sideKey = cs.side === "right" ? "right" : "left";
+      addLayerFromDesign(
+        { id: cs.id || cs.name || "side-layer", name: cs.name || "Capa Manga", img: cs.img, special: false, curated: activeGarment.colors },
+        sideKey,
+        { keepFocus: true, silent: true, x: cs.x, y: cs.y, scale: cs.scale, rot: cs.rot || 0, loadToken: tok }
       );
     });
     return;

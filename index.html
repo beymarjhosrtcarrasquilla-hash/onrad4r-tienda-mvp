@@ -5386,10 +5386,16 @@ window.ON_RAD4R_DATA = {
   }
 
   function getActiveDesigns() {
-    return getAllDesignsMerged().filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused)).map((d) => {
-      const ov = ADMIN_OVERRIDES.designs?.[d.id];
-      return ov ? Object.assign({}, d, ov) : d;
-    });
+    const validEds = new Set(["anime", "urbano", "pop", "musica", "minimalista"]);
+    return getAllDesignsMerged()
+      .filter((d) => !(ADMIN_OVERRIDES.designs?.[d.id]?.paused || ADMIN_OVERRIDES.designs?.[d.id]?.deleted))
+      .map((d) => {
+        const ov = ADMIN_OVERRIDES.designs?.[d.id];
+        const merged = ov ? Object.assign({}, d, ov) : Object.assign({}, d);
+        const ed = String(merged.edition || "urbano").toLowerCase().trim();
+        merged.edition = validEds.has(ed) ? ed : "urbano";
+        return merged;
+      });
   }
 
   function updateEditionFilterCounts() {
@@ -5697,12 +5703,13 @@ window.ON_RAD4R_DATA = {
   // Render Expandable Catalog Sections (at bottom, below Destacados)
   window.__refreshCatalogForSaved = renderCatalog;
   function renderCatalog() {
+    updateEditionFilterCounts();
     const q = (state.searchQuery || "").trim().toLowerCase();
     const activeAll = getActiveDesigns();
     const filtered = activeAll.filter((d) => {
       const matchEd = state.editionFilter === "all" || d.edition === state.editionFilter;
       const matchSt = state.stampFilter === "all" || d.tipo_estampado === state.stampFilter;
-      const matchQ = !q || [d.title, d.code, d.editionLabel, d.subcollection, d.story]
+      const matchQ = !q || [d.title, d.code, d.editionLabel, d.subcollection, d.story, ...(Array.isArray(d.recommendedColors) ? d.recommendedColors : [])]
         .some((v) => String(v || "").toLowerCase().includes(q));
       return matchEd && matchSt && matchQ;
     });
@@ -5719,7 +5726,9 @@ window.ON_RAD4R_DATA = {
     ].filter((g) => state.editionFilter === "all" || state.editionFilter === g.id);
 
     const grid = document.getElementById("catalog-grid");
-    if (!activeAll.length && state.editionFilter !== "mis-disenos" && !q) {
+    if (state.editionFilter === "mis-disenos") {
+      grid.innerHTML = "";
+    } else if (!activeAll.length && !q) {
       grid.innerHTML = buildEmptyCatalogHtml();
     } else {
       grid.innerHTML = groups.map((g) => {
@@ -8199,6 +8208,8 @@ window.ON_RAD4R_DATA = {
 
     if (editionFilter === "mis-disenos") {
       gridEl.innerHTML = "";
+      var rc = document.getElementById("results-count");
+      if (rc) rc.textContent = list.length + " " + (list.length === 1 ? "diseño" : "diseños");
     }
     gridEl.appendChild(wrap);
     if (list.length) {

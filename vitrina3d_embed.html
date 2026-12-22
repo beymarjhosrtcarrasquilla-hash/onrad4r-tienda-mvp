@@ -3176,7 +3176,11 @@ function buildItemAtlas(item) {
     const h = w * asp;
     const cx = baseX + ((typeof sp.x === "number" ? sp.x : 0) + 0.21) / 0.42 * 256;
     const cy = (1.0 - ((typeof sp.y === "number" ? sp.y : 0.02) - (-0.30)) / 0.52) * 256;
-    ctx.drawImage(im, cx - w/2, cy - h/2, w, h);
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (sp.rot) ctx.rotate(sp.rot);
+    ctx.drawImage(im, -w / 2, -h / 2, w, h);
+    ctx.restore();
   }
 
   function tryDraw() {
@@ -4236,7 +4240,9 @@ function toggleTheme() {
           artOffsetX: typeof pr.artOffsetX === "number" ? pr.artOffsetX : 0,
           artOffsetY: typeof pr.artOffsetY === "number" ? pr.artOffsetY : 0,
           curated: colors,
-          defaultColor: (colors[0] && COLORS_HEX[colors[0]]) ? colors[0] : "Negro",
+          defaultColor: (pr.defaultColor && COLORS_HEX[pr.defaultColor])
+            ? pr.defaultColor
+            : ((colors[0] && COLORS_HEX[colors[0]]) ? colors[0] : "Negro"),
           defaultGarment: gMap[pr.defaultBase] || "oversize_280",
           img: pr.artUrl || pr.previewUrl || "./assets/logos/logo_negativo.png"
         };

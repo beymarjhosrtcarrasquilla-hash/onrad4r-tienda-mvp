@@ -1876,8 +1876,9 @@
       const items = allD.filter((d) => {
         const ovCheck = overrides.designs[d.id] || {};
         if (ovCheck.deleted) return false;
-        const matchCat = invCat === "all" || d.edition === invCat;
-        const matchTerm = !term || String(d.code || "").includes(term) || (d.title || "").toLowerCase().includes(term) || (d.editionLabel || "").toLowerCase().includes(term);
+        const effEd = ovCheck.edition || d.edition || "urbano";
+        const matchCat = invCat === "all" || effEd === invCat;
+        const matchTerm = !term || String(d.code || "").includes(term) || (ovCheck.title || d.title || "").toLowerCase().includes(term) || (ovCheck.editionLabel || d.editionLabel || "").toLowerCase().includes(term) || (ovCheck.subcollection || d.subcollection || "").toLowerCase().includes(term);
         return matchCat && matchTerm;
       });
 
@@ -1886,6 +1887,10 @@
         const paused = !!ov.paused;
         const fav = !!ov.featured;
         const curTitle = ov.title || d.title;
+        const curEd = ov.edition || d.edition || "urbano";
+        const curEdLabel = ov.editionLabel || d.editionLabel || ({ anime: "Anime & Manga", urbano: "Urbano / Oriental & Cyber", pop: "Cultura Pop & Retro", musica: "Música, Hip-Hop & Calle", minimalista: "Minimalista, Culto & Frases" }[curEd] || "Urbano / Oriental & Cyber");
+        const curSub = ov.subcollection || d.subcollection || "Drop ON RAD4R";
+        const curStamp = ov.tipo_estampado || d.tipo_estampado || "full";
         const isEditing = editingDesignId === d.id;
         const disCols = new Set(ov.disabledColors || []);
         const baseColors = Array.isArray(ov.assignedColors) && ov.assignedColors.length
@@ -1898,9 +1903,9 @@
             <div style="display:flex;align-items:center;gap:10px;">
               <img class="inv-thumb" src="${d.mockupUrl}" alt="${curTitle}" loading="lazy" />
               <div class="inv-info">
-                <div class="mono inv-code">CÓDIGO ${d.code} · ${(d.editionLabel || "").toUpperCase()}${d._cloud ? " · PUBLICADO" : ""}</div>
+                <div class="mono inv-code">CÓDIGO ${d.code} · ${curEdLabel.toUpperCase()}${d._cloud ? " · PUBLICADO" : ""}</div>
                 <div class="inv-title">${curTitle}</div>
-                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${(d.tipo_estampado || "full").toUpperCase()} · ${baseColors.slice(0, 3).join(", ")}</div>
+                <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${curStamp.toUpperCase()} · ${curSub} · ${baseColors.slice(0, 3).join(", ")}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end;">
                 <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
@@ -1911,10 +1916,25 @@
             </div>
             ${isEditing ? `
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:grid;gap:8px;">
-                <input class="field-ctrl" style="min-height:36px;font-size:13px;" type="text" data-edit-title="${d.id}" value="${curTitle}" />
+                <input class="field-ctrl" style="min-height:36px;font-size:13px;" type="text" data-edit-title="${d.id}" value="${curTitle}" placeholder="Nombre del diseño" />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                  <select class="field-ctrl" style="min-height:34px;font-size:12px;" data-edit-edition="${d.id}">
+                    <option value="anime" ${curEd === "anime" ? "selected" : ""}>Anime & Manga</option>
+                    <option value="urbano" ${curEd === "urbano" ? "selected" : ""}>Urbano / Oriental & Cyber</option>
+                    <option value="pop" ${curEd === "pop" ? "selected" : ""}>Cultura Pop & Retro</option>
+                    <option value="musica" ${curEd === "musica" ? "selected" : ""}>Música, Hip-Hop & Calle</option>
+                    <option value="minimalista" ${curEd === "minimalista" ? "selected" : ""}>Minimalista, Culto & Frases</option>
+                  </select>
+                  <select class="field-ctrl" style="min-height:34px;font-size:12px;" data-edit-stamp="${d.id}">
+                    <option value="full" ${curStamp === "full" ? "selected" : ""}>Full Espalda</option>
+                    <option value="sencillo" ${curStamp === "sencillo" ? "selected" : ""}>Sencillo Pecho</option>
+                  </select>
+                </div>
+                <input class="field-ctrl" style="min-height:34px;font-size:12px;" type="text" data-edit-sub="${d.id}" value="${curSub}" placeholder="Etiqueta / Subcolección (ej. Drop Cali)" />
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button class="mini-link" data-inv-fav="${d.id}" type="button">${fav ? "★ Destacado ON" : "☆ Destacado"}</button>
                   <button class="mini-link" data-inv-open3d="${d.id}" type="button">✎ Editor 3D</button>
+                  <button class="mini-link" data-inv-cover="${d.id}" type="button">🖼 Portada</button>
                   <button class="mini-link" data-inv-delete="${d.id}" type="button" style="color:#FCA5A5;border-color:rgba(248,113,113,0.45);">🗑 Borrar</button>
                 </div>
                 <div class="field-lbl">Colores asignados (toca para marcar Agotado / Disponible, ✕ para quitar):</div>
@@ -1965,9 +1985,11 @@
             name: d.title,
             img: d.artUrl || d.mockupUrl || "",
             frontMain: Boolean(d.frontMain),
+            frontOnly: Boolean(d.frontOnly),
             layersOnly: Boolean(d.layersOnly),
             frontLayers: Array.isArray(d.frontLayers) ? d.frontLayers : [],
             backLayers: Array.isArray(d.backLayers) ? d.backLayers : [],
+            sideLayers: Array.isArray(d.sideLayers) ? d.sideLayers : [],
             curated: Array.isArray(d.recommendedColors) ? d.recommendedColors : ["Negro", "Blanco", "Beige"]
           }
         });
@@ -1999,7 +2021,37 @@
         const id = inp.dataset.editTitle;
         overrides.designs[id] = overrides.designs[id] || {};
         overrides.designs[id].title = inp.value.trim();
+        renderInventory();
         persistOverrides("Título actualizado en vivo");
+      }));
+      box.querySelectorAll("[data-edit-edition]").forEach((sel) => sel.addEventListener("change", () => {
+        const id = sel.dataset.editEdition;
+        const edLabels = { anime: "Anime & Manga", urbano: "Urbano / Oriental & Cyber", pop: "Cultura Pop & Retro", musica: "Música, Hip-Hop & Calle", minimalista: "Minimalista, Culto & Frases" };
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].edition = sel.value;
+        overrides.designs[id].editionLabel = edLabels[sel.value] || "Urbano / Oriental & Cyber";
+        renderInventory();
+        persistOverrides("Categoría actualizada en vivo");
+      }));
+      box.querySelectorAll("[data-edit-stamp]").forEach((sel) => sel.addEventListener("change", () => {
+        const id = sel.dataset.editStamp;
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].tipo_estampado = sel.value;
+        overrides.designs[id].placementLabel = sel.value === "sencillo" ? "Pecho Minimal" : "Espaldar Full HD";
+        renderInventory();
+        persistOverrides("Tipo de estampado actualizado en vivo");
+      }));
+      box.querySelectorAll("[data-edit-sub]").forEach((inp) => inp.addEventListener("change", () => {
+        const id = inp.dataset.editSub;
+        overrides.designs[id] = overrides.designs[id] || {};
+        overrides.designs[id].subcollection = inp.value.trim() || "Drop ON RAD4R";
+        renderInventory();
+        persistOverrides("Etiqueta actualizada en vivo");
+      }));
+      box.querySelectorAll("[data-inv-cover]").forEach((b) => b.addEventListener("click", () => {
+        coverTargetId = b.dataset.invCover;
+        const inp = document.getElementById("cover-edit-input");
+        if (inp) inp.click();
       }));
       box.querySelectorAll("[data-inv-fav]").forEach((b) => b.addEventListener("click", () => {
         const id = b.dataset.invFav;
@@ -2346,25 +2398,34 @@
       }
     }
 
+    var pendingAdminEditorPayload = null;
+    var adminEditorSaveTimer = null;
     function openAdminEditor3D(payload) {
       const modal = document.getElementById("admin-editor3d-modal");
       const frame = document.getElementById("admin-editor3d-frame");
       const lbl = document.getElementById("admin-editor3d-title");
       if (!modal || !frame) return;
-      const dName = (payload && payload.designData && payload.designData.name) || (payload && payload.customTitle) || "Editor 3D";
-      adminEditTargetId = (payload && payload.designId && payload.designId !== "custom-3d") ? payload.designId : null;
+      const gToEditor = { clasica_250: "basica_190", heavy_310: "algodon_310", oversize_250: "oversize_280", oversize_esencial: "oversize_280", boxy_250: "oversize_280" };
+      const normPayload = Object.assign({}, payload || {});
+      if (normPayload.garmentId && gToEditor[normPayload.garmentId]) normPayload.garmentId = gToEditor[normPayload.garmentId];
+      const dName = (normPayload.designData && normPayload.designData.name) || normPayload.customTitle || "Editor 3D";
+      adminEditTargetId = (normPayload.designId && normPayload.designId !== "custom-3d") ? normPayload.designId : null;
       const updBtn = document.getElementById("admin-editor-update-btn");
-      if (updBtn) updBtn.style.display = adminEditTargetId ? "" : "none";
+      if (updBtn) {
+        updBtn.style.display = adminEditTargetId ? "" : "none";
+        updBtn.disabled = false;
+        updBtn.textContent = "↻ Actualizar diseño";
+      }
       if (lbl) lbl.textContent = `Editor 3D · ${dName}`;
+      pendingAdminEditorPayload = Object.assign({ type: "sync-editor-item", theme: "dark" }, normPayload);
       const sendPayload = () => {
-        if (!frame.contentWindow) return;
-        const msg = Object.assign({ type: "sync-editor-item", theme: "dark" }, payload || {});
-        try { frame.contentWindow.postMessage(msg, "*"); } catch (_) {}
+        if (!frame.contentWindow || !pendingAdminEditorPayload) return;
+        try { frame.contentWindow.postMessage(pendingAdminEditorPayload, "*"); } catch (_) {}
       };
       if (!frame.dataset.loaded) {
         frame.dataset.loaded = "1";
         frame.addEventListener("load", () => setTimeout(sendPayload, 280), { once: true });
-        frame.src = `./editor3d_embed.html?v=20261222l&t=${Date.now()}`;
+        frame.src = `./editor3d_embed.html?v=20261222m&t=${Date.now()}`;
       } else {
         sendPayload();
       }
@@ -2375,6 +2436,7 @@
     }
 
     function closeAdminEditor3D(fromPop) {
+      if (adminEditorSaveTimer) { clearTimeout(adminEditorSaveTimer); adminEditorSaveTimer = null; }
       const modal = document.getElementById("admin-editor3d-modal");
       if (modal) modal.style.display = "none";
       if (!fromPop) popBackLayer("admin-editor3d", { cascade: true });
@@ -2391,19 +2453,29 @@
       proposalEdits.edits[id] = Object.assign({}, prev, patch, { id, editedAt: new Date().toISOString() });
       try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
       let cloudErr = null;
-      try {
-        if (window.ON_RAD4R_CLOUD?.admin?.saveProposalEdits) await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
-      } catch (e) { cloudErr = e; }
       let merged = getMergedProposals().find((x) => x.id === id);
       const live = cloudDesigns.find((d) => d.id === id);
-      if (!merged && live) {
-        merged = Object.assign({ titulo: live.title, curatedColors: live.recommendedColors, previewUrl: live.mockupUrl }, live, proposalEdits.edits[id]);
+      if (live) {
+        merged = Object.assign(
+          { titulo: live.title, curatedColors: live.recommendedColors, previewUrl: live.mockupUrl },
+          live,
+          merged || {},
+          proposalEdits.edits[id]
+        );
       }
       const isLive = Boolean(live);
       if (isLive && merged && window.ON_RAD4R_CLOUD?.admin?.publishDesign) {
-        await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(merged));
+        try {
+          await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(merged));
+        } catch (e) { cloudErr = e; }
+      }
+      try {
+        if (window.ON_RAD4R_CLOUD?.admin?.saveProposalEdits) await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
+      } catch (e) {
+        if (!isLive && !cloudErr) cloudErr = e;
       }
       renderProposals();
+      renderInventory();
       return { merged, isLive, cloudErr };
     }
 
@@ -2432,29 +2504,66 @@
 
     window.addEventListener("message", async (ev) => {
       const msg = ev.data;
-      if (!msg || msg.type !== "editor-save-design") return;
+      if (!msg) return;
+      if (msg.type === "editor-ready" && pendingAdminEditorPayload) {
+        const fr = document.getElementById("admin-editor3d-frame");
+        if (fr && fr.contentWindow && ev.source === fr.contentWindow) {
+          try { fr.contentWindow.postMessage(pendingAdminEditorPayload, "*"); } catch (_) {}
+        }
+        return;
+      }
+      if (msg.type !== "editor-save-design") return;
       const modal = document.getElementById("admin-editor3d-modal");
       if (!modal || modal.style.display !== "flex") return;
+      if (adminEditorSaveTimer) { clearTimeout(adminEditorSaveTimer); adminEditorSaveTimer = null; }
+      const updBtn = document.getElementById("admin-editor-update-btn");
+      const resetUpdBtn = () => {
+        if (updBtn) { updBtn.disabled = false; updBtn.textContent = "↻ Actualizar diseño"; }
+      };
       const id = adminEditTargetId;
-      if (!id) { toast("Abre una propuesta desde el Ropero 3D para actualizarla"); return; }
+      if (!id) { resetUpdBtn(); toast("Abre una propuesta desde el Ropero 3D o Inventario para actualizarla"); return; }
       const allL = Array.isArray(msg.savedLayers) ? msg.savedLayers : [];
-      if (!allL.length) { toast("El diseño no tiene capas para guardar"); return; }
-      const toL = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65 });
+      if (!allL.length) { resetUpdBtn(); toast("El diseño no tiene capas para guardar"); return; }
+      const toL = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65, rot: l.rot || 0 });
       const frontLayers = allL.filter((l) => l.side === "front").map(toL);
       const backLayers = allL.filter((l) => l.side === "back").map(toL);
-      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map(toL);
+      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map((l) => Object.assign(toL(l), { side: l.side }));
       const onlyFront = frontLayers.length > 0 && backLayers.length === 0;
-      const patch = { frontLayers, backLayers, sideLayers, layersOnly: true, frontMain: onlyFront, frontOnly: onlyFront };
-      if (msg.color) patch.defaultColor = msg.color;
+      const maxScale = allL.reduce((m, l) => Math.max(m, l.scale || 0), 0);
+      const editorToStoreBase = { basica_190: "clasica_250", algodon_310: "heavy_310" };
+      const patch = {
+        frontLayers,
+        backLayers,
+        sideLayers,
+        layersOnly: true,
+        frontMain: onlyFront,
+        frontOnly: onlyFront,
+        tipo_estampado: (allL.length <= 1 && maxScale <= 0.56) ? "sencillo" : "full"
+      };
+      const nextArt = (backLayers[0] && backLayers[0].img) || (frontLayers[0] && frontLayers[0].img) || "";
+      if (nextArt) patch.artUrl = nextArt;
+      if (msg.garmentId && editorToStoreBase[msg.garmentId]) patch.defaultBase = editorToStoreBase[msg.garmentId];
+      if (msg.color) {
+        patch.defaultColor = msg.color;
+        const curProp = getMergedProposals().find((x) => x.id === id) || cloudDesigns.find((d) => d.id === id);
+        const prevCols = Array.isArray(curProp?.curatedColors) ? curProp.curatedColors : (Array.isArray(curProp?.recommendedColors) ? curProp.recommendedColors : ["Negro", "Blanco", "Beige"]);
+        patch.curatedColors = [msg.color, ...prevCols.filter((c) => c && c !== msg.color)];
+      }
       try {
         const r = await persistProposalEdit(id, patch);
-        toast(r.isLive ? "✓ Diseño actualizado en TODA la tienda en vivo" : "✓ Diseño actualizado (se publicará así al aprobar)");
+        resetUpdBtn();
+        if (r.cloudErr) {
+          toast("Guardado local, pero falló nube: " + (r.cloudErr?.message || r.cloudErr));
+        } else {
+          toast(r.isLive ? "✓ Diseño actualizado en TODA la tienda en vivo" : "✓ Diseño actualizado (se publicará así al aprobar)");
+        }
         closeAdminEditor3D(false);
         const roperoModal = document.getElementById("admin-ropero3d-modal");
         if (roperoModal && roperoModal.style.display === "flex") {
-          openProposalInRopero3D(id, (r.merged && r.merged.titulo) || "", false);
+          openProposalInRopero3D(id, (r.merged && (r.merged.titulo || r.merged.title)) || "", false);
         }
       } catch (err) {
+        resetUpdBtn();
         toast("Error al actualizar: " + (err?.message || err));
       }
     });
@@ -2798,7 +2907,19 @@
     const close3DBtn = document.getElementById("close-admin-ropero3d-btn");
     if (close3DBtn) close3DBtn.addEventListener("click", () => closeProposalRopero3D(false));
     document.getElementById("admin-editor-update-btn")?.addEventListener("click", () => {
-      document.getElementById("admin-editor3d-frame")?.contentWindow?.postMessage({ type: "request-editor-save" }, "*");
+      const btn = document.getElementById("admin-editor-update-btn");
+      const fr = document.getElementById("admin-editor3d-frame");
+      if (!fr || !fr.contentWindow) { toast("El editor 3D aún está cargando"); return; }
+      if (btn) { btn.disabled = true; btn.textContent = "Guardando..."; }
+      if (adminEditorSaveTimer) clearTimeout(adminEditorSaveTimer);
+      adminEditorSaveTimer = setTimeout(() => {
+        if (btn && btn.disabled) {
+          btn.disabled = false;
+          btn.textContent = "↻ Actualizar diseño";
+          toast("El editor no respondió; intenta de nuevo");
+        }
+      }, 5000);
+      fr.contentWindow.postMessage({ type: "request-editor-save" }, "*");
     });
     const closeEditor3DBtn = document.getElementById("close-admin-editor3d-btn");
     if (closeEditor3DBtn) closeEditor3DBtn.addEventListener("click", () => closeAdminEditor3D(false));
