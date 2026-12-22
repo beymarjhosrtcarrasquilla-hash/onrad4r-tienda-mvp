@@ -4817,9 +4817,17 @@ function render(now) {
       if (Math.abs(delta) > 0.35) {
         lx += Math.sign(delta) * (0.14 + activePull * 0.13);
       }
-      const lz = isAct ? 0.06 : -Math.abs(delta) * 0.025;
-      const xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
-      const zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
+      const lz = isAct ? 0.04 : -Math.abs(delta) * 0.025;
+      let xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
+      let zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
+      // Gently pop the active hanging shirt forward toward the camera and closer to center
+      if (isAct && camMode === "rack") {
+        const dxC = eyeX - xBase, dzC = eyeZ - zBase;
+        const dLen = Math.hypot(dxC, dzC) || 1;
+        const stepFwd = 0.22 * (1.0 - pullEase);
+        xBase += (dxC / dLen) * stepFwd;
+        zBase += (dzC / dLen) * stepFwd;
+      }
 
       // Pulled shirt glides STRAIGHT toward the viewer along the camera ray, slightly lifted to stay centered above the dock
       const fwdX = tgtX - eyeX;
@@ -4837,15 +4845,9 @@ function render(now) {
       const zTarget = isAct ? (zBase + (pullGoalZ - zBase) * pullEase) : zBase;
 
       const camFacingYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget) + sideBaseYaw;
-      const rackIdleYaw = rackYawRad + sideBaseYaw;
-
-      // Interpolate smoothly from hanging angle on rack -> dead-on facing Camera 1 when pulled out
-      let yawDiffPull = camFacingYaw - rackIdleYaw;
-      while (yawDiffPull > Math.PI) yawDiffPull -= Math.PI * 2;
-      while (yawDiffPull < -Math.PI) yawDiffPull += Math.PI * 2;
-
+      // Active hanging shirt faces cleanly toward the camera (straight-on when pulled out)
       const yawTarget = isAct
-        ? (rackIdleYaw + yawDiffPull * pullEase)
+        ? camFacingYaw
         : (sideBaseYaw + (delta > 0 ? 0.88 : -0.88));
 
       const dimTarget = (camMode === "mannequin")
