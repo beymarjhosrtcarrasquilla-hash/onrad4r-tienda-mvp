@@ -33,19 +33,19 @@
       "fecha": "2026-12-21",
       "titulo": "Señal Nocturna (Full Mangas)",
       "subcollection": "Radar Nocturno · Drop Cali",
-      "story": "Diseño técnico full espalda + ambas mangas sobre prenda negra: radar táctico rojo/blanco en espalda con coordenadas de Cali (3.45°N 76.53°W), frase FUERA DE RADAR y franjas verticales coordinadas para manga izquierda y derecha.",
-      "tendenciaCali": "Estética cyber-táctica propia de ON RAD4R ideal para buzo/oversize negro con estampado en 3 zonas.",
+      "story": "Diseño técnico full espalda + mangas sobre prenda negra: radar táctico carmesí/hueso con coordenadas de Cali (3.45°N · 76.53°W), frase FUERA DE RADAR y pequeño isotipo en dobladillo trasero, más micro-mira en pecho.",
+      "tendenciaCali": "Estética cyber-táctica propia de ON RAD4R ideal para buzo/oversize negro con estampado multi-zona.",
       "edition": "urbano",
       "editionLabel": "Urbano / Oriental & Cyber",
       "tipo_estampado": "full",
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.24
+          "name": "Mira Pecho Fuera de Radar",
+          "img": "./assets/artes_frente/front_31_senal_pecho.png",
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.40
         }
       ],
       "sleeveLayers": [
@@ -74,22 +74,22 @@
       "fecha": "2026-12-21",
       "titulo": "Oni Varsity 01",
       "subcollection": "Anime Street · Drop Cali",
-      "story": "Personaje oni varsity con chaqueta azul, bate con púas y cabello blanco ubicado al FRENTE en costado lateral asimétrico sobre tela negra, dejando la espalda 100% limpia.",
-      "tendenciaCali": "Composición asimétrica lateral muy buscada en anime streetwear sobre algodón negro 250g.",
+      "story": "Personaje oni varsity con chaqueta, bate con púas y cabello blanco protagonista al FRENTE sobre tela negra, complementado con kanji 鬼 · ONI 01 y pequeño isotipo ON RAD4R en nuca exterior.",
+      "tendenciaCali": "Composición anime streetwear de alto contraste sobre algodón negro 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
       "frontMain": true,
-      "frontLayers": [
+      "frontLayers": [],
+      "backLayers": [
         {
-          "name": "Oni Varsity Costado Lateral",
-          "img": "./assets/artes_web/arte_32_oni_varsity.png",
-          "x": 0.075,
-          "y": -0.015,
-          "scale": 0.44
+          "name": "Nuca Kanji Oni 01",
+          "img": "./assets/artes_frente/back_32_oni_nape.png",
+          "x": 0.0,
+          "y": 0.12,
+          "scale": 0.24
         }
       ],
-      "backLayers": [],
       "defaultBase": "oversize_250",
       "curatedColors": [
         "Negro",
@@ -106,7 +106,7 @@
       "fecha": "2026-12-21",
       "titulo": "Alma Tinta",
       "subcollection": "Blackwork Ink · Drop Cali",
-      "story": "Ilustración en tinta negra pura estilo blackwork/tattoo en espalda protagonista con tipografía gótica ALMA TINTA y retrato con cuernos, diseñada para resaltar sobre tela blanca o hueso.",
+      "story": "Ilustración en tinta negra pura estilo blackwork/tattoo en espalda protagonista con tipografía gótica y retrato con cuernos + pequeño isotipo ON RAD4R, y detalle BLACK SOUL en centro pecho.",
       "tendenciaCali": "Estética dark-ink de alto contraste sobre blanco puro con acabado DTF mate sin fondo.",
       "edition": "urbano",
       "editionLabel": "Urbano / Oriental & Cyber",
@@ -114,11 +114,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negro.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.24
+          "name": "Pecho Black Soul",
+          "img": "./assets/artes_frente/front_33_alma_pecho.png",
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.34
         }
       ],
       "defaultBase": "oversize_250",
@@ -138,7 +138,7 @@
       "fecha": "2026-12-21",
       "titulo": "Espíritu del Río",
       "subcollection": "Anime Místico · Drop Cali",
-      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra, con escamas perladas, crines turquesa luminosas y detalles lila neón frente a una pequeña silueta humana.",
+      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra con crines turquesa luminosas y pequeño isotipo cian en dobladillo, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
       "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -146,11 +146,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.24
+          "name": "Kanji Vertical Haku",
+          "img": "./assets/artes_frente/front_34_rio_pecho.png",
+          "x": 0.082,
+          "y": 0.075,
+          "scale": 0.16
         }
       ],
       "defaultBase": "boxy_250",
@@ -169,7 +169,7 @@
       "fecha": "2026-12-21",
       "titulo": "Refugio en la Lluvia (Sumi-e)",
       "subcollection": "Sumi-e Culto · Drop Cali",
-      "story": "Ilustración original estilo sumi-e japonés en espalda protagonista sobre algodón pesado 310g color hueso/crema, con bordes suavizados para fundirse limpio sobre la tela y logo negro discreto en pecho.",
+      "story": "Ilustración original estilo sumi-e japonés en espalda protagonista sobre algodón pesado 310g color hueso sin fondo rectangular, más kanji vertical con sello rojo 雨 en pecho izquierdo.",
       "tendenciaCali": "Estética de culto minimalista con trazo tinta y acento carmesí sobre gramaje Heavy 310g.",
       "edition": "minimalista",
       "editionLabel": "Minimalista, Culto & Frases",
@@ -177,11 +177,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negro.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.24
+          "name": "Kanji Vertical Lluvia",
+          "img": "./assets/artes_frente/front_35_lluvia_pecho.png",
+          "x": 0.082,
+          "y": 0.075,
+          "scale": 0.16
         }
       ],
       "backLayers": [],
@@ -201,7 +201,7 @@
       "fecha": "2026-12-21",
       "titulo": "Peace Was Never An Option",
       "subcollection": "Cultura Pop · Drop Cali",
-      "story": "Póster vintage original en espalda completa sobre prenda negra con el clásico ganso armado y tipografía retro desgastada, acompañado de logo negativo sutil en pecho.",
+      "story": "Póster vintage original en espalda completa sobre prenda negra con el clásico ganso armado y pequeño isotipo crema en dobladillo, más micro-detalle PEACE? con cuchillo en pecho izquierdo.",
       "tendenciaCali": "Humor pop irreverente de altísima rotación en Oversize Esencial negro.",
       "edition": "pop",
       "editionLabel": "Cultura Pop & Retro",
@@ -209,11 +209,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
-          "x": 0.088,
+          "name": "Detalle Pecho Peace?",
+          "img": "./assets/artes_frente/front_36_peace_pecho.png",
+          "x": 0.080,
           "y": 0.082,
-          "scale": 0.24
+          "scale": 0.28
         }
       ],
       "backLayers": [],
@@ -233,7 +233,7 @@
       "fecha": "2026-12-21",
       "titulo": "Neón Caído (Alas)",
       "subcollection": "Anime Cyber · Drop Cali",
-      "story": "Personaje anime original con alas oscuras y destellos verde neón recortado limpio sobre espalda protagonista en algodón negro 250g, con detalle mínimo en frente.",
+      "story": "Personaje anime original con alas oscuras y destellos verde neón en espalda protagonista con pequeño isotipo neón en dobladillo, más micro-cuernos FALLEN en pecho izquierdo.",
       "tendenciaCali": "Contraste neón sobre negro intenso ideal para estética nocturna y streetwear anime en Cali.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -241,11 +241,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
-          "x": 0.088,
+          "name": "Detalle Pecho Fallen",
+          "img": "./assets/artes_frente/front_37_neon_pecho.png",
+          "x": 0.080,
           "y": 0.082,
-          "scale": 0.24
+          "scale": 0.26
         }
       ],
       "backLayers": [],

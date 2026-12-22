@@ -36,6 +36,7 @@ def build_poster_background(
     accent_hex: str = "#D92338",
     bg_image_path: Path | None = None,
     size: tuple[int, int] = (1080, 1350),
+    invert_bg_art: bool = False,
 ) -> Image.Image:
     W, H = size
     base_rgb = hex_to_rgb(bg_color_hex)
@@ -82,11 +83,16 @@ def build_poster_background(
 
         # Estilizar el fondo: ligeramente más oscuro y suave para que las camisetas frontales resalten en 3D
         art_rgb = art_big.convert("RGB")
-        art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.58)
-        art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.12)
+        if invert_bg_art:
+            art_rgb = ImageOps.invert(art_rgb)
+            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.42)
+            art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.18)
+        else:
+            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.58)
+            art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.12)
         art_rgb = ImageEnhance.Color(art_rgb).enhance(0.92)
         art_rgb = art_rgb.filter(ImageFilter.GaussianBlur(1.2))
-        art_a = art_big.getchannel("A").point(lambda v: int(v * 0.72))
+        art_a = art_big.getchannel("A").point(lambda v: int(v * (0.55 if invert_bg_art else 0.72)))
 
         bg_rgba = canvas.convert("RGBA")
         layer = art_rgb.convert("RGBA")
@@ -149,6 +155,7 @@ def main():
     ap.add_argument("--bg-color", default="#111116", help="Color base oscuro de fondo (#RRGGBB)")
     ap.add_argument("--accent", default="#D92338", help="Color acento del halo de fondo (#RRGGBB)")
     ap.add_argument("--bg-image", default="", help="Imagen personalizada si --bg-mode custom")
+    ap.add_argument("--invert-bg-art", action="store_true", help="Invierte el arte de fondo (ideal para artes de tinta negra sobre fondo oscuro)")
     ap.add_argument("--blend", type=float, default=0.16, help="Modulación de pliegues")
     ap.add_argument("--aspect", default="feed", choices=["feed", "story"], help="feed (4:5 1080x1350) o story (9:16 1080x1920 con zonas seguras IG)")
     ap.add_argument("--logo-pos", default="top-right", choices=["top-left", "top-right", "top-center"], help="Ubicación del logo completo ON RAD4R")
@@ -168,6 +175,7 @@ def main():
         accent_hex=args.accent,
         bg_image_path=bg_img_path,
         size=out_size,
+        invert_bg_art=args.invert_bg_art,
     )
 
     master_front = Image.open(BASES_DIR / "flatlay_shirt_front_blank.png").convert("RGBA")
