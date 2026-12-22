@@ -42,11 +42,11 @@
       "frontOnly": false,
       "frontLayers": [
         {
-          "name": "Emblema Oso + Cables + X (Pecho)",
+          "name": "Logo Oficial Serial Experiments Lain (Pecho)",
           "img": "./assets/artes_frente/front_38_lain_pecho.png",
-          "x": 0.0,
+          "x": -0.02,
           "y": 0.095,
-          "scale": 0.38
+          "scale": 0.3
         },
         {
           "name": "Boceto Lain Cables (Frente Inf. Der.)",
