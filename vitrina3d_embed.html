@@ -1906,7 +1906,28 @@ let rackLastDragVel = 0;
 
 // ==================== WEBGL SETUP ====================
 const canvas = document.getElementById("gl");
-const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
+const gl = canvas.getContext("webgl", {
+  antialias: true,
+  alpha: true,
+  preserveDrawingBuffer: false,
+  powerPreference: "high-performance"
+});
+let _glContextLost = false;
+canvas.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  _glContextLost = true;
+  if (!document.getElementById("webgl-recover-overlay")) {
+    const ov = document.createElement("div");
+    ov.id = "webgl-recover-overlay";
+    ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:#090612;color:#E9D5FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:system-ui,sans-serif;font-size:13px;font-weight:700;";
+    ov.innerHTML = "<span>↻ Recuperando Ropero 3D...</span>";
+    document.body.appendChild(ov);
+  }
+  setTimeout(() => { if (_glContextLost) location.reload(); }, 900);
+}, false);
+canvas.addEventListener("webglcontextrestored", () => {
+  location.reload();
+}, false);
 
 function compile(type, src) {
   const s = gl.createShader(type);
@@ -4932,8 +4953,9 @@ function drawParticles(PV, tSec, isLight, manPos, manScale) {
 
 // ==================== RENDER LOOP ====================
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.floor(window.innerWidth * dpr), h = Math.floor(window.innerHeight * dpr);
+  if (_glContextLost || !gl || (gl.isContextLost && gl.isContextLost())) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(1, Math.floor(window.innerWidth * dpr)), h = Math.max(1, Math.floor(window.innerHeight * dpr));
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
 }
 
@@ -4943,6 +4965,12 @@ let dropPulse = 0.0;
 let prevPulseKey = "";
 
 function render(now) {
+  if (_glContextLost || !gl || (gl.isContextLost && gl.isContextLost())) return;
+  if (document.hidden) {
+    lastT = now;
+    requestAnimationFrame(render);
+    return;
+  }
   resize();
   const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
   lastT = now;
