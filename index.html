@@ -328,49 +328,126 @@ img {
 .bases-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 18px;
+  gap: 9px;
+  margin-bottom: 20px;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 560px) {
   .bases-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 .base-chip {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 8px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.055) 0%, rgba(168, 85, 247, 0.045) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  padding: 11px 9px 10px;
   text-align: center;
   min-width: 0;
-  transition: border-color 0.15s ease, transform 0.12s ease;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  transition: border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+@media (max-width: 559px) {
+  .base-chip:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .base-chip:hover {
-  border-color: #C4C4BC;
+  border-color: rgba(192, 132, 252, 0.55);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(109, 40, 217, 0.2);
 }
 
 .base-chip.featured {
-  border-color: var(--ink);
-  box-shadow: inset 0 2px 0 var(--purple);
+  background: linear-gradient(165deg, rgba(124, 58, 237, 0.22) 0%, rgba(17, 16, 26, 0.92) 72%);
+  border-color: rgba(168, 85, 247, 0.65);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.base-chip-name {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-soft);
+.base-chip.is-selected {
+  border-color: #C084FC;
+  background: linear-gradient(165deg, rgba(168, 85, 247, 0.30) 0%, rgba(24, 18, 42, 0.96) 100%);
+  box-shadow: 0 0 0 2px rgba(192, 132, 252, 0.45), 0 10px 26px rgba(124, 58, 237, 0.34);
+}
+
+.base-chip-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #E9D5FF;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.32);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.base-chip-price {
-  margin-top: 3px;
-  font-size: 14px;
+.base-chip.featured .base-chip-stars {
+  color: #fff;
+  background: linear-gradient(135deg, #7C3AED, #A855F7);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 2px 10px rgba(168, 85, 247, 0.45);
+}
+
+.base-chip-name {
+  margin-top: 2px;
+  font-size: 12.5px;
   font-weight: 800;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.base-chip-price {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+
+html[data-theme="light"] .base-chip-price {
+  color: #111116;
+}
+
+.base-chip-cotton {
+  font-size: 10px;
+  font-weight: 700;
+  color: #C4B5FD;
+  letter-spacing: 0.02em;
+}
+
+html[data-theme="light"] .base-chip-cotton {
+  color: #6D28D9;
+}
+
+.base-chip-hook {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* Filters */
@@ -5564,19 +5641,28 @@ window.ON_RAD4R_DATA = {
   // Render Top Bases Strip (optional dynamic price/fit filter)
   function renderBasesStrip() {
     const container = document.getElementById("bases-strip");
+    const cottonMap = {
+      oversize_esencial: "100% Algodón · Fresca",
+      clasica_250: "100% Algodón Peruano",
+      oversize_250: "100% Algodón · 250g",
+      boxy_250: "100% Peruano · Boxy",
+      heavy_310: "100% Peruano · 310g"
+    };
     const hookMap = {
-      oversize_esencial: "Mejor precio",
-      clasica_250: "100% Peruano",
-      oversize_250: "★ Más pedida",
-      boxy_250: "Corte Boxy",
-      heavy_310: "Edición Pro"
+      oversize_esencial: "Mejor precio · Uso diario",
+      clasica_250: "Corte Hombre y Dama",
+      oversize_250: "La más pedida · Cuello firme",
+      boxy_250: "Ancha & corta · Urbana",
+      heavy_310: "Extra pesada · Premium"
     };
     container.innerHTML = getActiveGarments().map((g) => {
       const sel = state.selectedBaseId === g.id;
       return `
         <button class="base-chip ${g.featured ? "featured" : ""} ${sel ? "is-selected" : ""}" data-base-id="${g.id}" type="button" aria-pressed="${sel}">
+          <span class="mono base-chip-stars">${g.badge || "★ CALIDAD"}</span>
           <div class="base-chip-name">${g.shortName}</div>
           <div class="num base-chip-price">${formatCOP(g.priceSencilla)}</div>
+          <div class="base-chip-cotton">${cottonMap[g.id] || "100% Algodón"}</div>
           <div class="base-chip-hook">${hookMap[g.id] || ""}</div>
         </button>
       `;
