@@ -4875,7 +4875,7 @@ html[data-theme="light"] .primary-btn:disabled {
             </div>
           </div>
           <div class="cart-customer-fields" style="margin-top:8px;">
-            <input id="cart-customer-name" class="cart-quick-input" type="text" placeholder="Tu nombre (opcional)" autocomplete="name" />
+            <input id="cart-customer-name" class="cart-quick-input" type="text" placeholder="Tu nombre * (obligatorio)" autocomplete="name" />
             <input id="cart-customer-contact" class="cart-quick-input" type="tel" placeholder="Tu WhatsApp / Teléfono * (obligatorio)" autocomplete="tel" />
             <input id="cart-customer-address" class="cart-quick-input" type="text" placeholder="Barrio / Dirección en Cali * (obligatorio)" />
           </div>
@@ -7086,10 +7086,16 @@ window.ON_RAD4R_DATA = {
         const nameInp = document.getElementById("cart-customer-name");
         const phoneInp = document.getElementById("cart-customer-contact");
         const addrInp = document.getElementById("cart-customer-address");
-        const customerName = (nameInp?.value || "").trim() || "Cliente Web";
+        const customerName = (nameInp?.value || "").trim();
         const customerContact = (phoneInp?.value || "").trim();
         const customerAddress = (addrInp?.value || "").trim();
 
+        if (customerName.length < 2) {
+          if (detailsEl) detailsEl.open = true;
+          nameInp?.focus();
+          showToast("Ingresa tu nombre para solicitar el pedido");
+          return;
+        }
         if (normCustPhone(customerContact).length < 7) {
           if (detailsEl) detailsEl.open = true;
           phoneInp?.focus();
