@@ -135,45 +135,6 @@
       "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg"
     },
     {
-      "id": "espiritu-del-rio",
-      "code": "34",
-      "fecha": "2026-12-21",
-      "titulo": "Espíritu del Río",
-      "subcollection": "Anime Místico · Drop Cali",
-      "story": "Dragón espíritu del río Haku recortado limpio SIN fondo sobre Azul Celeste (sensación de cielo) con isotipo cian, más pequeño kanji 白龍 en pecho lateral y ondas de río/nube japonesa en dobladillo inferior.",
-      "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
-      "edition": "anime",
-      "editionLabel": "Anime & Manga",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Kanji Pecho Haku",
-          "img": "./assets/artes_frente/front_34_rio_pecho.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.14
-        },
-        {
-          "name": "Ondas Dobladillo Río",
-          "img": "./assets/artes_frente/hem_34_rio_tag.png",
-          "x": -0.095,
-          "y": -0.185,
-          "scale": 0.28
-        }
-      ],
-      "defaultBase": "boxy_250",
-      "curatedColors": [
-        "Azul Celeste",
-        "Blanco",
-        "Negro",
-        "Azul Oscuro"
-      ],
-      "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
-      "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
-      "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
-    },
-    {
       "id": "peace-was-never-an-option",
       "code": "36",
       "fecha": "2026-12-21",
@@ -204,39 +165,6 @@
       "previewUrl": "./assets/redes/feed_36_peace_never_option.jpg",
       "artUrl": "./assets/artes_web/arte_36_peace_never_option.png",
       "promoUrl": "./assets/redes/story_poster_36_peace_never_option.jpg"
-    },
-    {
-      "id": "neon-caido-alas",
-      "code": "37",
-      "fecha": "2026-12-21",
-      "titulo": "Neón Caído (Alas Completas)",
-      "subcollection": "Anime Cyber · Drop Cali",
-      "story": "Personaje anime original con alas de ángel caído COMPLETAS desplegadas de hombro a hombro y destellos verde neón sobre algodón negro 250g, con pequeño isotipo neón debajo y micro-cuernos FALLEN en pecho izquierdo.",
-      "tendenciaCali": "Alas completas de ancho total sobre espalda negra 250g; máximo impacto visual en calle y Ropero 3D.",
-      "edition": "anime",
-      "editionLabel": "Anime & Manga",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Detalle Pecho Fallen",
-          "img": "./assets/artes_frente/front_37_neon_pecho.png",
-          "x": 0.08,
-          "y": 0.082,
-          "scale": 0.26
-        }
-      ],
-      "backLayers": [],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Azul Oscuro"
-      ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg",
-      "artUrl": "./assets/artes_web/arte_37_neon_caido.png",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg",
-      "artOffsetY": 0
     },
     {
       "id": "looney-trio-caos",
