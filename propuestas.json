@@ -48,9 +48,9 @@
         "Beige",
         "Negro"
       ],
-      "previewUrl": "./assets/redes/feed_41_garfield_cruzado.jpg",
+      "previewUrl": "./assets/redes/feed_41_garfield_cruzado.jpg?v=2",
       "artUrl": "./assets/artes_web/arte_41_garfield_cruzado.png",
-      "promoUrl": "./assets/redes/story_poster_41_garfield_cruzado.jpg",
+      "promoUrl": "./assets/redes/story_poster_41_garfield_cruzado.jpg?v=2",
       "frontLayers": [
         {
           "name": "Garfield Brazos Cruzados (Frente Inf. Izq.)",
@@ -69,8 +69,8 @@
         {
           "name": "Isotipo Borde ON RAD4R Naranja",
           "img": "./assets/logos/isotipo_41_radar_naranja.png",
-          "x": 0.18,
-          "y": -0.275,
+          "x": 0.215,
+          "y": -0.305,
           "scale": 0.04
         }
       ],
