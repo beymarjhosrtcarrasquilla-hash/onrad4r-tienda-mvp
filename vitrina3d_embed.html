@@ -1235,8 +1235,21 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
   }
 
   /* === v8 CLEAN ROPERO: HIDE CÁMARA & GYRO + ULTRA-MINIMAL RACK LABEL === */
-  #btn-free-cam, #btn-gyro {
+  #btn-free-cam, #btn-gyro, #btn-cam {
     display: none !important;
+  }
+  body.calib-mode #btn-free-cam,
+  body.calib-mode #btn-cam {
+    display: inline-flex !important;
+  }
+  body.calib-mode .clean-topbar {
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px 0 !important;
+  }
+  body.calib-mode .pill-btn {
+    padding: 6px 9px !important;
+    font-size: 11px !important;
   }
   body.mannequin-cam .clean-topbar {
     padding: max(8px, env(safe-area-inset-top)) 8px 0 !important;
@@ -1386,6 +1399,10 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       <span id="lbl-free-cam">Cámara</span>
     </button>
+    <button class="pill-btn" id="btn-cam" type="button" onclick="toggleCamDrawer()" title="Abrir ventana de mediciones y sliders de cámara">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+      <span>Mediciones</span>
+    </button>
     <button class="pill-btn gyro-btn" id="btn-gyro" type="button" onclick="toggleGyro()" title="Mover con el celular (alza = maniquí, baja = ropero)" aria-label="Activar giroscopio">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/><path d="M2 12a10 10 0 0 1 2-6"/><path d="M22 12a10 10 0 0 0-2-6"/></svg>
       <span>Gyro</span>
@@ -1528,7 +1545,19 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
 <script>
 const IS_EMBED = new URLSearchParams(location.search).get("embed") === "1";
 if (IS_EMBED) document.body.classList.add("embed-mode");
-if (new URLSearchParams(location.search).get("debug") === "1") { const cd = document.getElementById("cam-drawer"); if (cd) { cd.style.display = ""; cd.classList.add("open"); } }
+(function initCalibModeFromUrl() {
+  const sp = new URLSearchParams(location.search);
+  if (sp.get("calibrar") === "1" || sp.get("debug") === "1") {
+    document.body.classList.add("calib-mode");
+    setTimeout(() => {
+      freeCamMode = true;
+      if (typeof buildSceneSliders === "function") buildSceneSliders();
+      if (typeof syncSceneUI === "function") syncSceneUI();
+      if (typeof updateFreeCamUI === "function") updateFreeCamUI();
+      if (typeof showTouchToast === "function") showTouchToast("Calibración ON · 1 dedo gira · 2 dedos zoom/mover · Pulsa Mediciones");
+    }, 350);
+  }
+})();
 
 const DESIGNS = [{"id": "valle-del-fin", "name": "Valle del Fin", "special": true, "curated": ["Azul Celeste", "Blanco", "Beige"], "defaultColor": "Azul Celeste", "defaultGarment": "basica_190", "img": "./assets/artes_web/arte_08_valle_del_fin.png"}, {"id": "rei-ayanami", "name": "Rei Ayanami", "special": false, "curated": ["Negro", "Gris Oscuro", "Rojo", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_24_rei_ayanami.png"}, {"id": "luffy-gear5", "name": "Luffy Gear 5", "special": false, "curated": ["Negro", "Gris Oscuro", "Tabaco", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_21_luffy_gear5.png"}, {"id": "koi-dual", "name": "Koi Dual", "special": false, "curated": ["Blanco", "Beige", "Gris Jaspe", "Negro"], "defaultColor": "Blanco", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_27_koi_espalda.png"}, {"id": "dragon-oriental", "name": "Dragón Oriental", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_22_dragon_oriental.png"}, {"id": "yakuza-samurai", "name": "Yakuza Samurai", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_23_yakuza_samurai.png"}, {"id": "sakura-flores", "name": "Sakura Flores", "special": false, "curated": ["Beige", "Blanco", "Negro", "Palo de Rosa"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_26_sakura_flores.png"}, {"id": "tokyo-grulla", "name": "Tokyo Grulla", "special": false, "curated": ["Beige", "Blanco", "Negro", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_10_tokyo_grulla.png"}, {"id": "bonsai-neon", "name": "Bonsái Neón", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_11_bonsai_neon.png"}, {"id": "valid-rave", "name": "Valid Rave", "special": false, "curated": ["Negro", "Gris Oscuro", "Lila", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_19_valid_rave.png"}, {"id": "snoopy-samurai", "name": "Snoopy Samurai", "special": false, "curated": ["Negro", "Beige", "Blanco", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_16_snoopy_samurai.png"}, {"id": "south-park-pop", "name": "South Park Pop", "special": false, "curated": ["Negro", "Blanco", "Gris Oscuro", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_15_south_park_pop.png"}, {"id": "coraje-maradona", "name": "Coraje Maradona", "special": false, "curated": ["Negro", "Blanco", "Beige", "Azul Oscuro"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_12_coraje_maradona.png"}, {"id": "mr-sparkle", "name": "Mr. Sparkle", "special": false, "curated": ["Beige", "Blanco", "Negro", "Azul Celeste"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_13_mr_sparkle.png"}, {"id": "homer-isotopes", "name": "Homer Isotopes", "special": false, "curated": ["Beige", "Blanco", "Gris Jaspe", "Negro"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_14_homer_isotopes.png"}, {"id": "kirby-star", "name": "Kirby Star", "special": false, "curated": ["Negro", "Beige", "Blanco", "Lila"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_17_kirby_star.png"}, {"id": "logo-4r-blanco", "name": "Logo 4R Blanco", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negativo.png", "isLogo": true}, {"id": "logo-4r-negro", "name": "Logo 4R Negro", "special": false, "curated": ["Blanco", "Beige", "Azul Celeste", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negro.png", "isLogo": true}, {"id": "logo-4r-maestro", "name": "Logo 4R Neón", "special": false, "curated": ["Negro", "Beige", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_maestro.png", "isLogo": true}];
 const GARMENTS = [
