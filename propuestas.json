@@ -33,7 +33,7 @@
       "fecha": "2026-12-22",
       "titulo": "Lain Iwakura — Oso & Cables",
       "subcollection": "Anime Cult · Drop Cali",
-      "story": "Frame original de anime de Lain con su pijama de oso café centrado en la espalda sobre algodón gris jaspe, acompañado al frente inferior derecho por el boceto a lápiz y tinta negra con postes eléctricos y su gancho en X sin fondo blanco.",
+      "story": "Lain Iwakura con su capucha de oso café recortada sin fondo en la espalda sobre gris jaspe, combinada al frente con placa minimal PRESENT DAY · PRESENT TIME + gancho en X en el pecho y el boceto a lápiz con postes eléctricos en la esquina inferior derecha.",
       "tendenciaCali": "Referencia cult anime 90s con contraste suave de tinta grafito sobre gris jaspe 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -42,11 +42,18 @@
       "frontOnly": false,
       "frontLayers": [
         {
+          "name": "Pecho Present Day / Wired",
+          "img": "./assets/artes_frente/front_38_lain_pecho.png",
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.36
+        },
+        {
           "name": "Boceto Lain Cables (Frente Inf. Der.)",
           "img": "./assets/artes_frente/front_38_lain_cables.png",
-          "x": 0.085,
+          "x": 0.088,
           "y": -0.145,
-          "scale": 0.42
+          "scale": 0.4
         }
       ],
       "backLayers": [
