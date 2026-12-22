@@ -1371,7 +1371,6 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
 
 </head>
 <body>
-<div id="scene-bg-photo" style="position:fixed;inset:0;z-index:0;background-size:cover;background-position:50% 50%;pointer-events:none;opacity:0;transition:opacity 0.28s ease;background-repeat:no-repeat;"></div>
 <canvas id="gl" style="position:relative;z-index:1;"></canvas>
 <div class="horizon-guide" id="horizon-guide"><span class="horizon-tag">HORIZONTE 34%</span></div>
 
@@ -3183,16 +3182,6 @@ let envSceneIdx = 0;
 
 function applyEnvScene(idx) {
   envSceneIdx = ((idx % ENV_SCENES.length) + ENV_SCENES.length) % ENV_SCENES.length;
-  const sc = ENV_SCENES[envSceneIdx];
-  const bgEl = document.getElementById("scene-bg-photo");
-  if (bgEl) {
-    if (sc && sc.img) {
-      bgEl.style.backgroundImage = `linear-gradient(180deg, rgba(9,9,14,0.22) 0%, rgba(9,9,14,0.14) 55%, rgba(9,9,14,0.48) 100%), url('${sc.img}')`;
-      bgEl.style.opacity = "1";
-    } else {
-      bgEl.style.opacity = "0";
-    }
-  }
   renderUI();
 }
 function cycleEnvScene() {
@@ -4351,6 +4340,171 @@ function drawMannequinGhost(item, M, PV, dim, poseVec, walkArm, camDir) {
   gl.disable(gl.CULL_FACE);
 }
 
+// ==================== 3D 360° ENVIRONMENT CUBE (CALLE / NOCHE / NEÓN / MIRADOR) ====================
+const _envVS = `
+attribute vec3 aPos;
+attribute vec2 aUV;
+attribute float aFace;
+uniform mat4 uMVP;
+varying vec3 vPos;
+varying vec2 vUV;
+varying float vFace;
+void main() {
+  vPos = aPos;
+  vUV = aUV;
+  vFace = aFace;
+  gl_Position = uMVP * vec4(aPos, 1.0);
+}`;
+const _envFS = `
+precision highp float;
+uniform sampler2D uTexWall;
+uniform sampler2D uTexFacade;
+uniform sampler2D uTexFloor;
+uniform float uScene;
+varying vec3 vPos;
+varying vec2 vUV;
+varying float vFace;
+void main() {
+  if (vFace < 0.5) {
+    vec2 fuv = fract(vPos.xz * 1.15);
+    vec3 flr = texture2D(uTexFloor, fuv).rgb;
+    if (uScene < 3.5) {
+      float isStreet = smoothstep(1.30, 1.44, vPos.x);
+      float curb = smoothstep(1.26, 1.34, vPos.x) * (1.0 - smoothstep(1.40, 1.48, vPos.x));
+      vec3 asphalt = flr * vec3(0.45, 0.46, 0.50);
+      flr = mix(flr, asphalt, isStreet * 0.72) + vec3(0.08) * curb;
+    }
+    float contactShadow = 1.0 - 0.62 * exp(-dot(vPos.xz, vPos.xz) * 3.6);
+    flr *= contactShadow;
+    float farFade = smoothstep(4.2, 7.8, max(abs(vPos.z), max(0.0, vPos.x - 1.0)));
+    vec3 horTone = uScene > 3.5 ? vec3(0.48, 0.42, 0.34) : (uScene > 2.5 ? vec3(0.09, 0.06, 0.11) : (uScene > 1.5 ? vec3(0.10, 0.08, 0.07) : vec3(0.42, 0.41, 0.39)));
+    flr = mix(flr, horTone, farFade * 0.65);
+    gl_FragColor = vec4(clamp(flr, 0.0, 1.0), 1.0);
+    return;
+  }
+  if (vFace < 1.5) {
+    vec3 sky = uScene > 3.5 ? vec3(0.55, 0.62, 0.76) : (uScene > 2.5 ? vec3(0.05, 0.04, 0.11) : (uScene > 1.5 ? vec3(0.04, 0.05, 0.10) : vec3(0.28, 0.50, 0.80)));
+    gl_FragColor = vec4(sky, 1.0);
+    return;
+  }
+  if (vFace > 3.5 && vFace < 4.5) {
+    float rawU = vUV.x * 2.2;
+    float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
+    float vBot = uScene > 3.5 ? 0.66 : (uScene > 2.5 ? 0.705 : (uScene > 1.5 ? 0.745 : 0.755));
+    float vCropped = mix(0.04, vBot, clamp(vUV.y, 0.0, 1.0));
+    gl_FragColor = vec4(texture2D(uTexFacade, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb, 1.0);
+    return;
+  }
+  if (vFace > 4.5) {
+    float rawU = vUV.x * 2.2;
+    float mirU = 1.0 - abs(mod(rawU, 2.0) - 1.0);
+    float vBot = uScene > 3.5 ? 0.64 : (uScene > 2.5 ? 0.705 : (uScene > 1.5 ? 0.745 : 0.755));
+    float vCropped = mix(0.04, vBot, clamp(vUV.y, 0.0, 1.0));
+    gl_FragColor = vec4(texture2D(uTexFacade, vec2(clamp(mirU, 0.01, 0.99), vCropped)).rgb, 1.0);
+    return;
+  }
+  float uCentered = clamp(vUV.x, 0.01, 0.99);
+  float vBot = uScene > 3.5 ? 0.64 : 0.62;
+  float vCropped = mix(0.02, vBot, clamp(vUV.y, 0.0, 1.0));
+  vec3 wall = texture2D(uTexWall, vec2(uCentered, vCropped)).rgb;
+  float botFade = smoothstep(0.84, 1.0, vUV.y);
+  vec3 horTone = uScene > 3.5 ? vec3(0.48, 0.42, 0.34) : (uScene > 2.5 ? vec3(0.09, 0.06, 0.11) : (uScene > 1.5 ? vec3(0.10, 0.08, 0.07) : vec3(0.42, 0.41, 0.39)));
+  wall = mix(wall, horTone, botFade * 0.72);
+  gl_FragColor = vec4(wall, 1.0);
+}`;
+let _pEnv = null, _bEnv = null, _bEnvUV = null, _bEnvFace = null, _envCount = 0;
+const _envBg = {};
+(function initEnvCube3D() {
+  try {
+    _pEnv = mkProg(_envVS, _envFS);
+    _bEnv = gl.createBuffer();
+    _bEnvUV = gl.createBuffer();
+    _bEnvFace = gl.createBuffer();
+    const X0 = -4.2, X1 = 7.2, Z0 = -6.8, Z1 = 6.8, Y0 = -1.038, Y1 = 3.65;
+    const v = [], u = [], f = [];
+    const pushFace = (a,b,c,d, faceId, flipU) => {
+      v.push(...a,...b,...c, ...a,...c,...d);
+      const u0 = flipU ? 1 : 0, u1 = flipU ? 0 : 1;
+      u.push(u0,1, u0,0, u1,0,  u0,1, u1,0, u1,1);
+      for (let i=0;i<6;i++) f.push(faceId);
+    };
+    v.push(X0,Y0,Z0, X1,Y0,Z0, X1,Y0,Z1,  X0,Y0,Z0, X1,Y0,Z1, X0,Y0,Z1);
+    u.push(0,0, 1,0, 1,1,  0,0, 1,1, 0,1);
+    for (let i=0;i<6;i++) f.push(0);
+    v.push(X0,Y1,Z1, X1,Y1,Z1, X1,Y1,Z0,  X0,Y1,Z1, X1,Y1,Z0, X0,Y1,Z0);
+    u.push(0,0, 1,0, 1,1,  0,0, 1,1, 0,1);
+    for (let i=0;i<6;i++) f.push(1);
+    pushFace([X0,Y0,Z0],[X0,Y1,Z0],[X1,Y1,Z0],[X1,Y0,Z0], 2, false);
+    pushFace([X1,Y0,Z1],[X1,Y1,Z1],[X0,Y1,Z1],[X0,Y0,Z1], 3, false);
+    pushFace([X0,Y0,Z1],[X0,Y1,Z1],[X0,Y1,Z0],[X0,Y0,Z0], 4, false);
+    pushFace([X1,Y0,Z0],[X1,Y1,Z0],[X1,Y1,Z1],[X1,Y0,Z1], 5, true);
+    gl.bindBuffer(gl.ARRAY_BUFFER, _bEnv); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, _bEnvUV); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(u), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, _bEnvFace); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(f), gl.STATIC_DRAW);
+    _envCount = v.length / 3;
+
+    const mkTex = (src, unit, cb) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => {
+        const tex = gl.createTexture();
+        gl.activeTexture(unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        gl.activeTexture(gl.TEXTURE0);
+        cb(tex);
+      };
+      im.src = src;
+    };
+    [
+      [1, "./assets/scenes/calle_dia.jpg",   "./assets/scenes/facade_dia.jpg",   "./assets/scenes/floor_dia.jpg"],
+      [2, "./assets/scenes/calle_noche.jpg", "./assets/scenes/facade_noche.jpg", "./assets/scenes/floor_neon.jpg"],
+      [3, "./assets/scenes/fiesta_neon.jpg", "./assets/scenes/facade_neon.jpg",  "./assets/scenes/floor_neon.jpg"],
+      [4, "./assets/scenes/mirador.jpg",     "./assets/scenes/mirador.jpg",      "./assets/scenes/floor_mirador.jpg"]
+    ].forEach(([idx, wSrc, facSrc, flrSrc]) => {
+      const entry = { wall: null, facade: null, floor: null, ready: false };
+      _envBg[idx] = entry;
+      const check = () => { if (entry.wall && entry.facade && entry.floor) entry.ready = true; };
+      mkTex(wSrc, gl.TEXTURE3, t => { entry.wall = t; check(); });
+      mkTex(facSrc, gl.TEXTURE4, t => { entry.facade = t; check(); });
+      mkTex(flrSrc, gl.TEXTURE5, t => { entry.floor = t; check(); });
+    });
+  } catch (err) {
+    console.warn("[ON RAD4R Ropero] envCube:", err);
+  }
+})();
+
+function drawEnvCube(PV_env, sceneIdx) {
+  const bgObj = _envBg[sceneIdx];
+  if (!_pEnv || !bgObj || !bgObj.ready) return false;
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(_pEnv);
+  gl.uniformMatrix4fv(gl.getUniformLocation(_pEnv, "uMVP"), false, PV_env);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, bgObj.wall);
+  gl.uniform1i(gl.getUniformLocation(_pEnv, "uTexWall"), 3);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, bgObj.facade);
+  gl.uniform1i(gl.getUniformLocation(_pEnv, "uTexFacade"), 4);
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bgObj.floor);
+  gl.uniform1i(gl.getUniformLocation(_pEnv, "uTexFloor"), 5);
+  gl.uniform1f(gl.getUniformLocation(_pEnv, "uScene"), sceneIdx);
+  const eLoc = gl.getAttribLocation(_pEnv, "aPos");
+  const uLoc = gl.getAttribLocation(_pEnv, "aUV");
+  const fLoc = gl.getAttribLocation(_pEnv, "aFace");
+  gl.bindBuffer(gl.ARRAY_BUFFER, _bEnv); gl.enableVertexAttribArray(eLoc); gl.vertexAttribPointer(eLoc, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, _bEnvUV); gl.enableVertexAttribArray(uLoc); gl.vertexAttribPointer(uLoc, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, _bEnvFace); gl.enableVertexAttribArray(fLoc); gl.vertexAttribPointer(fLoc, 1, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, _envCount);
+  gl.disableVertexAttribArray(eLoc);
+  gl.disableVertexAttribArray(uLoc);
+  gl.disableVertexAttribArray(fLoc);
+  gl.activeTexture(gl.TEXTURE0);
+  return true;
+}
+
 function drawBackdrop(tSec, isLight, aspect, camYaw) {
   gl.disable(gl.DEPTH_TEST);
   gl.depthMask(false);
@@ -4537,21 +4691,14 @@ function render(now) {
   prevPulseKey = curPulseKey;
   if (dropPulse > 0.0) dropPulse = Math.max(0.0, dropPulse - dt * 1.15);
 
-  // 0. Flagship Studio Atmospheric Backdrop (or live photo environment parallax)
+  // 0. Full 3D 360° Environment Cube (Calle/Noche/Neón/Mirador) or Flagship Studio Backdrop + Floor
   const camYaw = Math.atan2(eyeX - tgtX, eyeZ - tgtZ);
-  if (envSceneIdx > 0 && ENV_SCENES[envSceneIdx] && ENV_SCENES[envSceneIdx].img) {
-    const bgEl = document.getElementById("scene-bg-photo");
-    if (bgEl) {
-      const shiftPct = 50 + Math.sin(camYaw) * 14;
-      bgEl.style.backgroundPosition = `${shiftPct.toFixed(2)}% 50%`;
-    }
-  } else {
-    drawBackdrop(tSec, isLight, aspect, camYaw);
-  }
-
-  // 1. Flagship ON RAD4R Radar Floor Pedestal (centered dynamically under mannequin)
   const floorY = MAN_POS[1] + realManMinY * sceneCfg.manScale;
-  drawFloor(mul4(PV, tr4(0, floorY, 0)), walkScroll, isLight, tSec, dropPulse, MAN_POS[0], MAN_POS[2], sceneCfg.manScale, sceneCfg.rackX, RACK_BASE_Z);
+  const drewEnv = (envSceneIdx > 0) ? drawEnvCube(mul4(PV, tr4(MAN_POS[0], floorY + 1.038, MAN_POS[2])), envSceneIdx) : false;
+  if (!drewEnv) {
+    drawBackdrop(tSec, isLight, aspect, camYaw);
+    drawFloor(mul4(PV, tr4(0, floorY, 0)), walkScroll, isLight, tSec, dropPulse, MAN_POS[0], MAN_POS[2], sceneCfg.manScale, sceneCfg.rackX, RACK_BASE_Z);
+  }
 
   // 2. Snap rack scroll when not dragging & compute damped pendulum spring physics
   if (!rackDragging) {
