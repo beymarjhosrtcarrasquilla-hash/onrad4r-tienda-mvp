@@ -2858,6 +2858,25 @@ function loadCompleteShirt(d) {
   }
   const hasCustomF = Array.isArray(d.frontLayers) && d.frontLayers.length > 0;
   const hasCustomB = Array.isArray(d.backLayers) && d.backLayers.length > 0;
+  if (d.layersOnly) {
+    (d.backLayers || []).forEach(cb => {
+      if (!cb || !cb.img) return;
+      addLayerFromDesign(
+        { id: cb.id || cb.name || "back-layer", name: cb.name || "Capa Espalda", img: cb.img, special: false, curated: activeGarment.colors },
+        "back",
+        { keepFocus: true, silent: true, x: cb.x, y: cb.y, scale: cb.scale, loadToken: tok }
+      );
+    });
+    (d.frontLayers || []).forEach(cf => {
+      if (!cf || !cf.img) return;
+      addLayerFromDesign(
+        { id: cf.id || cf.name || "front-layer", name: cf.name || "Capa Frontal", img: cf.img, special: false, curated: activeGarment.colors },
+        "front",
+        { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale, loadToken: tok }
+      );
+    });
+    return;
+  }
   const ox = Number(d.artOffsetX || 0);
   const oy = Number(d.artOffsetY || 0);
   const mainNormX = (ox / 256) * 0.42;
@@ -3063,6 +3082,8 @@ function syncCloudDesignsIntoEditor() {
     arr.forEach(cd => {
       if (!cd || !cd.id || DESIGNS.some(x => x.id === cd.id)) return;
       DESIGNS.push({
+        layersOnly: Boolean(cd.layersOnly),
+        frontOnly: Boolean(cd.frontOnly),
         id: cd.id,
         name: cd.title || cd.id,
         special: Boolean(cd.specialEdition),
@@ -4168,9 +4189,11 @@ render();
       } else if (data.designId && data.designId !== "custom-3d" && typeof DESIGNS !== "undefined" && typeof selectMainDesign === "function") {
         _currentBlankCustom = false;
         var found = DESIGNS.find(function(x) { return x.id === data.designId; });
-        if (!found && data.designData && data.designData.id && data.designData.img) {
-          found = Object.assign({ special: false }, data.designData);
-          DESIGNS.push(found);
+        if (data.designData && data.designData.id === data.designId && (data.designData.img || data.designData.layersOnly)) {
+          var nd = Object.assign({ special: false }, data.designData);
+          var di = DESIGNS.findIndex(function(x) { return x.id === data.designId; });
+          if (di >= 0) DESIGNS[di] = nd; else DESIGNS.push(nd);
+          found = nd;
         }
         if (found) selectMainDesign(found);
       }

@@ -3087,6 +3087,7 @@ function buildItemAtlas(item) {
   item.atlasTex = tex;
 
   const isLight = LIGHT_COLORS.has(item.color);
+  const lo = Boolean(item.design && item.design.layersOnly);
 
   if (item.design && item.design.isBlankDefault) {
     ctx.clearRect(0, 0, 512, 512);
@@ -3141,13 +3142,17 @@ function buildItemAtlas(item) {
   const designBackLayers = (Array.isArray(item.design.backLayers) && item.design.backLayers.length)
     ? item.design.backLayers
     : null;
-  const customF = item.backMain
-    ? (designFrontLayers || CUSTOM_FRONTS[item.design.id])
-    : (designFrontLayers && designFrontLayers.length ? designFrontLayers : null);
-  const frontSpecs = customF && customF.length
-    ? customF
-    : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []);
-  const backSpecs = (!item.backMain && designBackLayers) ? designBackLayers : [];
+  const customF = lo
+    ? (designFrontLayers || [])
+    : (item.backMain
+      ? (designFrontLayers || CUSTOM_FRONTS[item.design.id])
+      : (designFrontLayers && designFrontLayers.length ? designFrontLayers : null));
+  const frontSpecs = lo
+    ? (designFrontLayers || [])
+    : (customF && customF.length
+      ? customF
+      : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []));
+  const backSpecs = ((lo || !item.backMain) && designBackLayers) ? designBackLayers : [];
 
   const mainImg = new Image();
   mainImg.crossOrigin = "anonymous";
@@ -3183,7 +3188,7 @@ function buildItemAtlas(item) {
     const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
     const oy = item.artOffsetY || (item.design && item.design.artOffsetY) || 0;
     if (!item.backMain) {
-      if (mainImg.naturalWidth) {
+      if (mainImg.naturalWidth && !lo) {
         const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
         const isFrontOnly = Boolean(item.design && item.design.frontOnly);
         const w = (isFrontOnly ? 104 : 155) * sc;
@@ -3196,8 +3201,9 @@ function buildItemAtlas(item) {
       backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     } else {
       frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
+      if (lo) backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     }
-    if (item.backMain && mainImg.naturalWidth) {
+    if (item.backMain && mainImg.naturalWidth && !lo) {
       const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
       const wideWing = (item.design && item.design.id === "neon-caido-alas") ? 1.32 : 1.0;
       const w = Math.min(240, 160 * sc * wideWing), h = Math.min(224, w * asp);
@@ -3507,9 +3513,17 @@ function syncCloudDesignsIntoRopero() {
     const arr = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(arr)) return;
     arr.forEach(cd => {
-      if (!cd || !cd.id || DESIGNS.some(x => x.id === cd.id)) return;
+      if (!cd || !cd.id) return;
+      const _exIdx = DESIGNS.findIndex(x => x.id === cd.id);
+      if (_exIdx >= 0 && !DESIGNS[_exIdx]._cloud) return;
+      if (_exIdx >= 0) DESIGNS.splice(_exIdx, 1);
       const gMap = { oversize_esencial: "oversize_280", clasica_200: "basica_190", oversize_250: "oversize_280", boxy_250: "oversize_280", heavy_310: "algodon_310" };
       DESIGNS.push({
+        _cloud: true,
+        layersOnly: Boolean(cd.layersOnly),
+        frontOnly: Boolean(cd.frontOnly),
+        artOffsetX: typeof cd.artOffsetX === "number" ? cd.artOffsetX : 0,
+        artOffsetY: typeof cd.artOffsetY === "number" ? cd.artOffsetY : 0,
         id: cd.id,
         name: cd.title || cd.id,
         special: Boolean(cd.specialEdition),
@@ -3881,6 +3895,7 @@ function toggleEditDrawer(force) {
         img: item.design.img || "",
         frontMain: Boolean(item.design.frontMain),
         frontOnly: Boolean(item.design.frontOnly),
+        layersOnly: Boolean(item.design.layersOnly),
         artOffsetX: typeof item.design.artOffsetX === "number" ? item.design.artOffsetX : 0,
         artOffsetY: typeof item.design.artOffsetY === "number" ? item.design.artOffsetY : 0,
         frontLayers: Array.isArray(item.design.frontLayers) ? item.design.frontLayers : [],
@@ -4187,7 +4202,20 @@ function toggleTheme() {
   fetch("./propuestas.json?t=" + Date.now())
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
-      const list = data && Array.isArray(data.propuestas) ? data.propuestas : [];
+      const baseList = data && Array.isArray(data.propuestas) ? data.propuestas : [];
+      let editsMap = {};
+      try {
+        const rawE = localStorage.getItem("onrad4r_proposal_edits_v1");
+        const jE = rawE ? JSON.parse(rawE) : null;
+        if (jE && jE.edits && typeof jE.edits === "object") editsMap = jE.edits;
+      } catch (_) {}
+      const list = baseList.map(p => (p && editsMap[p.id]) ? Object.assign({}, p, editsMap[p.id]) : p);
+      Object.keys(editsMap).forEach(eid => {
+        const ed = editsMap[eid];
+        if (ed && ed._isCustom && !baseList.some(x => x && x.id === eid)) {
+          list.unshift(Object.assign({ edition: "urbano", curatedColors: ["Negro", "Blanco", "Beige"], defaultBase: "oversize_250" }, ed, { id: eid }));
+        }
+      });
       if (!list.length) return;
       const converted = [];
       list.forEach(pr => {
@@ -4202,6 +4230,7 @@ function toggleTheme() {
           special: Boolean(pr.specialEdition),
           frontMain: Boolean(pr.frontMain),
           frontOnly: Boolean(pr.frontOnly),
+          layersOnly: Boolean(pr.layersOnly),
           frontLayers: Array.isArray(pr.frontLayers) ? pr.frontLayers : null,
           backLayers: Array.isArray(pr.backLayers) ? pr.backLayers : null,
           artOffsetX: typeof pr.artOffsetX === "number" ? pr.artOffsetX : 0,

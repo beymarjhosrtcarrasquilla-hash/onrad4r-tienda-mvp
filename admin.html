@@ -1959,6 +1959,7 @@
             name: d.title,
             img: d.artUrl || d.mockupUrl || "",
             frontMain: Boolean(d.frontMain),
+            layersOnly: Boolean(d.layersOnly),
             frontLayers: Array.isArray(d.frontLayers) ? d.frontLayers : [],
             backLayers: Array.isArray(d.backLayers) ? d.backLayers : [],
             curated: Array.isArray(d.recommendedColors) ? d.recommendedColors : ["Negro", "Blanco", "Beige"]
@@ -2097,6 +2098,10 @@
         modelUrl: p.modelUrl || p.previewDataUrl || p.previewUrl || "",
         artUrl: p.artUrl || "",
         frontMain: Boolean(p.frontMain),
+        frontOnly: Boolean(p.frontOnly),
+        layersOnly: Boolean(p.layersOnly),
+        artOffsetX: typeof p.artOffsetX === "number" ? p.artOffsetX : 0,
+        artOffsetY: typeof p.artOffsetY === "number" ? p.artOffsetY : 0,
         frontLayers: Array.isArray(p.frontLayers) ? p.frontLayers : [],
         backLayers: Array.isArray(p.backLayers) ? p.backLayers : [],
         sideLayers: Array.isArray(p.sideLayers) ? p.sideLayers : [],
@@ -2125,7 +2130,7 @@
         ...pending.map((p) => {
           const previewSrc = p.previewDataUrl || p.previewUrl || "";
           const thumbs = [
-            previewSrc ? { url: previewSrc, label: p._edited ? "Vista Previa 3D (Editado)" : "Portada Catálogo", bg: "#D8D8DC", fit: "cover" } : null,
+            previewSrc ? { url: previewSrc, label: p.previewDataUrl ? "Portada personalizada" : "Portada Catálogo", bg: "#D8D8DC", fit: "cover" } : null,
             p.promoUrl ? { url: p.promoUrl, label: "Historia IG 1080×1920", bg: "#090612", fit: "contain" } : null
           ].filter(Boolean);
           const sideTag = p.frontMain ? "FRENTE" : (p.tipo_estampado === "sencillo" ? "PECHO" : "ESPALDA");
@@ -2156,6 +2161,7 @@
               <button class="act-btn" data-prop-act="open3d" data-prop-id="${p.id}" type="button" style="width:100%;justify-content:center;border-color:rgba(168,85,247,0.55);background:rgba(168,85,247,0.16);color:#F3E8FF;font-weight:700;padding:10px;">
                 👕 Probar / Editar en Ropero 3D
               </button>
+              <button class="act-btn" data-prop-act="cover" data-prop-id="${p.id}" type="button" style="width:100%;justify-content:center;margin-top:6px;padding:9px;">🖼 Cambiar portada del catálogo</button>
             </div>
             <div class="btn-row" style="margin-top:8px;">
               <button class="secondary-btn" data-prop-act="discard" data-prop-id="${p.id}" type="button">✕ Descartar</button>
@@ -2176,6 +2182,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <button class="act-btn" data-prop-act="open3d" data-prop-id="${p.id}" type="button">3D</button>
+              <button class="act-btn" data-prop-act="cover" data-prop-id="${p.id}" type="button" title="Cambiar portada del catálogo">🖼 Portada</button>
               ${p.promoUrl ? `<a class="act-btn" href="${p.promoUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Historia ↗</a>` : ""}
               <button class="act-btn danger" data-prop-act="unpublish" data-prop-id="${p.id}" type="button">Retirar</button>
             </div>
@@ -2197,7 +2204,10 @@
           const prop = getMergedProposals().find((x) => x.id === id);
           if (!prop) return;
           try {
-            if (act === "open3d") {
+            if (act === "cover") {
+              coverTargetId = id;
+              document.getElementById("cover-edit-input")?.click();
+            } else if (act === "open3d") {
               openProposalInRopero3D(prop.id, prop.titulo, false);
             } else if (act === "approve") {
               await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(prop));
@@ -2323,7 +2333,7 @@
         return;
       }
       const propParam = propId ? `&proposal=${encodeURIComponent(propId)}` : "";
-      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261222j&t=${Date.now()}`;
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals${excl ? `&exclude=${excl}` : ""}${propParam}&v=20261222l&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
@@ -2336,6 +2346,9 @@
       const lbl = document.getElementById("admin-editor3d-title");
       if (!modal || !frame) return;
       const dName = (payload && payload.designData && payload.designData.name) || (payload && payload.customTitle) || "Editor 3D";
+      adminEditTargetId = (payload && payload.designId && payload.designId !== "custom-3d") ? payload.designId : null;
+      const updBtn = document.getElementById("admin-editor-update-btn");
+      if (updBtn) updBtn.style.display = adminEditTargetId ? "" : "none";
       if (lbl) lbl.textContent = `Editor 3D · ${dName}`;
       const sendPayload = () => {
         if (!frame.contentWindow) return;
@@ -2345,7 +2358,7 @@
       if (!frame.dataset.loaded) {
         frame.dataset.loaded = "1";
         frame.addEventListener("load", () => setTimeout(sendPayload, 280), { once: true });
-        frame.src = `./editor3d_embed.html?v=20261222j&t=${Date.now()}`;
+        frame.src = `./editor3d_embed.html?v=20261222l&t=${Date.now()}`;
       } else {
         sendPayload();
       }
@@ -2360,6 +2373,85 @@
       if (modal) modal.style.display = "none";
       if (!fromPop) popBackLayer("admin-editor3d", { cascade: true });
     }
+
+    // ==================== ACTUALIZAR DISEÑO / PORTADA (TIENDA EN VIVO) ====================
+    var adminEditTargetId = null;
+    var coverTargetId = null;
+
+    async function persistProposalEdit(id, patch) {
+      if (!proposalEdits || typeof proposalEdits !== "object") proposalEdits = { edits: {} };
+      if (!proposalEdits.edits || typeof proposalEdits.edits !== "object") proposalEdits.edits = {};
+      const prev = proposalEdits.edits[id] || {};
+      proposalEdits.edits[id] = Object.assign({}, prev, patch, { id, editedAt: new Date().toISOString() });
+      try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
+      let cloudErr = null;
+      try {
+        if (window.ON_RAD4R_CLOUD?.admin?.saveProposalEdits) await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
+      } catch (e) { cloudErr = e; }
+      let merged = getMergedProposals().find((x) => x.id === id);
+      const live = cloudDesigns.find((d) => d.id === id);
+      if (!merged && live) {
+        merged = Object.assign({ titulo: live.title, curatedColors: live.recommendedColors, previewUrl: live.mockupUrl }, live, proposalEdits.edits[id]);
+      }
+      const isLive = Boolean(live);
+      if (isLive && merged && window.ON_RAD4R_CLOUD?.admin?.publishDesign) {
+        await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(merged));
+      }
+      renderProposals();
+      return { merged, isLive, cloudErr };
+    }
+
+    (function initCoverInput() {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.id = "cover-edit-input";
+      inp.style.display = "none";
+      document.body.appendChild(inp);
+      inp.addEventListener("change", async () => {
+        const f = inp.files && inp.files[0];
+        inp.value = "";
+        if (!f || !coverTargetId) return;
+        const id = coverTargetId;
+        coverTargetId = null;
+        try {
+          const dataUrl = await compressFileToDataUrl(f, 760, false);
+          const r = await persistProposalEdit(id, { previewDataUrl: dataUrl });
+          toast(r.isLive ? "✓ Portada actualizada en la tienda en vivo" : "✓ Portada guardada (se publicará al aprobar)");
+        } catch (err) {
+          toast("Error portada: " + (err?.message || err));
+        }
+      });
+    })();
+
+    window.addEventListener("message", async (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.type !== "editor-save-design") return;
+      const modal = document.getElementById("admin-editor3d-modal");
+      if (!modal || modal.style.display !== "flex") return;
+      const id = adminEditTargetId;
+      if (!id) { toast("Abre una propuesta desde el Ropero 3D para actualizarla"); return; }
+      const allL = Array.isArray(msg.savedLayers) ? msg.savedLayers : [];
+      if (!allL.length) { toast("El diseño no tiene capas para guardar"); return; }
+      const toL = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65 });
+      const frontLayers = allL.filter((l) => l.side === "front").map(toL);
+      const backLayers = allL.filter((l) => l.side === "back").map(toL);
+      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map(toL);
+      const onlyFront = frontLayers.length > 0 && backLayers.length === 0;
+      const patch = { frontLayers, backLayers, sideLayers, layersOnly: true, frontMain: onlyFront, frontOnly: onlyFront };
+      if (msg.color) patch.defaultColor = msg.color;
+      try {
+        const r = await persistProposalEdit(id, patch);
+        toast(r.isLive ? "✓ Diseño actualizado en TODA la tienda en vivo" : "✓ Diseño actualizado (se publicará así al aprobar)");
+        closeAdminEditor3D(false);
+        const roperoModal = document.getElementById("admin-ropero3d-modal");
+        if (roperoModal && roperoModal.style.display === "flex") {
+          openProposalInRopero3D(id, (r.merged && r.merged.titulo) || "", false);
+        }
+      } catch (err) {
+        toast("Error al actualizar: " + (err?.message || err));
+      }
+    });
 
     function closeProposalRopero3D(fromPop) {
       const modal = document.getElementById("admin-ropero3d-modal");
@@ -2580,7 +2672,7 @@
       if (!frame.dataset.loaded) {
         frame.dataset.loaded = "1";
         frame.addEventListener("load", () => setTimeout(sendBlank, 320), { once: true });
-        frame.src = `./editor3d_embed.html?v=20261222k&blank=1&t=${Date.now()}`;
+        frame.src = `./editor3d_embed.html?v=20261222l&blank=1&t=${Date.now()}`;
       } else {
         sendBlank();
       }
@@ -2691,7 +2783,7 @@
       if (!modal || !frame) return;
       if (lbl) lbl.textContent = "Calibrador Cámara 3D · Ropero + Maniquí";
       const excl = encodeURIComponent(getDiscardedProposalIds().join(","));
-      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&calibrar=1${excl ? `&exclude=${excl}` : ""}&v=20261222j&t=${Date.now()}`;
+      frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&calibrar=1${excl ? `&exclude=${excl}` : ""}&v=20261222l&t=${Date.now()}`;
       if (modal.style.display !== "flex") {
         modal.style.display = "flex";
         pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
@@ -2699,6 +2791,9 @@
     });
     const close3DBtn = document.getElementById("close-admin-ropero3d-btn");
     if (close3DBtn) close3DBtn.addEventListener("click", () => closeProposalRopero3D(false));
+    document.getElementById("admin-editor-update-btn")?.addEventListener("click", () => {
+      document.getElementById("admin-editor3d-frame")?.contentWindow?.postMessage({ type: "request-editor-save" }, "*");
+    });
     const closeEditor3DBtn = document.getElementById("close-admin-editor3d-btn");
     if (closeEditor3DBtn) closeEditor3DBtn.addEventListener("click", () => closeAdminEditor3D(false));
 
@@ -2812,6 +2907,7 @@
         }),
         cloud.admin.subscribeProposalEdits((data) => {
           proposalEdits = data || { edits: {} };
+          try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
           renderProposals();
         })
       );
@@ -2940,6 +3036,7 @@
   <div id="admin-editor3d-modal" style="display:none;position:fixed;inset:0;z-index:2100;background:rgba(9,6,18,0.97);flex-direction:column;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#111016;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0;">
       <div id="admin-editor3d-title" style="font-size:13px;font-weight:800;color:#F4F4F5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Editor 3D</div>
+      <button id="admin-editor-update-btn" type="button" style="border:1px solid rgba(168,85,247,0.6);background:linear-gradient(135deg,#7C3AED,#A855F7);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">↻ Actualizar diseño</button>
       <button id="close-admin-editor3d-btn" type="button" style="border:1px solid rgba(255,255,255,0.22);background:#1E1D24;color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">Cerrar ✕</button>
     </div>
     <iframe id="admin-editor3d-frame" title="Editor 3D ON RAD4R" style="flex:1;width:100%;height:100%;border:0;background:#090612;"></iframe>
