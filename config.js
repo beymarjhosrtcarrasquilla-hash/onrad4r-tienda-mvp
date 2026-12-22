@@ -54,9 +54,9 @@ window.ON_RAD4R_DATA = {
       active: true,
       name: "Oversize Esencial",
       shortName: "Oversize Esencial",
-      badge: "MEJOR PRECIO",
-      fabric: "Algodón · Corte Oversize Unisex",
-      description: "Silueta oversize unisex de caída relajada y tacto suave, ideal para uso diario en Cali con acabado DTF mate.",
+      badge: "★ CALIDAD BUENA",
+      fabric: "Suelta clásica · Tela liviana y suave",
+      description: "Silueta oversize cómoda de uso diario en Cali con acabado DTF mate.",
       supplierInternal: "Positex 801191",
       supplierKey: "positex",
       cost: 22220,
@@ -66,7 +66,8 @@ window.ON_RAD4R_DATA = {
       priceFull: 65000,
       colorNote: "14 tonos disponibles según stock diario",
       cuts: [
-        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" }
+        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" },
+        { id: "dama", label: "Dama (Horma suave)", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
       ],
       colors: [
         "Negro", "Blanco", "Hueso", "Beige", "Arena", "Gris Jaspe", "Gris Medio",
@@ -79,11 +80,11 @@ window.ON_RAD4R_DATA = {
       id: "clasica_250",
       code: "02",
       active: true,
-      name: "Clásica 250g / Dama",
-      shortName: "Clásica 250g / Dama",
-      badge: "100% PERUANO",
-      fabric: "100% Algodón Peruano 250 g/m² (y cortes especiales Dama)",
-      description: "Algodón peruano peinado de 250 g/m²: fresco, estructurado y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
+      name: "Clásica Regular",
+      shortName: "Clásica Regular",
+      badge: "★★ MUY BUENA",
+      fabric: "Corte recto tradicional · Algodón peruano",
+      description: "Algodón peruano fresco y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
       supplierInternal: "Aritex 804462 / Bocatto Dama",
       supplierKey: "aritex",
       cost: 27900,
@@ -109,9 +110,9 @@ window.ON_RAD4R_DATA = {
       featured: true,
       name: "Oversize 250g",
       shortName: "Oversize 250g",
-      badge: "MÁS PEDIDA",
-      fabric: "Alto gramaje 250 g/m² · Cuello RIB 2.5 cm · 4 hilos",
-      description: "Nuestra silueta streetwear más pedida: cuerpo grueso de 250 g/m², cuello en RIB de 2.5 cm que no cede y costura reforzada a 4 hilos.",
+      badge: "★★★ TOP VENTAS",
+      fabric: "Suelta streetwear · Tela gruesa y firme",
+      description: "Nuestra oversize más pedida: cuerpo grueso, cuello ancho firme y caída streetwear.",
       supplierInternal: "Urbantex Qatar 250g",
       supplierKey: "urbantex",
       cost: 30000,
@@ -119,9 +120,10 @@ window.ON_RAD4R_DATA = {
       fallback: "Aritex 804477 / Aritex 804310",
       priceSencilla: 70000,
       priceFull: 80000,
-      colorNote: "7 tonos streetwear de alto gramaje 250g",
+      colorNote: "7 tonos streetwear",
       cuts: [
-        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
+        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },
+        { id: "dama", label: "Dama (Oversize)", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
       ],
       colors: ["Negro", "Blanco", "Hueso", "Beige", "Gris Oscuro", "Verde Botella", "Azul Oscuro"],
       outOfStock: {}
@@ -132,9 +134,9 @@ window.ON_RAD4R_DATA = {
       active: true,
       name: "Boxy Fit 250g",
       shortName: "Boxy Fit 250g",
-      badge: "STREETWEAR",
-      fabric: "100% Algodón Peruano 250 g/m² · Corte Boxy",
-      description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto, confeccionado en 100% algodón peruano de 250 g/m².",
+      badge: "★★★ STREETWEAR",
+      fabric: "Ancha y más corta · Hombros caídos",
+      description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
       supplierInternal: "Urbantex Boxy 250g",
       supplierKey: "urbantex",
       cost: 38000,
@@ -142,9 +144,10 @@ window.ON_RAD4R_DATA = {
       fallback: "Urbantex Qatar 250g",
       priceSencilla: 85000,
       priceFull: 95000,
-      colorNote: "5 tonos esenciales en corte Boxy Fit 250g",
+      colorNote: "5 tonos esenciales en corte Boxy",
       cuts: [
-        { id: "boxy", label: "Boxy Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" }
+        { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
+        { id: "dama", label: "Dama (Boxy Fit)", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" }
       ],
       colors: ["Negro", "Blanco", "Beige", "Gris Oscuro", "Tabaco"],
       outOfStock: {}
@@ -155,9 +158,9 @@ window.ON_RAD4R_DATA = {
       active: true,
       name: "Heavyweight 310g",
       shortName: "Heavy 310g",
-      badge: "EDICIÓN PRO",
-      fabric: "100% Algodón Peruano 310 g/m² · Extra pesada",
-      description: "Nuestro máximo gramaje de colección: 310 g/m² en 100% algodón peruano con trama densa, estructura firme y presencia premium.",
+      badge: "★★★★ MÁXIMA CALIDAD",
+      fabric: "La más gruesa y pesada · Edición Pro",
+      description: "Nuestro máximo grosor de colección: estructura firme y presencia premium.",
       supplierInternal: "Urbantex 310g",
       supplierKey: "urbantex",
       cost: 48000,
@@ -165,9 +168,10 @@ window.ON_RAD4R_DATA = {
       fallback: null,
       priceSencilla: 95000,
       priceFull: 105000,
-      colorNote: "4 tonos esenciales de colección Heavyweight 310g",
+      colorNote: "4 tonos esenciales de colección Heavyweight",
       cuts: [
-        { id: "unisex", label: "Heavyweight Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
+        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" },
+        { id: "dama", label: "Dama (Oversize Pro)", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
       ],
       colors: ["Negro", "Blanco", "Hueso", "Tabaco"],
       outOfStock: {}
