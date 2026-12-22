@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T15:11:57-05:00",
+  "updatedAt": "2026-12-22T16:06:42-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,55 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "garfield-classic-attitude",
+      "code": "41",
+      "fecha": "2026-12-22",
+      "titulo": "Garfield — Classic Attitude",
+      "subcollection": "Cultura Pop · Retro Drop",
+      "story": "Camiseta Hueso SOLO FRENTE: Garfield parado de brazos cruzados en el costado inferior izquierdo, logo clasico rojo GARFIELD en pecho derecho y micro-isotipo ON RAD4R en naranja a juego en el borde inferior derecho.",
+      "tendenciaCali": "Retro pop limpio y combinable sobre algodon Hueso 250g.",
+      "edition": "pop",
+      "editionLabel": "Cultura Pop & Retro",
+      "tipo_estampado": "sencilla",
+      "frontMain": true,
+      "frontOnly": true,
+      "defaultBase": "oversize_250",
+      "defaultColor": "Hueso",
+      "curatedColors": [
+        "Hueso",
+        "Blanco",
+        "Beige",
+        "Negro"
+      ],
+      "previewUrl": "./assets/redes/feed_41_garfield_cruzado.jpg",
+      "artUrl": "./assets/artes_web/arte_41_garfield_cruzado.png",
+      "promoUrl": "./assets/redes/story_poster_41_garfield_cruzado.jpg",
+      "frontLayers": [
+        {
+          "name": "Garfield Brazos Cruzados (Frente Inf. Izq.)",
+          "img": "./assets/artes_web/arte_41_garfield_cruzado.png",
+          "x": -0.105,
+          "y": -0.145,
+          "scale": 0.36
+        },
+        {
+          "name": "Logo GARFIELD Rojo (Pecho Der.)",
+          "img": "./assets/artes_frente/front_41_garfield_logo.png",
+          "x": 0.115,
+          "y": 0.12,
+          "scale": 0.22
+        },
+        {
+          "name": "Isotipo Borde ON RAD4R Naranja",
+          "img": "./assets/logos/isotipo_41_radar_naranja.png",
+          "x": 0.18,
+          "y": -0.275,
+          "scale": 0.04
+        }
+      ],
+      "backLayers": []
+    },
     {
       "id": "luffy-gear5-nika",
       "code": "40",
