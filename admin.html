@@ -2083,7 +2083,12 @@
           ? ov.assignedColors
           : (d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]);
         const assignedSet = new Set(baseColors);
-        const allPossibleColors = Object.keys(COLORS_HEX || { Negro: "#111", Blanco: "#fff", Beige: "#d8c7b0" });
+        const defGarment = GARMENTS.find((g) => g.id === (d.defaultBase || "oversize_250")) || GARMENTS[0];
+        const garmentColorPool = [...(defGarment?.colors || [])];
+        GARMENTS.filter((g) => g.active !== false).forEach((g) => (g.colors || []).forEach((c) => {
+          if (!garmentColorPool.includes(c)) garmentColorPool.push(c);
+        }));
+        const allPossibleColors = garmentColorPool.length ? garmentColorPool : Object.keys(COLORS_HEX || { Negro: "#111", Blanco: "#fff", Beige: "#d8c7b0" });
         return `
           <div class="admin-card" style="padding:10px; margin-bottom:9px; ${paused ? "opacity:0.62;" : ""}">
             <div style="display:flex;align-items:center;gap:10px;">
@@ -2133,10 +2138,10 @@
                     </div>`;
                   }).join("")}
                 </div>
-                <div class="field-lbl" style="margin-top:2px;">Agregar color al diseño:</div>
+                <div class="field-lbl" style="margin-top:2px;">Agregar color al diseño (tonos reales de prenda):</div>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                  ${allPossibleColors.filter((c) => !assignedSet.has(c)).slice(0, 12).map((c) => `
-                    <button type="button" class="mini-link" data-dcol-add="${d.id}" data-dcol-name="${c}" style="font-size:10px;padding:3px 7px;">+ ${c}</button>
+                  ${allPossibleColors.filter((c) => !assignedSet.has(c)).map((c) => `
+                    <button type="button" class="mini-link" data-dcol-add="${d.id}" data-dcol-name="${c}" style="font-size:10px;padding:3px 7px;display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:999px;background:${COLORS_HEX[c] || "#111"};border:1px solid rgba(255,255,255,0.25);display:inline-block;"></span>+ ${c}</button>
                   `).join("")}
                 </div>
               </div>
@@ -2266,6 +2271,7 @@
         const next = cur.filter((x) => x !== c);
         if (!next.length) { toast("Debe quedar al menos 1 color asignado"); return; }
         overrides.designs[id].assignedColors = next;
+        overrides.designs[id].recommendedColors = next;
         renderInventory();
         persistOverrides(`${c} quitado del diseño`);
       }));
@@ -2277,7 +2283,11 @@
         const cur = Array.isArray(overrides.designs[id].assignedColors) && overrides.designs[id].assignedColors.length
           ? overrides.designs[id].assignedColors
           : (d.curatedColors || d.recommendedColors || ["Negro", "Blanco", "Beige"]);
-        if (!cur.includes(c)) overrides.designs[id].assignedColors = [...cur, c];
+        if (!cur.includes(c)) {
+          const next = [...cur, c];
+          overrides.designs[id].assignedColors = next;
+          overrides.designs[id].recommendedColors = next;
+        }
         renderInventory();
         persistOverrides(`${c} asignado al diseño`);
       }));

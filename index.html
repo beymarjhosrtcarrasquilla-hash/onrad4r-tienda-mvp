@@ -5535,6 +5535,9 @@ window.ON_RAD4R_DATA = {
       .map((d) => {
         const ov = ADMIN_OVERRIDES.designs?.[d.id];
         const merged = ov ? Object.assign({}, d, ov) : Object.assign({}, d);
+        if (ov && Array.isArray(ov.assignedColors) && ov.assignedColors.length) {
+          merged.recommendedColors = ov.assignedColors;
+        }
         const ed = String(merged.edition || "urbano").toLowerCase().trim();
         merged.edition = validEds.has(ed) ? ed : "urbano";
         return merged;
@@ -6102,8 +6105,13 @@ window.ON_RAD4R_DATA = {
   function getAllowedColors(design, garment) {
     const blockedGlobal = new Set(ADMIN_OVERRIDES.disabledColorsGlobal || []);
     const blockedGarment = new Set(ADMIN_OVERRIDES.garments?.[garment.id]?.disabledColors || []);
-    const blockedDesign = new Set(ADMIN_OVERRIDES.designs?.[design.id]?.disabledColors || []);
+    const ovDesign = ADMIN_OVERRIDES.designs?.[design.id] || {};
+    const blockedDesign = new Set(ovDesign.disabledColors || []);
     const avail = garment.colors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
+    if (Array.isArray(ovDesign.assignedColors) && ovDesign.assignedColors.length) {
+      const assignedValid = ovDesign.assignedColors.filter((c) => !blockedGlobal.has(c) && !blockedGarment.has(c) && !blockedDesign.has(c));
+      if (assignedValid.length) return assignedValid;
+    }
     if (!avail.length) return [];
     if (state && state.cfg && state.cfg.isBlankCustom) return avail;
     if (design.specialEdition && Array.isArray(design.curatedColors) && design.curatedColors.length) {
