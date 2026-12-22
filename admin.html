@@ -786,9 +786,12 @@
       <p class="section-sub">
         Prueba cada diseño dentro del <strong>Ropero 3D real</strong> antes de publicarlo. Pulsa <strong>✓ Aprobar y Publicar</strong> para que aparezca al instante en la tienda pública.
       </p>
-      <div style="margin-bottom:12px;">
-        <button id="open-all-proposals-3d-btn" class="primary-btn" type="button" style="width:100%;">
-          👕 Ver todas las propuestas en el Ropero 3D
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <button id="open-all-proposals-3d-btn" class="primary-btn" type="button" style="flex:1;min-width:190px;">
+          👕 Ver todas en Ropero 3D
+        </button>
+        <button id="create-proposal-3d-btn" class="primary-btn" type="button" style="flex:1;min-width:190px;background:linear-gradient(135deg,#7C3AED,#A855F7);border-color:rgba(255,255,255,0.28);">
+          + Crear propuesta en 3D
         </button>
       </div>
       <div id="proposals-list"></div>
@@ -857,8 +860,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261221d"></script>
-  <script type="module" src="./firebase-sync.js?v=20261221d"></script>
+  <script src="./config.js?v=20261221e"></script>
+  <script type="module" src="./firebase-sync.js?v=20261221e"></script>
   <script type="module">
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -1183,6 +1186,14 @@
     let cloudDesigns = [];
     let proposalsData = [];
     let propDecisions = {};
+    let proposalEdits = { edits: {} };
+    try {
+      const rawPe = localStorage.getItem("onrad4r_proposal_edits_v1");
+      if (rawPe) {
+        const parsedPe = JSON.parse(rawPe);
+        if (parsedPe && parsedPe.edits && typeof parsedPe.edits === "object") proposalEdits = parsedPe;
+      }
+    } catch (_) {}
     let orderFilter = "all";
     let expandedGarmentId = "oversize_250";
     let invCat = "all";
@@ -1865,6 +1876,32 @@
     document.getElementById("inv-search").addEventListener("input", renderInventory);
 
     // ==================== 4. PROPOSALS APPROVAL INBOX ====================
+    function getMergedProposals() {
+      const editsMap = (proposalEdits && proposalEdits.edits) ? proposalEdits.edits : {};
+      const seen = new Set();
+      const merged = proposalsData.map((p) => {
+        seen.add(p.id);
+        const ed = editsMap[p.id];
+        if (!ed) return p;
+        return Object.assign({}, p, ed, { _edited: true });
+      });
+      Object.keys(editsMap).forEach((id) => {
+        const ed = editsMap[id];
+        if (ed && ed._isCustom && !seen.has(id)) {
+          merged.unshift(Object.assign({
+            id,
+            code: ed.code || "3D",
+            edition: ed.edition || "urbano",
+            editionLabel: ed.editionLabel || "Personalizado 3D",
+            tendenciaCali: ed.tendenciaCali || "Propuesta creada en el editor 3D",
+            curatedColors: Array.isArray(ed.curatedColors) ? ed.curatedColors : ["Negro", "Blanco", "Beige"],
+            defaultBase: ed.defaultBase || "oversize_280"
+          }, ed, { _edited: true, _isCustom: true }));
+        }
+      });
+      return merged;
+    }
+
     function proposalToCatalogDesign(p) {
       const edLabels = {
         anime: "Anime & Manga",
@@ -1884,13 +1921,14 @@
         story: p.story || p.tendenciaCali || "Diseño exclusivo ON RAD4R en acabado DTF mate.",
         tipo_estampado: p.tipo_estampado === "sencillo" ? "sencillo" : "full",
         placementLabel: p.tipo_estampado === "sencillo" ? "Pecho Minimal" : "Espaldar Full HD",
-        mockupUrl: p.previewUrl || p.mockupUrl || "./assets/mockups/mockup_08_rad_wave.jpg",
-        modelUrl: p.modelUrl || p.previewUrl || "",
+        mockupUrl: p.previewDataUrl || p.previewUrl || p.mockupUrl || "./assets/mockups/mockup_08_rad_wave.jpg",
+        modelUrl: p.modelUrl || p.previewDataUrl || p.previewUrl || "",
         artUrl: p.artUrl || "",
         frontMain: Boolean(p.frontMain),
         frontLayers: Array.isArray(p.frontLayers) ? p.frontLayers : [],
         backLayers: Array.isArray(p.backLayers) ? p.backLayers : [],
-        defaultColor: colors[0],
+        sideLayers: Array.isArray(p.sideLayers) ? p.sideLayers : [],
+        defaultColor: p.defaultColor || colors[0],
         recommendedColors: colors,
         defaultBase: p.defaultBase || "oversize_250"
       };
@@ -1899,32 +1937,37 @@
     function renderProposals() {
       const list = document.getElementById("proposals-list");
       const badge = document.getElementById("prop-badge");
+      const allProps = getMergedProposals();
       const publishedIds = new Set(cloudDesigns.map((d) => d.id));
-      const pending = proposalsData.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] !== "discarded");
-      const published = proposalsData.filter((p) => publishedIds.has(p.id));
-      const discarded = proposalsData.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] === "discarded");
+      const pending = allProps.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] !== "discarded");
+      const published = allProps.filter((p) => publishedIds.has(p.id));
+      const discarded = allProps.filter((p) => !publishedIds.has(p.id) && propDecisions[p.id] === "discarded");
       if (badge) badge.textContent = String(pending.length);
 
-      if (!proposalsData.length) {
+      if (!allProps.length) {
         list.innerHTML = `<div class="admin-card"><div class="mono opt-label">Sin propuestas cargadas</div></div>`;
         return;
       }
 
       list.innerHTML = [
         ...pending.map((p) => {
+          const previewSrc = p.previewDataUrl || p.previewUrl || "";
           const thumbs = [
-            p.previewUrl ? { url: p.previewUrl, label: "Portada Catálogo", bg: "#D8D8DC", fit: "cover" } : null,
+            previewSrc ? { url: previewSrc, label: p._edited ? "Vista Previa 3D (Editado)" : "Portada Catálogo", bg: "#D8D8DC", fit: "cover" } : null,
             p.promoUrl ? { url: p.promoUrl, label: "Historia IG 1080×1920", bg: "#090612", fit: "contain" } : null
           ].filter(Boolean);
           const sideTag = p.frontMain ? "FRENTE" : (p.tipo_estampado === "sencillo" ? "PECHO" : "ESPALDA");
+          const editedBadge = p._edited
+            ? `<span class="mono" style="background:rgba(168,85,247,0.24);color:#E9D5FF;border:1px solid rgba(168,85,247,0.55);padding:2px 7px;border-radius:999px;font-size:9px;font-weight:800;margin-left:6px;vertical-align:middle;">Editado</span>`
+            : "";
           return `
           <div class="admin-card">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
               <div style="flex:1;min-width:0;">
-                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">#${p.code || ""} · ${(p.editionLabel || p.edition || "urbano").toUpperCase()} · ${sideTag} · ${(p.tipo_estampado || "full").toUpperCase()}</div>
+                <div class="mono" style="font-size:10px;color:var(--purple);font-weight:700;">#${p.code || ""} · ${(p.editionLabel || p.edition || "urbano").toUpperCase()} · ${sideTag} · ${(p.tipo_estampado || "full").toUpperCase()}${editedBadge}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--ink);margin-top:2px;">${p.titulo}</div>
                 <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">${p.tendenciaCali || p.story || ""}</div>
-                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base sugerida: ${p.defaultBase || "oversize_250"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">Base sugerida: ${p.defaultBase || "oversize_250"} · Color: ${p.defaultColor || (p.curatedColors && p.curatedColors[0]) || "Negro"} · Colores: ${(p.curatedColors || []).join(", ")}</div>
               </div>
             </div>
             ${thumbs.length ? `
@@ -1939,7 +1982,7 @@
             ` : ""}
             <div style="margin-top:10px;">
               <button class="act-btn" data-prop-act="open3d" data-prop-id="${p.id}" type="button" style="width:100%;justify-content:center;border-color:rgba(168,85,247,0.55);background:rgba(168,85,247,0.16);color:#F3E8FF;font-weight:700;padding:10px;">
-                👕 Probar en Ropero 3D (maniquí + colores)
+                👕 Probar / Editar en Ropero 3D
               </button>
             </div>
             <div class="btn-row" style="margin-top:8px;">
@@ -1953,9 +1996,9 @@
         ...published.map((p) => `
           <div class="order-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${p.previewUrl}" alt="${p.titulo}" style="width:42px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
+              <img src="${p.previewDataUrl || p.previewUrl}" alt="${p.titulo}" style="width:42px;height:52px;object-fit:cover;border-radius:6px;flex-shrink:0;" />
               <div style="min-width:0;">
-                <div class="order-title" style="font-size:13px;">✓ #${p.code} ${p.titulo}</div>
+                <div class="order-title" style="font-size:13px;">✓ #${p.code} ${p.titulo}${p._edited ? " · Editado" : ""}</div>
                 <div class="order-sub">EN VIVO · ${(p.tipo_estampado || "full").toUpperCase()} · ${p.defaultBase}</div>
               </div>
             </div>
@@ -1979,11 +2022,11 @@
         btn.addEventListener("click", async () => {
           const id = btn.dataset.propId;
           const act = btn.dataset.propAct;
-          const prop = proposalsData.find((x) => x.id === id);
+          const prop = getMergedProposals().find((x) => x.id === id);
           if (!prop) return;
           try {
             if (act === "open3d") {
-              openProposalInRopero3D(prop.id, prop.titulo);
+              openProposalInRopero3D(prop.id, prop.titulo, false);
             } else if (act === "approve") {
               await window.ON_RAD4R_CLOUD.admin.publishDesign(proposalToCatalogDesign(prop));
               await window.ON_RAD4R_CLOUD.admin.setProposalDecision(id, "approved");
@@ -2006,28 +2049,175 @@
       });
     }
 
-    function openProposalInRopero3D(propId, title) {
+    // ==================== ANDROID BACK GESTURE + ROPERO 3D ADMIN ====================
+    const backStack = [];
+    let pendingSyntheticPops = 0;
+    let isHandlingPop = false;
+
+    function pushBackLayer(name, onClose) {
+      if (!name) return;
+      backStack.push({
+        name,
+        onClose: typeof onClose === "function" ? onClose : null
+      });
+      try {
+        history.pushState({ onrad4rAdminBack: true, layer: name, depth: backStack.length }, "");
+      } catch (_) {}
+    }
+
+    function popBackLayer(name, options) {
+      const opts = options || {};
+      if (!backStack.length) return false;
+      let removeCount = 0;
+      if (!name) {
+        backStack.pop();
+        removeCount = 1;
+      } else {
+        let idx = -1;
+        for (let i = backStack.length - 1; i >= 0; i--) {
+          if (backStack[i].name === name) { idx = i; break; }
+        }
+        if (idx === -1) return false;
+        if (opts.cascade) {
+          removeCount = backStack.length - idx;
+          backStack.splice(idx, removeCount);
+        } else {
+          backStack.splice(idx, 1);
+          removeCount = 1;
+        }
+      }
+      if (!opts.skipHistory && !isHandlingPop && removeCount > 0) {
+        pendingSyntheticPops += 1;
+        try {
+          if (removeCount === 1) history.back();
+          else history.go(-removeCount);
+        } catch (_) {
+          pendingSyntheticPops = Math.max(0, pendingSyntheticPops - 1);
+        }
+      }
+      return true;
+    }
+
+    window.pushBackLayer = pushBackLayer;
+    window.popBackLayer = popBackLayer;
+
+    window.addEventListener("popstate", () => {
+      if (pendingSyntheticPops > 0) {
+        pendingSyntheticPops--;
+        return;
+      }
+      if (!backStack.length) return;
+      const top = backStack.pop();
+      if (!top || typeof top.onClose !== "function") return;
+      isHandlingPop = true;
+      try {
+        top.onClose();
+      } finally {
+        setTimeout(() => { isHandlingPop = false; }, 60);
+      }
+    });
+
+    function openProposalInRopero3D(propId, title, isNew) {
       const modal = document.getElementById("admin-ropero3d-modal");
       const frame = document.getElementById("admin-ropero3d-frame");
       const lbl = document.getElementById("admin-ropero3d-title");
       if (!modal || !frame) return;
-      if (lbl) lbl.textContent = title ? `Ropero 3D · ${title}` : "Ropero 3D · Todas las Propuestas";
-      const qs = propId
-        ? `embed=1&proposal=${encodeURIComponent(propId)}&cam=mannequin`
-        : "embed=1&mode=proposals";
-      frame.src = `./vitrina3d_embed.html?${qs}&t=${Date.now()}`;
-      modal.style.display = "flex";
+      if (lbl) lbl.textContent = isNew
+        ? "Ropero 3D · Nueva Propuesta"
+        : (title ? `Ropero 3D · ${title}` : "Ropero 3D · Todas las Propuestas");
+      if (isNew) {
+        frame.src = `./studio3d.html?embed=1&adminMode=1&newProposal=1&t=${Date.now()}`;
+      } else if (propId) {
+        frame.src = `./studio3d.html?embed=1&adminMode=1&proposalId=${encodeURIComponent(propId)}&t=${Date.now()}`;
+      } else {
+        frame.src = `./vitrina3d_embed.html?embed=1&mode=proposals&t=${Date.now()}`;
+      }
+      if (modal.style.display !== "flex") {
+        modal.style.display = "flex";
+        pushBackLayer("admin-ropero3d", () => closeProposalRopero3D(true));
+      }
     }
-    function closeProposalRopero3D() {
+
+    function closeProposalRopero3D(fromPop) {
       const modal = document.getElementById("admin-ropero3d-modal");
       const frame = document.getElementById("admin-ropero3d-frame");
       if (modal) modal.style.display = "none";
       if (frame) frame.src = "about:blank";
+      if (!fromPop) popBackLayer("admin-ropero3d", { cascade: true });
     }
+
+    window.addEventListener("message", async (ev) => {
+      const msg = ev.data;
+      if (!msg || typeof msg !== "object") return;
+      const frame = document.getElementById("admin-ropero3d-frame");
+      const isOpenMsg = (msg.type === "onrad4r-studio-layer-open" || msg.type === "studio3d-layer-push") && msg.layer;
+      const isCloseMsg = (msg.type === "onrad4r-studio-layer-close" || msg.type === "studio3d-layer-pop") && msg.layer;
+      if (isOpenMsg) {
+        const layerId = msg.layer === "embed-edit" ? "editor" : String(msg.layer);
+        const stackName = `studio3d:${layerId}`;
+        if (!backStack.some((x) => x.name === stackName)) {
+          pushBackLayer(stackName, () => {
+            if (frame && frame.contentWindow) {
+              try { frame.contentWindow.postMessage({ type: "onrad4r-studio-back", layer: layerId }, "*"); } catch (_) {}
+            }
+          });
+        }
+        return;
+      }
+      if (isCloseMsg) {
+        const layerId = msg.layer === "embed-edit" ? "editor" : String(msg.layer);
+        popBackLayer(`studio3d:${layerId}`, { cascade: layerId === "editor" });
+        return;
+      }
+      if (msg.type === "studio3dReady" && msg.adminMode && msg.proposalId && frame && frame.contentWindow) {
+        const prop = getMergedProposals().find((x) => x.id === msg.proposalId);
+        if (prop) {
+          try { frame.contentWindow.postMessage({ type: "loadProposal", proposal: prop }, "*"); } catch (_) {}
+        }
+        return;
+      }
+      if (msg.type === "saveProposalEdit" && msg.proposalId) {
+        if (!proposalEdits || typeof proposalEdits !== "object") proposalEdits = { edits: {} };
+        if (!proposalEdits.edits || typeof proposalEdits.edits !== "object") proposalEdits.edits = {};
+        const prev = proposalEdits.edits[msg.proposalId] || {};
+        proposalEdits.edits[msg.proposalId] = {
+          id: msg.proposalId,
+          _isCustom: Boolean(msg.isNew || prev._isCustom),
+          code: prev.code || (msg.isNew ? "3D" : undefined),
+          titulo: msg.titulo || prev.titulo || "Propuesta 3D",
+          frontLayers: Array.isArray(msg.frontLayers) ? msg.frontLayers : [],
+          backLayers: Array.isArray(msg.backLayers) ? msg.backLayers : [],
+          sideLayers: Array.isArray(msg.sideLayers) ? msg.sideLayers : [],
+          defaultBase: msg.defaultBase || "oversize_280",
+          defaultColor: msg.defaultColor || "Negro",
+          curatedColors: Array.isArray(msg.curatedColors) ? msg.curatedColors : ["Negro"],
+          frontMain: Boolean(msg.frontMain),
+          tipo_estampado: msg.tipo_estampado === "sencillo" ? "sencillo" : "full",
+          artUrl: msg.artUrl || "",
+          previewDataUrl: msg.previewDataUrl || prev.previewDataUrl || "",
+          editedAt: new Date().toISOString()
+        };
+        try { localStorage.setItem("onrad4r_proposal_edits_v1", JSON.stringify(proposalEdits)); } catch (_) {}
+        renderProposals();
+        const lbl = document.getElementById("admin-ropero3d-title");
+        if (lbl && msg.titulo) lbl.textContent = `Ropero 3D · ${msg.titulo}`;
+        try {
+          if (window.ON_RAD4R_CLOUD && window.ON_RAD4R_CLOUD.admin && window.ON_RAD4R_CLOUD.admin.saveProposalEdits) {
+            await window.ON_RAD4R_CLOUD.admin.saveProposalEdits(proposalEdits);
+          }
+          toast(`✓ Cambios guardados en "${msg.titulo || msg.proposalId}"`);
+        } catch (err) {
+          toast("Guardado local (error nube): " + (err?.message || err));
+        }
+      }
+    });
+
     const openAll3DBtn = document.getElementById("open-all-proposals-3d-btn");
-    if (openAll3DBtn) openAll3DBtn.addEventListener("click", () => openProposalInRopero3D(null, ""));
+    if (openAll3DBtn) openAll3DBtn.addEventListener("click", () => openProposalInRopero3D(null, "", false));
+    const createProp3DBtn = document.getElementById("create-proposal-3d-btn");
+    if (createProp3DBtn) createProp3DBtn.addEventListener("click", () => openProposalInRopero3D(null, "", true));
     const close3DBtn = document.getElementById("close-admin-ropero3d-btn");
-    if (close3DBtn) close3DBtn.addEventListener("click", closeProposalRopero3D);
+    if (close3DBtn) close3DBtn.addEventListener("click", () => closeProposalRopero3D(false));
 
     fetch("./propuestas.json?t=" + Date.now())
       .then((r) => r.ok ? r.json() : null)
@@ -2134,6 +2324,10 @@
         }),
         cloud.admin.subscribeProposalDecisions((map) => {
           propDecisions = map || {};
+          renderProposals();
+        }),
+        cloud.admin.subscribeProposalEdits((data) => {
+          proposalEdits = data || { edits: {} };
           renderProposals();
         })
       );

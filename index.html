@@ -4598,7 +4598,7 @@ html[data-theme="light"] .primary-btn:disabled {
           <div class="mono sp-label">ON RAD4R // SHOWROOM 3D</div>
         </div>
         <div id="studio-loading" class="studio-loading" style="display:none;"></div>
-        <iframe id="studio-frame" class="studio-immersive-frame" data-src="./studio3d.html?embed=1&v=20261217b" title="Ropero 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer"></iframe>
+        <iframe id="studio-frame" class="studio-immersive-frame" data-src="./studio3d.html?embed=1&v=20261221e" title="Ropero 3D ON RAD4R" allow="accelerometer; gyroscope; magnetometer"></iframe>
       </div>
     </section>
 
@@ -8223,6 +8223,237 @@ window.ON_RAD4R_DATA = {
 })();
 </script>
 
-<script type="module" src="./firebase-sync.js?v=20261220c"></script>
+<script>
+(function () {
+  if (window.__rad4rBackNavInit) return;
+  window.__rad4rBackNavInit = true;
+
+  const WATCHED = [
+    { key: "view-studio:active", id: "view-studio", cls: "active", isTab: true },
+    { key: "view-studio:fullscreen", id: "view-studio", cls: "is-fullscreen", isStudioHost: true },
+    { key: "config-modal", id: "config-modal", cls: "open", isStudioHost: true },
+    { key: "guide-modal", id: "guide-modal", cls: "open" },
+    { key: "cart-modal", id: "cart-modal", cls: "open" },
+    { key: "create-setup-modal", id: "create-setup-modal", cls: "open" },
+    { key: "save-prompt-modal", id: "save-prompt-modal", cls: "open" },
+    { key: "saved-designs-modal", id: "saved-designs-modal", cls: "open" },
+    { key: "custom-editor-modal", id: "custom-editor-modal", cls: "open", isStudioHost: true }
+  ];
+
+  const backStack = [];
+  const prevState = {};
+  let pendingSyntheticPops = 0;
+  let isHandlingPop = false;
+  let closingKeyFromPop = null;
+
+  function findWatched(key) {
+    return WATCHED.find((w) => w.key === key) || null;
+  }
+
+  function closeWatchedLayer(w) {
+    const el = document.getElementById(w.id);
+    if (!el || !el.classList.contains(w.cls)) return;
+    closingKeyFromPop = w.key;
+    if (w.isTab) {
+      const catTab = document.getElementById("tab-catalog");
+      if (catTab) catTab.click();
+      else el.classList.remove(w.cls);
+    } else {
+      el.classList.remove(w.cls);
+      if (w.key === "view-studio:fullscreen") {
+        const sf = document.getElementById("studio-frame");
+        if (sf && sf.contentWindow) {
+          try { sf.contentWindow.postMessage({ type: "onrad4r-studio-back", layer: "fullscreen" }, "*"); } catch (_) {}
+        }
+      }
+    }
+    setTimeout(() => { if (closingKeyFromPop === w.key) closingKeyFromPop = null; }, 60);
+  }
+
+  function pushBackLayer(name, onClose) {
+    if (!name) return;
+    backStack.push({
+      name,
+      onClose: typeof onClose === "function" ? onClose : null
+    });
+    try {
+      history.pushState({ onrad4rBack: true, layer: name, depth: backStack.length }, "");
+    } catch (_) {}
+  }
+
+  function popBackLayer(name, options) {
+    const opts = options || {};
+    if (!backStack.length) return false;
+    let removeCount = 0;
+    if (!name) {
+      backStack.pop();
+      removeCount = 1;
+    } else {
+      let idx = -1;
+      for (let i = backStack.length - 1; i >= 0; i--) {
+        if (backStack[i].name === name) { idx = i; break; }
+      }
+      if (idx === -1) return false;
+      if (opts.cascade) {
+        removeCount = backStack.length - idx;
+        backStack.splice(idx, removeCount);
+      } else {
+        backStack.splice(idx, 1);
+        removeCount = 1;
+      }
+    }
+    if (!opts.skipHistory && !isHandlingPop && removeCount > 0) {
+      pendingSyntheticPops += 1;
+      try {
+        if (removeCount === 1) history.back();
+        else history.go(-removeCount);
+      } catch (_) {
+        pendingSyntheticPops = Math.max(0, pendingSyntheticPops - 1);
+      }
+    }
+    return true;
+  }
+
+  window.pushBackLayer = pushBackLayer;
+  window.popBackLayer = popBackLayer;
+
+  WATCHED.forEach((w) => {
+    const el = document.getElementById(w.id);
+    prevState[w.key] = Boolean(el && el.classList.contains(w.cls));
+  });
+
+  function removeEntriesForClosedKeys(closedKeys) {
+    let totalRemoved = 0;
+    closedKeys.forEach((key) => {
+      const w = findWatched(key);
+      const idx = backStack.map((x) => x.name).lastIndexOf(key);
+      if (idx >= 0) {
+        const shouldCascade = Boolean(w && (w.isStudioHost || w.isTab));
+        if (shouldCascade) {
+          // Remove the layer and any studio3d:* sub-layers above it
+          let end = idx + 1;
+          while (end < backStack.length && backStack[end].name.startsWith("studio3d:")) {
+            end++;
+          }
+          const count = end - idx;
+          backStack.splice(idx, count);
+          totalRemoved += count;
+        } else {
+          backStack.splice(idx, 1);
+          totalRemoved += 1;
+        }
+      }
+    });
+    return totalRemoved;
+  }
+
+  const observer = new MutationObserver(() => {
+    const opened = [];
+    const closed = [];
+    WATCHED.forEach((w) => {
+      const el = document.getElementById(w.id);
+      const isNowOpen = Boolean(el && el.classList.contains(w.cls));
+      const wasOpen = Boolean(prevState[w.key]);
+      prevState[w.key] = isNowOpen;
+      if (isNowOpen && !wasOpen) {
+        opened.push(w);
+      } else if (!isNowOpen && wasOpen) {
+        if (closingKeyFromPop === w.key || isHandlingPop) {
+          if (closingKeyFromPop === w.key) closingKeyFromPop = null;
+        } else {
+          closed.push(w.key);
+        }
+      }
+    });
+
+    if (!opened.length && !closed.length) return;
+
+    // Swapping one modal directly for another (e.g. create-setup -> custom-editor)
+    if (closed.length === 1 && opened.length === 1) {
+      const closedKey = closed[0];
+      const nextW = opened[0];
+      const idx = backStack.map((x) => x.name).lastIndexOf(closedKey);
+      if (idx >= 0 && idx === backStack.length - 1) {
+        backStack[idx] = { name: nextW.key, onClose: () => closeWatchedLayer(nextW) };
+        try {
+          history.replaceState({ onrad4rBack: true, layer: nextW.key, depth: backStack.length }, "");
+        } catch (_) {}
+        return;
+      }
+    }
+
+    const totalRemoved = removeEntriesForClosedKeys(closed);
+    if (totalRemoved > 0 && opened.length === 0) {
+      pendingSyntheticPops += 1;
+      try {
+        if (totalRemoved === 1) history.back();
+        else history.go(-totalRemoved);
+      } catch (_) {
+        pendingSyntheticPops = Math.max(0, pendingSyntheticPops - 1);
+      }
+    }
+
+    opened.forEach((w) => {
+      if (!backStack.some((x) => x.name === w.key)) {
+        pushBackLayer(w.key, () => closeWatchedLayer(w));
+      }
+    });
+  });
+
+  const observedEls = new Set();
+  WATCHED.forEach((w) => {
+    const el = document.getElementById(w.id);
+    if (el && !observedEls.has(el)) {
+      observedEls.add(el);
+      observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+    }
+  });
+
+  window.addEventListener("message", (ev) => {
+    const msg = ev.data;
+    if (!msg || typeof msg !== "object") return;
+
+    const isOpenMsg = (msg.type === "onrad4r-studio-layer-open" || msg.type === "studio3d-layer-push") && msg.layer;
+    const isCloseMsg = (msg.type === "onrad4r-studio-layer-close" || msg.type === "studio3d-layer-pop") && msg.layer;
+
+    if (isOpenMsg) {
+      const layerId = msg.layer === "embed-edit" ? "editor" : String(msg.layer);
+      const stackName = "studio3d:" + layerId;
+      const sourceWin = ev.source;
+      if (!backStack.some((x) => x.name === stackName)) {
+        pushBackLayer(stackName, () => {
+          const targetWin = sourceWin || (document.getElementById("studio-frame") && document.getElementById("studio-frame").contentWindow);
+          if (targetWin) {
+            try { targetWin.postMessage({ type: "onrad4r-studio-back", layer: layerId }, "*"); } catch (_) {}
+          }
+        });
+      }
+      return;
+    }
+
+    if (isCloseMsg) {
+      const layerId = msg.layer === "embed-edit" ? "editor" : String(msg.layer);
+      popBackLayer("studio3d:" + layerId, { cascade: layerId === "editor" });
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    if (pendingSyntheticPops > 0) {
+      pendingSyntheticPops--;
+      return;
+    }
+    if (!backStack.length) return;
+    const top = backStack.pop();
+    if (!top || typeof top.onClose !== "function") return;
+    isHandlingPop = true;
+    try {
+      top.onClose();
+    } finally {
+      setTimeout(() => { isHandlingPop = false; }, 60);
+    }
+  });
+})();
+</script>
+<script type="module" src="./firebase-sync.js?v=20261221e"></script>
 </body>
 </html>

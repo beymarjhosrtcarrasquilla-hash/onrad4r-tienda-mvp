@@ -170,11 +170,13 @@
   body.embed-mode .dock, body.embed-mode .side-rail { display:none !important; }
   body.embed-mode .quick-hud,
   body.embed-mode .layers-bar { display:none; }
-  body.embed-mode.embed-editing .quick-hud { display:flex; bottom:10px; }
-  body.embed-mode.embed-editing .layers-bar { display:flex; bottom:62px; }
-  body.embed-mode .popover { bottom:68px; max-height:66vh; }
+  body.embed-mode.embed-editing .quick-hud { display:flex; bottom:10px; flex-wrap:wrap; justify-content:center; }
+  body.embed-mode.embed-editing .layers-bar { display:flex; bottom:96px; }
+  body.embed-mode .popover { bottom:102px; max-height:64vh; }
   .btn-edit-embed { display:none; }
   body.embed-mode .btn-edit-embed { display:inline-flex; }
+  .btn-save-prop { display:none; background:linear-gradient(135deg,#7C3AED,#A855F7) !important; border-color:rgba(255,255,255,.35) !important; color:#fff !important; font-weight:800 !important; }
+  body.admin-mode .btn-save-prop { display:inline-flex; }
 
   .side-rail {
     position:absolute; right:8px; top:68%; transform:translateY(-50%);
@@ -278,7 +280,7 @@
       <button id="btn-edit-embed" class="pill-info btn-edit-embed" onclick="toggleEmbedEdit()">Editar prenda</button>
       <button id="btn-cat-drawer" class="pill-info" onclick="toggleCatDrawer()">Catálogo</button>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;pointer-events:auto;"><div id="price-tag" class="price-tag">$60.000</div><button id="btn-fs" class="pill-info btn-fs" onclick="toggleFullscreenVitrina()" title="Pantalla completa / Cerrar">Ampliar</button></div>
+    <div style="display:flex;align-items:center;gap:6px;pointer-events:auto;"><button id="btn-save-proposal" class="pill-info btn-save-prop" onclick="saveProposalChanges()" title="Guardar cambios en la propuesta">Guardar en propuesta</button><div id="price-tag" class="price-tag">$60.000</div><button id="btn-fs" class="pill-info btn-fs" onclick="toggleFullscreenVitrina()" title="Pantalla completa / Cerrar">Ampliar</button></div>
   </div>
 
   <!-- Popover: TIPO DE PRENDA -->
@@ -380,16 +382,25 @@
       <span>Tam</span>
       <input id="sl-size" type="range" min="20" max="135" value="90">
     </div>
+    <div class="size-wrap">
+      <span>Rot</span>
+      <input id="sl-rot" type="range" min="-180" max="180" value="0">
+    </div>
     <button id="btn-move" class="qbtn" onclick="toggleMoveMode()">Mover</button>
+    <button class="qbtn btn-edit-embed" onclick="togglePop('pop-garment', this)">Tela</button>
+    <button class="qbtn btn-edit-embed" onclick="togglePop('pop-color', this)">Color</button>
     <button class="qbtn btn-edit-embed" onclick="togglePop('pop-cat', this)">＋ Diseño</button>
-
   </div>
 </div>
 
 <script>
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const IS_EMBED = URL_PARAMS.get("embed") === "1";
+const IS_ADMIN_MODE = URL_PARAMS.get("adminMode") === "1";
+const ADMIN_PROPOSAL_ID = URL_PARAMS.get("proposalId") || "";
+const IS_NEW_PROPOSAL = URL_PARAMS.get("newProposal") === "1";
 if (IS_EMBED) document.body.classList.add("embed-mode");
+if (IS_ADMIN_MODE) document.body.classList.add("admin-mode");
 
 const DESIGNS = [{"id": "valle-del-fin", "name": "Valle del Fin", "special": true, "curated": ["Azul Celeste", "Blanco", "Beige"], "defaultColor": "Azul Celeste", "defaultGarment": "basica_190", "img": "./assets/artes_web/arte_08_valle_del_fin.png"}, {"id": "rei-ayanami", "name": "Rei Ayanami", "special": false, "curated": ["Negro", "Gris Oscuro", "Rojo", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_24_rei_ayanami.png"}, {"id": "luffy-gear5", "name": "Luffy Gear 5", "special": false, "curated": ["Negro", "Gris Oscuro", "Tabaco", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_21_luffy_gear5.png"}, {"id": "koi-dual", "name": "Koi Dual", "special": false, "curated": ["Blanco", "Beige", "Gris Jaspe", "Negro"], "defaultColor": "Blanco", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_27_koi_espalda.png"}, {"id": "dragon-oriental", "name": "Dragón Oriental", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_22_dragon_oriental.png"}, {"id": "yakuza-samurai", "name": "Yakuza Samurai", "special": false, "curated": ["Negro", "Gris Oscuro", "Vinotinto", "Tabaco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_23_yakuza_samurai.png"}, {"id": "sakura-flores", "name": "Sakura Flores", "special": false, "curated": ["Beige", "Blanco", "Negro", "Palo de Rosa"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_26_sakura_flores.png"}, {"id": "tokyo-grulla", "name": "Tokyo Grulla", "special": false, "curated": ["Beige", "Blanco", "Negro", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_10_tokyo_grulla.png"}, {"id": "bonsai-neon", "name": "Bonsái Neón", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_11_bonsai_neon.png"}, {"id": "valid-rave", "name": "Valid Rave", "special": false, "curated": ["Negro", "Gris Oscuro", "Lila", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_19_valid_rave.png"}, {"id": "snoopy-samurai", "name": "Snoopy Samurai", "special": false, "curated": ["Negro", "Beige", "Blanco", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_16_snoopy_samurai.png"}, {"id": "south-park-pop", "name": "South Park Pop", "special": false, "curated": ["Negro", "Blanco", "Gris Oscuro", "Beige"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_15_south_park_pop.png"}, {"id": "coraje-maradona", "name": "Coraje Maradona", "special": false, "curated": ["Negro", "Blanco", "Beige", "Azul Oscuro"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_12_coraje_maradona.png"}, {"id": "mr-sparkle", "name": "Mr. Sparkle", "special": false, "curated": ["Beige", "Blanco", "Negro", "Azul Celeste"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_13_mr_sparkle.png"}, {"id": "homer-isotopes", "name": "Homer Isotopes", "special": false, "curated": ["Beige", "Blanco", "Gris Jaspe", "Negro"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_14_homer_isotopes.png"}, {"id": "kirby-star", "name": "Kirby Star", "special": false, "curated": ["Negro", "Beige", "Blanco", "Lila"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/artes_web/arte_17_kirby_star.png"}, {"id": "logo-4r-blanco", "name": "Logo 4R Blanco", "special": false, "curated": ["Negro", "Gris Oscuro", "Azul Oscuro", "Vinotinto", "Verde Botella"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negativo.png", "isLogo": true}, {"id": "logo-4r-negro", "name": "Logo 4R Negro", "special": false, "curated": ["Blanco", "Beige", "Azul Celeste", "Gris Jaspe"], "defaultColor": "Beige", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_negro.png", "isLogo": true}, {"id": "logo-4r-maestro", "name": "Logo 4R Neón", "special": false, "curated": ["Negro", "Beige", "Blanco"], "defaultColor": "Negro", "defaultGarment": "oversize_280", "img": "./assets/logos/logo_maestro.png", "isLogo": true}];
 
@@ -1117,16 +1128,20 @@ function recompositeAll() {
       const wPx = (adjW * 2 / (xHalf * 2)) * QUAD;
       const hPx = (halfH * 2 / (PROJ_Y_MAX - PROJ_Y_MIN)) * QUAD;
 
-      atlasCtx.drawImage(l.imgEl, cx - wPx / 2, cy - hPx / 2, wPx, hPx);
+      atlasCtx.save();
+      atlasCtx.translate(cx, cy);
+      if (l.rot) atlasCtx.rotate((l.rot * Math.PI) / 180);
+      atlasCtx.drawImage(l.imgEl, -wPx / 2, -hPx / 2, wPx, hPx);
 
       if (moveMode && l.uid === activeLayerUid) {
         atlasCtx.save();
         atlasCtx.strokeStyle = "#E879F9";
         atlasCtx.lineWidth = 8;
         atlasCtx.setLineDash([22, 14]);
-        atlasCtx.strokeRect(cx - wPx / 2, cy - hPx / 2, wPx, hPx);
+        atlasCtx.strokeRect(-wPx / 2, -hPx / 2, wPx, hPx);
         atlasCtx.restore();
       }
+      atlasCtx.restore();
     }
     atlasCtx.restore();
   }
@@ -1203,11 +1218,13 @@ function addLayerFromDesign(d, side, opts) {
       designId: d.id,
       name: d.name,
       imgEl: im,
+      imgSrc: d.img,
       aspect: im.naturalHeight / (im.naturalWidth || 1),
       side: targetSide,
       x: lx,
       y: ly,
       scale: lscale,
+      rot: Number(opts.rot) || 0,
       isAutoFront: !!opts.isAutoFront
     };
     if (opts.replaceAll) layers = [layer];
@@ -1252,28 +1269,60 @@ function loadCompleteShirt(d) {
   activeDesign = d;
   layers = [];
   activeLayerUid = null;
-  if (d.sencillo) {
+  if (!d) { recompositeAll(); syncUI(); return; }
+
+  const hasExplicitLayers =
+    (Array.isArray(d.frontLayers) && d.frontLayers.length > 0) ||
+    (Array.isArray(d.backLayers) && d.backLayers.length > 0) ||
+    (Array.isArray(d.sideLayers) && d.sideLayers.length > 0);
+
+  if (d.isBlank && !hasExplicitLayers) {
+    recompositeAll();
+    syncUI();
+    notifyParentLayers();
+    return;
+  }
+
+  if (hasExplicitLayers) {
+    (d.backLayers || []).forEach((bl, idx) => {
+      addLayerFromDesign(
+        { id: bl.id || (d.id + "-b" + idx), name: bl.name || "Espalda", img: bl.img, special: false, curated: activeGarment.colors },
+        "back",
+        { keepFocus: !!d.frontMain, silent: true, x: bl.x, y: bl.y, scale: bl.scale, rot: bl.rot }
+      );
+    });
+    (d.frontLayers || []).forEach((fl, idx) => {
+      addLayerFromDesign(
+        { id: fl.id || (d.id + "-f" + idx), name: fl.name || "Frente", img: fl.img, special: false, curated: activeGarment.colors },
+        "front",
+        { keepFocus: !d.frontMain, silent: true, x: fl.x, y: fl.y, scale: fl.scale, rot: fl.rot, isAutoFront: !!fl.isAutoFront }
+      );
+    });
+    (d.sideLayers || []).forEach((sl, idx) => {
+      addLayerFromDesign(
+        { id: sl.id || (d.id + "-s" + idx), name: sl.name || "Costado", img: sl.img, special: false, curated: activeGarment.colors },
+        sl.side === "right" ? "right" : "left",
+        { keepFocus: true, silent: true, x: sl.x, y: sl.y, scale: sl.scale, rot: sl.rot }
+      );
+    });
+    return;
+  }
+
+  if (d.sencillo && d.img) {
     const xPos = d.center ? 0.0 : 0.088;
     const yPos = d.center ? 0.055 : 0.082;
     const sc = d.center ? 0.56 : 0.28;
     addLayerFromDesign(d, "front", { x: xPos, y: yPos, scale: sc });
     return;
   }
-  if (d.frontMain) {
+  if (d.frontMain && d.img) {
     addLayerFromDesign(d, "front", { x: 0.0, y: 0.03, scale: 0.88 });
-    if (Array.isArray(d.backLayers) && d.backLayers.length) {
-      d.backLayers.forEach((bl, idx) => {
-        addLayerFromDesign(
-          { id: bl.id || (d.id + "-b" + idx), name: bl.name || "Espalda", img: bl.img, special: false, curated: activeGarment.colors },
-          "back",
-          { keepFocus: true, silent: true, x: bl.x, y: bl.y, scale: bl.scale }
-        );
-      });
-    }
     return;
   }
-  addLayerFromDesign(d, "back", {});
-  const customF = (Array.isArray(d.frontLayers) && d.frontLayers.length) ? d.frontLayers : CUSTOM_FRONTS[d.id];
+  if (d.img) {
+    addLayerFromDesign(d, "back", {});
+  }
+  const customF = CUSTOM_FRONTS[d.id];
   if (customF && customF.length) {
     customF.forEach((cf, idx) => {
       addLayerFromDesign(
@@ -1282,7 +1331,7 @@ function loadCompleteShirt(d) {
         { keepFocus: true, silent: true, x: cf.x, y: cf.y, scale: cf.scale }
       );
     });
-  } else {
+  } else if (d.img) {
     const frontLogoId = LIGHT_COLORS.has(activeColor) ? "logo-4r-negro" : "logo-4r-blanco";
     const frontLogo = DESIGNS.find(x => x.id === frontLogoId) || DESIGNS[DESIGNS.length - 2];
     addLayerFromDesign(frontLogo, "front", { keepFocus: true, silent: true, isAutoFront: true });
@@ -1330,19 +1379,34 @@ function toggleFullscreenVitrina() {
 }
 
 
-function toggleEmbedEdit() {
-  const on = document.body.classList.toggle("embed-editing");
+function toggleEmbedEdit(force, fromParent) {
+  const wasOn = document.body.classList.contains("embed-editing");
+  const on = typeof force === "boolean" ? force : !wasOn;
+  document.body.classList.toggle("embed-editing", on);
   const btn = document.getElementById("btn-edit-embed");
   if (btn) btn.textContent = on ? "Listo" : "Editar prenda";
-  if (!on) closePopovers();
+  if (!on) closePopovers(true);
+  if (window.parent && window.parent !== window && !fromParent && on !== wasOn) {
+    window.parent.postMessage({
+      type: on ? "onrad4r-studio-layer-open" : "onrad4r-studio-layer-close",
+      layer: "editor"
+    }, "*");
+  }
 }
 
-function toggleCatDrawer(force) {
+function toggleCatDrawer(force, fromParent) {
   const dr = document.getElementById("cat-drawer");
   if (!dr) return;
-  const open = typeof force === "boolean" ? force : !dr.classList.contains("open");
+  const wasOpen = dr.classList.contains("open");
+  const open = typeof force === "boolean" ? force : !wasOpen;
   dr.classList.toggle("open", open);
   document.getElementById("cat-drawer-backdrop")?.classList.toggle("open", open);
+  if (window.parent && window.parent !== window && !fromParent && open !== wasOpen) {
+    window.parent.postMessage({
+      type: open ? "onrad4r-studio-layer-open" : "onrad4r-studio-layer-close",
+      layer: "drawer"
+    }, "*");
+  }
 }
 
 function stepDesign(dir) {
@@ -1703,7 +1767,50 @@ canvas.addEventListener("pointercancel", () => dragging = false);
 // ==================== PARENT SYNC ====================
 window.addEventListener("message", ev => {
   const msg = ev.data;
-  if (!msg || msg.type !== "sync") return;
+  if (!msg) return;
+  if (msg.type === "onrad4r-studio-back") {
+    if (msg.layer === "fullscreen") {
+      if (isFsVitrina) {
+        isFsVitrina = false;
+        const fsBtn = document.getElementById("btn-fs");
+        if (fsBtn) fsBtn.textContent = "Ampliar";
+      }
+      return;
+    }
+    if (msg.layer === "popover" || (!msg.layer && document.querySelector(".popover.open"))) {
+      closePopovers(true);
+      return;
+    }
+    if (msg.layer === "drawer" || (!msg.layer && document.getElementById("cat-drawer")?.classList.contains("open"))) {
+      toggleCatDrawer(false, true);
+      return;
+    }
+    if (msg.layer === "editor" || !msg.layer) {
+      if (document.body.classList.contains("embed-editing")) {
+        toggleEmbedEdit(false, true);
+      }
+      return;
+    }
+    return;
+  }
+  if (msg.type === "studio3d-close-layer") {
+    if (msg.layer === "popover") closePopovers(true);
+    else if (msg.layer === "drawer") toggleCatDrawer(false, true);
+    else if (msg.layer === "embed-edit" || msg.layer === "editor") toggleEmbedEdit(false, true);
+    else if (msg.layer === "fullscreen") {
+      if (isFsVitrina) {
+        isFsVitrina = false;
+        const fsBtn = document.getElementById("btn-fs");
+        if (fsBtn) fsBtn.textContent = "Ampliar";
+      }
+    }
+    return;
+  }
+  if (msg.type === "loadProposal" && msg.proposal) {
+    applyProposalToStudio(msg.proposal);
+    return;
+  }
+  if (msg.type !== "sync") return;
   if (msg.garmentId) {
     const g = GARMENTS.find(x => x.id === msg.garmentId);
     if (g) { activeGarment = g; morphTarget = [...g.morph]; roughTarget = g.fabricRough; }
@@ -1738,7 +1845,11 @@ function syncUI() {
   document.getElementById("btn-all-colors").textContent = showAllColors ? "Solo curados" : "Ver todos";
 
   const al = getActiveLayer();
-  if (al) document.getElementById("sl-size").value = Math.round(al.scale * 100);
+  if (al) {
+    document.getElementById("sl-size").value = Math.round(al.scale * 100);
+    const rotEl = document.getElementById("sl-rot");
+    if (rotEl) rotEl.value = Math.round(al.rot || 0);
+  }
   const maxScale = layers.reduce((m, l) => Math.max(m, l.scale), 0);
   const isSimple = layers.length <= 1 && maxScale <= 0.56;
   const price = isSimple ? activeGarment.pSimple : activeGarment.pFull;
@@ -1807,16 +1918,28 @@ function toggleMoveMode() {
 function togglePop(id, btn) {
   const el = document.getElementById(id);
   const wasOpen = el.classList.contains("open");
-  closePopovers();
+  const hadAnyOpen = !!document.querySelector(".popover.open");
+  closePopovers(true);
   if (!wasOpen) {
     syncUI();
     el.classList.add("open");
     if (btn) btn.classList.add("active");
+    if (!hadAnyOpen && window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "onrad4r-studio-layer-open", layer: "popover" }, "*");
+    }
+  } else if (hadAnyOpen && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "onrad4r-studio-layer-close", layer: "popover" }, "*");
   }
 }
-function closePopovers() {
+function closePopovers(fromParent) {
+  const hadAnyOpen = !!document.querySelector(".popover.open");
   document.querySelectorAll(".popover").forEach(p => p.classList.remove("open"));
-  document.querySelectorAll(".dbtn, #btn-add-hud").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".dbtn, #btn-add-hud, .qbtn").forEach(b => b.classList.remove("active"));
+  const mvBtn = document.getElementById("btn-move");
+  if (mvBtn) mvBtn.classList.toggle("active", moveMode);
+  if (hadAnyOpen && !fromParent && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "onrad4r-studio-layer-close", layer: "popover" }, "*");
+  }
 }
 
 document.getElementById("sl-size").addEventListener("input", e => {
@@ -1828,20 +1951,213 @@ document.getElementById("sl-size").addEventListener("input", e => {
   notifyParentLayers();
 });
 
+document.getElementById("sl-rot")?.addEventListener("input", e => {
+  const al = getActiveLayer();
+  if (!al) return;
+  al.rot = Number(e.target.value) || 0;
+  recompositeAll();
+});
+
 function handleUpload(e) {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = ev => {
-    addLayerFromDesign({ id:"custom-"+Date.now(), name:"Tu Diseño", special:false, curated:activeGarment.colors, img:ev.target.result }, viewSide, {});
-    closePopovers();
+    const tmpImg = new Image();
+    tmpImg.onload = () => {
+      const maxDim = 800;
+      let dataUrl = ev.target.result;
+      if (tmpImg.naturalWidth > maxDim || tmpImg.naturalHeight > maxDim) {
+        const sc = maxDim / Math.max(tmpImg.naturalWidth, tmpImg.naturalHeight);
+        const c = document.createElement("canvas");
+        c.width = Math.round(tmpImg.naturalWidth * sc);
+        c.height = Math.round(tmpImg.naturalHeight * sc);
+        c.getContext("2d").drawImage(tmpImg, 0, 0, c.width, c.height);
+        dataUrl = c.toDataURL("image/png");
+      }
+      const cleanName = (f.name || "Tu Diseño").replace(/\.[^.]+$/, "").slice(0, 28) || "Tu Diseño";
+      addLayerFromDesign({ id:"custom-"+Date.now(), name:cleanName, special:false, curated:activeGarment.colors, img:dataUrl }, viewSide, {});
+      closePopovers();
+    };
+    tmpImg.src = ev.target.result;
   };
   r.readAsDataURL(f);
   e.target.value = "";
 }
 document.getElementById("up-file-pop")?.addEventListener("change", handleUpload);
 
-// Boot with COMPLETE shirt (Back main art + Front chest logo!)
-loadCompleteShirt(activeDesign);
+// ==================== ADMIN PROPOSAL EDITING & SAVE ====================
+let currentProposalObj = null;
+const ADMIN_GARMENT_MAP = {
+  oversize_esencial: "oversize_280",
+  oversize_250: "oversize_280",
+  boxy_250: "oversize_280",
+  heavy_310: "algodon_310",
+  clasica_200: "basica_190",
+  clasica_250: "basica_190"
+};
+
+function applyProposalToStudio(prop) {
+  if (!prop) return;
+  currentProposalObj = prop;
+  const gId = ADMIN_GARMENT_MAP[prop.defaultBase] || prop.defaultBase || "oversize_280";
+  const g = GARMENTS.find(x => x.id === gId) || GARMENTS[0];
+  activeGarment = g;
+  morphTarget = [...g.morph];
+  roughTarget = g.fabricRough;
+
+  const colors = Array.isArray(prop.curatedColors) && prop.curatedColors.length ? prop.curatedColors : ["Negro"];
+  const wantColor = prop.defaultColor || colors[0];
+  activeColor = (COLORS_HEX[wantColor] && g.colors.includes(wantColor)) ? wantColor : g.colors[0];
+
+  const propDesign = {
+    id: prop.id || "prop-" + Date.now(),
+    name: prop.titulo || prop.title || prop.id || "Propuesta",
+    special: false,
+    frontMain: Boolean(prop.frontMain),
+    frontLayers: Array.isArray(prop.frontLayers) ? prop.frontLayers : null,
+    backLayers: Array.isArray(prop.backLayers) ? prop.backLayers : null,
+    sideLayers: Array.isArray(prop.sideLayers) ? prop.sideLayers : null,
+    sencillo: prop.tipo_estampado === "sencillo",
+    curated: colors,
+    defaultColor: activeColor,
+    defaultGarment: g.id,
+    img: prop.artUrl || prop.previewUrl || prop.mockupUrl || "",
+    isBlank: Boolean(prop._isBlank)
+  };
+  const idx = DESIGNS.findIndex(x => x.id === propDesign.id);
+  if (idx >= 0) DESIGNS[idx] = propDesign;
+  else DESIGNS.push(propDesign);
+
+  loadCompleteShirt(propDesign);
+  setViewSide((propDesign.frontMain || propDesign.sencillo) ? "front" : "back", true);
+  syncUI();
+}
+
+function capturePreviewSnapshot() {
+  try {
+    render();
+    const maxW = 420;
+    const sc = Math.min(1, maxW / (canvas.width || 420));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(canvas.width * sc));
+    c.height = Math.max(1, Math.round(canvas.height * sc));
+    c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82);
+  } catch (_) {
+    return "";
+  }
+}
+
+function serializeLayer(l) {
+  return {
+    id: l.designId || ("layer-" + l.uid),
+    name: l.name || "Estampado",
+    img: l.imgSrc || (l.imgEl ? l.imgEl.src : ""),
+    side: l.side,
+    x: Number((l.x || 0).toFixed(4)),
+    y: Number((l.y || 0).toFixed(4)),
+    scale: Number((l.scale || 0.8).toFixed(4)),
+    rot: Math.round(l.rot || 0),
+    isAutoFront: Boolean(l.isAutoFront)
+  };
+}
+
+function saveProposalChanges() {
+  if (!IS_ADMIN_MODE) return;
+  let propId = ADMIN_PROPOSAL_ID || (currentProposalObj && currentProposalObj.id) || "";
+  let titulo = (currentProposalObj && (currentProposalObj.titulo || currentProposalObj.title)) || activeDesign.name || "Propuesta 3D";
+  if (IS_NEW_PROPOSAL && !propId) {
+    const asked = window.prompt("Nombre de la nueva propuesta:", titulo === "Nueva Propuesta 3D" ? "" : titulo);
+    if (asked === null) return;
+    titulo = asked.trim() || ("Propuesta 3D " + new Date().toLocaleTimeString("es-CO", { hour:"2-digit", minute:"2-digit" }));
+    propId = "custom-prop-" + Date.now();
+    currentProposalObj = Object.assign({}, currentProposalObj || {}, { id: propId, titulo });
+  }
+
+  const frontLayers = layers.filter(l => l.side === "front").map(serializeLayer);
+  const backLayers = layers.filter(l => l.side === "back").map(serializeLayer);
+  const sideLayers = layers.filter(l => l.side === "left" || l.side === "right").map(serializeLayer);
+  const frontMain = frontLayers.length > 0 && backLayers.length === 0;
+  const maxScale = layers.reduce((m, l) => Math.max(m, l.scale || 0), 0);
+  const tipo_estampado = (layers.length <= 1 && maxScale <= 0.56) ? "sencillo" : "full";
+  const previewDataUrl = capturePreviewSnapshot();
+
+  const existingColors = currentProposalObj && Array.isArray(currentProposalObj.curatedColors) ? currentProposalObj.curatedColors : [];
+  const curatedColors = [activeColor, ...existingColors.filter(c => c !== activeColor)];
+  if (!curatedColors.length) curatedColors.push("Negro");
+
+  const payload = {
+    type: "saveProposalEdit",
+    proposalId: propId,
+    isNew: IS_NEW_PROPOSAL && !ADMIN_PROPOSAL_ID,
+    titulo,
+    frontLayers,
+    backLayers,
+    sideLayers,
+    defaultBase: activeGarment.id,
+    defaultColor: activeColor,
+    curatedColors,
+    frontMain,
+    tipo_estampado,
+    artUrl: (backLayers[0] && backLayers[0].img) || (frontLayers[0] && frontLayers[0].img) || (currentProposalObj && currentProposalObj.artUrl) || "",
+    previewDataUrl
+  };
+
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage(payload, "*");
+  }
+  const btn = document.getElementById("btn-save-proposal");
+  if (btn) {
+    const prev = btn.textContent;
+    btn.textContent = "✓ Guardado";
+    setTimeout(() => { btn.textContent = prev; }, 1600);
+  }
+}
+
+// Boot with COMPLETE shirt or Admin Proposal!
+if (IS_ADMIN_MODE) {
+  let loadedFromLocal = false;
+  if (IS_NEW_PROPOSAL) {
+    applyProposalToStudio({
+      id: "",
+      titulo: "Nueva Propuesta 3D",
+      defaultBase: "oversize_280",
+      defaultColor: "Negro",
+      curatedColors: ["Negro", "Blanco", "Beige"],
+      _isBlank: true
+    });
+    toggleEmbedEdit(true, true);
+    loadedFromLocal = true;
+  } else if (ADMIN_PROPOSAL_ID) {
+    try {
+      const rawEdits = localStorage.getItem("onrad4r_proposal_edits_v1");
+      const parsedEdits = rawEdits ? JSON.parse(rawEdits) : null;
+      const editObj = parsedEdits && parsedEdits.edits && parsedEdits.edits[ADMIN_PROPOSAL_ID];
+      if (editObj && editObj._isCustom) {
+        applyProposalToStudio(editObj);
+        loadedFromLocal = true;
+      } else {
+        fetch("./propuestas.json?t=" + Date.now())
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            const base = data && Array.isArray(data.propuestas) ? data.propuestas.find(x => x.id === ADMIN_PROPOSAL_ID) : null;
+            if (base || editObj) {
+              applyProposalToStudio(Object.assign({}, base || {}, editObj || {}));
+            }
+          })
+          .catch(() => {});
+      }
+    } catch (_) {}
+  }
+  if (!loadedFromLocal && !ADMIN_PROPOSAL_ID) {
+    loadCompleteShirt(activeDesign);
+  }
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "studio3dReady", adminMode: true, proposalId: ADMIN_PROPOSAL_ID, isNew: IS_NEW_PROPOSAL }, "*");
+  }
+} else {
+  loadCompleteShirt(activeDesign);
+}
 render();
 </script>
 </body>
