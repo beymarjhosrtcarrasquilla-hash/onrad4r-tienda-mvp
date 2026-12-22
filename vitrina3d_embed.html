@@ -1437,9 +1437,9 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
     <button class="cam-hide-btn" type="button" onclick="toggleCamDrawer(false)">Ocultar ✕</button>
   </div>
   <div class="cam-presets">
-    <button class="cam-preset-btn active" id="pre-boceto" type="button" onclick="applyScenePreset('boceto')">Boceto 34%</button>
-    <button class="cam-preset-btn" id="pre-der" type="button" onclick="applyScenePreset('der')">Diagonal Der</button>
-    <button class="cam-preset-btn" id="pre-front" type="button" onclick="applyScenePreset('front')">Frontal</button>
+    <button class="cam-preset-btn active" id="pre-boceto" type="button" onclick="applyScenePreset('boceto')">A · Ropero Pro</button>
+    <button class="cam-preset-btn" id="pre-der" type="button" onclick="applyScenePreset('der')">B · Bajo</button>
+    <button class="cam-preset-btn" id="pre-front" type="button" onclick="applyScenePreset('front')">C · Simétrica</button>
   </div>
   <div class="cam-tools-grid">
     <button class="cam-toggle-btn" id="btn-man-model" type="button" onclick="toggleRealManModel()">Maniquí: Hombre</button>
@@ -1615,27 +1615,27 @@ const RACK = RACK_IDS.map((id, i) => {
 // Escena Calibrable (Ropero + Maniquí Real de Cuerpo Completo + Cámaras 1 y 2)
 const SCENE_PRESETS = {
   boceto: {
-    eyeX: -2.15, eyeY: 1.49, eyeZ: 2.03,
-    tgtX: 0.17, tgtY: 0.07, tgtZ: -0.03,
-    fov: 33,
-    manX: 1.48, manY: -0.08, manZ: -1.52, manYaw: -46, manScale: 1.08,
-    rackX: 0.00, rackY: -0.18, rackZ: 0.22, rackYaw: 0, spacing: 0.28,
+    eyeX: -0.92, eyeY: 0.42, eyeZ: 2.38,
+    tgtX: 0.08, tgtY: -0.06, tgtZ: -0.12,
+    fov: 37,
+    manX: -0.78, manY: 0.12, manZ: -1.85, manYaw: 24, manScale: 0.90,
+    rackX: 0.14, rackY: -0.22, rackZ: 0.34, rackYaw: -10, spacing: 0.29,
     c2Dist: 2.52, c2Y: -0.14
   },
   der: {
-    eyeX: 0.82, eyeY: 0.36, eyeZ: 2.38,
-    tgtX: -0.04, tgtY: 0.02, tgtZ: -0.34,
+    eyeX: -1.18, eyeY: 0.26, eyeZ: 2.24,
+    tgtX: 0.10, tgtY: -0.10, tgtZ: -0.06,
     fov: 38,
-    manX: -0.22, manY: 0.20, manZ: -1.42, manYaw: -22, manScale: 1.06,
-    rackX: 0.00, rackY: -0.22, rackZ: 0.08, rackYaw: 0, spacing: 0.26,
+    manX: -0.82, manY: 0.20, manZ: -2.05, manYaw: 28, manScale: 0.86,
+    rackX: 0.18, rackY: -0.20, rackZ: 0.40, rackYaw: -14, spacing: 0.30,
     c2Dist: 2.52, c2Y: -0.14
   },
   front: {
-    eyeX: 0.00, eyeY: 0.30, eyeZ: 2.46,
-    tgtX: 0.00, tgtY: 0.02, tgtZ: -0.30,
-    fov: 39,
-    manX: -0.44, manY: 0.22, manZ: -1.48, manYaw: 16, manScale: 1.06,
-    rackX: 0.00, rackY: -0.28, rackZ: 0.14, rackYaw: 0, spacing: 0.26,
+    eyeX: -0.36, eyeY: 0.28, eyeZ: 2.48,
+    tgtX: 0.04, tgtY: -0.08, tgtZ: -0.12,
+    fov: 38,
+    manX: -0.82, manY: 0.16, manZ: -1.92, manYaw: 20, manScale: 0.88,
+    rackX: 0.12, rackY: -0.24, rackZ: 0.36, rackYaw: -6, spacing: 0.29,
     c2Dist: 2.52, c2Y: -0.14
   }
 };
@@ -4791,23 +4791,23 @@ function render(now) {
       const xBase = (sceneCfg.rackX || 0) + lx * rackCos + lz * rackSin;
       const zBase = RACK_BASE_Z - lx * rackSin + lz * rackCos;
 
-      // Exact 3D Camera-Ray target: places the pulled shirt dead-center in front of the lens (adapts to mobile/desktop aspect & elevated camera!)
+      // Pulled shirt glides STRAIGHT toward the viewer along the camera ray, slightly lifted to stay centered above the dock
       const fwdX = tgtX - eyeX;
       const fwdY = tgtY - eyeY;
       const fwdZ = tgtZ - eyeZ;
       const fwdLen = Math.hypot(fwdX, fwdY, fwdZ) || 1;
       const fx = fwdX / fwdLen, fy = fwdY / fwdLen, fz = fwdZ / fwdLen;
-      const pullDist = (aspect < 0.78) ? 2.02 : 1.72;
+      const pullDist = (aspect < 0.78) ? 1.88 : 1.56;
       const pullGoalX = eyeX + fx * pullDist;
-      const pullGoalY = eyeY + fy * pullDist + ((aspect < 0.78) ? 0.08 : 0.05);
+      const pullGoalY = eyeY + fy * pullDist + ((aspect < 0.78) ? 0.09 : 0.05);
       const pullGoalZ = eyeZ + fz * pullDist;
 
       const xTarget = isAct ? (xBase + (pullGoalX - xBase) * pullEase) : xBase;
-      const yTarget = isAct ? (RACK_BASE_Y + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc) : RACK_BASE_Y;
+      const yTarget = isAct ? (RACK_BASE_Y + (pullGoalY - RACK_BASE_Y) * pullEase + unhookArc * 0.45) : RACK_BASE_Y;
       const zTarget = isAct ? (zBase + (pullGoalZ - zBase) * pullEase) : zBase;
 
       const camFacingYaw = Math.atan2(eyeX - xTarget, eyeZ - zTarget) + sideBaseYaw;
-      const rackIdleYaw = rackYawRad + sideBaseYaw + 0.14;
+      const rackIdleYaw = rackYawRad + sideBaseYaw;
 
       // Interpolate smoothly from hanging angle on rack -> dead-on facing Camera 1 when pulled out
       let yawDiffPull = camFacingYaw - rackIdleYaw;
