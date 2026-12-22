@@ -140,7 +140,7 @@
       "fecha": "2026-12-21",
       "titulo": "Espíritu del Río",
       "subcollection": "Anime Místico · Drop Cali",
-      "story": "Dragón espíritu del río Haku recortado limpio SIN fondo sobre algodón negro Boxy 250g, con melena turquesa brillante, bigotes sinuosos, la silueta de Chihiro y pequeño isotipo cian debajo, más kanji vertical 白龍 (Haku) en pecho izquierdo.",
+      "story": "Dragón espíritu del río Haku recortado limpio SIN fondo en espalda (Boxy 250g negro) con isotipo cian, más caja editorial 白龍 · 琥珀 KOHAKU RIVER en centro pecho y sello 水 en dobladillo inferior.",
       "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -148,11 +148,18 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Kanji Vertical Haku",
+          "name": "Caja Pecho Kohaku River",
           "img": "./assets/artes_frente/front_34_rio_pecho.png",
-          "x": 0.082,
-          "y": 0.075,
-          "scale": 0.16
+          "x": 0.0,
+          "y": 0.095,
+          "scale": 0.44
+        },
+        {
+          "name": "Sello Dobladillo Agua",
+          "img": "./assets/artes_frente/hem_34_rio_tag.png",
+          "x": -0.105,
+          "y": -0.185,
+          "scale": 0.15
         }
       ],
       "defaultBase": "boxy_250",
