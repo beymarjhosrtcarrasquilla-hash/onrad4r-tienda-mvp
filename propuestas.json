@@ -66,7 +66,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.325,
-          "scale": 0.028
+          "scale": 0.07
         }
       ]
     },
@@ -99,7 +99,7 @@
           "img": "./assets/artes_frente/front_44_sakura_kanji_borde.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.13
+          "scale": 0.24
         }
       ],
       "backLayers": [
@@ -108,7 +108,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.325,
-          "scale": 0.028
+          "scale": 0.07
         }
       ]
     },
@@ -140,14 +140,14 @@
           "img": "./assets/artes_frente/front_43_nerv_pecho.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.115
+          "scale": 0.23
         },
         {
           "name": "EVA-01 Berserk (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_43_eva01_berserk.png",
           "x": -0.105,
           "y": -0.175,
-          "scale": 0.22
+          "scale": 0.28
         }
       ],
       "backLayers": [
@@ -156,7 +156,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.325,
-          "scale": 0.028
+          "scale": 0.07
         }
       ]
     },
@@ -190,14 +190,14 @@
           "img": "./assets/artes_frente/arte_27_bonsai_pecho.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.135
+          "scale": 0.24
         },
         {
           "name": "Olas Verticales Transparentes (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_42_koi_olas_limpias.png",
           "x": -0.115,
           "y": -0.135,
-          "scale": 0.12
+          "scale": 0.28
         }
       ],
       "backLayers": [
@@ -206,7 +206,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.325,
-          "scale": 0.028
+          "scale": 0.07
         }
       ]
     },
@@ -254,7 +254,7 @@
           "img": "./assets/logos/isotipo_41_radar_naranja.png",
           "x": 0.215,
           "y": -0.305,
-          "scale": 0.04
+          "scale": 0.07
         }
       ],
       "backLayers": []
@@ -289,14 +289,14 @@
           "img": "./assets/artes_frente/front_40_luffy_sombrero.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.13
+          "scale": 0.24
         },
         {
           "name": "Nube Nika (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_40_luffy_nube.png",
           "x": -0.105,
           "y": -0.185,
-          "scale": 0.26
+          "scale": 0.3
         }
       ],
       "backLayers": [
@@ -305,7 +305,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -345,7 +345,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.18,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ],
       "backLayers": []
@@ -385,7 +385,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ],
       "defaultBase": "oversize_250",
@@ -445,7 +445,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -467,14 +467,14 @@
           "img": "./assets/artes_frente/front_32_oni_icon.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.18
+          "scale": 0.24
         },
         {
           "name": "Isotipo Borde ON RAD4R",
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.18,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ],
       "backLayers": [],
@@ -528,7 +528,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -559,7 +559,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ],
       "defaultBase": "oversize_esencial",
@@ -609,7 +609,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -643,7 +643,7 @@
           "img": "./assets/logos/isotipo_radar_negro.png",
           "x": 0.18,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -672,7 +672,7 @@
           "img": "./assets/artes_frente/hem_27_kuma_tag.png",
           "x": -0.105,
           "y": -0.185,
-          "scale": 0.16
+          "scale": 0.22
         }
       ],
       "defaultBase": "oversize_250",
@@ -692,7 +692,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },
@@ -734,7 +734,7 @@
           "img": "./assets/logos/isotipo_radar.png",
           "x": 0.0,
           "y": -0.275,
-          "scale": 0.04
+          "scale": 0.07
         }
       ]
     },

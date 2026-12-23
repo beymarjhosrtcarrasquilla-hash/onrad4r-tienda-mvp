@@ -4917,11 +4917,13 @@ html[data-theme="light"] .primary-btn:disabled {
       <div class="sheet-body" style="display:flex;flex-direction:column;gap:14px;">
         <div id="customer-login-box" style="display:flex;flex-direction:column;gap:10px;">
           <p style="margin:0;font-size:13px;color:var(--text-soft);line-height:1.45;">
-            Ingresa con tu número de WhatsApp para guardar tus diseños personalizados y ver el historial de tus pedidos. <strong>No es obligatorio</strong> para ver la tienda.
+            Ingresa o regístrate con tu WhatsApp y una <strong>clave de 4 números</strong> para guardar tus diseños y ver tus pedidos.
           </p>
-          <input id="cust-login-phone" class="cart-quick-input" type="tel" inputmode="tel" placeholder="Tu número de WhatsApp (ej. 3216261452)" autocomplete="tel" />
-          <input id="cust-login-name" class="cart-quick-input" type="text" placeholder="Tu nombre (ej. Camilo)" autocomplete="name" />
-          <button id="cust-login-submit" class="primary-btn" type="button" style="width:100%;">Entrar / Crear cuenta</button>
+          <input id="cust-login-phone" class="cart-quick-input" type="tel" inputmode="tel" placeholder="Tu número de WhatsApp * (ej. 3216261452)" autocomplete="tel" />
+          <input id="cust-login-name" class="cart-quick-input" type="text" placeholder="Tu nombre * (para cuenta nueva)" autocomplete="name" />
+          <input id="cust-login-pin" class="cart-quick-input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Clave de 4 números * (ej. 1234)" autocomplete="current-password" />
+          <button id="cust-login-submit" class="primary-btn" type="button" style="width:100%;">Entrar / Registrarme</button>
+          <button id="cust-forgot-pin-btn" class="secondary-btn" type="button" style="width:100%;font-size:12px;">¿Olvidaste tu clave? Pedir a soporte por WhatsApp</button>
         </div>
 
         <div id="customer-profile-box" style="display:none;flex-direction:column;gap:12px;">
@@ -7117,12 +7119,27 @@ window.ON_RAD4R_DATA = {
     if (reqOrderBtn) {
       reqOrderBtn.addEventListener("click", async () => {
         if (!state.cart.length) return;
+        const activeSess = getCustomerSession();
         const detailsEl = document.getElementById("cart-invoice-details");
         const nameInp = document.getElementById("cart-customer-name");
         const phoneInp = document.getElementById("cart-customer-contact");
         const addrInp = document.getElementById("cart-customer-address");
-        const customerName = (nameInp?.value || "").trim();
-        const customerContact = (phoneInp?.value || "").trim();
+
+        if (!activeSess) {
+          state.pendingOrderAfterLogin = true;
+          const lp = document.getElementById("cust-login-phone");
+          const ln = document.getElementById("cust-login-name");
+          if (lp && phoneInp && phoneInp.value.trim()) lp.value = phoneInp.value.trim();
+          if (ln && nameInp && nameInp.value.trim()) ln.value = nameInp.value.trim();
+          document.getElementById("cart-modal")?.classList.remove("open");
+          syncCustomerUI();
+          document.getElementById("customer-auth-modal")?.classList.add("open");
+          showToast("Inicia sesión o regístrate con tu clave de 4 números para pedir");
+          return;
+        }
+
+        const customerName = (nameInp?.value || activeSess.name || "").trim();
+        const customerContact = (phoneInp?.value || activeSess.phone || "").trim();
         const customerAddress = (addrInp?.value || "").trim();
 
         if (customerName.length < 2) {
@@ -7714,19 +7731,63 @@ window.ON_RAD4R_DATA = {
   });
   document.getElementById("cust-login-submit")?.addEventListener("click", () => {
     const phone = document.getElementById("cust-login-phone")?.value || "";
-    const name = document.getElementById("cust-login-name")?.value || "";
-    if (normCustPhone(phone).length < 7) {
+    const name = (document.getElementById("cust-login-name")?.value || "").trim();
+    const pin = String(document.getElementById("cust-login-pin")?.value || "").trim();
+    const cleanP = normCustPhone(phone);
+    if (cleanP.length < 7) {
       showToast("Ingresa un número de WhatsApp válido");
       return;
     }
-    const sess = setCustomerSession(phone, name, "");
+    if (!/^\d{4}$/.test(pin)) {
+      showToast("Ingresa una clave de 4 números");
+      return;
+    }
+    let accounts = {};
+    try { accounts = JSON.parse(localStorage.getItem("onrad4r_customer_accounts_v1") || "{}") || {}; } catch (_) { accounts = {}; }
+    const existing = accounts[cleanP];
+    let finalName = name;
+    if (existing) {
+      if (String(existing.pin) !== pin) {
+        showToast("Clave incorrecta para este número (4 dígitos)");
+        return;
+      }
+      finalName = name || existing.name || "Cliente ON RAD4R";
+    } else {
+      if (name.length < 2) {
+        showToast("Ingresa tu nombre para crear tu cuenta");
+        return;
+      }
+      accounts[cleanP] = { phone: cleanP, name: finalName, pin, createdAt: new Date().toISOString() };
+      try { localStorage.setItem("onrad4r_customer_accounts_v1", JSON.stringify(accounts)); } catch (_) {}
+    }
+
+    const prevGuestCart = [...(state.cart || [])];
+    const sess = setCustomerSession(cleanP, finalName, existing?.address || "");
     if (sess) {
-      state.cart = loadInitialCart();
+      const userCart = loadInitialCart();
+      state.cart = prevGuestCart.length ? [...prevGuestCart, ...userCart.filter((u) => !prevGuestCart.some((g) => g.key === u.key))] : userCart;
+      saveCart();
       updateCartBadge();
       syncCustomerUI();
       if (typeof window.__refreshCatalogForSaved === "function") window.__refreshCatalogForSaved();
-      showToast(`Bienvenido, ${sess.name}`);
+      const pinInp = document.getElementById("cust-login-pin");
+      if (pinInp) pinInp.value = "";
+      if (state.pendingOrderAfterLogin) {
+        state.pendingOrderAfterLogin = false;
+        document.getElementById("customer-auth-modal")?.classList.remove("open");
+        renderCartModal();
+        document.getElementById("cart-modal")?.classList.add("open");
+        showToast(`✓ Bienvenido ${sess.name} · Ya puedes solicitar tu pedido`);
+      } else {
+        showToast(`Bienvenido, ${sess.name}`);
+      }
     }
+  });
+  document.getElementById("cust-forgot-pin-btn")?.addEventListener("click", () => {
+    const p = normCustPhone(document.getElementById("cust-login-phone")?.value || "");
+    const waNum = (state.whatsappNumber || STORE_CONFIG.whatsappNumber || "").replace(/[^\d]/g, "");
+    const txt = encodeURIComponent(`Hola soporte ON RAD4R, olvidé la clave de 4 dígitos de mi cuenta${p ? ` (${p})` : ""}.`);
+    window.open(waNum ? `https://wa.me/${waNum}?text=${txt}` : `https://wa.me/?text=${txt}`, "_blank", "noopener,noreferrer");
   });
   document.getElementById("cust-logout-btn")?.addEventListener("click", () => {
     try {
