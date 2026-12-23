@@ -3137,8 +3137,12 @@ function buildItemAtlas(item) {
         const side = l.side || "front";
         const baseX = side === "back" ? 256 : 0;
         if (side === "left" || side === "right") return;
-        const w = 190 * (typeof l.scale === "number" ? l.scale : 0.65);
-        const h = w * asp;
+        const scL = typeof l.scale === "number" ? l.scale : 0.65;
+        const halfW = 0.132 * scL;
+        const halfH = Math.min(0.205 * scL, halfW * asp);
+        const adjW = halfH / Math.max(0.01, asp);
+        const w = (adjW * 2 / 0.42) * 256;
+        const h = (halfH * 2 / 0.52) * 256;
         const cx = baseX + ((typeof l.x === "number" ? l.x : 0) + 0.21) / 0.42 * 256;
         const cy = (1.0 - ((typeof l.y === "number" ? l.y : 0.02) - (-0.30)) / 0.52) * 256;
         ctx.save();
@@ -3192,9 +3196,13 @@ function buildItemAtlas(item) {
 
   function drawLayerSpec(sp, im, baseX) {
     if (!im.naturalWidth) return;
-    const asp = im.naturalHeight / (im.naturalWidth || 1);
-    const w = 190 * (sp.scale || 0.28);
-    const h = w * asp;
+    const asp = im.naturalHeight / Math.max(1, im.naturalWidth);
+    const sc = typeof sp.scale === "number" ? sp.scale : 0.28;
+    const halfW = 0.132 * sc;
+    const halfH = Math.min(0.205 * sc, halfW * asp);
+    const adjW = halfH / Math.max(0.01, asp);
+    const w = (adjW * 2 / 0.42) * 256;
+    const h = (halfH * 2 / 0.52) * 256;
     const cx = baseX + ((typeof sp.x === "number" ? sp.x : 0) + 0.21) / 0.42 * 256;
     const cy = (1.0 - ((typeof sp.y === "number" ? sp.y : 0.02) - (-0.30)) / 0.52) * 256;
     ctx.save();
@@ -3212,13 +3220,12 @@ function buildItemAtlas(item) {
     const sc = item.artScale || 1.0;
     const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
     const oy = item.artOffsetY || (item.design && item.design.artOffsetY) || 0;
+    const mainX = (ox / 256) * 0.42;
+    const mainY = 0.02 - (oy / 256) * 0.52;
     if (!item.backMain) {
       if (mainImg.naturalWidth && !lo) {
-        const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
         const isFrontOnly = Boolean(item.design && item.design.frontOnly);
-        const w = (isFrontOnly ? 104 : 155) * sc;
-        const h = Math.min(isFrontOnly ? 148 : 220, w * asp);
-        ctx.drawImage(mainImg, 128 + ox - w/2, (isFrontOnly ? 116 : 118) + oy - h/2, w, h);
+        drawLayerSpec({ x: mainX, y: mainY, scale: (isFrontOnly ? 0.56 : 0.76) * sc }, mainImg, 0);
       }
       if (frontImgs.length) {
         frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
@@ -3226,7 +3233,11 @@ function buildItemAtlas(item) {
       backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
     } else {
       frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
-      if (lo) backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
+      if (lo) {
+        backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
+      } else if (mainImg.naturalWidth) {
+        drawLayerSpec({ x: mainX, y: mainY, scale: 0.90 * sc }, mainImg, 256);
+      }
     }
     if (item.backMain && mainImg.naturalWidth && !lo) {
       const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
