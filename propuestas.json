@@ -954,11 +954,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
+          "name": "Retícula Radar Pecho",
+          "img": "./assets/artes_web/front_31_senal_nocturna.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.24
+          "scale": 0.16
         }
       ],
       "defaultBase": "boxy_250",
@@ -985,11 +985,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negro.png",
+          "name": "Detalle Cuerno Tinta Pecho",
+          "img": "./assets/artes_web/front_33_alma_tinta.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.24
+          "scale": 0.16
         }
       ],
       "defaultBase": "heavy_310",
@@ -1017,11 +1017,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Logo Pecho ON RAD4R",
-          "img": "./assets/logos/logo_negativo.png",
+          "name": "Retícula Radar Pecho",
+          "img": "./assets/artes_web/front_31_senal_nocturna.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.24
+          "scale": 0.16
         }
       ],
       "defaultBase": "oversize_250",
