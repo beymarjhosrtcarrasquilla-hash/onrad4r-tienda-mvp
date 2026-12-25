@@ -3203,9 +3203,7 @@ function buildItemAtlas(item) {
       : (designFrontLayers && designFrontLayers.length ? designFrontLayers : null));
   const frontSpecs = lo
     ? (designFrontLayers || [])
-    : (customF && customF.length
-      ? customF
-      : (item.backMain ? [{ img: isLight ? "./assets/logos/logo_negro.png" : "./assets/logos/logo_negativo.png", x: 0.088, y: 0.082, scale: 0.24 }] : []));
+    : (customF && customF.length ? customF : []);
   const backSpecs = ((lo || !item.backMain) && designBackLayers) ? designBackLayers : [];
 
   const mainImg = new Image();
