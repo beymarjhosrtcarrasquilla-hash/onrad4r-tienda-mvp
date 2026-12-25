@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-21T17:55:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -455,7 +455,7 @@
       "fecha": "2026-12-21",
       "titulo": "Oni Varsity 01",
       "subcollection": "Anime Street · Drop Cali",
-      "story": "Diseño SOLO FRENTE sobre tela negra: personaje oni varsity cargado hacia el costado izquierdo y cerca del borde inferior, equilibrado con micro-icono 鬼 ONI · 01 en el pecho derecho y pequeño isotipo ON RAD4R junto al borde inferior.",
+      "story": "Personaje oni varsity con chaqueta azul original, bate con púas y cabello blanco ubicado en la esquina inferior izquierda del FRENTE sobre tela negra, dejando la espalda 100% limpia.",
       "tendenciaCali": "Composición anime streetwear de alto contraste sobre algodón negro 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -463,18 +463,11 @@
       "frontMain": true,
       "frontLayers": [
         {
-          "name": "Icono Pecho Oni 01",
-          "img": "./assets/artes_frente/front_32_oni_icon.png",
-          "x": 0.115,
-          "y": 0.115,
-          "scale": 0.24
-        },
-        {
-          "name": "Isotipo Borde ON RAD4R",
-          "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.18,
-          "y": -0.275,
-          "scale": 0.07
+          "name": "Oni Varsity Esquina Inferior Izquierda",
+          "img": "./assets/artes_web/arte_32_oni_varsity.png",
+          "x": -0.085,
+          "y": -0.115,
+          "scale": 0.42
         }
       ],
       "backLayers": [],
@@ -946,6 +939,100 @@
       ],
       "previewUrl": "./assets/mockups/mockup_12_aldous_huxley.jpg",
       "artUrl": "./assets/artes_web/arte_28_aldous_huxley.png"
+    },
+    {
+      "id": "espiritu-del-rio",
+      "code": "34",
+      "fecha": "2026-12-21",
+      "titulo": "Espíritu del Río",
+      "subcollection": "Anime Místico · Drop Cali",
+      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra, con escamas perladas, crines turquesa luminosas y detalles lila neón frente a una pequeña silueta humana.",
+      "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negativo.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "defaultBase": "boxy_250",
+      "curatedColors": [
+        "Negro",
+        "Azul Oscuro",
+        "Gris Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
+      "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
+      "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
+    },
+    {
+      "id": "refugio-en-la-lluvia-sumie",
+      "code": "35",
+      "fecha": "2026-12-21",
+      "titulo": "Refugio en la Lluvia (Sumi-e)",
+      "subcollection": "Sumi-e Culto · Drop Cali",
+      "story": "Escena poética estilo acuarela sumi-e japonesa en espalda protagonista sobre tela hueso/crema: dos personajes con máscara bajo una hoja de loto en la lluvia con sello rojo tradicional.",
+      "tendenciaCali": "Pieza de autor para gramaje pesado 310g en tonos Hueso y Arena con estética minimalista oriental.",
+      "edition": "minimalista",
+      "editionLabel": "Minimalista, Culto & Frases",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negro.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "defaultBase": "heavy_310",
+      "curatedColors": [
+        "Hueso",
+        "Beige",
+        "Blanco",
+        "Arena"
+      ],
+      "previewUrl": "./assets/redes/feed_35_refugio_lluvia.jpg",
+      "artUrl": "./assets/artes_web/arte_35_refugio_lluvia.png",
+      "promoUrl": "./assets/redes/story_poster_35_refugio_lluvia.jpg"
+    },
+    {
+      "id": "neon-caido-alas",
+      "code": "37",
+      "fecha": "2026-12-21",
+      "titulo": "Neón Caído (Alas)",
+      "subcollection": "Cyber Anime · Drop Cali",
+      "story": "Ilustración anime dark en espalda protagonista sobre tela negra: personaje con alas negras emplumadas y acentos neón verde ácido y magenta.",
+      "tendenciaCali": "Contraste neón verde/magenta pensado para resaltar sobre algodón negro pesado 250g.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Logo Pecho ON RAD4R",
+          "img": "./assets/logos/logo_negativo.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.24
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Acid Carbón"
+      ],
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg",
+      "artUrl": "./assets/artes_web/arte_37_neon_caido.png",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg"
     }
   ]
 }
