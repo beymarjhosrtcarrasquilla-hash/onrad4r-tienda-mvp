@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-21T19:05:00-05:00",
+  "updatedAt": "2026-12-21T18:10:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
-    "code": "17..28",
+    "code": "17..37",
     "fecha": "YYYY-MM-DD",
     "titulo": "Nombre del diseño",
     "subcollection": "Subcolección",
@@ -27,6 +27,204 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "senal-nocturna-mangas",
+      "code": "31",
+      "fecha": "2026-12-21",
+      "titulo": "Señal Nocturna (Full Mangas)",
+      "subcollection": "Cyber Urbano · Drop 03",
+      "story": "Composición técnica de alto impacto con arte principal en espalda y estampado full en ambas mangas (izquierda y derecha) sobre algodón pesado negro.",
+      "tendenciaCali": "Formato Full Mangas muy buscado en streetwear nocturno y oversize negro 250g.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Manga Izquierda Señal Nocturna",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png",
+          "x": -0.32,
+          "y": 0.04,
+          "scale": 0.22
+        },
+        {
+          "name": "Manga Derecha Señal Nocturna",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png",
+          "x": 0.32,
+          "y": 0.04,
+          "scale": 0.22
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_31_senal_nocturna.jpg",
+      "artUrl": "./assets/artes_web/arte_31_senal_nocturna_espalda.png",
+      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg"
+    },
+    {
+      "id": "oni-varsity-01",
+      "code": "32",
+      "fecha": "2026-12-21",
+      "titulo": "Oni Varsity 01",
+      "subcollection": "Anime Street · Drop 03",
+      "story": "Ilustración original Oni Varsity 01 recortada con fidelidad 100% al arte original y ubicada en frente costado lateral asimétrico, con espalda completamente limpia.",
+      "tendenciaCali": "Ubicación lateral frontal asimétrica de altísima rotación en anime streetwear sobre tela negra.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": true,
+      "frontLayers": [
+        {
+          "name": "Oni Varsity Costado Lateral",
+          "img": "./assets/artes_web/arte_32_oni_varsity.png",
+          "x": 0.095,
+          "y": -0.04,
+          "scale": 0.44
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_32_oni_varsity.jpg",
+      "artUrl": "./assets/artes_web/arte_32_oni_varsity.png",
+      "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg"
+    },
+    {
+      "id": "alma-tinta",
+      "code": "33",
+      "fecha": "2026-12-21",
+      "titulo": "Alma Tinta",
+      "subcollection": "Dark Ink · Drop 03",
+      "story": "Arte original en tinta negra pura extraído limpiamente sobre fondo transparente para resaltar en espalda sobre prenda blanca o tonos claros.",
+      "tendenciaCali": "Estética dark ink de alto contraste ideal para camisetas blancas y hueso oversize 250g.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Blanco",
+        "Hueso",
+        "Beige",
+        "Gris Jaspe"
+      ],
+      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg",
+      "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
+      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg"
+    },
+    {
+      "id": "espiritu-del-rio",
+      "code": "34",
+      "fecha": "2026-12-21",
+      "titulo": "Espíritu del Río (Silueta Dragón)",
+      "subcollection": "Anime Culto · Drop 03",
+      "story": "Silueta original del dragón y figura inferior aislada limpiamente sin cielo de fondo, ubicada en espalda completa sobre Boxy Fit 250g.",
+      "tendenciaCali": "Gráfica anime de culto con acento turquesa que destaca espectacular sobre Boxy Fit negro.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [],
+      "backLayers": [],
+      "defaultBase": "boxy_250",
+      "curatedColors": [
+        "Negro",
+        "Azul Oscuro",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
+      "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
+      "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
+    },
+    {
+      "id": "refugio-en-la-lluvia",
+      "code": "35",
+      "fecha": "2026-12-21",
+      "titulo": "Refugio en la Lluvia (Sumi-e)",
+      "subcollection": "Minimalista Culto · Drop 03",
+      "story": "Ilustración sumi-e original con bordes suavizados para fundirse orgánicamente sobre prenda hueso o crema en espalda completa.",
+      "tendenciaCali": "Pieza de colección sobre Heavy 310g Hueso con estética tinta japonesa y acento carmesí.",
+      "edition": "minimalista",
+      "editionLabel": "Minimalista, Culto & Frases",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [],
+      "backLayers": [],
+      "defaultBase": "heavy_310",
+      "curatedColors": [
+        "Hueso",
+        "Blanco",
+        "Beige",
+        "Negro"
+      ],
+      "previewUrl": "./assets/redes/feed_35_refugio_lluvia.jpg",
+      "artUrl": "./assets/artes_web/arte_35_refugio_lluvia.png",
+      "promoUrl": "./assets/redes/story_poster_35_refugio_lluvia.jpg"
+    },
+    {
+      "id": "peace-was-never-an-option",
+      "code": "36",
+      "fecha": "2026-12-21",
+      "titulo": "Peace Was Never An Option",
+      "subcollection": "Pop Vintage · Drop 03",
+      "story": "Póster original limpio de humor culto y estética retro vintage ubicado en espalda completa sobre Oversize Esencial negro.",
+      "tendenciaCali": "Meme de culto atemporal con gráfica póster vintage de altísima conversión.",
+      "edition": "pop",
+      "editionLabel": "Cultura Pop & Retro",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [],
+      "backLayers": [],
+      "defaultBase": "oversize_esencial",
+      "curatedColors": [
+        "Negro",
+        "Verde Botella",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_36_peace_never_option.jpg",
+      "artUrl": "./assets/artes_web/arte_36_peace_never_option.png",
+      "promoUrl": "./assets/redes/story_poster_36_peace_never_option.jpg"
+    },
+    {
+      "id": "neon-caido-alas",
+      "code": "37",
+      "fecha": "2026-12-21",
+      "titulo": "Neón Caído (Alas)",
+      "subcollection": "Anime Cyber · Drop 03",
+      "story": "Ilustración original de personaje alado con detalles neón verdes recortada limpiamente en espalda completa sobre prenda negra.",
+      "tendenciaCali": "Alto contraste neón verde y negro para público anime/cyber en Oversize 250g.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Azul Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg",
+      "artUrl": "./assets/artes_web/arte_37_neon_caido.png",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg"
+    },
     {
       "id": "south-park-classic-pop",
       "code": "45",
@@ -398,172 +596,6 @@
       "previewUrl": "./assets/redes/feed_38_lain_oso_cables.jpg",
       "artUrl": "./assets/artes_web/arte_38_lain_oso.png",
       "promoUrl": "./assets/redes/story_poster_38_lain_oso_cables.jpg"
-    },
-    {
-      "id": "senal-nocturna-full-mangas",
-      "code": "31",
-      "fecha": "2026-12-21",
-      "titulo": "Señal Nocturna (Full Mangas)",
-      "subcollection": "Radar Nocturno · Drop Cali",
-      "story": "Diseño técnico full espalda + mangas sobre prenda negra: radar táctico carmesí/hueso con coordenadas de Cali (3.45°N · 76.53°W), frase FUERA DE RADAR y pequeño isotipo en dobladillo trasero, más micro-mira en pecho.",
-      "tendenciaCali": "Estética cyber-táctica propia de ON RAD4R ideal para buzo/oversize negro con estampado multi-zona.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental & Cyber",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Retícula Radar Pecho",
-          "img": "./assets/artes_web/front_31_senal_nocturna.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.16
-        }
-      ],
-      "sleeveLayers": [
-        {
-          "name": "Manga Izquierda Señal Nocturna",
-          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png"
-        },
-        {
-          "name": "Manga Derecha Señal Nocturna",
-          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png"
-        }
-      ],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Azul Oscuro"
-      ],
-      "previewUrl": "./assets/redes/feed_31_senal_nocturna.jpg",
-      "artUrl": "./assets/artes_web/arte_31_senal_nocturna_espalda.png",
-      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg",
-      "backLayers": [
-        {
-          "name": "Isotipo Borde ON RAD4R",
-          "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.0,
-          "y": -0.275,
-          "scale": 0.07
-        }
-      ]
-    },
-    {
-      "id": "oni-varsity-01",
-      "code": "32",
-      "fecha": "2026-12-21",
-      "titulo": "Oni Varsity 01",
-      "subcollection": "Anime Street · Drop Cali",
-      "story": "Personaje oni varsity con chaqueta azul original, bate con púas y cabello blanco ubicado en la esquina inferior izquierda del FRENTE sobre tela negra, dejando la espalda 100% limpia.",
-      "tendenciaCali": "Composición anime streetwear de alto contraste sobre algodón negro 250g.",
-      "edition": "anime",
-      "editionLabel": "Anime & Manga",
-      "tipo_estampado": "full",
-      "frontMain": true,
-      "frontLayers": [
-        {
-          "name": "Oni Varsity Esquina Inferior Izquierda",
-          "img": "./assets/artes_web/arte_32_oni_varsity.png",
-          "x": -0.085,
-          "y": -0.115,
-          "scale": 0.42
-        }
-      ],
-      "backLayers": [],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Azul Oscuro"
-      ],
-      "previewUrl": "./assets/redes/feed_32_oni_varsity.jpg",
-      "artUrl": "./assets/artes_web/arte_32_oni_varsity.png",
-      "promoUrl": "./assets/redes/story_poster_32_oni_varsity.jpg",
-      "artOffsetX": -24,
-      "artOffsetY": 44,
-      "frontOnly": true
-    },
-    {
-      "id": "alma-tinta",
-      "code": "33",
-      "fecha": "2026-12-21",
-      "titulo": "Alma Tinta",
-      "subcollection": "Blackwork Ink · Drop Cali",
-      "story": "Ilustración en tinta negra pura estilo blackwork/tattoo en espalda protagonista con tipografía gótica y retrato con cuernos + pequeño isotipo ON RAD4R, y detalle BLACK SOUL en centro pecho.",
-      "tendenciaCali": "Estética dark-ink de alto contraste sobre blanco puro con acabado DTF mate sin fondo.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental & Cyber",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Detalle Cuerno Tinta Pecho",
-          "img": "./assets/artes_web/front_33_alma_tinta.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.16
-        }
-      ],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Blanco",
-        "Hueso",
-        "Beige",
-        "Gris Jaspe"
-      ],
-      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg",
-      "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
-      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg",
-      "backLayers": [
-        {
-          "name": "Isotipo Borde ON RAD4R",
-          "img": "./assets/logos/isotipo_radar_negro.png",
-          "x": 0.0,
-          "y": -0.275,
-          "scale": 0.07
-        }
-      ]
-    },
-    {
-      "id": "peace-was-never-an-option",
-      "code": "36",
-      "fecha": "2026-12-21",
-      "titulo": "Peace Was Never An Option",
-      "subcollection": "Cultura Pop · Drop Cali",
-      "story": "Póster vintage original en espalda completa sobre prenda negra con el clásico ganso armado y tipografía retro desgastada, acompañado de mini ícono del ganso con cuchillo en pecho.",
-      "tendenciaCali": "Humor pop irreverente de altísima rotación en Oversize Esencial negro.",
-      "edition": "pop",
-      "editionLabel": "Cultura Pop & Retro",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Mini Ganso Cuchillo Pecho",
-          "img": "./assets/artes_web/front_36_peace_never_option.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.16
-        }
-      ],
-      "backLayers": [
-        {
-          "name": "Isotipo Borde ON RAD4R",
-          "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.0,
-          "y": -0.275,
-          "scale": 0.07
-        }
-      ],
-      "defaultBase": "oversize_esencial",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Verde Botella"
-      ],
-      "previewUrl": "./assets/redes/feed_36_peace_never_option.jpg",
-      "artUrl": "./assets/artes_web/arte_36_peace_never_option.png",
-      "promoUrl": "./assets/redes/story_poster_36_peace_never_option.jpg"
     },
     {
       "id": "looney-trio-caos",
@@ -939,100 +971,6 @@
       ],
       "previewUrl": "./assets/mockups/mockup_12_aldous_huxley.jpg",
       "artUrl": "./assets/artes_web/arte_28_aldous_huxley.png"
-    },
-    {
-      "id": "espiritu-del-rio",
-      "code": "34",
-      "fecha": "2026-12-21",
-      "titulo": "Espíritu del Río",
-      "subcollection": "Anime Místico · Drop Cali",
-      "story": "Silueta monumental de dragón oriental en espalda protagonista sobre tela negra, con escamas perladas, crines turquesa luminosas y detalles lila neón frente a una pequeña silueta humana.",
-      "tendenciaCali": "Corte Boxy 250g ideal para gráfica vertical de dragón con brillos turquesa que destacan en noche y estudio.",
-      "edition": "anime",
-      "editionLabel": "Anime & Manga",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Dragón Haku Pecho",
-          "img": "./assets/artes_web/front_34_espiritu_rio.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.15
-        }
-      ],
-      "defaultBase": "boxy_250",
-      "curatedColors": [
-        "Negro",
-        "Azul Oscuro",
-        "Gris Oscuro"
-      ],
-      "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
-      "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
-      "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
-    },
-    {
-      "id": "refugio-en-la-lluvia-sumie",
-      "code": "35",
-      "fecha": "2026-12-21",
-      "titulo": "Refugio en la Lluvia (Sumi-e)",
-      "subcollection": "Sumi-e Culto · Drop Cali",
-      "story": "Ilustración original estilo sumi-e japonés en espalda protagonista sobre algodón pesado 310g color hueso/crema, con bordes suavizados para fundirse limpio sobre la tela y sello rojo + caligrafía vertical japonesa en pecho.",
-      "tendenciaCali": "Pieza de autor para gramaje pesado 310g en tonos Hueso y Arena con estética minimalista oriental.",
-      "edition": "minimalista",
-      "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Sello Rojo y Caligrafía Pecho",
-          "img": "./assets/artes_web/front_35_refugio_lluvia.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.09
-        }
-      ],
-      "defaultBase": "heavy_310",
-      "curatedColors": [
-        "Hueso",
-        "Beige",
-        "Blanco",
-        "Arena"
-      ],
-      "previewUrl": "./assets/redes/feed_35_refugio_lluvia.jpg",
-      "artUrl": "./assets/artes_web/arte_35_refugio_lluvia.png",
-      "promoUrl": "./assets/redes/story_poster_35_refugio_lluvia.jpg"
-    },
-    {
-      "id": "neon-caido-alas",
-      "code": "37",
-      "fecha": "2026-12-21",
-      "titulo": "Neón Caído (Alas)",
-      "subcollection": "Cyber Anime · Drop Cali",
-      "story": "Personaje anime original con alas oscuras y destellos verde neón recortado limpio sobre espalda protagonista en algodón negro 250g, con mini ala neón en pecho.",
-      "tendenciaCali": "Contraste neón verde/magenta pensado para resaltar sobre algodón negro pesado 250g.",
-      "edition": "anime",
-      "editionLabel": "Anime & Manga",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Mini Ala Neón Pecho",
-          "img": "./assets/artes_web/front_37_neon_caido.png",
-          "x": 0.088,
-          "y": 0.082,
-          "scale": 0.13
-        }
-      ],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Acid Carbón"
-      ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg",
-      "artUrl": "./assets/artes_web/arte_37_neon_caido.png",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg"
     }
   ]
 }
