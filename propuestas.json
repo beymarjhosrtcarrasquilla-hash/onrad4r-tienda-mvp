@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T17:55:00-05:00",
+  "updatedAt": "2026-12-21T19:05:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -413,11 +413,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Mira Pecho Fuera de Radar",
-          "img": "./assets/artes_frente/front_31_senal_pecho.png",
-          "x": 0.0,
-          "y": 0.095,
-          "scale": 0.4
+          "name": "Retícula Radar Pecho",
+          "img": "./assets/artes_web/front_31_senal_nocturna.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.16
         }
       ],
       "sleeveLayers": [
@@ -498,11 +498,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Pecho Black Soul",
-          "img": "./assets/artes_frente/front_33_alma_pecho.png",
-          "x": 0.0,
-          "y": 0.095,
-          "scale": 0.34
+          "name": "Detalle Cuerno Tinta Pecho",
+          "img": "./assets/artes_web/front_33_alma_tinta.png",
+          "x": 0.088,
+          "y": 0.082,
+          "scale": 0.16
         }
       ],
       "defaultBase": "oversize_250",
@@ -531,7 +531,7 @@
       "fecha": "2026-12-21",
       "titulo": "Peace Was Never An Option",
       "subcollection": "Cultura Pop · Drop Cali",
-      "story": "Póster vintage original en espalda completa sobre prenda negra con el clásico ganso armado y pequeño isotipo crema en dobladillo, más micro-detalle PEACE? con cuchillo en pecho izquierdo.",
+      "story": "Póster vintage original en espalda completa sobre prenda negra con el clásico ganso armado y tipografía retro desgastada, acompañado de mini ícono del ganso con cuchillo en pecho.",
       "tendenciaCali": "Humor pop irreverente de altísima rotación en Oversize Esencial negro.",
       "edition": "pop",
       "editionLabel": "Cultura Pop & Retro",
@@ -539,11 +539,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Detalle Pecho Peace?",
-          "img": "./assets/artes_frente/front_36_peace_pecho.png",
-          "x": 0.08,
+          "name": "Mini Ganso Cuchillo Pecho",
+          "img": "./assets/artes_web/front_36_peace_never_option.png",
+          "x": 0.088,
           "y": 0.082,
-          "scale": 0.28
+          "scale": 0.16
         }
       ],
       "backLayers": [
@@ -954,11 +954,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Retícula Radar Pecho",
-          "img": "./assets/artes_web/front_31_senal_nocturna.png",
+          "name": "Dragón Haku Pecho",
+          "img": "./assets/artes_web/front_34_espiritu_rio.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.16
+          "scale": 0.15
         }
       ],
       "defaultBase": "boxy_250",
@@ -977,7 +977,7 @@
       "fecha": "2026-12-21",
       "titulo": "Refugio en la Lluvia (Sumi-e)",
       "subcollection": "Sumi-e Culto · Drop Cali",
-      "story": "Escena poética estilo acuarela sumi-e japonesa en espalda protagonista sobre tela hueso/crema: dos personajes con máscara bajo una hoja de loto en la lluvia con sello rojo tradicional.",
+      "story": "Ilustración original estilo sumi-e japonés en espalda protagonista sobre algodón pesado 310g color hueso/crema, con bordes suavizados para fundirse limpio sobre la tela y sello rojo + caligrafía vertical japonesa en pecho.",
       "tendenciaCali": "Pieza de autor para gramaje pesado 310g en tonos Hueso y Arena con estética minimalista oriental.",
       "edition": "minimalista",
       "editionLabel": "Minimalista, Culto & Frases",
@@ -985,11 +985,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Detalle Cuerno Tinta Pecho",
-          "img": "./assets/artes_web/front_33_alma_tinta.png",
+          "name": "Sello Rojo y Caligrafía Pecho",
+          "img": "./assets/artes_web/front_35_refugio_lluvia.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.16
+          "scale": 0.09
         }
       ],
       "defaultBase": "heavy_310",
@@ -1009,7 +1009,7 @@
       "fecha": "2026-12-21",
       "titulo": "Neón Caído (Alas)",
       "subcollection": "Cyber Anime · Drop Cali",
-      "story": "Ilustración anime dark en espalda protagonista sobre tela negra: personaje con alas negras emplumadas y acentos neón verde ácido y magenta.",
+      "story": "Personaje anime original con alas oscuras y destellos verde neón recortado limpio sobre espalda protagonista en algodón negro 250g, con mini ala neón en pecho.",
       "tendenciaCali": "Contraste neón verde/magenta pensado para resaltar sobre algodón negro pesado 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -1017,11 +1017,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Retícula Radar Pecho",
-          "img": "./assets/artes_web/front_31_senal_nocturna.png",
+          "name": "Mini Ala Neón Pecho",
+          "img": "./assets/artes_web/front_37_neon_caido.png",
           "x": 0.088,
           "y": 0.082,
-          "scale": 0.16
+          "scale": 0.13
         }
       ],
       "defaultBase": "oversize_250",

@@ -231,7 +231,9 @@ def process_33_alma_tinta():
             continue
         for x in range(w):
             # Excluir franja izquierda (costado de camiseta/brazo/reloj) y esquinas
-            if x < int(w * 0.105):
+            if x < int(w * 0.125):
+                continue
+            if x < int(w * 0.16) and y > int(h * 0.72):
                 continue
             if x < int(w * 0.15) and y < int(h * 0.20):
                 continue
@@ -283,7 +285,7 @@ def process_34_espiritu_rio():
         if r > 170 and g > 130 and b < 145 and (r - b) > 35:
             return False
         # Cuerpo del dragón (blanco / plata / lavanda claro) en zona superior/media
-        if y < h * 0.82 and lum >= 202 and (b - r) <= 42:
+        if y < h * 0.82 and lum >= 172 and (b - r) <= 52 and not (r > g + 10 and lum < 210):
             return False
         # Figura de Chihiro (solo silueta real: pelo oscuro, short rojo, camiseta, piernas)
         if in_chihiro_zone(x, y):
@@ -299,9 +301,9 @@ def process_34_espiritu_rio():
         if y >= h * 0.825 and not in_chihiro_zone(x, y):
             return True
         # Cielo azul-morado, nubes rosas/lila
-        if b > g + 12 and lum < 224:
+        if b > g + 20 and lum < 195:
             return True
-        if b > r + 16 and lum < 224:
+        if b > r + 24 and lum < 195:
             return True
         # Nubes rosadas / durazno / rojizas
         if r > g + 8 and lum < 238:
@@ -432,7 +434,7 @@ def process_35_refugio():
         fy = min(fy_top, fy_bot)
         ny = (y - cy_mid) / (h * 0.48)
         for x in range(w):
-            fx_left = min(1.0, max(0.0, (x - w * 0.02) / (w * 0.11)))
+            fx_left = min(1.0, max(0.0, (x - w * 0.015) / (w * 0.065)))
             fx_right = min(1.0, max(0.0, (w * 0.98 - x) / (w * 0.12)))
             fx = min(fx_left, fx_right)
 

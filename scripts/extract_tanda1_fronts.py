@@ -42,12 +42,47 @@ def extract_31_front():
     print(f"OK front_31_senal_nocturna.png -> {out.size}")
 
 
+def keep_largest_components(im: Image.Image, min_area: int = 180) -> Image.Image:
+    """Elimina motitas/ruido suelto pequeño conservando los componentes principales."""
+    w, h = im.size
+    px = im.load()
+    visited = [[False] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if not visited[y][x] and px[x, y][3] > 20:
+                comp = []
+                q = deque([(x, y)])
+                visited[y][x] = True
+                while q:
+                    cx, cy = q.popleft()
+                    comp.append((cx, cy))
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < w and 0 <= ny < h and not visited[ny][nx] and px[nx, ny][3] > 20:
+                            visited[ny][nx] = True
+                            q.append((nx, ny))
+                if len(comp) < min_area:
+                    for cx, cy in comp:
+                        px[cx, cy] = (0, 0, 0, 0)
+    return im
+
+
 def extract_33_front():
-    """#33 Alma Tinta: cuerno derecho + trazos de tinta negra pura."""
+    """#33 Alma Tinta: cuerno derecho en tinta negra pura (sin pelo ni líneas sueltas)."""
     im = Image.open(ARTES_WEB / "arte_33_alma_tinta.png").convert("RGBA")
     w, h = im.size
-    # Cuerno superior derecho (x: 0.56..0.86, y: 0.04..0.24)
-    crop = im.crop((int(w * 0.58), int(h * 0.04), int(w * 0.85), int(h * 0.22)))
+    # Cuerno superior derecho aislado (x: 0.65..0.83, y: 0.045..0.195)
+    crop = im.crop((int(w * 0.65), int(h * 0.045), int(w * 0.83), int(h * 0.195)))
+    cw, ch = crop.size
+    px = crop.load()
+    # Desvanecer suavemente la base inferior del cuerno (último 14%)
+    for y in range(int(ch * 0.86), ch):
+        t = 1.0 - (y - ch * 0.86) / (ch * 0.14)
+        for x in range(cw):
+            r, g, b, a = px[x, y]
+            if a > 0:
+                px[x, y] = (r, g, b, max(0, int(round(a * t))))
+    crop = keep_largest_components(crop, min_area=400)
     out = fit_icon(crop, 640)
     out.save(ARTES_WEB / "front_33_alma_tinta.png", "PNG", optimize=True)
     print(f"OK front_33_alma_tinta.png -> {out.size}")
@@ -101,19 +136,16 @@ def extract_35_front():
 
 
 def extract_36_front():
-    """#36 Peace Was Never An Option: cabeza del ganso con cuchillo extraída del original."""
+    """#36 Peace Was Never An Option: cabeza del ganso con cuchillo extraída del original (sin borde superior ni motas)."""
     im = Image.open(SRC_DIR / "36_peace_never_option_orig.png").convert("RGBA")
     w, h = im.size
-    # Cabeza + pico + cuchillo + cuello (x: 0.43..0.85, y: 0.155..0.415)
-    crop = im.crop((int(w * 0.43), int(h * 0.155), int(w * 0.85), int(h * 0.415)))
+    # Cabeza + pico + cuchillo + cuello (empezando debajo de la línea negra del marco: y=0.172)
+    crop = im.crop((int(w * 0.43), int(h * 0.172), int(w * 0.85), int(h * 0.415)))
     cw, ch = crop.size
     px = crop.load()
 
     def is_teal_bg(r: int, g: int, b: int) -> bool:
-        # Fondo teal oscuro del póster y motitas crema/amarillas pequeñas sobre el fondo
-        if g >= r + 15 and b >= r + 15 and r < 85:
-            return True
-        return False
+        return g >= r + 15 and b >= r + 15 and r < 85
 
     bg = [[False] * cw for _ in range(ch)]
     q = deque()
@@ -140,7 +172,6 @@ def extract_36_front():
                     bg[ny][nx] = True
                     q.append((nx, ny))
 
-    # También limpiar motitas aisladas de fondo teal/arena en el área externa
     for y in range(ch):
         for x in range(cw):
             if bg[y][x]:
@@ -149,6 +180,9 @@ def extract_36_front():
                 r, g, b, _ = px[x, y]
                 if is_teal_bg(r, g, b):
                     px[x, y] = (0, 0, 0, 0)
+
+    # Eliminar motas sueltas de textura del póster fuera del ganso
+    crop = keep_largest_components(crop, min_area=350)
 
     # Desvanecer suavemente la base del cuello (último 12%)
     for y in range(int(ch * 0.88), ch):
@@ -164,17 +198,17 @@ def extract_36_front():
 
 
 def extract_37_front():
-    """#37 Neón Caído: ala derecha negra con filo verde neón extraída del arte limpio."""
+    """#37 Neón Caído: ala derecha negra con filo verde neón (sin manga blanca)."""
     im = Image.open(ARTES_WEB / "arte_37_neon_caido.png").convert("RGBA")
     w, h = im.size
-    # Ala derecha con destello verde neón (x: 0.72..1.0, y: 0.24..0.64)
-    crop = im.crop((int(w * 0.73), int(h * 0.24), w, int(h * 0.64)))
+    # Ala derecha con destello verde neón (x: 0.795..1.0, y: 0.24..0.64)
+    crop = im.crop((int(w * 0.795), int(h * 0.24), w, int(h * 0.64)))
     cw, ch = crop.size
     px = crop.load()
     # Suavizar borde izquierdo donde nace el ala
     for y in range(ch):
-        for x in range(int(cw * 0.12)):
-            t = x / float(max(1, int(cw * 0.12)))
+        for x in range(int(cw * 0.14)):
+            t = x / float(max(1, int(cw * 0.14)))
             r, g, b, a = px[x, y]
             if a > 0:
                 px[x, y] = (r, g, b, int(round(a * t)))
