@@ -8,10 +8,12 @@
 - **Portal Admin:** `https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/admin.html`
 - **Firebase:** proyecto `onrad4r-tienda-cali` (Cloud Firestore + Google Auth restringido a `beymarjhosrtcarrasquilla@gmail.com`)
 - **Archivos clave:**
-  - Configuración y catálogo base: `config.js`, `app.js`, `index.html`, `preview_awwwards.html`
-  - Sincronización en vivo: `firebase-sync.js`, `admin.html`, `propuestas.json`
+  - Configuración y catálogo público: `config.js`, `app.js`, `index.html` (sin costos ni proveedores; `privatePreviewMode: false`)
+  - Datos internos de proveedores/costos (solo Admin): `admin-config.js`
+  - Sincronización en vivo: `firebase-sync.js`, `admin.html`, `propuestas.json`, `firestore.rules` (incluye `siteConfig` y `customers`)
   - Motores 3D WebGL: `vitrina3d_embed.html` (Ropero 3D), `editor3d_embed.html` (Editor 3D), `studio3d.html`
   - Maniquíes 3D: `assets/mannequins/` (`m03`, `f03`, `shirt_f03_native`, máscaras `*_ao.png`)
+  - Prototipos archivados: `_archive_dev/` (no publicar en raíz)
 
 ## 2. Carta de Precios y Proveedores (Uso Interno)
 > **REGLA ESTRICTA DE UI:** El cliente NUNCA ve nombres de proveedores (`Positex`, `Bocatto`, `Catálogo WA`) en la web, historias ni mockups.
@@ -64,7 +66,8 @@ Para no agotar la cuota de `image-generator` (máximo **1 llamada IA por diseño
 | Área | Estado | Notas |
 | --- | --- | --- |
 | Carta de precios 5 bases + stock dinámico | ✅ En producción | `config.js`, `app.js`, `index.html` |
-| Portal Admin + Firestore (`#4R-XXXX`, aprobaciones) | ✅ En producción | `admin.html` + `firebase-sync.js` |
+| Portal Admin + Firestore (`#4R-XXXX`, `siteConfig`, `customers`) | ✅ En producción | `admin.html` + `firebase-sync.js` + `firestore.rules` (CRM Clientes, Control Tienda, Pedidos compactos) |
+| Blindaje público (`admin-config.js`, políticas, sin datos internos) | ✅ En producción | `config.js`, `index.html`, `_archive_dev/` |
 | Ropero 3D (`Mis Diseños`, drawer expandible, flip, 360°) | ✅ En producción | `vitrina3d_embed.html` + `editor3d_embed.html` |
 | Fix manchas maniquí mujer `f03` (máscara + shader + carga atómica) | ✅ Corregido | `f03_ao.png` + `realManFS`/`manFS` |
 | Propuestas `#27`–`#30` (`Kuma 04`, `Apex 98`, `Looney Trío`, `Madness Skate`) | 🟡 Listas para aprobación | Multi-zona en `propuestas.json` + Feed 4:5 + Historias 9:16 |
