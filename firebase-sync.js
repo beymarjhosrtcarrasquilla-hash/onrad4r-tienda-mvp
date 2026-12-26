@@ -80,7 +80,8 @@ const cloudApi = {
           disabledSizesGlobal: Array.isArray(data.disabledSizesGlobal) ? data.disabledSizesGlobal : [],
           garments: data.garments && typeof data.garments === "object" ? data.garments : {},
           designs: data.designs && typeof data.designs === "object" ? data.designs : {},
-          whatsappNumber: typeof data.whatsappNumber === "string" ? data.whatsappNumber : ""
+          whatsappNumber: typeof data.whatsappNumber === "string" ? data.whatsappNumber : "",
+          siteConfig: data.siteConfig && typeof data.siteConfig === "object" ? data.siteConfig : {}
         };
         try {
           localStorage.setItem("onrad4r_admin_overrides_v1", JSON.stringify(clean));
@@ -209,6 +210,7 @@ const cloudApi = {
         garments: overridesObj.garments && typeof overridesObj.garments === "object" ? overridesObj.garments : {},
         designs: overridesObj.designs && typeof overridesObj.designs === "object" ? overridesObj.designs : {},
         whatsappNumber: typeof overridesObj.whatsappNumber === "string" ? overridesObj.whatsappNumber : "",
+        siteConfig: overridesObj.siteConfig && typeof overridesObj.siteConfig === "object" ? overridesObj.siteConfig : {},
         updatedAt: serverTimestamp()
       };
       await setDoc(doc(db, "store_state", "overrides"), clean);
@@ -341,6 +343,44 @@ const cloudApi = {
       await setDoc(doc(db, "store_state", "proposal_edits"), Object.assign({}, clean, {
         updatedAt: serverTimestamp()
       }));
+      return true;
+    },
+
+    subscribeCustomers(cb) {
+      if (!db) return () => {};
+      return onSnapshot(
+        collection(db, "customers"),
+        (snap) => {
+          const map = {};
+          snap.forEach((d) => {
+            map[d.id] = Object.assign({ id: d.id }, d.data() || {});
+          });
+          cb(map);
+        },
+        (err) => {
+          console.warn("[ON RAD4R Cloud] customers listener:", err?.message || err);
+        }
+      );
+    },
+
+    async saveCustomerProfile(customerKey, profileObj) {
+      if (!db || !customerKey) return false;
+      const clean = {
+        key: sanitizeStr(customerKey, 80),
+        name: sanitizeStr(profileObj.name, 100),
+        contact: sanitizeStr(profileObj.contact, 60),
+        address: sanitizeStr(profileObj.address, 160),
+        tag: sanitizeStr(profileObj.tag || "Regular", 32),
+        notes: sanitizeStr(profileObj.notes, 500),
+        updatedAt: serverTimestamp()
+      };
+      await setDoc(doc(db, "customers", customerKey), clean, { merge: true });
+      return true;
+    },
+
+    async deleteCustomerProfile(customerKey) {
+      if (!db || !customerKey) return false;
+      await deleteDoc(doc(db, "customers", customerKey));
       return true;
     }
   }

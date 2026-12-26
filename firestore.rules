@@ -12,6 +12,7 @@ rules_version = '2';
 //   - garments: map (optional, max 100 keys) - per-garment live price/stock overrides
 //   - designs: map (optional, max 500 keys) - per-design live visibility/stock overrides
 //   - whatsappNumber: string (optional, max 30 chars) - active commercial WhatsApp number
+//   - siteConfig: map (optional, max 30 keys) - live public store configuration
 //   - updatedAt: timestamp (optional) - last server update timestamp
 //
 // Collection: catalog_designs
@@ -42,6 +43,11 @@ rules_version = '2';
 // Document ID: {proposalId}
 // Fields:
 //   - Admin-only design proposals inbox. No public access.
+//
+// Collection: customers
+// Document ID: {customerId}
+// Fields:
+//   - Admin-only customer records (PII). No public access.
 //
 // ===============================================================
 
@@ -96,6 +102,7 @@ service cloud.firestore {
                "garments",
                "designs",
                "whatsappNumber",
+               "siteConfig",
                "updatedAt"
              ]) &&
              (!("disabledColorsGlobal" in data) || isValidList(data.disabledColorsGlobal, 0, 50)) &&
@@ -103,6 +110,7 @@ service cloud.firestore {
              (!("garments" in data) || (data.garments is map && data.garments.size() <= 100)) &&
              (!("designs" in data) || (data.designs is map && data.designs.size() <= 500)) &&
              (!("whatsappNumber" in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 30)) &&
+             (!("siteConfig" in data) || (data.siteConfig is map && data.siteConfig.size() <= 30)) &&
              (!("updatedAt" in data) || data.updatedAt is timestamp);
     }
 
@@ -192,6 +200,12 @@ service cloud.firestore {
              data.size() <= 40;
     }
 
+    function isValidCustomer(data) {
+      return data is map &&
+             data.size() >= 1 &&
+             data.size() <= 30;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -228,6 +242,13 @@ service cloud.firestore {
     match /proposals/{proposalId} {
       allow read: if isAdmin();
       allow create, update: if isAdmin() && isValidProposal(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Admin-only customer records
+    match /customers/{customerId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidCustomer(request.resource.data);
       allow delete: if isAdmin();
     }
 

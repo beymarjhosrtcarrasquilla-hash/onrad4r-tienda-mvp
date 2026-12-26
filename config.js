@@ -12,7 +12,26 @@ window.ON_RAD4R_DATA = {
     freeShippingMinQty: 2,
     deliveryEta: "1–3 días hábiles en Cali",
     paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
-    privatePreviewMode: true
+    instagramHandle: "@onrad4r",
+    depositPercent: 50,
+    privatePreviewMode: false,
+    siteConfigDefaults: {
+      storeOpen: true,
+      pausedMessage: "Estamos preparando el próximo drop. Escríbenos por WhatsApp para pedidos especiales.",
+      announcementEnabled: false,
+      announcementText: "DROP ACTIVO · Envío gratis en Cali desde 2 prendas",
+      heroSlogan: "WELCOME TO THE NEW GENERATION WEB",
+      heroSubclaim: "CALIDAD · DISEÑOS A TU GUSTO · BBB",
+      showRopero3D: true,
+      showCustomDesign: true,
+      showPricesTab: true,
+      instagramHandle: "@onrad4r",
+      shippingSingleRange: "$10.000 – $15.000",
+      freeShippingMinQty: 2,
+      deliveryEta: "1–3 días hábiles en Cali",
+      paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
+      depositPercent: 50
+    }
   },
 
   COLORS_HEX: {
@@ -57,11 +76,6 @@ window.ON_RAD4R_DATA = {
       badge: "★ FRESCA & LIVIANA",
       fabric: "100% Algodón · Suelta clásica y fresca",
       description: "100% algodón cómodo de uso diario en Cali con acabado DTF mate.",
-      supplierInternal: "Positex 801191",
-      supplierKey: "positex",
-      cost: 22220,
-      moq: 6,
-      fallback: "Aritex 804310",
       priceSencilla: 55000,
       priceFull: 62000,
       colorNote: "14 tonos disponibles según stock diario",
@@ -85,11 +99,6 @@ window.ON_RAD4R_DATA = {
       badge: "★★ CLÁSICA PERUANA",
       fabric: "100% Algodón Peruano · Corte recto tradicional",
       description: "Algodón peruano fresco y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
-      supplierInternal: "Aritex 804462 / Bocatto Dama",
-      supplierKey: "aritex",
-      cost: 27900,
-      moq: 6,
-      fallback: "Positex 801323 / Peruano Dama",
       priceSencilla: 58000,
       priceFull: 66000,
       colorNote: "12 tonos en 100% Algodón Peruano 250g y corte Dama",
@@ -113,11 +122,6 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ RECOMENDADA",
       fabric: "100% Algodón 250g · Cuello firme streetwear",
       description: "Nuestra oversize más pedida: 100% algodón grueso, cuello ancho firme y caída streetwear.",
-      supplierInternal: "Urbantex Qatar 250g",
-      supplierKey: "urbantex",
-      cost: 30000,
-      moq: 4,
-      fallback: "Aritex 804477 / Aritex 804310",
       priceSencilla: 65000,
       priceFull: 75000,
       colorNote: "7 tonos streetwear",
@@ -137,11 +141,6 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ STREETWEAR",
       fabric: "100% Algodón Peruano 250g · Ancha y corta",
       description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
-      supplierInternal: "Urbantex Boxy 250g",
-      supplierKey: "urbantex",
-      cost: 38000,
-      moq: 4,
-      fallback: "Urbantex Qatar 250g",
       priceSencilla: 78000,
       priceFull: 85000,
       colorNote: "5 tonos esenciales en corte Boxy",
@@ -161,11 +160,6 @@ window.ON_RAD4R_DATA = {
       badge: "★★★★ TOP PREMIUM",
       fabric: "100% Algodón Peruano 310g · Edición Pro",
       description: "Nuestro máximo grosor de colección en 100% algodón peruano: estructura firme y presencia premium.",
-      supplierInternal: "Urbantex 310g",
-      supplierKey: "urbantex",
-      cost: 48000,
-      moq: 4,
-      fallback: null,
       priceSencilla: 88000,
       priceFull: 95000,
       colorNote: "4 tonos esenciales de colección Heavyweight",
@@ -185,11 +179,6 @@ window.ON_RAD4R_DATA = {
       badge: "DROP ESPECIAL",
       fabric: "100% Algodón Peruano 250 g/m² · Lavado Acid Wash",
       description: "Edición limitada para drops especiales con efecto vintage acid wash sobre 100% algodón peruano de 250 g/m².",
-      supplierInternal: "Urbantex Acid Wash 250g",
-      supplierKey: "urbantex",
-      cost: 56000,
-      moq: 4,
-      fallback: null,
       priceSencilla: 95000,
       priceFull: 105000,
       colorNote: "Disponible únicamente en drops especiales",
@@ -200,37 +189,6 @@ window.ON_RAD4R_DATA = {
       outOfStock: {}
     }
   ],
-
-  // Uso exclusivo de admin.html (nunca exponer en UI de cliente)
-  SUPPLIERS_DIRECTORY: {
-    urbantex: {
-      id: "urbantex",
-      name: "Urbantex",
-      whatsapp: "+573228592239",
-      web: "https://urbantex.shop",
-      moq: 4
-    },
-    aritex: {
-      id: "aritex",
-      name: "Aritex",
-      whatsapp: "+573105088489",
-      web: "https://aritex.com.co",
-      moq: 6
-    },
-    positex: {
-      id: "positex",
-      name: "Positex",
-      whatsapp: "+573206188573",
-      web: "https://positex.co",
-      moq: 6
-    },
-    bocatto: {
-      id: "bocatto",
-      name: "Bocatto",
-      web: "https://www.bocattobasicos.com",
-      linktree: "https://linktr.ee/bocattoo"
-    }
-  },
 
   SIZE_GUIDES: {
     oversize_esencial: {

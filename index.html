@@ -4539,6 +4539,7 @@ html[data-theme="light"] .primary-btn:disabled {
 
   <!-- VENTANA DEL CATÁLOGO QUE SE SOBREPONE AL DESPLAZAR HACIA ARRIBA -->
   <div id="ng-store-sheet" class="ng-store-sheet">
+  <div id="live-announcement-bar" class="mono" style="display:none;background:linear-gradient(90deg,#6D28D9,#7C3AED);color:#fff;text-align:center;padding:7px 14px;font-size:11px;font-weight:700;letter-spacing:0.06em;"></div>
   <header id="store-dock" class="topbar ng-sheet-dock">
     <div class="ng-sheet-handle" aria-hidden="true"></div>
     <div class="topbar-inner">
@@ -4727,9 +4728,30 @@ html[data-theme="light"] .primary-btn:disabled {
       <button id="footer-open-prices" class="link-btn" type="button">Carta de Precios</button>
       <button id="footer-open-guides" class="link-btn" type="button">Guía de Tallas (cm)</button>
       <button id="footer-open-custom" class="link-btn" type="button">Subir mi propio diseño</button>
+      <button id="footer-open-policies" class="link-btn" type="button">Políticas y Garantía</button>
+      <a id="footer-ig-link" class="link-btn" href="https://instagram.com/onrad4r" target="_blank" rel="noopener">Instagram</a>
     </div>
   </footer>
   </div><!-- /#ng-store-sheet -->
+
+  <!-- MODAL POLÍTICAS PÚBLICAS -->
+  <div id="policies-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="policies-title">
+    <div class="sheet" style="max-width:540px;">
+      <div class="sheet-head">
+        <div class="sheet-title-wrap">
+          <div class="mono sheet-kicker">RESPALDO ON RAD4R · CALI</div>
+          <div id="policies-title" class="sheet-title">Políticas, Envíos y Garantía</div>
+        </div>
+        <button id="close-policies-btn" class="close-btn" type="button" aria-label="Cerrar políticas">✕</button>
+      </div>
+      <div style="padding:18px 20px;display:grid;gap:12px;font-size:13px;line-height:1.55;color:var(--text-soft);">
+        <div><strong style="color:var(--ink);">1. Producción bajo pedido:</strong> Cada prenda se estampa en DTF mate especialmente para ti en <span id="pol-eta">1–3 días hábiles en Cali</span>.</div>
+        <div><strong style="color:var(--ink);">2. Anticipo y pago:</strong> Separas tu pedido con el <span id="pol-deposit">50%</span> vía <span id="pol-payment">Transferencia Bancolombia / Nequi / Bre-B</span> y pagas el saldo contra entrega o antes del despacho.</div>
+        <div><strong style="color:var(--ink);">3. Envíos:</strong> Envío gratis en Cali desde <span id="pol-free-qty">2</span> prendas. Para 1 prenda el domicilio es <span id="pol-ship-range">$10.000 – $15.000</span> según zona (o envíos nacionales contraentrega del flete).</div>
+        <div><strong style="color:var(--ink);">4. Garantía y cambios:</strong> Garantía total por defectos de confección o estampado. Al ser prendas personalizadas bajo pedido, verifica la Guía de Tallas en cm antes de confirmar.</div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL CONFIGURADOR (CAPA 2) -->
   <div id="config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cfg-title">
@@ -5078,358 +5100,7 @@ html[data-theme="light"] .primary-btn:disabled {
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-// Configuración centralizada ON RAD4R — Catálogo Web MVP (Cali) · Bases 100% Algodón Peruano + Estampado DTF Mate.
-
-window.ON_RAD4R_DATA = {
-  STORE_CONFIG: {
-    brandName: "ON RAD4R",
-    brandVariants: ["ON RAD4R", "RAD4R", "RAD", "4R"],
-    // WhatsApp comercial activo (+57 321 626 1452).
-    // También editable en vivo desde la pestaña interna "Kit & Config".
-    whatsappNumber: "573216261452",
-    city: "Cali, Valle del Cauca",
-    shippingSingleRange: "$10.000 – $15.000",
-    freeShippingMinQty: 2,
-    deliveryEta: "1–3 días hábiles en Cali",
-    paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
-    privatePreviewMode: true
-  },
-
-  COLORS_HEX: {
-    "Negro": "#111116",
-    "Blanco": "#F5F5F4",
-    "Beige": "#E2D5BE",
-    "Rojo": "#C81E2B",
-    "Gris Jaspe": "#A8ADB5",
-    "Gris Medio": "#787D86",
-    "Gris Oscuro": "#383B42",
-    "Azul Celeste": "#67B7E1",
-    "Azul Rey": "#1D4ED8",
-    "Azul Oscuro": "#172554",
-    "Verde Menta": "#6EE7B7",
-    "Verde Seco": "#6E856B",
-    "Verde Antioquia": "#15803D",
-    "Verde Militar": "#4B5939",
-    "Verde Botella": "#1B4332",
-    "Palo de Rosa": "#D8A1A6",
-    "Rosa Viejo": "#B36A78",
-    "Lila": "#C4B5FD",
-    "Mostaza": "#D49B1A",
-    "Amarillo Pastel": "#FDE68A",
-    "Amarillo Vivo": "#FACC15",
-    "Vinotinto": "#5E1B28",
-    "Tabaco": "#5C4033",
-    "Habano": "#A6825C",
-    "Hueso": "#EFECE6",
-    "Arena": "#D6C5A9",
-    "Terracota": "#B85A3F",
-    "Acid Carbón": "#2D2E33",
-    "Acid Arena": "#C4B094"
-  },
-
-  GARMENTS: [
-    {
-      id: "oversize_esencial",
-      code: "01",
-      active: true,
-      name: "Oversize Esencial",
-      shortName: "Oversize Esencial",
-      badge: "★ CALIDAD BUENA",
-      fabric: "Suelta clásica · Tela liviana y suave",
-      description: "Silueta oversize cómoda de uso diario en Cali con acabado DTF mate.",
-      supplierInternal: "Positex 801191",
-      supplierKey: "positex",
-      cost: 22220,
-      moq: 6,
-      fallback: "Aritex 804310",
-      priceSencilla: 55000,
-      priceFull: 62000,
-      colorNote: "14 tonos disponibles según stock diario",
-      cuts: [
-        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" },
-        { id: "dama", label: "Dama (Horma suave)", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
-      ],
-      colors: [
-        "Negro", "Blanco", "Hueso", "Beige", "Arena", "Gris Jaspe", "Gris Medio",
-        "Gris Oscuro", "Tabaco", "Terracota", "Azul Celeste", "Azul Oscuro",
-        "Verde Militar", "Vinotinto"
-      ],
-      outOfStock: {}
-    },
-    {
-      id: "clasica_250",
-      code: "02",
-      active: true,
-      name: "Clásica Regular",
-      shortName: "Clásica Regular",
-      badge: "★★ MUY BUENA",
-      fabric: "Corte recto tradicional · Algodón peruano",
-      description: "Algodón peruano fresco y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
-      supplierInternal: "Aritex 804462 / Bocatto Dama",
-      supplierKey: "aritex",
-      cost: 27900,
-      moq: 6,
-      fallback: "Positex 801323 / Peruano Dama",
-      priceSencilla: 58000,
-      priceFull: 66000,
-      colorNote: "12 tonos en 100% Algodón Peruano 250g y corte Dama",
-      cuts: [
-        { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
-        { id: "dama", label: "Dama Especial", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_dama" }
-      ],
-      colors: [
-        "Negro", "Blanco", "Hueso", "Beige", "Gris Jaspe", "Gris Oscuro",
-        "Rojo", "Vinotinto", "Palo de Rosa", "Azul Celeste", "Verde Seco", "Terracota"
-      ],
-      outOfStock: {}
-    },
-    {
-      id: "oversize_250",
-      code: "03",
-      active: true,
-      featured: true,
-      name: "Oversize 250g",
-      shortName: "Oversize 250g",
-      badge: "★★★ TOP VENTAS",
-      fabric: "Suelta streetwear · Tela gruesa y firme",
-      description: "Nuestra oversize más pedida: cuerpo grueso, cuello ancho firme y caída streetwear.",
-      supplierInternal: "Urbantex Qatar 250g",
-      supplierKey: "urbantex",
-      cost: 30000,
-      moq: 4,
-      fallback: "Aritex 804477 / Aritex 804310",
-      priceSencilla: 65000,
-      priceFull: 75000,
-      colorNote: "7 tonos streetwear",
-      cuts: [
-        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },
-        { id: "dama", label: "Dama (Oversize)", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
-      ],
-      colors: ["Negro", "Blanco", "Hueso", "Beige", "Gris Oscuro", "Verde Botella", "Azul Oscuro"],
-      outOfStock: {}
-    },
-    {
-      id: "boxy_250",
-      code: "04",
-      active: true,
-      name: "Boxy Fit 250g",
-      shortName: "Boxy Fit 250g",
-      badge: "★★★ STREETWEAR",
-      fabric: "Ancha y más corta · Hombros caídos",
-      description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
-      supplierInternal: "Urbantex Boxy 250g",
-      supplierKey: "urbantex",
-      cost: 38000,
-      moq: 4,
-      fallback: "Urbantex Qatar 250g",
-      priceSencilla: 78000,
-      priceFull: 85000,
-      colorNote: "5 tonos esenciales en corte Boxy",
-      cuts: [
-        { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
-        { id: "dama", label: "Dama (Boxy Fit)", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" }
-      ],
-      colors: ["Negro", "Blanco", "Beige", "Gris Oscuro", "Tabaco"],
-      outOfStock: {}
-    },
-    {
-      id: "heavy_310",
-      code: "05",
-      active: true,
-      name: "Heavyweight 310g",
-      shortName: "Heavy 310g",
-      badge: "★★★★ MÁXIMA CALIDAD",
-      fabric: "La más gruesa y pesada · Edición Pro",
-      description: "Nuestro máximo grosor de colección: estructura firme y presencia premium.",
-      supplierInternal: "Urbantex 310g",
-      supplierKey: "urbantex",
-      cost: 48000,
-      moq: 4,
-      fallback: null,
-      priceSencilla: 88000,
-      priceFull: 95000,
-      colorNote: "4 tonos esenciales de colección Heavyweight",
-      cuts: [
-        { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" },
-        { id: "dama", label: "Dama (Oversize Pro)", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" }
-      ],
-      colors: ["Negro", "Blanco", "Hueso", "Tabaco"],
-      outOfStock: {}
-    },
-    {
-      id: "acid_wash_250",
-      code: "06",
-      active: false,
-      name: "Acid Wash 250g",
-      shortName: "Acid Wash 250g",
-      badge: "DROP ESPECIAL",
-      fabric: "100% Algodón Peruano 250 g/m² · Lavado Acid Wash",
-      description: "Edición limitada para drops especiales con efecto vintage acid wash sobre 100% algodón peruano de 250 g/m².",
-      supplierInternal: "Urbantex Acid Wash 250g",
-      supplierKey: "urbantex",
-      cost: 56000,
-      moq: 4,
-      fallback: null,
-      priceSencilla: 95000,
-      priceFull: 105000,
-      colorNote: "Disponible únicamente en drops especiales",
-      cuts: [
-        { id: "unisex", label: "Oversize Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
-      ],
-      colors: ["Acid Carbón", "Acid Arena"],
-      outOfStock: {}
-    }
-  ],
-
-  SIZE_GUIDES: {
-    oversize_esencial: {
-      title: "Oversize Esencial (Unisex)",
-      subtitle: "Referencia de medidas en centímetros sobre prenda plana (tolerancia ±1.5 cm).",
-      columns: ["Talla", "Ancho", "Largo", "Hombro"],
-      rows: [
-        ["S", "52 cm", "70 cm", "48 cm"],
-        ["M", "55 cm", "72 cm", "50 cm"],
-        ["L", "58 cm", "74 cm", "52 cm"],
-        ["XL", "61 cm", "76 cm", "54 cm"]
-      ]
-    },
-    clasica_hombre: {
-      title: "Clásica 250g · Hombre",
-      subtitle: "100% Algodón Peruano 250 g/m² de corte regular clásico. Medidas aproximadas en cm.",
-      columns: ["Talla", "Ancho", "Largo", "Hombro"],
-      rows: [
-        ["S", "48 cm", "68 cm", "42 cm"],
-        ["M", "51 cm", "70 cm", "44 cm"],
-        ["L", "54 cm", "72 cm", "46 cm"],
-        ["XL", "57 cm", "74 cm", "48 cm"]
-      ]
-    },
-    clasica_dama: {
-      title: "Clásica 250g · Dama Especial",
-      subtitle: "Corte femenino entallado y siluetas especiales Dama. Medidas aproximadas en cm.",
-      columns: ["Talla", "Busto", "Cintura", "Largo"],
-      rows: [
-        ["S", "40 cm", "37 cm", "58 cm"],
-        ["M", "42 cm", "39 cm", "60 cm"],
-        ["L", "45 cm", "42 cm", "62 cm"],
-        ["XL", "48 cm", "45 cm", "64 cm"]
-      ]
-    },
-    oversize_250: {
-      title: "Oversize 250g (Cuello RIB 2.5 cm)",
-      subtitle: "Alto gramaje 250 g/m² · Costura a 4 hilos · Fit amplio de hombro caído.",
-      columns: ["Talla", "Ancho", "Largo", "Hombro"],
-      rows: [
-        ["S", "54 cm", "71 cm", "50 cm"],
-        ["M", "57 cm", "73 cm", "52 cm"],
-        ["L", "60 cm", "75 cm", "55 cm"],
-        ["XL", "63 cm", "77 cm", "57 cm"]
-      ]
-    },
-    boxy_250: {
-      title: "Boxy Fit 250g (100% Algodón Peruano)",
-      subtitle: "Corte cuadrado streetwear: más ancho de pecho y ligeramente más corto.",
-      columns: ["Talla", "Ancho", "Largo", "Hombro"],
-      rows: [
-        ["S", "55 cm", "65 cm", "52 cm"],
-        ["M", "58 cm", "67 cm", "54 cm"],
-        ["L", "61 cm", "69 cm", "56 cm"],
-        ["XL", "64 cm", "71 cm", "58 cm"]
-      ]
-    },
-    heavy_310: {
-      title: "Heavyweight 310g (Extra Pesada)",
-      subtitle: "100% Algodón Peruano 310 g/m² con estructura firme. Medidas aproximadas en cm.",
-      columns: ["Talla", "Ancho", "Largo", "Hombro"],
-      rows: [
-        ["S", "56 cm", "71 cm", "52 cm"],
-        ["M", "59 cm", "73 cm", "54 cm"],
-        ["L", "62 cm", "75 cm", "57 cm"],
-        ["XL", "65 cm", "77 cm", "59 cm"]
-      ]
-    }
-  },
-
-  CATEGORIES: [
-    { id: "anime", label: "Anime & Manga" },
-    { id: "urbano", label: "Urbano / Oriental & Cyber" },
-    { id: "pop", label: "Cultura Pop & Retro" },
-    { id: "musica", label: "Música, Hip-Hop & Calle" },
-    { id: "minimalista", label: "Minimalista, Culto & Frases" }
-  ],
-
-  DESIGNS: [],
-
-  MEDIA_KIT: [
-    {
-      id: "carta-story",
-      category: "Carta de Precios",
-      title: "Carta de Precios · Story (9:16)",
-      sizeLabel: "1080 × 1920 px · Estados WhatsApp / IG",
-      thumbUrl: "./media/thumbs/carta_precios_on_rad4r_story.jpg",
-      url: "./media/carta_precios/carta_precios_on_rad4r_story.png",
-      filename: "carta_precios_on_rad4r_story.png"
-    },
-    {
-      id: "carta-feed",
-      category: "Carta de Precios",
-      title: "Carta de Precios · Feed (4:5)",
-      sizeLabel: "1080 × 1350 px · Post / Chat Directo",
-      thumbUrl: "./media/thumbs/carta_precios_on_rad4r_feed.jpg",
-      url: "./media/carta_precios/carta_precios_on_rad4r_feed.png",
-      filename: "carta_precios_on_rad4r_feed.png"
-    },
-    {
-      id: "story-01",
-      category: "Historia Base 01",
-      title: "01 · Oversize Esencial ($55k / $62k)",
-      sizeLabel: "1080 × 1920 px · Mejor Precio",
-      thumbUrl: "./media/thumbs/01_historia_piel_durazno.jpg",
-      url: "./media/historias/01_historia_piel_durazno.png",
-      filename: "01_historia_piel_durazno.png"
-    },
-    {
-      id: "story-02",
-      category: "Historia Base 02",
-      title: "02 · Clásica 250g / Dama ($58k / $66k)",
-      sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
-      thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
-      url: "./media/historias/02_historia_basica_190g.png",
-      filename: "02_historia_basica_190g.png"
-    },
-    {
-      id: "story-03",
-      category: "Historia Base 03",
-      title: "03 · Oversize 250g ($65k / $75k)",
-      sizeLabel: "1080 × 1920 px · Más Pedida · RIB 2.5 cm",
-      thumbUrl: "./media/thumbs/03_historia_oversize_280g.jpg",
-      url: "./media/historias/03_historia_oversize_280g.png",
-      filename: "03_historia_oversize_280g.png"
-    },
-    {
-      id: "story-04",
-      category: "Historia Base 04",
-      title: "04 · Boxy Fit 250g ($78k / $85k) & Heavy 310g ($88k / $95k)",
-      sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
-      thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
-      url: "./media/historias/04_historia_algodon_310g.png",
-      filename: "04_historia_algodon_310g.png"
-    },
-    {
-      id: "story-05",
-      category: "Historia Guía",
-      title: "05 · Cómo Pedir + Envío Gratis",
-      sizeLabel: "1080 × 1920 px · Cierre de Secuencia",
-      thumbUrl: "./media/thumbs/05_historia_como_pedir_envio_gratis.jpg",
-      url: "./media/historias/05_historia_como_pedir_envio_gratis.png",
-      filename: "05_historia_como_pedir_envio_gratis.png"
-    }
-  ]
-};
-
-  </script>
-  <script src="./config.js?v=20261222b"></script>
+  <script src="./config.js?v=20261225a"></script>
   <script>
 (function () {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
@@ -7594,6 +7265,69 @@ window.ON_RAD4R_DATA = {
       if (!isManual) applyTheme(ev.matches ? "dark" : "light");
     });
   }
+  function applyLiveSiteConfig(sc) {
+    if (!sc || typeof sc !== "object") return;
+    if (sc.shippingSingleRange) STORE_CONFIG.shippingSingleRange = sc.shippingSingleRange;
+    if (sc.freeShippingMinQty) STORE_CONFIG.freeShippingMinQty = Number(sc.freeShippingMinQty) || 2;
+    if (sc.deliveryEta) STORE_CONFIG.deliveryEta = sc.deliveryEta;
+    if (sc.paymentNote) STORE_CONFIG.paymentNote = sc.paymentNote;
+    if (sc.instagramHandle) STORE_CONFIG.instagramHandle = sc.instagramHandle;
+    if (sc.depositPercent !== undefined) STORE_CONFIG.depositPercent = Number(sc.depositPercent);
+
+    const annBar = document.getElementById("live-announcement-bar");
+    if (annBar) {
+      if (sc.storeOpen === false) {
+        annBar.textContent = sc.pausedMessage || "Tienda temporalmente en pausa preparando el próximo drop.";
+        annBar.style.display = "block";
+        annBar.style.background = "linear-gradient(90deg,#B45309,#D97706)";
+      } else if (sc.announcementEnabled && sc.announcementText) {
+        annBar.textContent = sc.announcementText;
+        annBar.style.display = "block";
+        annBar.style.background = "linear-gradient(90deg,#6D28D9,#7C3AED)";
+      } else {
+        annBar.style.display = "none";
+      }
+    }
+
+    const sloganEl = document.querySelector(".ng-slogan");
+    if (sloganEl && sc.heroSlogan) sloganEl.textContent = sc.heroSlogan;
+    const subclaimEl = document.querySelector(".ng-hero-subclaim span");
+    if (subclaimEl && sc.heroSubclaim) subclaimEl.textContent = sc.heroSubclaim;
+
+    const show3D = sc.showRopero3D !== false;
+    const showCustom = sc.showCustomDesign !== false;
+    const showPrices = sc.showPricesTab !== false;
+    const tabStudio = document.getElementById("tab-studio");
+    if (tabStudio) tabStudio.style.display = show3D ? "" : "none";
+    const customBanner = document.getElementById("custom-design-banner");
+    if (customBanner) customBanner.style.display = showCustom ? "" : "none";
+    const footerCustom = document.getElementById("footer-open-custom");
+    if (footerCustom) footerCustom.style.display = showCustom ? "" : "none";
+    const tabPrices = document.getElementById("tab-prices");
+    if (tabPrices) tabPrices.style.display = showPrices ? "" : "none";
+    const footerPrices = document.getElementById("footer-open-prices");
+    if (footerPrices) footerPrices.style.display = showPrices ? "" : "none";
+
+    const igLink = document.getElementById("footer-ig-link");
+    if (igLink && sc.instagramHandle) {
+      const cleanIg = String(sc.instagramHandle).replace(/^@+/, "").trim();
+      if (cleanIg) {
+        igLink.href = `https://instagram.com/${cleanIg}`;
+        igLink.textContent = `@${cleanIg}`;
+      }
+    }
+    const polEta = document.getElementById("pol-eta");
+    if (polEta && sc.deliveryEta) polEta.textContent = sc.deliveryEta;
+    const polDep = document.getElementById("pol-deposit");
+    if (polDep && sc.depositPercent !== undefined) polDep.textContent = `${sc.depositPercent}%`;
+    const polPay = document.getElementById("pol-payment");
+    if (polPay && sc.paymentNote) polPay.textContent = sc.paymentNote;
+    const polFree = document.getElementById("pol-free-qty");
+    if (polFree && sc.freeShippingMinQty) polFree.textContent = String(sc.freeShippingMinQty);
+    const polShip = document.getElementById("pol-ship-range");
+    if (polShip && sc.shippingSingleRange) polShip.textContent = sc.shippingSingleRange;
+  }
+
   function initCloudSync() {
     let attached = false;
     function attach(cloud) {
@@ -7601,12 +7335,13 @@ window.ON_RAD4R_DATA = {
       attached = true;
       cloud.subscribeOverrides((clean) => {
         ADMIN_OVERRIDES = Object.assign(
-          { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {} },
+          { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, siteConfig: {} },
           clean
         );
         if (clean.whatsappNumber) {
           state.whatsappNumber = clean.whatsappNumber;
         }
+        applyLiveSiteConfig(ADMIN_OVERRIDES.siteConfig);
         renderBasesStrip();
         renderFeatured();
         renderCatalog();
@@ -9051,6 +8786,20 @@ window.ON_RAD4R_DATA = {
   });
 })();
 </script>
-<script type="module" src="./firebase-sync.js?v=20261221e"></script>
+<script type="module" src="./firebase-sync.js?v=20261225a"></script>
+<script>
+  (function () {
+    const polModal = document.getElementById("policies-modal");
+    const openPolBtn = document.getElementById("footer-open-policies");
+    const closePolBtn = document.getElementById("close-policies-btn");
+    if (openPolBtn && polModal) {
+      openPolBtn.addEventListener("click", () => polModal.classList.add("open"));
+    }
+    if (closePolBtn && polModal) {
+      closePolBtn.addEventListener("click", () => polModal.classList.remove("open"));
+      polModal.addEventListener("click", (e) => { if (e.target === polModal) polModal.classList.remove("open"); });
+    }
+  })();
+</script>
 </body>
 </html>

@@ -75,63 +75,177 @@
       white-space: nowrap;
     }
     @media (min-width: 480px) {
-      /* Responsive Header (Admin) - Cero superposición en móvil 360px-430px */
-    .topbar-inner {
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      padding: 10px 14px;
+      .admin-badge { display: inline-block; }
     }
-    .brand-lockup {
+    @media (min-width: 720px) {
+      .bottom-nav-dock {
+        justify-content: center;
+        gap: 8px;
+      }
+      .bottom-nav-dock .nav-tab {
+        flex: 0 1 88px;
+      }
+    }
+    .admin-card {
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+    .crm-toolbar {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      min-width: 0;
-      flex: 1 1 auto;
+      margin-bottom: 12px;
+      align-items: center;
     }
-    .topbar-actions {
+    .crm-search {
+      flex: 1 1 220px;
+      min-height: 36px;
+    }
+    .crm-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 10px;
+    }
+    .crm-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .crm-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+    }
+    .crm-tag.t-vip { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.45); color: #C084FC; }
+    .crm-tag.t-frecuente { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.4); color: #34D399; }
+    .crm-tag.t-mayorista { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #FBBF24; }
+    .crm-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .crm-edit-row {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: 140px 1fr;
+    }
+    @media (max-width: 520px) {
+      .crm-edit-row { grid-template-columns: 1fr; }
+    }
+    .switch-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
     }
-    @media (max-width: 639px) {
-      .topbar-inner {
-        padding: 8px 12px;
-        gap: 6px;
-        flex-wrap: nowrap;
-      }
-      .brand-lockup {
-        flex: 0 1 auto;
-        min-width: 0;
-        gap: 6px;
-      }
-      .brand-lockup img {
-        height: 22px;
-      }
-      .admin-badge { display: none !important; }
-      .topbar-actions {
-        flex: 1 1 auto;
-        justify-content: flex-end;
-        gap: 5px;
-        flex-wrap: nowrap;
-      }
-      .topbar-actions .theme-toggle {
-        width: 30px;
-        height: 30px;
-        font-size: 13px;
-      }
-      .topbar-actions .mode-toggle,
-      .topbar-actions .portal-btn {
-        min-height: 30px;
-        padding: 0 9px;
-        font-size: 11px;
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
+    .switch-row-info {
+      display: grid;
+      gap: 2px;
     }
-    .admin-badge { display: inline-block; }
+    .switch-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .switch-row-sub {
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+    .cfg-grid-2 {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (max-width: 560px) {
+      .cfg-grid-2 { grid-template-columns: 1fr; }
+    }
+    /* Pedidos compactos */
+    .order-card {
+      padding: 10px 12px !important;
+      margin-bottom: 8px !important;
+      border-radius: 12px !important;
+      gap: 7px !important;
+    }
+    .order-card-head {
+      gap: 6px !important;
+    }
+    .order-title {
+      font-size: 13px !important;
+      line-height: 1.25 !important;
+    }
+    .order-sub {
+      font-size: 11px !important;
+      line-height: 1.3 !important;
+    }
+    .order-items-box {
+      padding: 6px 8px !important;
+      gap: 6px !important;
+      border-radius: 9px !important;
+    }
+    .order-line-row {
+      gap: 8px !important;
+      align-items: flex-start !important;
+    }
+    .order-line-thumb {
+      width: 34px !important;
+      height: 42px !important;
+      border-radius: 6px !important;
+    }
+    .order-line-main {
+      font-size: 12px !important;
+      line-height: 1.3 !important;
+    }
+    .order-item-specs {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .order-item-specs summary {
+      cursor: pointer;
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 10.5px;
+      user-select: none;
+    }
+    .order-item-specs div {
+      margin-top: 3px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .order-totals-row {
+      font-size: 11.5px !important;
+      gap: 4px 12px !important;
+      padding-top: 2px !important;
+    }
+    .order-actions {
+      gap: 5px !important;
+    }
+    .order-actions .act-btn,
+    .order-actions .del-btn {
+      min-height: 28px !important;
+      padding: 4px 9px !important;
+      font-size: 11px !important;
     }
     .cloud-pill {
       font-size: 10px;
@@ -670,12 +784,13 @@
 
   <nav id="admin-nav-tabs" class="bottom-nav-dock" aria-label="Secciones de administración" style="display:none;">
     <button class="nav-tab active" data-view="orders" type="button"><span class="bnav-ico">🧾</span><span>Pedidos</span><span id="orders-badge" class="mono priv-dot">0</span></button>
+    <button class="nav-tab" data-view="customers" type="button"><span class="bnav-ico">👥</span><span>Clientes</span><span id="customers-badge" class="mono priv-dot">0</span></button>
     <button class="nav-tab" data-view="inventory" type="button"><span class="bnav-ico">👕</span><span>Catálogo</span></button>
     <button class="nav-tab" data-view="proposals" type="button"><span class="bnav-ico">✨</span><span>Ideas</span><span id="prop-badge" class="mono priv-dot">0</span></button>
     <button class="nav-tab" data-view="proveedores" type="button"><span class="bnav-ico">📦</span><span>Tanda</span></button>
+    <button class="nav-tab" data-view="config" type="button"><span class="bnav-ico">⚙</span><span>Tienda</span></button>
     <button class="nav-tab" data-view="social" type="button"><span class="bnav-ico">📣</span><span>Redes</span></button>
     <button class="nav-tab" data-view="kit" type="button"><span class="bnav-ico">🖼</span><span>Kit</span></button>
-    <button class="nav-tab" data-view="config" type="button"><span class="bnav-ico">⚙</span><span>WA</span></button>
   </nav>
 
   <!-- PANTALLA DE LOGIN GOOGLE + CORREO SOLO ADMIN -->
@@ -937,32 +1052,149 @@
       <div id="media-kit-grid" class="media-grid"></div>
     </section>
 
-    <!-- TAB 6: CONFIGURACIÓN WHATSAPP -->
+    <!-- TAB 6: CONTROL TOTAL DE LA TIENDA -->
     <section id="view-config" class="view-panel">
-      <h2 class="section-title">Configuración del Negocio</h2>
-      <p class="section-sub">Se guarda en la nube y se sincroniza automáticamente con la tienda de todos tus clientes.</p>
-
-      <div class="config-box">
-        <div class="mono opt-label">WhatsApp de Ventas (SIM / eSIM +57)</div>
-        <p style="font-size:12.5px; color:var(--text-soft);">
-          Cuando tengas tu línea comercial activa, guárdala aquí (ej. <code>573001234567</code>). Si lo dejas vacío, el carrito abre <code>wa.me/?text=...</code>.
-        </p>
-        <div class="input-row">
-          <input id="wa-number-input" class="mono text-input" type="tel" placeholder="573001234567" autocomplete="off" />
-          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar en Nube</button>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:2px;">Control Total de la Tienda</h2>
+          <p class="section-sub" style="margin-bottom:0;">Todo lo que guardes aquí se sincroniza en tiempo real con la tienda pública.</p>
         </div>
-        <div id="wa-status-text" class="mono" style="font-size:11.5px; color:var(--purple);"></div>
+        <button id="save-site-config-btn" class="primary-btn" type="button" style="min-height:38px;padding:0 16px;">💾 Guardar todo en Nube</button>
+      </div>
+      <div id="wa-status-text" class="mono" style="font-size:11.5px; color:var(--purple); margin-bottom:12px;"></div>
+
+      <div class="admin-card" style="display:grid;gap:10px;margin-bottom:12px;">
+        <div class="mono opt-label">1. Estado Público &amp; Anuncio</div>
+        <div class="switch-row">
+          <div class="switch-row-info">
+            <span class="switch-row-title">Tienda abierta para recibir pedidos</span>
+            <span class="switch-row-sub">Si la desactivas, los clientes ven el catálogo pero el carrito muestra tu mensaje de pausa.</span>
+          </div>
+          <input id="cfg-store-open" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--purple);cursor:pointer;" />
+        </div>
+        <div class="form-field">
+          <label class="field-lbl" for="cfg-paused-msg">Mensaje cuando la tienda esté pausada</label>
+          <input id="cfg-paused-msg" class="field-ctrl" type="text" placeholder="Estamos preparando el próximo drop..." />
+        </div>
+        <div class="switch-row">
+          <div class="switch-row-info">
+            <span class="switch-row-title">Mostrar barra de anuncio superior</span>
+            <span class="switch-row-sub">Ideal para avisar drops, promos o tiempos especiales en la parte superior.</span>
+          </div>
+          <input id="cfg-ann-enabled" type="checkbox" style="width:20px;height:20px;accent-color:var(--purple);cursor:pointer;" />
+        </div>
+        <div class="form-field">
+          <label class="field-lbl" for="cfg-ann-text">Texto de la barra de anuncio</label>
+          <input id="cfg-ann-text" class="field-ctrl" type="text" placeholder="DROP ACTIVO · Envío gratis en Cali desde 2 prendas" />
+        </div>
+      </div>
+
+      <div class="admin-card" style="display:grid;gap:10px;margin-bottom:12px;">
+        <div class="mono opt-label">2. Portada (Hero) &amp; Apartados Visibles</div>
+        <div class="cfg-grid-2">
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-hero-slogan">Eslogan principal (Hero)</label>
+            <input id="cfg-hero-slogan" class="field-ctrl" type="text" placeholder="WELCOME TO THE NEW GENERATION WEB" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-hero-subclaim">Subclaim inferior (Hero)</label>
+            <input id="cfg-hero-subclaim" class="field-ctrl" type="text" placeholder="CALIDAD · DISEÑOS A TU GUSTO · BBB" />
+          </div>
+        </div>
+        <div class="switch-row">
+          <div class="switch-row-info">
+            <span class="switch-row-title">Mostrar Ropero 3D</span>
+            <span class="switch-row-sub">Pestaña y visor interactivo 3D en la tienda pública.</span>
+          </div>
+          <input id="cfg-show-3d" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--purple);cursor:pointer;" />
+        </div>
+        <div class="switch-row">
+          <div class="switch-row-info">
+            <span class="switch-row-title">Mostrar "Subir mi propio diseño"</span>
+            <span class="switch-row-sub">Banner/acceso para que clientes pidan estampados personalizados.</span>
+          </div>
+          <input id="cfg-show-custom" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--purple);cursor:pointer;" />
+        </div>
+        <div class="switch-row">
+          <div class="switch-row-info">
+            <span class="switch-row-title">Mostrar Carta de Precios</span>
+            <span class="switch-row-sub">Pestaña y botón de Carta de Precios en el menú y pie de página.</span>
+          </div>
+          <input id="cfg-show-prices" type="checkbox" checked style="width:20px;height:20px;accent-color:var(--purple);cursor:pointer;" />
+        </div>
+      </div>
+
+      <div class="admin-card" style="display:grid;gap:10px;margin-bottom:12px;">
+        <div class="mono opt-label">3. WhatsApp, Redes, Envíos y Pagos</div>
+        <div class="cfg-grid-2">
+          <div class="form-field">
+            <label class="field-lbl" for="wa-number-input">WhatsApp de Ventas (+57...)</label>
+            <input id="wa-number-input" class="mono field-ctrl" type="tel" placeholder="573216261452" autocomplete="off" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-ig-handle">Instagram oficial</label>
+            <input id="cfg-ig-handle" class="mono field-ctrl" type="text" placeholder="@onrad4r" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-ship-range">Envío 1 prenda (Cali)</label>
+            <input id="cfg-ship-range" class="field-ctrl" type="text" placeholder="$10.000 – $15.000" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-free-qty">Envío gratis desde (prendas)</label>
+            <input id="cfg-free-qty" class="mono field-ctrl" type="number" min="1" max="20" placeholder="2" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-delivery-eta">Tiempo de entrega estimado</label>
+            <input id="cfg-delivery-eta" class="field-ctrl" type="text" placeholder="1–3 días hábiles en Cali" />
+          </div>
+          <div class="form-field">
+            <label class="field-lbl" for="cfg-deposit-pct">Porcentaje de anticipo (%)</label>
+            <input id="cfg-deposit-pct" class="mono field-ctrl" type="number" min="0" max="100" placeholder="50" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="field-lbl" for="cfg-payment-note">Nota de métodos de pago</label>
+          <input id="cfg-payment-note" class="field-ctrl" type="text" placeholder="Transferencia Bancolombia / Nequi / Bre-B sin recargos" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button id="save-wa-btn" class="save-small-btn" type="button">Guardar cambios en Nube</button>
+        </div>
       </div>
 
       <div class="admin-card">
-        <div class="mono opt-label" style="margin-bottom:8px;">Reglas Operativas ON RAD4R</div>
+        <div class="mono opt-label" style="margin-bottom:8px;">Reglas Operativas Internas (Solo Admin)</div>
         <p style="font-size:13px; color:var(--text-soft); line-height:1.55;">
           • <strong>Proveedores internos:</strong> Positex (801191 / 801323), Catálogo WA 100% Algodón Peruano (Qatar 250g, Boxy 250g, Heavyweight 310g) y Bocatto (cortes especiales Dama).<br />
-          • <strong>Modelo de trabajo:</strong> Bajo pedido con anticipo del <strong>50%</strong>.<br />
-          • <strong>Pagos:</strong> Nequi, Bancolombia y Llave Bre-B sin recargo.<br />
-          • <strong>Envíos Cali:</strong> Gratis desde 2 prendas; 1 prenda $10.000 – $15.000.
+          • <strong>Nota de seguridad:</strong> Tus costos y teléfonos de proveedores ya no se envían a la página pública (<code>index.html</code>).
         </p>
       </div>
+    </section>
+
+    <!-- TAB: CONTROL DE CLIENTES (CRM) -->
+    <section id="view-customers" class="view-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h2 class="section-title" style="margin-bottom:2px;">Control de Clientes</h2>
+          <p class="section-sub" style="margin-bottom:0;">Directorio unificado desde tus pedidos reales + etiquetas y notas privadas en la nube.</p>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Clientes</div><div id="crm-kpi-total" class="kpi-val">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Frecuentes (2+)</div><div id="crm-kpi-repeat" class="kpi-val">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">VIP / Mayorista</div><div id="crm-kpi-vip" class="kpi-val">0</div></div>
+        <div class="kpi-card"><div class="kpi-label">Saldo por cobrar</div><div id="crm-kpi-balance" class="kpi-val">$0</div></div>
+      </div>
+      <div class="crm-toolbar">
+        <input id="crm-search-input" class="field-ctrl crm-search" type="search" placeholder="Buscar por nombre, WhatsApp, Instagram o dirección..." />
+      </div>
+      <div id="crm-filter-pills" class="filter-row" style="margin-bottom:12px;">
+        <button class="pill-btn active" data-crm="all" type="button">Todos</button>
+        <button class="pill-btn" data-crm="VIP" type="button">VIP</button>
+        <button class="pill-btn" data-crm="Frecuente" type="button">Frecuente</button>
+        <button class="pill-btn" data-crm="Mayorista" type="button">Mayorista</button>
+        <button class="pill-btn" data-crm="balance" type="button">Con saldo pendiente</button>
+      </div>
+      <div id="crm-customers-list"></div>
     </section>
 
     <!-- TAB 7: HUB PRIVADO DE PROVEEDORES Y TANDA -->
@@ -979,8 +1211,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261222b"></script>
-  <script type="module" src="./firebase-sync.js?v=20261221f"></script>
+  <script src="./config.js?v=20261225a"></script>
+  <script src="./admin-config.js?v=20261225a"></script>
+  <script type="module" src="./firebase-sync.js?v=20261225a"></script>
   <script type="module">
     import { getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -1295,7 +1528,7 @@
     });
 
     // State
-    let overrides = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, whatsappNumber: "" };
+    let overrides = { disabledColorsGlobal: [], disabledSizesGlobal: [], garments: {}, designs: {}, whatsappNumber: "", siteConfig: {} };
     try {
       const rawOv = localStorage.getItem("onrad4r_admin_overrides_v1");
       if (rawOv) overrides = Object.assign(overrides, JSON.parse(rawOv) || {});
@@ -1303,6 +1536,9 @@
 
     let cloudOrders = [];
     let cloudDesigns = [];
+    let cloudCustomers = {};
+    let crmFilter = "all";
+    let crmQuery = "";
     let proposalsData = [];
     let propDecisions = {};
     let proposalEdits = { edits: {} };
@@ -1381,12 +1617,15 @@
         const itemsHtml = (Array.isArray(o.items) ? o.items : []).map((it) => {
           const refD = allDesignRef.find((x) => x.id === it.designId || x.code === it.designCode || x.title === it.designTitle || x.titulo === it.designTitle);
           const thumbUrl = it.previewUrl || it.mockupUrl || refD?.previewDataUrl || refD?.previewUrl || refD?.mockupUrl || refD?.artUrl || "./assets/logos/logo_negativo.png";
+          const specsText = [it.stampLabel, it.cmSpecs].filter(Boolean).join(" · ");
           return `
           <div class="order-line order-line-row">
             <img class="order-line-thumb" src="${thumbUrl}" alt="${it.designTitle || "Diseño"}" loading="lazy" />
             <div style="min-width:0;flex:1;">
-              <strong>${it.qty || 1}× ${it.designTitle || it.designCode || "Prenda"}</strong> · ${it.garmentName || ""} (${it.cutLabel || ""}) · Talla <strong>${it.size || ""}</strong> · ${it.color || ""}
-              <small style="display:block;">${it.stampLabel || ""}${it.cmSpecs ? " · " + it.cmSpecs : ""} — ${fmt((it.unitPrice || 0) * (it.qty || 1))}</small>
+              <div class="order-line-main">
+                <strong>${it.qty || 1}× ${it.designTitle || it.designCode || "Prenda"}</strong> · ${it.garmentName || ""} · Talla <strong>${it.size || ""}</strong> · ${it.color || ""} · <span class="mono" style="color:var(--ink);">${fmt((it.unitPrice || 0) * (it.qty || 1))}</span>
+              </div>
+              ${specsText ? `<details class="order-item-specs"><summary>Ver estampado y medidas (cm)</summary><div>${specsText}</div></details>` : ""}
             </div>
           </div>
         `;
@@ -3154,18 +3393,252 @@
 
     const waInput = document.getElementById("wa-number-input");
     const waStatus = document.getElementById("wa-status-text");
+    const siteCfgDefaults = Object.assign({
+      storeOpen: true,
+      pausedMessage: "Estamos preparando el próximo drop. Escríbenos por WhatsApp para pedidos especiales.",
+      announcementEnabled: false,
+      announcementText: "DROP ACTIVO · Envío gratis en Cali desde 2 prendas",
+      heroSlogan: "WELCOME TO THE NEW GENERATION WEB",
+      heroSubclaim: "CALIDAD · DISEÑOS A TU GUSTO · BBB",
+      showRopero3D: true,
+      showCustomDesign: true,
+      showPricesTab: true,
+      instagramHandle: "@onrad4r",
+      shippingSingleRange: STORE_CONFIG.shippingSingleRange || "$10.000 – $15.000",
+      freeShippingMinQty: STORE_CONFIG.freeShippingMinQty || 2,
+      deliveryEta: STORE_CONFIG.deliveryEta || "1–3 días hábiles en Cali",
+      paymentNote: STORE_CONFIG.paymentNote || "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
+      depositPercent: STORE_CONFIG.depositPercent || 50
+    }, STORE_CONFIG.siteConfigDefaults || {});
+
     function renderWaStatus() {
       const wa = overrides.whatsappNumber || STORE_CONFIG.whatsappNumber || "";
+      const sc = Object.assign({}, siteCfgDefaults, overrides.siteConfig || {});
       waInput.value = wa;
-      waStatus.textContent = wa
-        ? `WhatsApp activo en la nube: +${wa}`
-        : "Sin número fijo: el carrito abre wa.me/?text=... para pruebas.";
+      const el = (id) => document.getElementById(id);
+      if (el("cfg-store-open")) el("cfg-store-open").checked = sc.storeOpen !== false;
+      if (el("cfg-paused-msg")) el("cfg-paused-msg").value = sc.pausedMessage || "";
+      if (el("cfg-ann-enabled")) el("cfg-ann-enabled").checked = Boolean(sc.announcementEnabled);
+      if (el("cfg-ann-text")) el("cfg-ann-text").value = sc.announcementText || "";
+      if (el("cfg-hero-slogan")) el("cfg-hero-slogan").value = sc.heroSlogan || "";
+      if (el("cfg-hero-subclaim")) el("cfg-hero-subclaim").value = sc.heroSubclaim || "";
+      if (el("cfg-show-3d")) el("cfg-show-3d").checked = sc.showRopero3D !== false;
+      if (el("cfg-show-custom")) el("cfg-show-custom").checked = sc.showCustomDesign !== false;
+      if (el("cfg-show-prices")) el("cfg-show-prices").checked = sc.showPricesTab !== false;
+      if (el("cfg-ig-handle")) el("cfg-ig-handle").value = sc.instagramHandle || "@onrad4r";
+      if (el("cfg-ship-range")) el("cfg-ship-range").value = sc.shippingSingleRange || "";
+      if (el("cfg-free-qty")) el("cfg-free-qty").value = Number(sc.freeShippingMinQty) || 2;
+      if (el("cfg-delivery-eta")) el("cfg-delivery-eta").value = sc.deliveryEta || "";
+      if (el("cfg-deposit-pct")) el("cfg-deposit-pct").value = Number(sc.depositPercent ?? 50);
+      if (el("cfg-payment-note")) el("cfg-payment-note").value = sc.paymentNote || "";
+      const statusBadge = sc.storeOpen !== false ? "ABIERTA" : "PAUSADA";
+      waStatus.textContent = `Estado: ${statusBadge} · WhatsApp activo: ${wa ? "+" + wa : "sin número fijo"}`;
     }
-    document.getElementById("save-wa-btn").addEventListener("click", () => {
+
+    function saveAllStoreConfig() {
+      const el = (id) => document.getElementById(id);
       overrides.whatsappNumber = waInput.value.replace(/\D/g, "");
+      overrides.siteConfig = {
+        storeOpen: el("cfg-store-open") ? el("cfg-store-open").checked : true,
+        pausedMessage: el("cfg-paused-msg") ? el("cfg-paused-msg").value.trim() : "",
+        announcementEnabled: el("cfg-ann-enabled") ? el("cfg-ann-enabled").checked : false,
+        announcementText: el("cfg-ann-text") ? el("cfg-ann-text").value.trim() : "",
+        heroSlogan: el("cfg-hero-slogan") ? el("cfg-hero-slogan").value.trim() : "",
+        heroSubclaim: el("cfg-hero-subclaim") ? el("cfg-hero-subclaim").value.trim() : "",
+        showRopero3D: el("cfg-show-3d") ? el("cfg-show-3d").checked : true,
+        showCustomDesign: el("cfg-show-custom") ? el("cfg-show-custom").checked : true,
+        showPricesTab: el("cfg-show-prices") ? el("cfg-show-prices").checked : true,
+        instagramHandle: el("cfg-ig-handle") ? el("cfg-ig-handle").value.trim() : "@onrad4r",
+        shippingSingleRange: el("cfg-ship-range") ? el("cfg-ship-range").value.trim() : "$10.000 – $15.000",
+        freeShippingMinQty: Math.max(1, Math.min(20, Number(el("cfg-free-qty")?.value) || 2)),
+        deliveryEta: el("cfg-delivery-eta") ? el("cfg-delivery-eta").value.trim() : "1–3 días hábiles en Cali",
+        depositPercent: Math.max(0, Math.min(100, Number(el("cfg-deposit-pct")?.value ?? 50))),
+        paymentNote: el("cfg-payment-note") ? el("cfg-payment-note").value.trim() : ""
+      };
       renderWaStatus();
-      persistOverrides(overrides.whatsappNumber ? "WhatsApp comercial guardado en la nube" : "WhatsApp limpiado");
-    });
+      persistOverrides("Configuración de tienda guardada en la nube");
+    }
+    document.getElementById("save-wa-btn").addEventListener("click", saveAllStoreConfig);
+    const saveSiteBtn = document.getElementById("save-site-config-btn");
+    if (saveSiteBtn) saveSiteBtn.addEventListener("click", saveAllStoreConfig);
+
+    // ==================== 5B. CONTROL DE CLIENTES (CRM) ====================
+    function normalizeCustomerKey(order) {
+      const contact = String(order.customerContact || "").replace(/[^\w@]/g, "").toLowerCase();
+      if (contact.length >= 5) return "c_" + contact.slice(0, 60);
+      const name = String(order.customerName || "cliente").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
+      return "n_" + (name || "anonimo");
+    }
+
+    function buildCustomersList() {
+      const map = new Map();
+      cloudOrders.forEach((o) => {
+        const key = normalizeCustomerKey(o);
+        const existing = map.get(key) || {
+          key,
+          name: o.customerName || "Cliente Web",
+          contact: o.customerContact || "",
+          address: o.customerAddress || "",
+          orders: [],
+          totalSpent: 0,
+          pendingBalance: 0,
+          totalItems: 0,
+          lastOrderIso: ""
+        };
+        if (o.customerName && existing.name === "Cliente Web") existing.name = o.customerName;
+        if (o.customerContact && !existing.contact) existing.contact = o.customerContact;
+        if (o.customerAddress && !existing.address) existing.address = o.customerAddress;
+        existing.orders.push(o);
+        if (o.status !== "rechazado") {
+          existing.totalSpent += Number(o.subtotal) || 0;
+          existing.totalItems += Number(o.qty) || 0;
+          if (o.status !== "entregado") {
+            existing.pendingBalance += Number(o.balance) || 0;
+          }
+        }
+        const iso = o.createdAtIso || "";
+        if (iso > existing.lastOrderIso) existing.lastOrderIso = iso;
+        map.set(key, existing);
+      });
+
+      Object.keys(cloudCustomers || {}).forEach((k) => {
+        const prof = cloudCustomers[k] || {};
+        const cur = map.get(k) || {
+          key: k,
+          name: prof.name || "Cliente",
+          contact: prof.contact || "",
+          address: prof.address || "",
+          orders: [],
+          totalSpent: 0,
+          pendingBalance: 0,
+          totalItems: 0,
+          lastOrderIso: ""
+        };
+        cur.tag = prof.tag || (cur.orders.length >= 2 ? "Frecuente" : "Regular");
+        cur.notes = prof.notes || "";
+        if (prof.name) cur.name = prof.name;
+        if (prof.contact) cur.contact = prof.contact;
+        if (prof.address) cur.address = prof.address;
+        map.set(k, cur);
+      });
+
+      return Array.from(map.values()).map((c) => {
+        if (!c.tag) c.tag = c.orders.length >= 2 ? "Frecuente" : "Regular";
+        return c;
+      }).sort((a, b) => (b.lastOrderIso || "").localeCompare(a.lastOrderIso || "") || b.totalSpent - a.totalSpent);
+    }
+
+    function renderCustomers() {
+      const listEl = document.getElementById("crm-customers-list");
+      const badgeEl = document.getElementById("customers-badge");
+      if (!listEl) return;
+
+      const all = buildCustomersList();
+      if (badgeEl) badgeEl.textContent = String(all.length);
+      const repeatCount = all.filter((c) => c.orders.length >= 2).length;
+      const vipCount = all.filter((c) => c.tag === "VIP" || c.tag === "Mayorista").length;
+      const totalBal = all.reduce((s, c) => s + (c.pendingBalance || 0), 0);
+
+      const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+      setTxt("crm-kpi-total", String(all.length));
+      setTxt("crm-kpi-repeat", String(repeatCount));
+      setTxt("crm-kpi-vip", String(vipCount));
+      setTxt("crm-kpi-balance", fmt(totalBal));
+
+      const q = crmQuery.trim().toLowerCase();
+      const filtered = all.filter((c) => {
+        if (crmFilter === "balance" && !(c.pendingBalance > 0)) return false;
+        if (crmFilter !== "all" && crmFilter !== "balance" && c.tag !== crmFilter) return false;
+        if (!q) return true;
+        return [c.name, c.contact, c.address, c.notes, c.tag].some((f) => String(f || "").toLowerCase().includes(q));
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="admin-card" style="text-align:center;color:var(--text-soft);">No hay clientes que coincidan con el filtro actual.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c) => {
+        const waDigits = String(c.contact || "").replace(/\D/g, "");
+        const waHref = waDigits.length >= 7 ? `https://wa.me/${waDigits.length === 10 ? "57" + waDigits : waDigits}` : "";
+        const tagCls = c.tag === "VIP" ? "t-vip" : c.tag === "Frecuente" ? "t-frecuente" : c.tag === "Mayorista" ? "t-mayorista" : "";
+        const lastDate = c.lastOrderIso ? c.lastOrderIso.slice(0, 10) : "Sin fecha";
+        const recentCodes = c.orders.slice(0, 3).map((o) => o.orderCode).join(", ") || "—";
+        return `
+          <div class="crm-card" data-crm-key="${c.key}">
+            <div class="crm-card-head">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--ink);">${c.name}</div>
+                <div class="mono" style="font-size:11px;color:var(--text-soft);">${c.contact || "Sin contacto"} ${c.address ? "· " + c.address : ""}</div>
+              </div>
+              <span class="crm-tag ${tagCls}">${c.tag}</span>
+            </div>
+            <div class="crm-metrics">
+              <div><div style="color:var(--muted);font-size:10px;">Pedidos</div><strong>${c.orders.length} (${c.totalItems} und)</strong></div>
+              <div><div style="color:var(--muted);font-size:10px;">Total</div><strong>${fmt(c.totalSpent)}</strong></div>
+              <div><div style="color:var(--muted);font-size:10px;">Saldo</div><strong style="color:${c.pendingBalance > 0 ? "#F59E0B" : "var(--success)"};">${fmt(c.pendingBalance)}</strong></div>
+            </div>
+            <div class="mono" style="font-size:10.5px;color:var(--muted);">Último: ${lastDate} · Códigos: ${recentCodes}</div>
+            <div class="crm-edit-row">
+              <select class="field-ctrl crm-tag-select" style="min-height:34px;font-size:12px;">
+                ${["Regular", "Frecuente", "VIP", "Mayorista"].map((t) => `<option value="${t}" ${c.tag === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+              <input class="field-ctrl crm-notes-input" type="text" value="${String(c.notes || "").replace(/"/g, "&quot;")}" placeholder="Notas privadas (talla habitual, barrio, preferencias...)" style="min-height:34px;font-size:12px;" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button class="save-small-btn crm-save-btn" type="button">Guardar ficha</button>
+              ${waHref ? `<a class="mini-link" href="${waHref}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const crmSearchEl = document.getElementById("crm-search-input");
+    if (crmSearchEl) {
+      crmSearchEl.addEventListener("input", (e) => {
+        crmQuery = e.target.value || "";
+        renderCustomers();
+      });
+    }
+    const crmFilterEl = document.getElementById("crm-filter-pills");
+    if (crmFilterEl) {
+      crmFilterEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-crm]");
+        if (!btn) return;
+        crmFilter = btn.dataset.crm;
+        crmFilterEl.querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderCustomers();
+      });
+    }
+    const crmListEl = document.getElementById("crm-customers-list");
+    if (crmListEl) {
+      crmListEl.addEventListener("click", async (e) => {
+        const saveBtn = e.target.closest(".crm-save-btn");
+        if (!saveBtn) return;
+        const card = saveBtn.closest("[data-crm-key]");
+        if (!card) return;
+        const key = card.dataset.crmKey;
+        const c = buildCustomersList().find((x) => x.key === key);
+        if (!c) return;
+        const tag = card.querySelector(".crm-tag-select")?.value || "Regular";
+        const notes = card.querySelector(".crm-notes-input")?.value || "";
+        if (window.ON_RAD4R_CLOUD?.admin?.saveCustomerProfile) {
+          try {
+            await window.ON_RAD4R_CLOUD.admin.saveCustomerProfile(key, {
+              name: c.name,
+              contact: c.contact,
+              address: c.address,
+              tag,
+              notes
+            });
+            toast("Ficha de cliente guardada en nube");
+          } catch (err) {
+            toast("Error guardando cliente: " + (err?.message || err));
+          }
+        }
+      });
+    }
 
     const BRAND_SOCIAL = [
       { title: "Foto de Perfil (IG / WA / TikTok)", sub: "1080 × 1080 px", cat: "PERFIL", url: "./assets/redes/perfil_on_rad4r_1080.jpg", file: "perfil_on_rad4r_1080.jpg" },
@@ -3228,7 +3701,12 @@
         cloud.admin.subscribeOrders((list) => {
           cloudOrders = list;
           renderOrders();
+          renderCustomers();
         }),
+        cloud.admin.subscribeCustomers ? cloud.admin.subscribeCustomers((map) => {
+          cloudCustomers = map || {};
+          renderCustomers();
+        }) : () => {},
         cloud.admin.subscribeProposalDecisions((map) => {
           propDecisions = map || {};
           syncProposalDecisionsToStorageAndFrame();
