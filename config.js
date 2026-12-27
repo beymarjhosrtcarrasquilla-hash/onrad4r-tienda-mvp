@@ -122,8 +122,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ RECOMENDADA",
       fabric: "100% Algodón 250g · Cuello firme streetwear",
       description: "Nuestra oversize más pedida: 100% algodón grueso, cuello ancho firme y caída streetwear.",
-      priceSencilla: 65000,
-      priceFull: 75000,
+      priceSencilla: 59000,
+      priceFull: 69000,
       colorNote: "7 tonos streetwear",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },

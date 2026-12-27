@@ -20,7 +20,7 @@ REGLAS ESTRICTAS DE ON RAD4R:
 5. Bases disponibles (precios reales en config.js):
    - oversize_esencial ($55k sencilla / $62k full)
    - clasica_250 ($58k / $66k, Hombre y Dama Especial)
-   - oversize_250 ($65k / $75k — la más pedida)
+   - oversize_250 ($59k / $69k — la más pedida)
    - boxy_250 ($78k / $85k)
    - heavy_310 ($88k / $95k)
 6. Estándar de calidad para pliego DTF profesional (58 cm @ 300 DPI):
