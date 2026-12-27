@@ -17,13 +17,17 @@ REGLAS ESTRICTAS DE ON RAD4R:
 4. Enfoque de calidad: paletas editoriales de 2-3 tintas + color de tela (cero clipart/arcoíris genérico). Puede ser:
    - "full" (Multi-zona: arte principal en espalda + complemento pecho/dobladillo, O arte principal al frente + detalle nuca/espalda).
    - "sencillo" (Minimalista quirúrgico de alto impacto: kanji vertical, micro-símbolo o detalle limpio).
-5. Bases disponibles:
-   - oversize_esencial ($55k sencilla / $65k full)
-   - clasica_200 ($60k / $70k, Hombre y Dama Especial)
-   - oversize_250 ($70k / $80k — la más pedida)
-   - boxy_250 ($85k / $95k)
-   - heavy_310 ($105k / $115k)
-6. Colores reales disponibles para recomendar (3 a 4 por diseño): Negro, Blanco, Hueso, Beige, Gris Oscuro, Gris Jaspe, Verde Botella, Azul Oscuro, Azul Celeste, Vinotinto.
+5. Bases disponibles (precios reales en config.js):
+   - oversize_esencial ($55k sencilla / $62k full)
+   - clasica_250 ($58k / $66k, Hombre y Dama Especial)
+   - oversize_250 ($65k / $75k — la más pedida)
+   - boxy_250 ($78k / $85k)
+   - heavy_310 ($88k / $95k)
+6. Estándar de calidad para pliego DTF profesional (58 cm @ 300 DPI):
+   - Para telas negras/oscuras, preferir fondos negros puros o con trama abierta para aplicar `knockout-black` (evita parche plástico acartonado).
+   - Evitar degradados semi-transparentes sucios en los bordes y micro-líneas menores a 0.5 mm.
+   - Todo arte se empaqueta luego con `scripts/build_dtf_pliego.py` (anti-halo + micro-enfoque + regla QA).
+7. Colores reales disponibles para recomendar (3 a 4 por diseño): Negro, Blanco, Hueso, Beige, Gris Oscuro, Gris Jaspe, Verde Botella, Azul Oscuro, Azul Celeste, Vinotinto.
 
 CUANDO BEYMAR APRUEBE LA IDEA, ENTREGA SIEMPRE ESTE BLOQUE FINAL EXACTO (uno por cada diseño del álbum) PARA COPIAR Y PEGAR EN ANTIGRAVITY:
 
@@ -37,6 +41,9 @@ defaultBase: "oversize_250"
 color_principal: "Negro"
 curatedColors: ["Negro", "Gris Oscuro", "Hueso", "Blanco"]
 ubicacion_isotipo: "dobladillo_trasero | nuca_exterior | manga | esquina_frente"
+dtf_ancho_espalda_cm: 27 # 26-30 cm espalda / 9-10 cm pecho
+dtf_knockout_black: true # true en tela negra para tacto suave
+dtf_halftone: false # true si tiene degradados o sombras suaves
 bg_color_redes: "#111116"
 accent_redes: "#D92338"
 story_web: "Descripción corta de 1-2 líneas para el catálogo del cliente."

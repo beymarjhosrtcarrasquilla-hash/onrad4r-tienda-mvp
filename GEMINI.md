@@ -20,12 +20,12 @@
 
 | id | Nombre UI | Sencilla | Full | Proveedor Interno | Estado |
 | --- | --- | ---: | ---: | --- | --- |
-| `oversize_esencial` | Oversize Esencial | `$55.000` | `$65.000` | Positex 801191 | Activa |
-| `clasica_200` | Clásica 200g (Hombre / Dama Especial) | `$60.000` | `$70.000` | Positex 801323 / Bocatto Dama | Activa |
-| `oversize_250` | Oversize 250g | `$70.000` | `$80.000` | CatalogoWA Qatar 250g | Activa |
-| `boxy_250` | Boxy Fit 250g | `$85.000` | `$95.000` | CatalogoWA Boxy 250g | Activa |
-| `heavy_310` | Heavyweight 310g | `$105.000` | `$115.000` | CatalogoWA Oversize 310g | Activa |
-| `acid_wash_250` | Acid Wash 250g | — | `$130.000` | Drop especial | `active: false` |
+| `oversize_esencial` | Oversize Esencial | `$55.000` | `$62.000` | Positex 801191 (`$22.220`, MOQ 6) | Activa |
+| `clasica_250` | Clásica Regular | `$58.000` | `$66.000` | Aritex 804462 / Bocatto Dama (`$27.900`, MOQ 6) | Activa |
+| `oversize_250` | Oversize 250g | `$65.000` | `$75.000` | Urbantex Qatar 250g (`$30.000`, MOQ 4) | Activa |
+| `boxy_250` | Boxy Fit 250g | `$78.000` | `$85.000` | Urbantex Boxy 250g (`$38.000`, MOQ 4) | Activa |
+| `heavy_310` | Heavyweight 310g | `$88.000` | `$95.000` | Urbantex 310g (`$48.000`, MOQ 4) | Activa |
+| `acid_wash_250` | Acid Wash 250g | `$95.000` | `$105.000` | Urbantex Acid Wash 250g (`$56.000`, MOQ 4) | `active: false` |
 
 **Referencias futuras investigadas (pendientes de integrar):**
 - Hoodies: Positex Saco París `801293` (`$55k` detal / `$44k` mayor 6+) y Buso Gabriela `801217` (`$41.25k` / `$33k`).

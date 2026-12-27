@@ -12,7 +12,7 @@ window.ON_RAD4R_DATA = {
     freeShippingMinQty: 2,
     deliveryEta: "1–3 días hábiles en Cali",
     paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
-    instagramHandle: "@onrad4r",
+    instagramHandle: "@on_rad4r",
     depositPercent: 50,
     privatePreviewMode: false,
     siteConfigDefaults: {
@@ -25,7 +25,7 @@ window.ON_RAD4R_DATA = {
       showRopero3D: true,
       showCustomDesign: true,
       showPricesTab: true,
-      instagramHandle: "@onrad4r",
+      instagramHandle: "@on_rad4r",
       shippingSingleRange: "$10.000 – $15.000",
       freeShippingMinQty: 2,
       deliveryEta: "1–3 días hábiles en Cali",
