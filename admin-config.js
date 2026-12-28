@@ -19,11 +19,11 @@
       fallback: "Positex 801323 / Peruano Dama"
     },
     oversize_250: {
-      supplierInternal: "Urbantex Qatar 250g",
-      supplierKey: "urbantex",
-      cost: 30000,
-      moq: 4,
-      fallback: "Aritex 804477 / Aritex 804310"
+      supplierInternal: "Aritex 804310 (230g 100% Algodon)",
+      supplierKey: "aritex",
+      cost: 27600,
+      moq: 6,
+      fallback: "Urbantex Qatar 250g"
     },
     boxy_250: {
       supplierInternal: "Urbantex Boxy 250g",

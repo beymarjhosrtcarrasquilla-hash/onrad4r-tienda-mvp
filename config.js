@@ -10,7 +10,7 @@ window.ON_RAD4R_DATA = {
     city: "Cali, Valle del Cauca",
     shippingSingleRange: "$10.000 – $15.000",
     freeShippingMinQty: 2,
-    deliveryEta: "1–3 días hábiles en Cali",
+    deliveryEta: "5 días a 1 semana en Cali",
     paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
     instagramHandle: "@on_rad4r",
     depositPercent: 50,
@@ -28,7 +28,7 @@ window.ON_RAD4R_DATA = {
       instagramHandle: "@on_rad4r",
       shippingSingleRange: "$10.000 – $15.000",
       freeShippingMinQty: 2,
-      deliveryEta: "1–3 días hábiles en Cali",
+      deliveryEta: "5 días a 1 semana en Cali",
       paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
       depositPercent: 50
     }
@@ -117,14 +117,14 @@ window.ON_RAD4R_DATA = {
       code: "03",
       active: true,
       featured: true,
-      name: "Oversize 250g",
-      shortName: "Oversize 250g",
+      name: "Oversize 230g",
+      shortName: "Oversize 230g",
       badge: "★★★ RECOMENDADA",
-      fabric: "100% Algodón 250g · Cuello firme streetwear",
-      description: "Nuestra oversize más pedida: 100% algodón grueso, cuello ancho firme y caída streetwear.",
+      fabric: "100% Algodón 230g · Cero mezcla · DTF mate",
+      description: "Nuestra oversize más pedida: 100% algodón puro de buen peso, caída streetwear y cuello firme.",
       priceSencilla: 59000,
       priceFull: 69000,
-      colorNote: "7 tonos streetwear",
+      colorNote: "Colores streetwear · Incluye hasta XXL",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },
         { id: "dama", label: "Dama (Oversize)", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" }
