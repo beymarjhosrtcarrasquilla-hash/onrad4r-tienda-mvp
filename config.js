@@ -10,7 +10,7 @@ window.ON_RAD4R_DATA = {
     city: "Cali, Valle del Cauca",
     shippingSingleRange: "$10.000 – $15.000",
     freeShippingMinQty: 2,
-    deliveryEta: "5 días a 1 semana en Cali",
+    deliveryEta: "4 a 5 días hábiles en Cali",
     paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
     instagramHandle: "@on_rad4r",
     depositPercent: 50,
@@ -28,7 +28,7 @@ window.ON_RAD4R_DATA = {
       instagramHandle: "@on_rad4r",
       shippingSingleRange: "$10.000 – $15.000",
       freeShippingMinQty: 2,
-      deliveryEta: "5 días a 1 semana en Cali",
+      deliveryEta: "4 a 5 días hábiles en Cali",
       paymentNote: "Transferencia Bancolombia / Nequi / Bre-B sin recargos",
       depositPercent: 50
     }
