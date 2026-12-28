@@ -1,4 +1,19 @@
 {
+  "hosting": {
+    "public": "hosting_redirect",
+    "redirects": [
+      {
+        "source": "/admin",
+        "destination": "https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/admin.html",
+        "type": 302
+      },
+      {
+        "source": "/",
+        "destination": "https://beymarjhosrtcarrasquilla-hash.github.io/onrad4r-tienda-mvp/",
+        "type": 302
+      }
+    ]
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
