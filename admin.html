@@ -994,6 +994,7 @@
         <div class="mono opt-label" style="margin-bottom:8px;">Catálogo de Diseños Publicados (<span id="inv-total-count">16</span>)</div>
         <div id="inv-cat-filters" class="filter-row" style="margin-bottom:8px;">
           <button class="pill-btn active" data-inv-cat="all" type="button">Todas</button>
+          <button class="pill-btn" data-inv-cat="featured" type="button">★ Destacados (<span id="inv-fav-count">0</span>)</button>
           <button class="pill-btn" data-inv-cat="anime" type="button">Anime &amp; Manga</button>
           <button class="pill-btn" data-inv-cat="urbano" type="button">Urbano / Oriental &amp; Cyber</button>
           <button class="pill-btn" data-inv-cat="pop" type="button">Cultura Pop &amp; Retro</button>
@@ -2297,12 +2298,18 @@
     function renderInventory() {
       const allD = getAllCatalogDesigns();
       document.getElementById("inv-total-count").textContent = String(allD.length);
+      const favCount = allD.filter((d) => {
+        const ovC = overrides.designs[d.id] || {};
+        return !ovC.deleted && !!ovC.featured;
+      }).length;
+      const favBadgeEl = document.getElementById("inv-fav-count");
+      if (favBadgeEl) favBadgeEl.textContent = String(favCount);
       const term = (document.getElementById("inv-search").value || "").trim().toLowerCase();
       const items = allD.filter((d) => {
         const ovCheck = overrides.designs[d.id] || {};
         if (ovCheck.deleted) return false;
         const effEd = ovCheck.edition || d.edition || "urbano";
-        const matchCat = invCat === "all" || effEd === invCat;
+        const matchCat = invCat === "all" || (invCat === "featured" ? !!ovCheck.featured : effEd === invCat);
         const matchTerm = !term || String(d.code || "").includes(term) || (ovCheck.title || d.title || "").toLowerCase().includes(term) || (ovCheck.editionLabel || d.editionLabel || "").toLowerCase().includes(term) || (ovCheck.subcollection || d.subcollection || "").toLowerCase().includes(term);
         return matchCat && matchTerm;
       });
@@ -2329,17 +2336,18 @@
         }));
         const allPossibleColors = garmentColorPool.length ? garmentColorPool : Object.keys(COLORS_HEX || { Negro: "#111", Blanco: "#fff", Beige: "#d8c7b0" });
         return `
-          <div class="admin-card" style="padding:10px; margin-bottom:9px; ${paused ? "opacity:0.62;" : ""}">
+          <div class="admin-card" style="padding:10px; margin-bottom:9px; ${paused ? "opacity:0.62;" : ""}${fav ? "border-color:rgba(251,191,36,0.55);" : ""}">
             <div style="display:flex;align-items:center;gap:10px;">
               <img class="inv-thumb" src="${d.mockupUrl}" alt="${curTitle}" loading="lazy" />
               <div class="inv-info">
-                <div class="mono inv-code">CÓDIGO ${d.code} · ${curEdLabel.toUpperCase()}${d._cloud ? " · PUBLICADO" : ""}</div>
+                <div class="mono inv-code">CÓDIGO ${d.code} · ${curEdLabel.toUpperCase()}${d._cloud ? " · PUBLICADO" : ""}${fav ? ' · <span style="color:#FBBF24;font-weight:700;">★ DESTACADO</span>' : ""}</div>
                 <div class="inv-title">${curTitle}</div>
                 <div class="inv-meta">${paused ? "PAUSADA" : "EN VENTA"} · ${curStamp.toUpperCase()} · ${curSub} · ${baseColors.slice(0, 3).join(", ")}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;align-items:flex-end;">
                 <button class="status-pill ${paused ? "" : "s-entregado"}" data-inv-pause="${d.id}" type="button">${paused ? "Pausada" : "Activa"}</button>
                 <div style="display:flex;gap:4px;">
+                  <button class="mini-link" data-inv-fav="${d.id}" type="button" title="${fav ? "Quitar de destacados" : "Marcar como destacado"}" style="${fav ? "color:#FBBF24;border-color:rgba(251,191,36,0.6);background:rgba(251,191,36,0.12);" : ""}">${fav ? "★" : "☆"}</button>
                   <button class="mini-link" data-inv-edit="${d.id}" type="button">${isEditing ? "Cerrar" : "Editar"}</button>
                 </div>
               </div>
