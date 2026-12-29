@@ -142,7 +142,7 @@ window.ON_RAD4R_DATA = {
       fabric: "100% Algodón Peruano 250g · Ancha y corta",
       description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
       priceSencilla: 62000,
-      priceFull: 70000,
+      priceFull: 75000,
       colorNote: "5 tonos esenciales en corte Boxy",
       cuts: [
         { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
