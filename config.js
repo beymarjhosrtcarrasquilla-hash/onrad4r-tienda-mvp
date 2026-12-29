@@ -76,8 +76,8 @@ window.ON_RAD4R_DATA = {
       badge: "★ FRESCA & LIVIANA",
       fabric: "100% Algodón · Suelta clásica y fresca",
       description: "100% algodón cómodo de uso diario en Cali con acabado DTF mate.",
-      priceSencilla: 49000,
-      priceFull: 55000,
+      priceSencilla: 43000,
+      priceFull: 49000,
       colorNote: "14 tonos disponibles según stock diario",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" },
@@ -99,8 +99,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★ CLÁSICA PERUANA",
       fabric: "100% Algodón Peruano · Corte recto tradicional",
       description: "Algodón peruano fresco y suave al tacto. Disponible en corte Hombre Clásica y Dama Especial.",
-      priceSencilla: 58000,
-      priceFull: 66000,
+      priceSencilla: 49000,
+      priceFull: 58000,
       colorNote: "12 tonos en 100% Algodón Peruano 250g y corte Dama",
       cuts: [
         { id: "hombre", label: "Hombre Clásica", sizes: ["S", "M", "L", "XL"], guideKey: "clasica_hombre" },
@@ -122,8 +122,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ RECOMENDADA",
       fabric: "100% Algodón 230g · Cero mezcla · DTF mate",
       description: "Nuestra oversize más pedida: 100% algodón puro de buen peso, caída streetwear y cuello firme.",
-      priceSencilla: 59000,
-      priceFull: 69000,
+      priceSencilla: 51000,
+      priceFull: 59000,
       colorNote: "Colores streetwear · Incluye hasta XXL",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_250" },
@@ -141,8 +141,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ STREETWEAR",
       fabric: "100% Algodón Peruano 250g · Ancha y corta",
       description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
-      priceSencilla: 70000,
-      priceFull: 75000,
+      priceSencilla: 62000,
+      priceFull: 70000,
       colorNote: "5 tonos esenciales en corte Boxy",
       cuts: [
         { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
@@ -160,7 +160,7 @@ window.ON_RAD4R_DATA = {
       badge: "★★★★ TOP PREMIUM",
       fabric: "100% Algodón Peruano 310g · Edición Pro",
       description: "Nuestro máximo grosor de colección en 100% algodón peruano: estructura firme y presencia premium.",
-      priceSencilla: 85000,
+      priceSencilla: 80000,
       priceFull: 90000,
       colorNote: "4 tonos esenciales de colección Heavyweight",
       cuts: [
