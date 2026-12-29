@@ -1387,7 +1387,7 @@ const LIGHT_COLORS = new Set(["Blanco","Beige","Azul Celeste","Gris Jaspe","Verd
 
 const SIDE_LABELS = { back:"Espalda", front:"Frente", left:"Cost. Izq", right:"Cost. Der", top:"Superior" };
 const SIDE_SHORT  = { back:"ESP", front:"FRE", left:"IZQ", right:"DER", top:"SUP" };
-const SIDE_YAW    = { front:0, left:-Math.PI/2, back:Math.PI, right:Math.PI/2, top:0 };
+const SIDE_YAW    = { front:0, left:Math.PI/2, back:Math.PI, right:-Math.PI/2, top:0 };
 const SIDE_ORDER  = ["back", "front", "left", "right", "top"];
 
 const MESH_B64 = {
@@ -2786,6 +2786,30 @@ function recompositeAll() {
     if (l.rot) topCtx.rotate(l.rot);
     if (l.flipX) topCtx.scale(-1, 1);
     topCtx.drawImage(l.imgEl, -wPx / 2, -hPx / 2, wPx, hPx);
+    if ((moveMode || _selectedOnShirt) && l.uid === activeLayerUid) {
+      const bx = -wPx / 2, by = -hPx / 2;
+      topCtx.save();
+      topCtx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      topCtx.lineWidth = 6;
+      topCtx.setLineDash([12, 8]);
+      topCtx.strokeRect(bx, by, wPx, hPx);
+      topCtx.strokeStyle = "#7C3AED";
+      topCtx.lineWidth = 3.5;
+      topCtx.setLineDash([12, 8]);
+      topCtx.strokeRect(bx, by, wPx, hPx);
+      topCtx.setLineDash([]);
+      const r = 7;
+      for (const [px, py] of [[bx, by], [bx + wPx, by], [bx, by + hPx], [bx + wPx, by + hPx]]) {
+        topCtx.beginPath();
+        topCtx.arc(px, py, r, 0, Math.PI * 2);
+        topCtx.fillStyle = "#FFFFFF";
+        topCtx.fill();
+        topCtx.lineWidth = 3;
+        topCtx.strokeStyle = "#7C3AED";
+        topCtx.stroke();
+      }
+      topCtx.restore();
+    }
     topCtx.restore();
   }
   gl.activeTexture(gl.TEXTURE6);
@@ -3298,9 +3322,11 @@ function selectLayer(uid) {
   const l = layers.find(x => x.uid === uid);
   if (!l) return;
   activeLayerUid = uid;
-  setViewSide(l.side, true);
+  _selectedOnShirt = true;
+  viewSide = l.side;
   recompositeAll();
   syncUI();
+  showSpatialToast((SIDE_LABELS[l.side] || l.side) + " seleccionada · Arrastra para mover");
 }
 
 function removeLayer(uid, ev) {
@@ -3754,58 +3780,99 @@ let _downX = 0, _downY = 0, _movedDist = 0;
 let _dragAction = "none"; // "move-layer" | "rotate" | "none"
 let _selectedOnShirt = false;
 
-function _projectLayerScreen(layer) {
-  const PV = window._lastPV;
-  if (!PV || !layer) return null;
-  let wx = 0, wy = layer.y || 0, wz = 0;
-  if (layer.side === "front") { wx = layer.x || 0; wz = 0.145; }
-  else if (layer.side === "back") { wx = -(layer.x || 0); wz = -0.145; }
-  else if (layer.side === "right") { wx = -0.165; wz = (layer.x || 0); }
-  else if (layer.side === "left") { wx = 0.165; wz = -(layer.x || 0); }
-  else if (layer.side === "top") { wx = layer.x || 0; wy = 0.255; wz = layer.y || 0; }
+function _layerWorldPos(side, lx, ly) {
+  if (side === "front") return [lx || 0, ly || 0, 0.145];
+  if (side === "back")  return [-(lx || 0), ly || 0, -0.145];
+  if (side === "left")  return [0.165, ly || 0, -(lx || 0)];
+  if (side === "right") return [-0.165, ly || 0, (lx || 0)];
+  if (side === "top")   return [lx || 0, 0.255, ly || 0];
+  return [lx || 0, ly || 0, 0.145];
+}
 
+function _layerWorldNormal(side) {
+  if (side === "front") return [0, 0, 1];
+  if (side === "back")  return [0, 0, -1];
+  if (side === "left")  return [1, 0, 0];
+  if (side === "right") return [-1, 0, 0];
+  if (side === "top")   return [0, 1, 0];
+  return [0, 0, 1];
+}
+
+function _getCamDir() {
+  const op = Math.max(-0.32, Math.min(0.88, pitch));
+  return [Math.cos(op) * Math.sin(yaw), Math.sin(op), Math.cos(op) * Math.cos(yaw)];
+}
+
+function _isSideFacingCamera(side, minDot) {
+  const n = _layerWorldNormal(side);
+  const c = _getCamDir();
+  return (n[0]*c[0] + n[1]*c[1] + n[2]*c[2]) > (typeof minDot === "number" ? minDot : 0.10);
+}
+
+function _projectWorldToScreen(wx, wy, wz) {
+  const PV = window._lastPV;
+  if (!PV) return null;
   const cx = PV[0]*wx + PV[4]*wy + PV[8]*wz + PV[12];
   const cy = PV[1]*wx + PV[5]*wy + PV[9]*wz + PV[13];
   const cw = PV[3]*wx + PV[7]*wy + PV[11]*wz + PV[15];
   if (cw <= 0.001) return null;
-
   const rect = canvas.getBoundingClientRect();
-  const sx = rect.left + ((cx / cw) * 0.5 + 0.5) * rect.width;
-  const sy = rect.top + (0.5 - (cy / cw) * 0.5) * rect.height;
+  return {
+    sx: rect.left + ((cx / cw) * 0.5 + 0.5) * rect.width,
+    sy: rect.top + (0.5 - (cy / cw) * 0.5) * rect.height,
+    cw
+  };
+}
 
-  // Approximate projected half-size in CSS pixels
-  const sc = Math.max(0.22, layer.scale || 0.7);
+function _projectLayerScreen(layer) {
+  const PV = window._lastPV;
+  if (!PV || !layer) return null;
+  const [wx, wy, wz] = _layerWorldPos(layer.side, layer.x, layer.y);
+  const p0 = _projectWorldToScreen(wx, wy, wz);
+  if (!p0) return null;
+  const rect = canvas.getBoundingClientRect();
+  const sc = Math.max(0.20, layer.scale || 0.7);
   const halfWorld = 0.145 * sc;
-  const rx = PV[0]*(wx + halfWorld) + PV[4]*wy + PV[8]*wz + PV[12];
-  const rw = PV[3]*(wx + halfWorld) + PV[7]*wy + PV[11]*wz + PV[15];
-  const sx2 = rect.left + ((rx / Math.max(0.001, rw)) * 0.5 + 0.5) * rect.width;
-  const ry = PV[1]*wx + PV[5]*(wy + halfWorld) + PV[9]*wz + PV[13];
-  const rw2 = PV[3]*wx + PV[7]*(wy + halfWorld) + PV[11]*wz + PV[15];
-  const sy2 = rect.top + (0.5 - (ry / Math.max(0.001, rw2)) * 0.5) * rect.height;
-
-  const halfPx = Math.max(38, Math.min(rect.width * 0.42, Math.max(Math.abs(sx2 - sx), Math.abs(sy2 - sy)) * 1.18));
-  return { sx, sy, halfPx };
+  const p1 = _projectWorldToScreen(..._layerWorldPos(layer.side, (layer.x || 0) + halfWorld, layer.y || 0));
+  const p2 = _projectWorldToScreen(..._layerWorldPos(layer.side, layer.x || 0, (layer.y || 0) + halfWorld));
+  const d1 = p1 ? Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy) : 40;
+  const d2r = p2 ? Math.hypot(p2.sx - p0.sx, p2.sy - p0.sy) : 40;
+  const halfPx = Math.max(30, Math.min(rect.width * 0.44, Math.max(d1, d2r) * 1.15));
+  return { sx: p0.sx, sy: p0.sy, halfPx };
 }
 
 function _hitTestLayerAt(clientX, clientY) {
   if (!Array.isArray(layers) || !layers.length) return null;
-  const visible = layers.filter(l => l.side === viewSide);
-  for (let i = visible.length - 1; i >= 0; i--) {
-    const l = visible[i];
+  const c = _getCamDir();
+  let best = null;
+  let bestScore = Infinity;
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const l = layers[i];
+    const n = _layerWorldNormal(l.side);
+    const dot = n[0]*c[0] + n[1]*c[1] + n[2]*c[2];
+    if (dot <= 0.12) continue; // ignore layers facing away from camera
     const box = _projectLayerScreen(l);
     if (!box) continue;
-    if (Math.abs(clientX - box.sx) <= box.halfPx && Math.abs(clientY - box.sy) <= box.halfPx * 1.15) {
-      return l;
+    const dx = Math.abs(clientX - box.sx);
+    const dy = Math.abs(clientY - box.sy);
+    if (dx <= box.halfPx && dy <= box.halfPx * 1.18) {
+      const normDist = Math.hypot(dx, dy) / Math.max(1, box.halfPx);
+      // Prefer strongly camera-facing layers when edges overlap
+      const score = normDist * (1.25 - Math.min(0.6, dot * 0.5));
+      if (score < bestScore) {
+        bestScore = score;
+        best = l;
+      }
     }
   }
-  return null;
+  return best;
 }
 
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
   if (_selectedOnShirt || moveMode) {
     const al = getActiveLayer();
-    if (al && al.side === viewSide) {
+    if (al && _isSideFacingCamera(al.side, 0.05)) {
       al.scale = Math.max(0.20, Math.min(1.35, al.scale - e.deltaY * 0.0008));
       recompositeAll();
       syncUI();
@@ -3829,8 +3896,10 @@ canvas.addEventListener("pointerdown", e => {
 
   const hit = _hitTestLayerAt(e.clientX, e.clientY);
   const al = activeLayerUid ? layers.find(x => x.uid === activeLayerUid) : null;
-  const dragTarget = hit || (moveMode ? al : null);
-  if (dragTarget && ((_selectedOnShirt && al && dragTarget.uid === al.uid) || moveMode)) {
+  const alVisible = Boolean(al && _isSideFacingCamera(al.side, 0.12));
+  const hitMatchesActive = Boolean(hit && al && hit.uid === al.uid);
+  if ((_selectedOnShirt && hitMatchesActive) || (moveMode && (hit || alVisible))) {
+    const dragTarget = (moveMode && hit) ? hit : al;
     activeLayerUid = dragTarget.uid;
     _dragAction = "move-layer";
     _snapRawX = dragTarget.x;
@@ -3850,9 +3919,35 @@ canvas.addEventListener("pointermove", e => {
   if (_dragAction === "move-layer") {
     const al = activeLayerUid ? layers.find(x => x.uid === activeLayerUid) : null;
     if (al) {
+      const eps = 0.01;
+      const p0 = _projectWorldToScreen(..._layerWorldPos(al.side, al.x, al.y));
+      const px = _projectWorldToScreen(..._layerWorldPos(al.side, al.x + eps, al.y));
+      const py = _projectWorldToScreen(..._layerWorldPos(al.side, al.x, al.y + eps));
+      let dlx = 0, dly = 0;
+      if (p0 && px && py) {
+        const ax = (px.sx - p0.sx) / eps;
+        const ay = (px.sy - p0.sy) / eps;
+        const bx = (py.sx - p0.sx) / eps;
+        const by = (py.sy - p0.sy) / eps;
+        const det = ax * by - bx * ay;
+        if (Math.abs(det) > 1e-4) {
+          dlx = ( by * dx - bx * dy) / det;
+          dly = (-ay * dx + ax * dy) / det;
+          // Clamp extreme grazing-angle spikes
+          dlx = Math.max(-0.04, Math.min(0.04, dlx));
+          dly = Math.max(-0.04, Math.min(0.04, dly));
+        } else {
+          dlx = dx * 0.0014;
+          dly = (al.side === "top" ? dy : -dy) * 0.0014;
+        }
+      } else {
+        dlx = dx * 0.0014;
+        dly = (al.side === "top" ? dy : -dy) * 0.0014;
+      }
+
       const xLim = (al.side === "left" || al.side === "right") ? 0.18 : 0.25;
-      _snapRawX = Math.max(-xLim, Math.min(xLim, _snapRawX + dx * 0.0016));
-      const snapZone = 0.013;
+      _snapRawX = Math.max(-xLim, Math.min(xLim, _snapRawX + dlx));
+      const snapZone = 0.010;
       if (Math.abs(_snapRawX) < snapZone) {
         al.x = 0.0;
         if (!_wasSnappedX) { _wasSnappedX = true; haptic(10); }
@@ -3861,9 +3956,9 @@ canvas.addEventListener("pointermove", e => {
         _wasSnappedX = false;
       }
       if (al.side === "top") {
-        al.y = Math.max(-0.16, Math.min(0.16, al.y + dy * 0.0016));
+        al.y = Math.max(-0.16, Math.min(0.16, al.y + dly));
       } else {
-        al.y = Math.max(-0.30, Math.min(0.28, al.y - dy * 0.0016));
+        al.y = Math.max(-0.30, Math.min(0.28, al.y + dly));
       }
       recompositeAll();
     }
@@ -3872,12 +3967,16 @@ canvas.addEventListener("pointermove", e => {
     targetYaw += stepYaw;
     yawVel = yawVel * 0.45 + Math.max(-0.22, Math.min(0.22, stepYaw)) * 0.55;
     targetPitch = Math.max(-0.32, Math.min(0.88, targetPitch + dy * 0.008));
-    // Auto-detect which of the 4 zones faces camera!
-    const a = ((targetYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    // Auto-detect which of the 5 zones faces camera (including top when looking down)
     let nextSide = "front";
-    if (a >= Math.PI * 0.25 && a < Math.PI * 0.75) nextSide = "right";
-    else if (a >= Math.PI * 0.75 && a < Math.PI * 1.25) nextSide = "back";
-    else if (a >= Math.PI * 1.25 && a < Math.PI * 1.75) nextSide = "left";
+    if (targetPitch >= 0.48) {
+      nextSide = "top";
+    } else {
+      const a = ((targetYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      if (a >= Math.PI * 0.25 && a < Math.PI * 0.75) nextSide = "left";
+      else if (a >= Math.PI * 0.75 && a < Math.PI * 1.25) nextSide = "back";
+      else if (a >= Math.PI * 1.25 && a < Math.PI * 1.75) nextSide = "right";
+    }
     if (nextSide !== viewSide) {
       viewSide = nextSide;
       const zp = document.getElementById("zone-pill");
@@ -3908,10 +4007,11 @@ canvas.addEventListener("pointerup", e => {
     } else {
       activeLayerUid = hit.uid;
       _selectedOnShirt = true;
+      viewSide = hit.side;
       haptic(8);
       recompositeAll();
       syncUI();
-      showSpatialToast("Seleccionado · Arrastra para mover o fuera para girar");
+      showSpatialToast((SIDE_LABELS[hit.side] || hit.side) + " seleccionada · Arrastra para mover");
     }
   } else if (_selectedOnShirt) {
     _selectedOnShirt = false;
