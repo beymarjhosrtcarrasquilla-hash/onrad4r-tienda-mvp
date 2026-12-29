@@ -3661,8 +3661,7 @@ function renderUI() {
     }).join("");
     const _scCollapsed = scEl.classList.contains("is-collapsed");
     scEl.innerHTML = `
-      <button type="button" class="sc3d-grabber" aria-label="${_scCollapsed ? 'Subir ficha de compra' : 'Bajar ficha para ver en pantalla completa'}" onclick="const c=this.closest('.sales-card-3d');if(c){const n=c.classList.toggle('is-collapsed');this.querySelector('span:last-child').textContent=n?'▲ Subir ficha':'▼ Bajar para ver 3D';this.setAttribute('aria-label',n?'Subir ficha de compra':'Bajar ficha para ver en pantalla completa');}">
-        <span class="sc3d-grabber-bar"></span>
+      <button type="button" class="sc3d-grabber" aria-label="${_scCollapsed ? 'Subir ficha de compra' : 'Bajar ficha para ver en pantalla completa'}" onclick="const c=this.closest('.sales-card-3d');if(c){const n=c.classList.toggle('is-collapsed');this.querySelector('span').textContent=n?'▲ Subir ficha':'▼ Bajar para ver 3D';this.setAttribute('aria-label',n?'Subir ficha de compra':'Bajar ficha para ver en pantalla completa');}">
         <span>${_scCollapsed ? '▲ Subir ficha' : '▼ Bajar para ver 3D'}</span>
       </button>
       <div class="sc3d-head" style="cursor:pointer;" onclick="const c=this.closest('.sales-card-3d');if(c&&c.classList.contains('is-collapsed')){c.classList.remove('is-collapsed');const g=c.querySelector('.sc3d-grabber span:last-child');if(g)g.textContent='▼ Bajar para ver 3D';}">
