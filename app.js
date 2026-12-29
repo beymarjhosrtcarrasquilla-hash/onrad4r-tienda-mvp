@@ -189,7 +189,7 @@
     }
     if (design && (design.specialEdition || design.edicion_especial || design.special)) {
       if (garment.id === "boxy_250") return 100000;
-      if (garment.id === "heavy_310") return 110000;
+      if (garment.id === "heavy_310") return 125000;
     }
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
   }
