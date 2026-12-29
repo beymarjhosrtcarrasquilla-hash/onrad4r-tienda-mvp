@@ -1387,8 +1387,29 @@
     color: #FFFFFF !important;
   }
 
-  /* === v8 CLEAN ROPERO: HIDE CÁMARA & GYRO + ULTRA-MINIMAL RACK LABEL === */
-  #btn-free-cam, #btn-gyro, #btn-cam {
+  /* === v8 CLEAN ROPERO: HIDE CÁMARA & CALIB + COMPACT GYRO TOGGLE === */
+  #btn-free-cam, #btn-cam {
+    display: none !important;
+  }
+  #btn-gyro {
+    display: inline-flex !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    opacity: 0.85;
+  }
+  #btn-gyro span {
+    display: none !important;
+  }
+  #btn-gyro svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  body.mannequin-cam #btn-gyro {
     display: none !important;
   }
   body.calib-mode #btn-free-cam,
