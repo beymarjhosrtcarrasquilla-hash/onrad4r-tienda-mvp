@@ -1828,7 +1828,10 @@ function getLiveRackPriceInfo(item) {
   if (d && d.precios && typeof d.precios === "object" && Number(d.precios[storeId]) > 0) {
     return { label: baseDef.name, price: Number(d.precios[storeId]) };
   }
-  if (d && (d.special || d.edicion_especial || d.specialEdition)) {
+  const _dId = String(d.id || "").toLowerCase();
+  const _dTitle = String(d.name || d.title || "").toLowerCase();
+  const _isSpec = Boolean(d.special || d.edicion_especial || d.specialEdition || _dId.includes("360") || _dTitle.includes("edición especial") || _dTitle.includes("edicion especial"));
+  if (_isSpec) {
     if (storeId === "boxy_250") return { label: baseDef.name, price: 100000 };
     if (storeId === "heavy_310") return { label: baseDef.name, price: 125000 };
   }

@@ -183,11 +183,19 @@
     return list.find((d) => d.id === id) || list[0] || DESIGNS[0];
   }
 
+  function isSpecialDesign(design) {
+    if (!design) return false;
+    if (design.specialEdition || design.edicion_especial || design.special) return true;
+    const id = String(design.id || "").toLowerCase();
+    const title = String(design.title || design.name || "").toLowerCase();
+    return id.includes("360") || title.includes("edición especial") || title.includes("edicion especial");
+  }
+
   function getDesignPrice(design, garment) {
     if (design && design.precios && typeof design.precios === "object" && Number(design.precios[garment.id]) > 0) {
       return Number(design.precios[garment.id]);
     }
-    if (design && (design.specialEdition || design.edicion_especial || design.special)) {
+    if (isSpecialDesign(design)) {
       if (garment.id === "boxy_250") return 100000;
       if (garment.id === "heavy_310") return 125000;
     }
@@ -199,6 +207,11 @@
     if (design && Array.isArray(design.basesPermitidas) && design.basesPermitidas.length) {
       const allowed = new Set(design.basesPermitidas);
       const filtered = active.filter((g) => allowed.has(g.id));
+      if (filtered.length) return filtered;
+    }
+    if (isSpecialDesign(design)) {
+      const specialAllowed = new Set(["boxy_250", "heavy_310"]);
+      const filtered = active.filter((g) => specialAllowed.has(g.id));
       if (filtered.length) return filtered;
     }
     return active;
