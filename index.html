@@ -5392,8 +5392,21 @@ html[data-theme="light"] .primary-btn:disabled {
     return layers.some((l) => l.side === "back" || (Number(l.wCm) || 0) >= 18 || l.isCustomArt);
   }
   function getDesignPrice(design, garment, customLayers) {
+    if (design && design.precios && typeof design.precios === "object" && Number(design.precios[garment.id]) > 0) {
+      return Number(design.precios[garment.id]);
+    }
     if (isCustomFullUpgrade(customLayers)) return garment.priceFull;
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
+  }
+
+  function getAllowedGarmentsForDesign(design) {
+    const active = getActiveGarments();
+    if (design && Array.isArray(design.basesPermitidas) && design.basesPermitidas.length) {
+      const allowed = new Set(design.basesPermitidas);
+      const filtered = active.filter((g) => allowed.has(g.id));
+      if (filtered.length) return filtered;
+    }
+    return active;
   }
 
   function showToast(msg) {
@@ -5518,8 +5531,12 @@ html[data-theme="light"] .primary-btn:disabled {
   }
 
   function renderDesignCard(d) {
-    const fallbackBase = getActiveGarments()[0] || GARMENTS[0];
-    const activeBase = getGarment(state.selectedBaseId || fallbackBase.id);
+    const allowedBases = getAllowedGarmentsForDesign(d);
+    const fallbackBase = allowedBases[0] || getActiveGarments()[0] || GARMENTS[0];
+    const pickedId = state.selectedBaseId && allowedBases.some((g) => g.id === state.selectedBaseId)
+      ? state.selectedBaseId
+      : fallbackBase.id;
+    const activeBase = getGarment(pickedId);
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const hasModel = Boolean(d.modelUrl);
@@ -5830,7 +5847,11 @@ html[data-theme="light"] .primary-btn:disabled {
     if (!design) return;
     state.editingCartIndex = (opts && typeof opts.editCartIdx === "number") ? opts.editCartIdx : null;
     state.activeDesignId = design.id;
-    state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
+    const allowedGarments = getAllowedGarmentsForDesign(design);
+    const preferredGarmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
+    state.cfg.garmentId = allowedGarments.some((g) => g.id === preferredGarmentId)
+      ? preferredGarmentId
+      : (allowedGarments.some((g) => g.id === design.defaultBase) ? design.defaultBase : allowedGarments[0].id);
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
@@ -5954,6 +5975,22 @@ html[data-theme="light"] .primary-btn:disabled {
       const imgSrc = (isModel && design.modelUrl) ? design.modelUrl : design.mockupUrl;
       previewVisual.innerHTML = `<img class="mockup-img" src="${imgSrc}" alt="${design.title}" />`;
     } else {
+      const designDataPayload = {
+        id: design.id,
+        name: design.title || design.id,
+        img: design.artUrl || design.mockupUrl || "",
+        special: Boolean(design.specialEdition || design.edicion_especial || design.special),
+        edicion_especial: Boolean(design.specialEdition || design.edicion_especial || design.special),
+        layersOnly: Boolean(design.layersOnly),
+        frontMain: Boolean(design.frontMain),
+        frontOnly: Boolean(design.frontOnly),
+        frontLayers: Array.isArray(design.frontLayers) ? design.frontLayers : [],
+        backLayers: Array.isArray(design.backLayers) ? design.backLayers : [],
+        sideLayers: Array.isArray(design.sideLayers) ? design.sideLayers : [],
+        curated: Array.isArray(design.recommendedColors) && design.recommendedColors.length
+          ? design.recommendedColors
+          : (Array.isArray(design.curatedColors) && design.curatedColors.length ? design.curatedColors : ["Negro", "Blanco", "Beige"])
+      };
       let frame = document.getElementById("cfg-studio-iframe");
       if (frame && frame.dataset.designId === design.id) {
         if (frame.contentWindow) {
@@ -5961,16 +5998,11 @@ html[data-theme="light"] .primary-btn:disabled {
             type: "sync",
             designId: design.id,
             garmentId: to3DGarmentId(garment.id),
-            color: state.cfg.color
+            color: state.cfg.color,
+            designData: designDataPayload
           }, "*");
         }
       } else {
-        const qs = new URLSearchParams({
-          embed: "1",
-          design: design.id,
-          garment: to3DGarmentId(garment.id),
-          color: state.cfg.color
-        }).toString();
         previewVisual.innerHTML = `<iframe id="cfg-studio-iframe" data-design-id="${design.id}" title="Vista 3D ${design.title}" allow="accelerometer; gyroscope; magnetometer" style="width:100%;height:100%;border:0;border-radius:10px;background:#141518;"></iframe>`;
         const newCfgFrame = document.getElementById("cfg-studio-iframe");
         if (newCfgFrame) {
@@ -5981,13 +6013,14 @@ html[data-theme="light"] .primary-btn:disabled {
             garmentId: to3DGarmentId(garment.id),
             color: state.cfg.color,
             theme: document.documentElement.getAttribute("data-theme") || "dark",
-            mannequinId: window._activeMannequinId || ""
+            mannequinId: window._activeMannequinId || "",
+            designData: designDataPayload
           };
           newCfgFrame.addEventListener("load", () => {
             try { newCfgFrame.contentWindow.postMessage(syncPayload, "*"); } catch (_) {}
           }, { once: true });
           newCfgFrame.removeAttribute("srcdoc");
-          newCfgFrame.src = "editor3d_embed.html?v=20261222l";
+          newCfgFrame.src = "editor3d_embed.html?v=20261229a";
         }
       }
     }
@@ -5996,7 +6029,7 @@ html[data-theme="light"] .primary-btn:disabled {
 
     // 1. Garments
     const garmentGrid = document.getElementById("cfg-garment-grid");
-    garmentGrid.innerHTML = getActiveGarments().map((g) => {
+    garmentGrid.innerHTML = getAllowedGarmentsForDesign(design).map((g) => {
       const gp = getDesignPrice(design, g, state.cfg.customLayers);
       const isActive = g.id === garment.id;
       return `
@@ -7555,7 +7588,7 @@ html[data-theme="light"] .primary-btn:disabled {
   </script>
   <script>
 (function() {
-  var VITRINA_URL = "vitrina3d_embed.html?v=20261222l";
+  var VITRINA_URL = "vitrina3d_embed.html?v=20261229a";
   function decodeUtf8Base64(b64) {
     var bin = atob(b64);
     var bytes = new Uint8Array(bin.length);
@@ -7734,7 +7767,7 @@ html[data-theme="light"] .primary-btn:disabled {
 
 <script>
 (function() {
-  var EDITOR3D_URL = "editor3d_embed.html?v=20261222l&blank=1";
+  var EDITOR3D_URL = "editor3d_embed.html?v=20261229a&blank=1";
   var editorLoaded = false;
   var editorFrameReady = false;
 
