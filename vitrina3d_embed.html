@@ -1993,6 +1993,9 @@ uniform vec3 uMorph;
 uniform vec3 uPose;
 uniform float uWalkArm;
 uniform float uFemale;
+uniform vec4 uCloth;
+uniform float uClothTime;
+uniform float uClothFlex;
 varying vec3 vObjPos;
 varying vec3 vObjNorm;
 varying vec3 vWorldNorm;
@@ -2071,6 +2074,30 @@ void main() {
   float sleeveDrop = clamp((0.18 - p.y) / 0.30, 0.0, 1.0);
   p.z += sideSign * armMask * sleeveDrop * uWalkArm * 0.036;
   p.y += abs(uWalkArm) * armMask * sleeveDrop * 0.008;
+
+  // Lightweight real-time GPU cloth physics (pinned at collar/hanger, soft at hem & sleeves)
+  float cFlex = clamp(uClothFlex, 0.35, 1.35);
+  float cDrop = clamp((0.245 - aPos.y) / 0.54, 0.0, 1.0);
+  float cBend = cDrop * cDrop;
+  // Lateral & depth inertia lag opposite to rack/pull motion
+  p.x += uCloth.x * cBend * cFlex;
+  p.z += uCloth.y * cBend * cFlex;
+  // Torsional lag twist + subtle centrifugal hem flare on spin/flip
+  float cTwist = uCloth.z * cDrop * (1.15 - 0.25 * aPos.y) * cFlex;
+  float ct = cos(cTwist), st = sin(cTwist);
+  p.xz = vec2(p.x * ct - p.z * st, p.x * st + p.z * ct);
+  float cFlare = abs(uCloth.z) * 0.14 * cBend * cFlex;
+  p.xz *= 1.0 + cFlare;
+  // Traveling fabric ripple + subtle ambient studio breeze + sleeve phase lag
+  float wavePhase = aPos.x * 11.5 + aPos.y * 5.2 - uClothTime * 2.8;
+  float ripple = (sin(wavePhase) * 0.72 + sin(wavePhase * 1.9 - 1.3) * 0.28) * uCloth.w * cBend * cFlex;
+  float breeze = sin(aPos.x * 6.0 - uClothTime * 1.15) * 0.0022 * cBend * cFlex;
+  float armLag = smoothstep(0.14, 0.23, abs(aPos.x));
+  p.z += (ripple + breeze) + armLag * sin(uClothTime * 2.1 + aPos.x * 7.0) * (0.0018 + uCloth.w * 0.45) * cDrop * cFlex;
+  p.y -= abs(uCloth.x) * cDrop * 0.015 * cFlex;
+  // Dynamic wrinkle normal perturbation so studio light shimmers across moving fabric
+  n.x -= (cos(wavePhase) * 11.5 * uCloth.w * cBend * cFlex) * 0.055 + uCloth.x * cDrop * 0.85;
+  n.z -= (cos(wavePhase) * 5.2 * uCloth.w * cBend * cFlex) * 0.045 + uCloth.y * cDrop * 0.85;
 
   vObjPos = aPos + vec3(0.0, uFemale * 0.012, 0.0);
   vObjNorm = normalize(n);
@@ -4868,7 +4895,7 @@ function drawProp(buf, M, PV, col, metal, dim) {
   gl.drawElements(gl.TRIANGLES, buf.count, gl.UNSIGNED_SHORT, 0);
 }
 
-function drawShirt(item, M, PV, dim, poseVec, walkArm, useF03) {
+function drawShirt(item, M, PV, dim, poseVec, walkArm, useF03, clothVec) {
   gl.useProgram(pShirt);
   const MVP = mul4(PV, M);
   const n3 = new Float32Array([M[0],M[1],M[2], M[4],M[5],M[6], M[8],M[9],M[10]]);
@@ -4878,6 +4905,12 @@ function drawShirt(item, M, PV, dim, poseVec, walkArm, useF03) {
   gl.uniform3f(gl.getUniformLocation(pShirt, "uPose"), poseVec[0], poseVec[1], poseVec[2]);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uWalkArm"), walkArm);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFemale"), (useF03 && f03ShirtReady) ? 1.0 : 0.0);
+  const cv = clothVec || [0, 0, 0, 0];
+  const gStore = (item.garment && item.garment.storeId) || "oversize_250";
+  const cFlex = gStore === "heavy_310" ? 0.56 : (gStore === "boxy_250" ? 0.78 : (gStore === "oversize_esencial" ? 1.18 : 0.92));
+  gl.uniform4f(gl.getUniformLocation(pShirt, "uCloth"), cv[0], cv[1], cv[2], cv[3]);
+  gl.uniform1f(gl.getUniformLocation(pShirt, "uClothTime"), (performance.now() * 0.001) % 628.3185);
+  gl.uniform1f(gl.getUniformLocation(pShirt, "uClothFlex"), cFlex);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uFabricRough"), item.garment.rough || 0.7);
   gl.uniform1f(gl.getUniformLocation(pShirt, "uDim"), dim);
   gl.uniform3fv(gl.getUniformLocation(pShirt, "uBaseCol"), hexToRgb(COLORS_HEX[item.color] || "#18181F"));
@@ -5423,7 +5456,33 @@ function render(now) {
       }
       const M = mul4(M_piv, M_orient);
 
-      drawShirt(it, M, PV, it.dimCur, [0, 0, 0], 0.0);
+      // Lightweight spring-damper cloth state driven by real rack/pull/spin velocity
+      const totalSpin = it.yawCur + extraSpinY;
+      if (it._cInit !== 1) {
+        it._cInit = 1;
+        it._cPrevX = it.xCur; it._cPrevZ = it.zCur; it._cPrevSpin = totalSpin;
+        it._cLagX = 0; it._cLagZ = 0; it._cSpinLag = 0; it._cRipple = 0;
+      }
+      const vx = it.xCur - it._cPrevX;
+      const vz = it.zCur - it._cPrevZ;
+      let vSpin = totalSpin - it._cPrevSpin;
+      while (vSpin > Math.PI) vSpin -= Math.PI * 2;
+      while (vSpin < -Math.PI) vSpin += Math.PI * 2;
+      it._cPrevX = it.xCur; it._cPrevZ = it.zCur; it._cPrevSpin = totalSpin;
+
+      const targetLagX = Math.max(-0.075, Math.min(0.075, -vx * 2.2));
+      const targetLagZ = Math.max(-0.075, Math.min(0.075, -vz * 2.6));
+      const targetSpin = Math.max(-0.28, Math.min(0.28, -vSpin * 3.8));
+      const motionMag = Math.min(1.0, (Math.abs(vx) + Math.abs(vz)) * 18.0 + Math.abs(vSpin) * 4.5);
+      it._cLagX += (targetLagX - it._cLagX) * 0.18;
+      it._cLagZ += (targetLagZ - it._cLagZ) * 0.18;
+      it._cSpinLag += (targetSpin - it._cSpinLag) * 0.16;
+      it._cRipple += ((motionMag * 0.018) - it._cRipple) * (motionMag > it._cRipple ? 0.25 : 0.08);
+      const lc = Math.cos(-totalSpin), ls = Math.sin(-totalSpin);
+      const localLagX = it._cLagX * lc - it._cLagZ * ls;
+      const localLagZ = it._cLagX * ls + it._cLagZ * lc;
+
+      drawShirt(it, M, PV, it.dimCur, [0, 0, 0], 0.0, false, [localLagX, localLagZ, it._cSpinLag, it._cRipple]);
       drawProp(bHanger, M, PV, [0.46, 0.30, 0.18], 0.12, it.dimCur);
       drawProp(bHook, M, PV, [0.80, 0.82, 0.88], 0.95, it.dimCur);
     });
@@ -5453,7 +5512,7 @@ function render(now) {
   const manDim = (0.90 * (1.0 - activePull * 0.52 * (1.0 - b))) + b * 0.14;
   const manPose = [walkTwist, walkLean, walkAmpCur * 0.04];
 
-  drawShirt(actItem, M_man, PV, manDim, manPose, walkArm, activeRealManId === "f03");
+  drawShirt(actItem, M_man, PV, manDim, manPose, walkArm, activeRealManId === "f03", [0, 0, walkTwist * 0.18, 0.002 + walkAmpCur * 0.008]);
 
   if (realManReady) {
     drawRealMannequin(M_man, PV, manDim, manPose);
