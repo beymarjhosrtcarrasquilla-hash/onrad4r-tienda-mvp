@@ -871,8 +871,9 @@
         "Hueso",
         "Blanco"
       ],
-      "previewUrl": "./assets/mockups/mockup_05_gengar_sumie.jpg",
-      "artUrl": "./assets/artes_web/arte_20_gengar_sumie.png"
+      "previewUrl": "./assets/redes/feed_17_gengar_sumie.jpg",
+      "artUrl": "./assets/artes_web/arte_20_gengar_sumie.png",
+      "promoUrl": "./assets/redes/story_poster_17_gengar_sumie.jpg"
     },
     {
       "id": "oni-neon",
@@ -892,8 +893,9 @@
         "Azul Oscuro",
         "Blanco"
       ],
-      "previewUrl": "./assets/mockups/mockup_10_oni_neon.jpg",
-      "artUrl": "./assets/artes_web/arte_25_oni_neon.png"
+      "previewUrl": "./assets/redes/feed_18_oni_neon.jpg",
+      "artUrl": "./assets/artes_web/arte_25_oni_neon.png",
+      "promoUrl": "./assets/redes/story_poster_18_oni_neon.jpg"
     },
     {
       "id": "naruto-sage",
@@ -913,8 +915,9 @@
         "Beige",
         "Blanco"
       ],
-      "previewUrl": "./assets/mockups/mockup_01_naruto_sage.jpg",
-      "artUrl": "./assets/artes_web/arte_05_naruto.png"
+      "previewUrl": "./assets/redes/feed_19_naruto_sage.jpg",
+      "artUrl": "./assets/artes_web/arte_05_naruto.png",
+      "promoUrl": "./assets/redes/story_poster_19_naruto_sage.jpg"
     },
     {
       "id": "obito-uchiha",
@@ -933,8 +936,9 @@
         "Gris Oscuro",
         "Blanco"
       ],
-      "previewUrl": "./assets/mockups/mockup_02_obito_uchiha.jpg",
-      "artUrl": "./assets/artes_web/arte_06_obito.png"
+      "previewUrl": "./assets/redes/feed_20_obito_uchiha.jpg",
+      "artUrl": "./assets/artes_web/arte_06_obito.png",
+      "promoUrl": "./assets/redes/story_poster_20_obito_uchiha.jpg"
     },
     {
       "id": "rad-wave",
@@ -954,8 +958,9 @@
         "Hueso",
         "Beige"
       ],
-      "previewUrl": "./assets/mockups/mockup_08_rad_wave.jpg",
-      "artUrl": "./assets/artes_web/sencillo_rad_wave.png"
+      "previewUrl": "./assets/redes/feed_21_rad_wave.jpg",
+      "artUrl": "./assets/artes_web/sencillo_rad_wave.png",
+      "promoUrl": "./assets/redes/story_poster_21_rad_wave.jpg"
     },
     {
       "id": "kitsune-neon",
@@ -975,8 +980,9 @@
         "Hueso",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/mockups/mockup_13_kitsune_neon.jpg",
-      "artUrl": "./assets/artes_web/sencillo_kitsune_neon.png"
+      "previewUrl": "./assets/redes/feed_22_kitsune_neon.jpg",
+      "artUrl": "./assets/artes_web/sencillo_kitsune_neon.png",
+      "promoUrl": "./assets/redes/story_poster_22_kitsune_neon.jpg"
     },
     {
       "id": "solo-barras",
@@ -996,8 +1002,9 @@
         "Beige",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/mockups/mockup_09_solo_barras.jpg",
-      "artUrl": "./assets/artes_web/sencillo_barras_cali.png"
+      "previewUrl": "./assets/redes/feed_23_solo_barras.jpg",
+      "artUrl": "./assets/artes_web/sencillo_barras_cali.png",
+      "promoUrl": "./assets/redes/story_poster_23_solo_barras.jpg"
     },
     {
       "id": "barras-boombox",
@@ -1017,8 +1024,9 @@
         "Blanco",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/mockups/mockup_06_barras_boombox.jpg",
-      "artUrl": "./assets/artes_web/musica_barras_boombox.png"
+      "previewUrl": "./assets/redes/feed_24_barras_boombox.jpg",
+      "artUrl": "./assets/artes_web/musica_barras_boombox.png",
+      "promoUrl": "./assets/redes/story_poster_24_barras_boombox.jpg"
     },
     {
       "id": "frecuencia-skull",
@@ -1038,8 +1046,9 @@
         "Blanco",
         "Hueso"
       ],
-      "previewUrl": "./assets/mockups/mockup_07_frecuencia_skull.jpg",
-      "artUrl": "./assets/artes_web/musica_frecuencia_skull.png"
+      "previewUrl": "./assets/redes/feed_25_frecuencia_skull.jpg",
+      "artUrl": "./assets/artes_web/musica_frecuencia_skull.png",
+      "promoUrl": "./assets/redes/story_poster_25_frecuencia_skull.jpg"
     },
     {
       "id": "aldous-huxley",
@@ -1059,8 +1068,9 @@
         "Beige",
         "Negro"
       ],
-      "previewUrl": "./assets/mockups/mockup_12_aldous_huxley.jpg",
-      "artUrl": "./assets/artes_web/arte_28_aldous_huxley.png"
+      "previewUrl": "./assets/redes/feed_26_aldous_huxley.jpg",
+      "artUrl": "./assets/artes_web/arte_28_aldous_huxley.png",
+      "promoUrl": "./assets/redes/story_poster_26_aldous_huxley.jpg"
     }
   ]
 }

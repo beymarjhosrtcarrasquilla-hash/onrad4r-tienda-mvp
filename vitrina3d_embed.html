@@ -1069,26 +1069,32 @@
   .sc3d-swatches {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 2px 1px;
+    padding: 4px 5px;
   }
   .sc3d-swatches::-webkit-scrollbar { display: none; }
   .sc3d-dot {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
     border-radius: 50%;
     border: 1.5px solid rgba(255, 255, 255, 0.28);
     flex-shrink: 0;
     cursor: pointer;
+    box-sizing: border-box;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    background-clip: padding-box;
     transition: transform 0.14s ease, box-shadow 0.14s ease;
   }
   body.light .sc3d-dot {
     border-color: rgba(17, 17, 24, 0.22);
   }
   .sc3d-dot.active {
-    transform: scale(1.12);
+    transform: scale(1.1);
     border-color: #FFFFFF;
     box-shadow: 0 0 0 2px var(--accent);
   }
@@ -1391,25 +1397,35 @@
   #btn-free-cam, #btn-cam {
     display: none !important;
   }
-  #btn-gyro {
+  #btn-gyro,
+  #btn-rack-side,
+  #btn-open-cat {
     display: inline-flex !important;
-    width: 32px !important;
-    height: 32px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
     padding: 0 !important;
     border-radius: 999px !important;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
-    opacity: 0.85;
   }
-  #btn-gyro span {
+  #btn-gyro {
+    opacity: 0.9;
+  }
+  #btn-gyro span,
+  #lbl-rack-side,
+  #btn-open-cat-label {
     display: none !important;
   }
-  #btn-gyro svg {
+  #btn-gyro svg,
+  #btn-rack-side svg,
+  #btn-open-cat svg {
     width: 15px !important;
     height: 15px !important;
   }
-  body.mannequin-cam #btn-gyro {
+  body.mannequin-cam #btn-gyro,
+  body.mannequin-cam #btn-rack-side {
     display: none !important;
   }
   body.calib-mode #btn-free-cam,
@@ -1425,13 +1441,12 @@
     padding: 6px 9px !important;
     font-size: 11px !important;
   }
-  body.mannequin-cam #btn-rack-side,
   body.mannequin-cam #btn-open-cat-label,
   body.mannequin-cam .garment-meta {
     display: none !important;
   }
   body.mannequin-cam #btn-open-cat {
-    padding: 7px 9px !important;
+    padding: 0 !important;
   }
   body.mannequin-cam .clean-topbar {
     padding: max(8px, env(safe-area-inset-top)) 8px 0 !important;
@@ -1604,23 +1619,29 @@
   .man-q-swatches {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
+    padding: 4px 5px;
   }
   .man-q-dot {
-    width: 20px;
-    height: 20px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.30);
     padding: 0;
     cursor: pointer;
     flex-shrink: 0;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    box-sizing: border-box;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    background-clip: padding-box;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
   }
   body.light .man-q-dot {
     border-color: rgba(17, 17, 20, 0.24);
   }
   .man-q-dot.active {
-    transform: scale(1.16);
+    transform: scale(1.1);
     border-color: #FFFFFF;
     box-shadow: 0 0 0 2px #8B5CF6;
   }
@@ -1794,10 +1815,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
       <span>Mediciones</span>
     </button>
-    <button class="pill-btn gyro-btn" id="btn-gyro" type="button" onclick="toggleGyro()" title="Mover con el celular (alza = maniquí, baja = ropero)" aria-label="Activar giroscopio">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/><path d="M2 12a10 10 0 0 1 2-6"/><path d="M22 12a10 10 0 0 0-2-6"/></svg>
-      <span>Gyro</span>
-    </button>
   </div>
 
   <div class="clean-top-actions">
@@ -1805,7 +1822,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
       <span>Centrar</span>
     </button>
-    <button class="pill-btn" id="btn-rack-side" type="button" onclick="toggleRackSide()" title="Girar prendas del ropero (Frente / Espalda)">
+    <button class="pill-btn gyro-btn" id="btn-gyro" type="button" onclick="toggleGyro()" title="Efecto caja suave (giroscopio)" aria-label="Activar giroscopio">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 18h.01"/><path d="M2 12a10 10 0 0 1 2-6"/><path d="M22 12a10 10 0 0 0-2-6"/></svg>
+      <span>Gyro</span>
+    </button>
+    <button class="pill-btn" id="btn-rack-side" type="button" onclick="toggleRackSide()" title="Girar prendas del ropero (Frente / Espalda)" aria-label="Girar prendas del ropero (Frente / Espalda)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
       <span id="lbl-rack-side">Espalda</span>
     </button>
@@ -1814,7 +1835,7 @@
       <span id="lbl-man-scene-top">Estudio</span>
     </button>
     <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" aria-label="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><span id="lbl-man-gender-top" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="m19 5-5.4 5.4"/><path d="M15 5h4v4"/></svg></span></button>
-    <button class="pill-btn" id="btn-open-cat" type="button" onclick="toggleCatalog(true)" title="Ver catálogos y cambiar prendas del Ropero 3D">
+    <button class="pill-btn" id="btn-open-cat" type="button" onclick="toggleCatalog(true)" title="Ver catálogos y cambiar prendas del Ropero 3D" aria-label="Abrir catálogo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span id="btn-open-cat-label">Catálogo</span>
     </button>
@@ -2722,7 +2743,22 @@ void main() {
     sizeMul = 1.04;
   }
 
-  vec3 worldPos = uManPos + pos * max(uManScale, 0.55);
+  vec3 worldPos;
+  if (aSeed.z < 0.24) {
+    // Foreground rack & pulled-out 3D garment ambient motes drifting with the zen breeze
+    float tFrac = aSeed.z / 0.24;
+    float fx = (fract(sin(aSeed.x * 12.9898 + tFrac * 78.233) * 43758.5453) * 2.0 - 1.0) * 2.25;
+    float fz = 0.25 + fract(sin(aSeed.y * 93.9898 + aSeed.x * 17.13) * 24634.6345) * 2.55;
+    float fy = mod(tFrac * 2.35 + uTime * (0.028 + aSeed.y * 0.032), 2.35) - 0.85;
+    fx += sin(uTime * 0.55 + aSeed.x * 6.283 + fy * 1.4) * 0.22;
+    fz += cos(uTime * 0.42 + aSeed.y * 6.283) * 0.16;
+    worldPos = vec3(fx, fy, fz);
+    twinkle = (0.34 + 0.46 * sin(uTime * (0.95 + aSeed.y * 1.1) + aSeed.x * 6.283));
+    sizeMul = 0.86;
+    pos = vec3(0.0, fy, 0.0);
+  } else {
+    worldPos = uManPos + pos * max(uManScale, 0.55);
+  }
   vec4 clip = uMVP * vec4(worldPos, 1.0);
   gl_Position = clip;
   float depthScale = clamp(2.35 / max(clip.w, 0.45), 0.55, 2.25);
@@ -3858,7 +3894,7 @@ function renderUI() {
         </div>
         <div class="holo-man-sep"></div>
         <div class="holo-man-row">
-          <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;">${inlineDots}</div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;padding:4px 6px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;">${inlineDots}</div>
           <div class="holo-man-actions">
             ${isSpecialClientLocked(item) ? '' : `<button type="button" class="holo-icon-btn ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()" title="Editar prenda" aria-label="Editar prenda">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -4814,19 +4850,19 @@ function onDeviceOrient(e) {
     gyroBaseGamma = e.gamma;
   }
   // beta increases when tilting phone UP (looking up at mannequin), decreases when tilting DOWN (looking down at rack)
-  const dBeta = Math.max(-24, Math.min(24, e.beta - gyroBaseBeta));
-  const dGamma = Math.max(-32, Math.min(32, e.gamma - gyroBaseGamma));
-  gyroLookTgt = dBeta / 20.0; // approx -1.2 .. +1.2
-  gyroYawTgt = (dGamma * Math.PI / 180) * 0.42;
+  const dBeta = Math.max(-22, Math.min(22, e.beta - gyroBaseBeta));
+  const dGamma = Math.max(-22, Math.min(22, e.gamma - gyroBaseGamma));
+  gyroLookTgt = (dBeta / 22.0) * 0.22; // ultra-subtle vertical box parallax (±0.22)
+  gyroYawTgt = (dGamma / 22.0) * 0.045; // ultra-subtle ±2.6° horizontal parallax
 }
 
-// Desktop mouse fallback when Gyro is ON (move mouse up = look at mannequin, down = focus rack)
+// Desktop mouse fallback when Gyro is ON (gentle window/box parallax)
 window.addEventListener("mousemove", e => {
   if (!gyroOn || gyroBaseBeta !== null) return; // real phone gyro takes priority
   const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
   const ny = 1 - (e.clientY / Math.max(1, window.innerHeight)) * 2; // +1 top, -1 bottom
-  gyroYawTgt = nx * 0.24;
-  gyroLookTgt = ny * 0.95;
+  gyroYawTgt = nx * 0.032;
+  gyroLookTgt = ny * 0.16;
 });
 
 async function toggleGyro() {
@@ -4842,7 +4878,7 @@ async function toggleGyro() {
     gyroBaseGamma = null;
     window.addEventListener("deviceorientation", onDeviceOrient);
     document.getElementById("btn-gyro").classList.add("active");
-    showTouchToast("Gyro ON · Alza el cel = Maniquí · Baja = Ropero");
+    showTouchToast("Efecto caja ON · Mueve suave el celular");
   } else {
     gyroOn = false;
     gyroYawTgt = 0;
@@ -5485,29 +5521,28 @@ function render(now) {
   // Giroscopio natural tipo "mirar en la vida real":
   // gyroLookCur > 0 (alzas el cel) -> levantas la mirada hacia el MANIQUÍ
   // gyroLookCur < 0 (bajas el cel) -> bajas la mirada enfocando el ROPERO
-  gyroYawCur += (gyroYawTgt - gyroYawCur) * Math.min(1, dt * 5.8);
-  gyroLookCur += (gyroLookTgt - gyroLookCur) * Math.min(1, dt * 5.8);
+  gyroYawCur += (gyroYawTgt - gyroYawCur) * Math.min(1, dt * 4.2);
+  gyroLookCur += (gyroLookTgt - gyroLookCur) * Math.min(1, dt * 4.2);
 
   const deskScale = isMobile ? 1.0 : 0.92;
-  const lookUp = Math.max(0, Math.min(1, gyroLookCur));    // 0..1 mirando arriba al maniquí
-  const lookDown = Math.max(0, Math.min(1, -gyroLookCur)); // 0..1 mirando abajo al ropero
+  const lookUp = Math.max(0, Math.min(1, gyroLookCur));
+  const lookDown = Math.max(0, Math.min(1, -gyroLookCur));
 
-  // Target dynamically shifts between Rack (down) and Mannequin (up)
+  // Ultra-subtle box parallax target shift (never swings across the room)
   const c1Tgt = [
-    sceneCfg.tgtX + lookUp * (MAN_POS[0] - sceneCfg.tgtX) * 0.42 + lookDown * (sceneCfg.rackX - sceneCfg.tgtX) * 0.55,
-    sceneCfg.tgtY + lookUp * 0.24 - lookDown * 0.24,
-    sceneCfg.tgtZ + lookUp * (MAN_POS[2] - sceneCfg.tgtZ) * 0.45 + lookDown * (RACK_BASE_Z - sceneCfg.tgtZ) * 0.55
+    sceneCfg.tgtX + gyroYawCur * 0.45,
+    sceneCfg.tgtY + (lookUp - lookDown) * 0.08,
+    sceneCfg.tgtZ
   ];
 
-  // Camera eye gently tilts + horizontal parallax around the scene
+  // Camera eye gently tilts + micro horizontal parallax around the scene
   let c1vx = (sceneCfg.eyeX - sceneCfg.tgtX) * deskScale;
   let c1vy = (sceneCfg.eyeY - sceneCfg.tgtY) * (isMobile ? 1.0 : 0.92);
   let c1vz = (sceneCfg.eyeZ - sceneCfg.tgtZ) * deskScale;
   if (Math.abs(gyroYawCur) > 0.0005 || Math.abs(gyroLookCur) > 0.0005) {
     const r = Math.hypot(c1vx, c1vy, c1vz) || 1.5;
     const yw = Math.atan2(c1vx, c1vz) + gyroYawCur;
-    // Lower eye slightly when looking up at mannequin; raise slightly when looking down at rack
-    const pitchShift = -lookUp * 0.20 + lookDown * 0.16;
+    const pitchShift = -lookUp * 0.045 + lookDown * 0.040;
     const pt = Math.max(-1.15, Math.min(1.25, Math.asin(Math.max(-0.98, Math.min(0.98, c1vy / r))) + pitchShift));
     c1vx = Math.sin(yw) * Math.cos(pt) * r;
     c1vy = Math.sin(pt) * r;
