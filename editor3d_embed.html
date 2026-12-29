@@ -1903,52 +1903,68 @@ void main() {
   vec3 fabric = uBaseCol * weaveShade;
   if (!gl_FrontFacing) fabric *= 0.68;
 
-  // 2. 5-ZONE 360-DEGREE DTF MATTE PRINT ATLAS (Front, Back, Left Side, Right Side, Top)
+  // 2. SMOOTH 5-ZONE 360-DEGREE DTF BLENDING (zero dead seams across back, sides and shoulders)
   float inkMask = 0.0;
+  vec3 inkAccum = vec3(0.0);
+  float inkW = 0.0;
   float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.595;
   if (gl_FrontFacing && vy >= 0.0 && vy <= 1.0) {
     float ux = (vObjPos.x + 0.21) / 0.42;
-    if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.208) {
-      if (vObjNorm.z > 0.10 && vObjPos.z > 0.020) {
-        vec2 auv = vec2(ux * 0.5, vy * 0.5);
-        vec4 fArt = texture2D(uAtlas, auv);
-        float a = fArt.a * smoothstep(0.10, 0.26, vObjNorm.z);
-        fabric = mix(fabric, fArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
+    if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.212) {
+      float wf = smoothstep(0.02, 0.30, vObjNorm.z) * smoothstep(-0.008, 0.030, vObjPos.z);
+      if (wf > 0.001) {
+        vec4 fArt = texture2D(uAtlas, vec2(ux * 0.5, vy * 0.5));
+        float a = fArt.a * wf;
+        inkAccum += fArt.rgb * a;
+        inkW += a;
         inkMask = max(inkMask, a);
-      } else if (vObjNorm.z < -0.10 && vObjPos.z < 0.015) {
-        vec2 auv = vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5);
-        vec4 bArt = texture2D(uAtlas, auv);
-        float a = bArt.a * smoothstep(0.10, 0.26, -vObjNorm.z);
-        fabric = mix(fabric, bArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
+      }
+      float wb = smoothstep(0.02, 0.30, -vObjNorm.z) * smoothstep(0.030, -0.008, vObjPos.z);
+      if (wb > 0.001) {
+        vec4 bArt = texture2D(uAtlas, vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5));
+        float a = bArt.a * wb;
+        inkAccum += bArt.rgb * a;
+        inkW += a;
         inkMask = max(inkMask, a);
       }
     }
     float uz = (vObjPos.z + 0.16) / 0.32;
     if (uz >= 0.0 && uz <= 1.0) {
-      if (vObjNorm.x > 0.35 && vObjPos.x > 0.08) {
-        vec2 auv = vec2((1.0 - uz) * 0.5, 0.5 + vy * 0.5);
-        vec4 lArt = texture2D(uAtlas, auv);
-        float a = lArt.a * smoothstep(0.35, 0.58, vObjNorm.x);
-        fabric = mix(fabric, lArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+      float wl = smoothstep(0.14, 0.52, vObjNorm.x) * smoothstep(0.045, 0.105, vObjPos.x);
+      if (wl > 0.001) {
+        vec4 lArt = texture2D(uAtlas, vec2((1.0 - uz) * 0.5, 0.5 + vy * 0.5));
+        float a = lArt.a * wl;
+        inkAccum += lArt.rgb * a;
+        inkW += a;
         inkMask = max(inkMask, a);
-      } else if (vObjNorm.x < -0.35 && vObjPos.x < -0.08) {
-        vec2 auv = vec2(0.5 + uz * 0.5, 0.5 + vy * 0.5);
-        vec4 rArt = texture2D(uAtlas, auv);
-        float a = rArt.a * smoothstep(0.35, 0.58, -vObjNorm.x);
-        fabric = mix(fabric, rArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+      }
+      float wr = smoothstep(0.14, 0.52, -vObjNorm.x) * smoothstep(-0.045, -0.105, vObjPos.x);
+      if (wr > 0.001) {
+        vec4 rArt = texture2D(uAtlas, vec2(0.5 + uz * 0.5, 0.5 + vy * 0.5));
+        float a = rArt.a * wr;
+        inkAccum += rArt.rgb * a;
+        inkW += a;
         inkMask = max(inkMask, a);
       }
     }
   }
-  if (gl_FrontFacing && vObjNorm.y > 0.25 && vObjPos.y > 0.13) {
+  if (gl_FrontFacing && vObjPos.y > 0.10 && vObjNorm.y > 0.12) {
     float tu = (vObjPos.x + 0.25) / 0.50;
     float tv = (vObjPos.z + 0.16) / 0.32;
     if (tu >= 0.0 && tu <= 1.0 && tv >= 0.0 && tv <= 1.0) {
+      float wt = smoothstep(0.12, 0.48, vObjNorm.y) * smoothstep(0.10, 0.16, vObjPos.y);
       vec4 tArt = texture2D(uTopAtlas, vec2(tu, tv));
-      float a = tArt.a * smoothstep(0.25, 0.50, vObjNorm.y);
-      fabric = mix(fabric, tArt.rgb * (0.96 + 0.04 * weaveShade), a * 0.97);
+      float a = tArt.a * wt;
+      inkAccum += tArt.rgb * a;
+      inkW += a;
       inkMask = max(inkMask, a);
     }
+  }
+  if (inkW > 0.001) {
+    vec3 inkCol = (inkAccum / inkW) * (0.97 + 0.03 * weaveShade);
+    float finalA = clamp(inkMask * 1.15, 0.0, 1.0) * 0.98;
+    fabric = mix(fabric, inkCol, finalA);
+    inkMask = finalA;
   }
 
   // 3. PHOTOGRAPHIC 360° STUDIO + OUTDOOR LIGHTING + ZERO FUZZ WASHOUT ON INK
