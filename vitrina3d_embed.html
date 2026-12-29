@@ -611,25 +611,86 @@
   body.mannequin-cam #btn-gyro { display: none; }
   .holo-man-dock {
     width: 100%;
-    max-width: 420px;
-    padding: 10px 12px !important;
-    border-radius: 16px !important;
-    border: 1px solid rgba(196, 181, 253, 0.34) !important;
-    background: rgba(11, 11, 18, 0.86) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48) !important;
+    max-width: 390px;
+    padding: 11px 14px !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top-color: rgba(196, 181, 253, 0.42) !important;
+    background: rgba(10, 10, 14, 0.88) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 9px !important;
   }
   body.light .holo-man-dock {
-    border-color: rgba(17, 17, 20, 0.16) !important;
-    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(17, 17, 20, 0.12) !important;
+    border-top-color: rgba(124, 58, 237, 0.45) !important;
+    background: rgba(255, 255, 255, 0.90) !important;
+  }
+  .holo-man-head {
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+  .holo-man-id {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+  .holo-man-title {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .holo-man-sub {
+    font-size: 10.5px !important;
+    opacity: 0.68 !important;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .holo-man-price-wrap {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .holo-man-price {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .holo-man-sep {
+    height: 1px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.09);
+  }
+  body.light .holo-man-sep {
+    background: rgba(17, 17, 20, 0.09);
   }
   .holo-man-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    flex-wrap: nowrap !important;
+  }
+  .holo-man-actions {
     display: flex;
     align-items: center;
     gap: 6px;
-    justify-content: space-between;
-    flex-wrap: nowrap;
+    margin-left: auto;
+    flex-shrink: 0;
   }
   .man-q-walk-btn {
     display: inline-flex;
@@ -3758,28 +3819,34 @@ function renderUI() {
     const scLabel = ENV_SCENES[envSceneIdx] ? ENV_SCENES[envSceneIdx].name : (isLightNow ? "Claro" : "Estudio");
     const topScLbl = document.getElementById("lbl-man-scene-top");
     if (topScLbl) topScLbl.textContent = scLabel;
+    const inlineDots = colorPool.slice(0, 5).map(c => {
+      const hex = (typeof COLORS_HEX !== "undefined" && COLORS_HEX[c]) ? COLORS_HEX[c] : "#18181B";
+      const safeC = c.replace(/'/g, "\\'");
+      return `<button type="button" class="man-q-dot ${c === item.color ? "active" : ""}" style="background:${hex};width:22px;height:22px;" title="${c}" aria-label="Color ${c}" onclick="setFocusColor('${safeC}')"></button>`;
+    }).join("");
     ctaRow.innerHTML = `
       <div class="holo-man-dock" aria-label="Controles del maniquí">
         <div class="holo-man-head">
-          <span class="holo-man-title">${item.design.name}</span>
-          <span class="holo-man-sub">${item.garment.name} · $${price}</span>
-        </div>
-        <div class="holo-man-row">
-          <div class="holo-col-dd-wrap">
-            <button type="button" class="holo-col-trigger" onclick="document.getElementById('man-col-pop')?.classList.toggle('open')" title="Elegir color">
-              <span class="holo-swatch" style="background:${curHex};width:11px;height:11px;"></span>
-              <span>${item.color}</span>
-              <span style="opacity:0.7;font-size:9px;">▾</span>
-            </button>
-            <div class="holo-col-popover" id="man-col-pop" aria-label="Colores disponibles">${swatchBtns}</div>
+          <div class="holo-man-id">
+            <span class="holo-man-title">${item.design.name}</span>
+            <span class="holo-man-sub">${item.garment.name} · ${item.color}</span>
           </div>
-          ${isSpecialClientLocked(item) ? '' : `<button type="button" class="holo-icon-btn ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()" title="Editar prenda" aria-label="Editar prenda">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          </button>`}
-          <button class="cta-main buy-btn" onclick="sendToCartFromStudio()" style="padding:8px 14px;font-size:12px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-            <span>Comprar</span>
-          </button>
+          <div class="holo-man-price-wrap">
+            <div class="holo-man-price">$${price}</div>
+          </div>
+        </div>
+        <div class="holo-man-sep"></div>
+        <div class="holo-man-row">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;">${inlineDots}</div>
+          <div class="holo-man-actions">
+            ${isSpecialClientLocked(item) ? '' : `<button type="button" class="holo-icon-btn ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()" title="Editar prenda" aria-label="Editar prenda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>`}
+            <button class="cta-main buy-btn" onclick="sendToCartFromStudio()" style="padding:9px 18px;font-size:12px;border-radius:999px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+              <span>Comprar</span>
+            </button>
+          </div>
         </div>
       </div>
     `;
