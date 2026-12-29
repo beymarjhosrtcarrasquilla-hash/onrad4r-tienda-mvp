@@ -37,6 +37,7 @@ def build_poster_background(
     bg_image_path: Path | None = None,
     size: tuple[int, int] = (1080, 1350),
     invert_bg_art: bool = False,
+    bokeh: bool = False,
 ) -> Image.Image:
     W, H = size
     base_rgb = hex_to_rgb(bg_color_hex)
@@ -85,14 +86,23 @@ def build_poster_background(
         art_rgb = art_big.convert("RGB")
         if invert_bg_art:
             art_rgb = ImageOps.invert(art_rgb)
-            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.42)
+            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.50 if bokeh else 0.46)
             art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.18)
+        elif bokeh:
+            # Efecto bokeh cinematográfico DSLR f/1.8 (las camisetas saltan en 3D en foco total)
+            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.84)
+            art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.14)
+            art_rgb = ImageEnhance.Color(art_rgb).enhance(1.24)
+            art_rgb = art_rgb.filter(ImageFilter.GaussianBlur(15))
         else:
-            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.58)
-            art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.12)
-        art_rgb = ImageEnhance.Color(art_rgb).enhance(0.92)
-        art_rgb = art_rgb.filter(ImageFilter.GaussianBlur(1.2))
-        art_a = art_big.getchannel("A").point(lambda v: int(v * (0.55 if invert_bg_art else 0.72)))
+            art_rgb = ImageEnhance.Brightness(art_rgb).enhance(0.68)
+            art_rgb = ImageEnhance.Contrast(art_rgb).enhance(1.18)
+            art_rgb = ImageEnhance.Color(art_rgb).enhance(1.06)
+            art_rgb = art_rgb.filter(ImageFilter.GaussianBlur(0.35))
+        if bokeh:
+            art_a = art_big.getchannel("A").filter(ImageFilter.GaussianBlur(15)).point(lambda v: int(v * 0.92))
+        else:
+            art_a = art_big.getchannel("A").point(lambda v: int(v * (0.60 if invert_bg_art else 0.86)))
 
         bg_rgba = canvas.convert("RGBA")
         layer = art_rgb.convert("RGBA")
@@ -115,9 +125,73 @@ def build_poster_background(
     return canvas.convert("RGBA")
 
 
-def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "top-right", is_light_bg: bool = False, top_margin: int = 46):
-    """Estampa el logo completo horizontal oficial (isotipo + ON RAD4R) en la parte superior con sombra sutil."""
-    W, _ = canvas_rgba.size
+def stamp_brand_logo(canvas_rgba: Image.Image, logo_pos: str = "bottom-left-badge", is_light_bg: bool = False, top_margin: int = 46):
+    """Estampa el logo oficial ON RAD4R.
+    En modo 'bottom-left-badge' dibuja el sello circular minimalista en la esquina inferior izquierda
+    (evita 100% el icono de carrusel/catalogo de Instagram en la esquina superior derecha).
+    """
+    W, H = canvas_rgba.size
+    if logo_pos == "bottom-center":
+        logo_file = "logo_negro.png" if is_light_bg else "logo_negativo.png"
+        logo = Image.open(LOGOS_DIR / logo_file).convert("RGBA")
+        bbox = logo.getchannel("A").getbbox()
+        if bbox:
+            logo = logo.crop(bbox)
+        logo_h = 84 if H <= 1400 else 96
+        logo_w = max(1, int(logo.width * (logo_h / logo.height)))
+        logo = logo.resize((logo_w, logo_h), Image.Resampling.LANCZOS)
+
+        px = (W - logo_w) // 2
+        py = (H - logo_h - 68) if H <= 1400 else (H - logo_h - 210)
+
+        # Sombra suave sutil (sin línea debajo para identidad propia limpia ON RAD4R)
+        if not is_light_bg:
+            sh, pad = ad.make_drop_shadow(logo, offset=(0, 6), blur=18, opacity=0.82)
+            canvas_rgba.alpha_composite(sh, (px - pad, py - pad))
+        canvas_rgba.alpha_composite(logo, (px, py))
+        return
+
+    if logo_pos == "bottom-left-badge":
+        from PIL import ImageFont
+        diam = 172 if H <= 1400 else 196
+        pad = 24
+        badge = Image.new("RGBA", (diam + pad * 2, diam + pad * 2), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(badge)
+        cx = cy = diam // 2 + pad
+        r = diam // 2
+
+        # Disco oscuro translúcido + doble anillo blanco fino (estilo sello boutique streetwear)
+        bd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(10, 10, 14, 212), outline=(255, 255, 255, 240), width=3)
+        r_in = r - 10
+        bd.ellipse((cx - r_in, cy - r_in, cx + r_in, cy + r_in), outline=(255, 255, 255, 118), width=1)
+
+        # Isotipo circular centrado
+        iso = Image.open(LOGOS_DIR / "isotipo_radar.png").convert("RGBA")
+        ib = iso.getchannel("A").getbbox()
+        if ib:
+            iso = iso.crop(ib)
+        iso_sz = int(diam * 0.56)
+        iso = iso.resize((iso_sz, iso_sz), Image.Resampling.LANCZOS)
+        badge.alpha_composite(iso, (cx - iso_sz // 2, cy - iso_sz // 2 - int(diam * 0.08)))
+
+        # Micro texto inferior nítido ON RAD4R
+        try:
+            f_tag = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", int(diam * 0.112))
+            f_sub = ImageFont.truetype(r"C:\Windows\Fonts\consola.ttf", int(diam * 0.072))
+        except Exception:
+            f_tag = ImageFont.load_default()
+            f_sub = ImageFont.load_default()
+        bd.text((cx, cy + int(diam * 0.255)), "ON RAD4R", font=f_tag, fill=(255, 255, 255, 248), anchor="mm")
+        bd.text((cx, cy + int(diam * 0.355)), "CALI", font=f_sub, fill=(210, 214, 224, 220), anchor="mm")
+
+        # Sombra suave detrás del sello
+        px = 78 if H <= 1400 else 80
+        py = (H - diam - 62) if H <= 1400 else (H - diam - 190)
+        sh, sp = ad.make_drop_shadow(badge, offset=(0, 8), blur=16, opacity=0.72)
+        canvas_rgba.alpha_composite(sh, (px - pad - sp, py - pad - sp))
+        canvas_rgba.alpha_composite(badge, (px - pad, py - pad))
+        return
+
     logo_file = "logo_negro.png" if is_light_bg else "logo_negativo.png"
     logo = Image.open(LOGOS_DIR / logo_file).convert("RGBA")
     bbox = logo.getchannel("A").getbbox()
@@ -157,9 +231,10 @@ def main():
     ap.add_argument("--accent", default="#D92338", help="Color acento del halo de fondo (#RRGGBB)")
     ap.add_argument("--bg-image", default="", help="Imagen personalizada si --bg-mode custom")
     ap.add_argument("--invert-bg-art", action="store_true", help="Invierte el arte de fondo (ideal para artes de tinta negra sobre fondo oscuro)")
-    ap.add_argument("--blend", type=float, default=0.16, help="Modulación de pliegues")
+    ap.add_argument("--bokeh", action="store_true", help="Aplica desenfoque bokeh DSLR al fondo para que las camisetas resalten en 3D")
+    ap.add_argument("--blend", type=float, default=0.38, help="Modulación de pliegues")
     ap.add_argument("--aspect", default="feed", choices=["feed", "story"], help="feed (4:5 1080x1350) o story (9:16 1080x1920 con zonas seguras IG)")
-    ap.add_argument("--logo-pos", default="top-right", choices=["top-left", "top-right", "top-center"], help="Ubicación del logo completo ON RAD4R")
+    ap.add_argument("--logo-pos", default="bottom-center", choices=["bottom-center", "top-left", "top-right", "top-center", "bottom-left-badge"], help="Ubicación del logo oficial ON RAD4R")
     ap.add_argument("--out", required=True, help="Ruta de salida JPG")
     args = ap.parse_args()
 
@@ -177,6 +252,7 @@ def main():
         bg_image_path=bg_img_path,
         size=out_size,
         invert_bg_art=args.invert_bg_art,
+        bokeh=args.bokeh,
     )
 
     master_front = Image.open(BASES_DIR / "flatlay_shirt_front_blank.png").convert("RGBA")
@@ -196,15 +272,15 @@ def main():
             shirt_front = ad.apply_layer_on_shirt(shirt_front, lyr, args.blend)
 
         if args.aspect == "story":
-            hero_w = 940
+            hero_w = 960
             top_logo_y = 175
             hx = (out_size[0] - hero_w) // 2
-            hy = 480
+            hy = 440
         else:
-            hero_w = 880
+            hero_w = 890 if args.logo_pos == "bottom-center" else 930
             top_logo_y = 42
             hx = (out_size[0] - hero_w) // 2
-            hy = 230
+            hy = 122 if args.logo_pos == "bottom-center" else 200
 
         hero_h = int(shirt_front.height * (hero_w / shirt_front.width))
         hero_rs = shirt_front.resize((hero_w, hero_h), Image.Resampling.LANCZOS)
@@ -240,14 +316,26 @@ def main():
                 rx, ry = 22, 330
                 hx, hy = 250, 865
         else:
-            rear_w, hero_w = 615, 725
-            top_logo_y = 42
-            if args.front_main:
-                rx, ry = 438, 200
-                hx, hy = 34, 540
+            if args.logo_pos == "bottom-center":
+                # Layout 3D centrado sobre el logo horizontal ON RAD4R abajo-centro (estilo editorial bokeh)
+                rear_w, hero_w = 645, 755
+                top_logo_y = 44
+                if args.front_main:
+                    rx, ry = 422, 86
+                    hx, hy = 12, 368
+                else:
+                    rx, ry = 8, 86
+                    hx, hy = 312, 368
             else:
-                rx, ry = 28, 192
-                hx, hy = 328, 550
+                # Layout edge-to-edge con espacio limpio arriba para el logo horizontal ON RAD4R
+                rear_w, hero_w = 665, 780
+                top_logo_y = 44
+                if args.front_main:
+                    rx, ry = 415, 168
+                    hx, hy = 4, 495
+                else:
+                    rx, ry = -8, 164
+                    hx, hy = 296, 498
 
         rear_h = int(rear_shirt.height * (rear_w / rear_shirt.width))
         rear_rs = rear_shirt.resize((rear_w, rear_h), Image.Resampling.LANCZOS)

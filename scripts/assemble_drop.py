@@ -96,8 +96,11 @@ def tint_shirt(master_rgba: Image.Image, color_spec: str) -> Image.Image:
     return Image.merge("RGBA", (r_ch, g_ch, b_ch, alpha))
 
 
-def apply_layer_on_shirt(shirt_rgba: Image.Image, layer: dict, blend: float = 0.18) -> Image.Image:
-    """Estampa una capa PNG RGBA sobre la camiseta usando coordenadas normalizadas (cx, cy, w, h)."""
+def apply_layer_on_shirt(shirt_rgba: Image.Image, layer: dict, blend: float = 0.38) -> Image.Image:
+    """Estampa una capa PNG RGBA con realismo DTF mate sobre algodón (pliegues, textura de trama y enfoque).
+    Puro Python + Pillow (cero NumPy).
+    """
+    from PIL import ImageEnhance, ImageFilter
     art_path = Path(layer["img"])
     if not art_path.is_absolute():
         art_path = ROOT / art_path
@@ -107,31 +110,50 @@ def apply_layer_on_shirt(shirt_rgba: Image.Image, layer: dict, blend: float = 0.
     max_h = int(sh * float(layer.get("h", 0.56)))
     art.thumbnail((max(1, max_w), max(1, max_h)), Image.Resampling.LANCZOS)
 
+    # Micro-enfoque sutil tras el reescalado para conservar trazos limpios estilo DTF 300 DPI
+    art_rgb = art.convert("RGB").filter(ImageFilter.UnsharpMask(radius=0.75, percent=42, threshold=2))
+    art_a = art.getchannel("A")
+
     px = int(sw * float(layer.get("cx", 0.5))) - art.width // 2
     py = int(sh * float(layer.get("cy", 0.48))) - art.height // 2
 
-    # Modular suavemente la tinta con los pliegues del algodón bajo la capa
     x0, y0 = max(0, px), max(0, py)
     x1, y1 = min(sw, px + art.width), min(sh, py + art.height)
     if x1 <= x0 or y1 <= y0:
         return shirt_rgba
 
-    sub = shirt_rgba.crop((x0, y0, x1, y1)).convert("L")
-    sub = sub.resize(art.size, Image.Resampling.LANCZOS)
-    lo, hi = sub.getextrema()
-    span = max(hi - lo, 28)
-    # Normalizar mapa de pliegues alrededor de 225 para no oscurecer demasiado tintas claras en telas negras
-    fold = sub.point(lambda v: max(155, min(255, int(198 + ((v - (lo + span * 0.5)) / span) * 82))))
+    # Extraer luminosidad real de la tela bajo el estampado
+    sub_l = shirt_rgba.crop((x0, y0, x1, y1)).convert("L").resize(art.size, Image.Resampling.LANCZOS)
+    lo, hi = sub_l.getextrema()
+    span = max(hi - lo, 24)
+
+    # 1) Mapa de pliegues macro (iluminación/sombra real del algodón)
+    fold_macro = sub_l.filter(ImageFilter.GaussianBlur(radius=3.5))
+    mid = lo + span * 0.52
+    fold = fold_macro.point(lambda v: max(135, min(255, int(218 + ((v - mid) / span) * 115))))
     fold_rgb = Image.merge("RGB", (fold, fold, fold))
-    art_rgb = art.convert("RGB")
-    mod = Image.blend(art_rgb, ImageChops.multiply(art_rgb, fold_rgb), blend).convert("RGBA")
-    # Recortar alpha con el alpha de la propia camiseta para no salirse jamás del contorno
+
+    # 2) Micro-textura del tejido (high-pass para que la tinta mate tome grano de algodón real)
+    soft_l = sub_l.filter(ImageFilter.GaussianBlur(radius=1.8))
+    weave = ImageChops.subtract(sub_l, soft_l, scale=1, offset=128)
+    weave_norm = weave.point(lambda v: max(205, min(255, int(236 + (v - 128) * 0.55))))
+    weave_rgb = Image.merge("RGB", (weave_norm, weave_norm, weave_norm))
+
+    # 3) Acabado DTF mate (evita negros digitales planos #000000 y brillos irreales)
+    eff_blend = max(blend, 0.34)
+    mod = Image.blend(art_rgb, ImageChops.multiply(art_rgb, fold_rgb), eff_blend)
+    mod = Image.blend(mod, ImageChops.multiply(mod, weave_rgb), 0.30)
+    mod = ImageEnhance.Contrast(mod).enhance(1.04)
+    mod = ImageEnhance.Color(mod).enhance(0.98)
+
+    # Recortar alpha con el alpha de la propia camiseta + suavizado de 0.3px para borde integrado
+    mod_rgba = mod.convert("RGBA")
     shirt_alpha_crop = shirt_rgba.getchannel("A").crop((x0, y0, x1, y1)).resize(art.size, Image.Resampling.LANCZOS)
-    final_a = ImageChops.multiply(art.getchannel("A"), shirt_alpha_crop)
-    mod.putalpha(final_a)
+    final_a = ImageChops.multiply(art_a, shirt_alpha_crop)
+    mod_rgba.putalpha(final_a)
 
     out = shirt_rgba.copy()
-    out.alpha_composite(mod, (px, py))
+    out.alpha_composite(mod_rgba, (px, py))
     return out
 
 

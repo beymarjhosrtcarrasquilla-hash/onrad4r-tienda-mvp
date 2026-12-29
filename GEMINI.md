@@ -51,8 +51,10 @@ Para no agotar la cuota de `image-generator` (máximo **1 llamada IA por diseño
   - `scripts/build_clean_bases.py` — regenera las 3 bases limpias desde `flat_01_valle_del_fin.jpg`.
   - `scripts/render_aux_layers.py` — genera PNG RGBA vectoriales (HTML/SVG → Chrome headless) en `assets/artes_frente/`.
   - `scripts/assemble_drop.py` — tiñe las camisetas maestras a cualquier color real, apila frente/espalda según `frontMain`, modula pliegues y estampa `logo_negro.png` (`1080×1920`, 0 cuota IA).
-  - `scripts/render_feed_poster.py` — genera piezas estilo **Poster-Backdrop** con logo completo ON RAD4R arriba-derecha (`--logo-pos top-right`) en **Feed 4:5 (`--aspect feed`, `1080×1350`)** e **Historia 9:16 (`--aspect story`, `1080×1920` con zonas seguras IG)**, usando el arte principal de fondo o `--bg-mode custom` (0 cuota IA).
+  - `scripts/render_feed_3d_master.py` — **ESTÁNDAR OFICIAL FEED 4:5 (`1080×1350`, 2× supersampling `2160×2700`):** usa bases 3D `assets/bases/studio3d_shirt_front_white.png` y `studio3d_shirt_back_white.png` (Opción 2 Heavyweight 300g), integración DTF mate real (`blend 0.45`, pliegues macro + micro-textura tejido + `UnsharpMask`), **SIN marca visible en el borde exterior de la prenda** (marca tonal/interna), fondo vívido del arte difuminado suave (`Color 1.26`, `Contrast 1.16`, `Brightness 0.68`, `GaussianBlur 5.0`), **logo horizontal original `ON RAD4R` centrado abajo SIN línea**, `front_only` para solo-frente y **cambio automático de lado** cuando el diseño frontal va a la derecha del espectador (ej. `Lain`).
+  - `scripts/render_feed_poster.py` — generador legacy/alterno estilo Poster-Backdrop (`--logo-pos bottom-center`, `--bokeh`).
   - `scripts/render_drop_story.py` — genera historias oficiales `1080×1920` Dual-Look (`assets/redes/promo_*.jpg` y `media/historias/historia_*.png`).
+  - **Estándar Historias Destacadas v4 (`story_info_01..04.jpg`):** Obsidian glassmorphism (`1080×1920`), retícula `[ 01 / 04 ]`..`[ 04 / 04 ]`, paleta monocroma + acento cian `#38BDF8` y glitch sutil cian/magenta matching portadas `PRECIOS`, `Bahnschrift`/`Segoe UI Black`/`Consolas`, `4 a 5 días hábiles`, `$59k/$69k` (`Oversize 230g` 100% algodón).
   - `scripts/clean_f03_mask.py` — regenera `assets/mannequins/f03_ao.png` libre de manchas desde `f03.bin`.
 
 ## 5. Reglas Técnicas del Entorno (Windows)
