@@ -2186,15 +2186,20 @@ void main() {
   p.xz = vec2(p.x * ct - p.z * st, p.x * st + p.z * ct);
   float cFlare = abs(uCloth.z) * 0.14 * cBend * cFlex;
   p.xz *= 1.0 + cFlare;
-  // Traveling fabric ripple + subtle ambient studio breeze + sleeve phase lag
+  // Traveling fabric ripple + delicate Japanese-style ambient breeze + sleeve phase lag
   float wavePhase = aPos.x * 11.5 + aPos.y * 5.2 - uClothTime * 2.8;
   float ripple = (sin(wavePhase) * 0.72 + sin(wavePhase * 1.9 - 1.3) * 0.28) * uCloth.w * cBend * cFlex;
-  float breeze = sin(aPos.x * 6.0 - uClothTime * 1.15) * 0.0022 * cBend * cFlex;
+  float zenP1 = aPos.x * 5.4 + aPos.y * 2.2 - uClothTime * 0.92;
+  float zenP2 = aPos.x * 2.8 - aPos.y * 1.9 - uClothTime * 0.56 + 1.4;
+  float breezeEnv = 0.65 + 0.35 * sin(uClothTime * 0.38);
+  float breeze = (sin(zenP1) * 0.65 + sin(zenP2) * 0.35) * 0.0058 * breezeEnv * cBend * cFlex;
   float armLag = smoothstep(0.14, 0.23, abs(aPos.x));
-  p.z += (ripple + breeze) + armLag * sin(uClothTime * 2.1 + aPos.x * 7.0) * (0.0018 + uCloth.w * 0.45) * cDrop * cFlex;
+  p.x += sin(zenP2 * 0.9) * 0.0022 * breezeEnv * cBend * cFlex;
+  p.z += (ripple + breeze) + armLag * sin(uClothTime * 1.18 + aPos.x * 6.2) * (0.0036 * breezeEnv + uCloth.w * 0.45) * cDrop * cFlex;
   p.y -= abs(uCloth.x) * cDrop * 0.015 * cFlex;
-  // Dynamic wrinkle normal perturbation so studio light shimmers across moving fabric
-  n.x -= (cos(wavePhase) * 11.5 * uCloth.w * cBend * cFlex) * 0.055 + uCloth.x * cDrop * 0.85;
+  // Dynamic wrinkle normal perturbation so studio light glides gently across moving fabric
+  float breezeSlope = (cos(zenP1) * 5.4 * 0.65 + cos(zenP2) * 2.8 * 0.35) * 0.0058 * breezeEnv * cBend * cFlex;
+  n.x -= (cos(wavePhase) * 11.5 * uCloth.w * cBend * cFlex) * 0.055 + breezeSlope * 0.55 + uCloth.x * cDrop * 0.85;
   n.z -= (cos(wavePhase) * 5.2 * uCloth.w * cBend * cFlex) * 0.045 + uCloth.y * cDrop * 0.85;
 
   vObjPos = aPos + vec3(0.0, uFemale * 0.012, 0.0);
