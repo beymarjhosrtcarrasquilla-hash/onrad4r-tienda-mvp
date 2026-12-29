@@ -5973,7 +5973,7 @@ html[data-theme="light"] .primary-btn:disabled {
     previewVisual.classList.toggle("mode-flatlay", !is3D && !isModel);
     if (!is3D) {
       const imgSrc = (isModel && design.modelUrl) ? design.modelUrl : design.mockupUrl;
-      previewVisual.innerHTML = `<img class="mockup-img" src="${imgSrc}" alt="${design.title}" />`;
+      previewVisual.innerHTML = `<img class="mockup-img" src="${imgSrc}" alt="${design.title}" style="cursor:zoom-in;" title="Toca para ampliar" onclick="window.openCoverLightbox && window.openCoverLightbox(this.src, this.alt)" /><button type="button" onclick="window.openCoverLightbox && window.openCoverLightbox('${String(imgSrc).replace(/'/g, "\\'")}', '${String(design.title || "").replace(/'/g, "\\'")}')" aria-label="Ampliar portada" style="position:absolute;right:10px;bottom:10px;z-index:4;border:1px solid rgba(255,255,255,0.22);background:rgba(12,12,16,0.72);backdrop-filter:blur(8px);color:#F4F4F5;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:600;letter-spacing:0.04em;cursor:pointer;">⤢ Ampliar</button>`;
     } else {
       const designDataPayload = {
         id: design.id,
@@ -8833,6 +8833,72 @@ html[data-theme="light"] .primary-btn:disabled {
       polModal.addEventListener("click", (e) => { if (e.target === polModal) polModal.classList.remove("open"); });
     }
   })();
+</script>
+<div id="img-lightbox-modal" onclick="if(event.target===this||event.target.id==='img-lightbox-scroll')window.closeCoverLightbox()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(8,8,10,0.94);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;padding:16px;box-sizing:border-box;">
+  <div style="position:fixed;top:14px;right:14px;left:14px;display:flex;align-items:center;justify-content:space-between;z-index:10001;pointer-events:none;">
+    <span id="img-lightbox-title" style="color:#E4E4E7;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;background:rgba(16,16,20,0.75);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;"></span>
+    <div style="display:flex;gap:8px;pointer-events:auto;">
+      <button id="img-lightbox-zoom-btn" type="button" onclick="window.toggleCoverLightboxZoom()" style="border:1px solid rgba(255,255,255,0.22);background:rgba(20,20,26,0.85);color:#F4F4F5;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;">Zoom 2×</button>
+      <button type="button" onclick="window.closeCoverLightbox()" aria-label="Cerrar imagen" style="border:1px solid rgba(255,255,255,0.22);background:rgba(20,20,26,0.85);color:#F4F4F5;border-radius:999px;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;">×</button>
+    </div>
+  </div>
+  <div id="img-lightbox-scroll" style="width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch;">
+    <img id="img-lightbox-img" src="" alt="" onclick="window.toggleCoverLightboxZoom()" style="max-width:96vw;max-height:84vh;object-fit:contain;border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,0.65);cursor:zoom-in;transition:transform 0.22s ease, max-width 0.22s ease, max-height 0.22s ease;" />
+  </div>
+</div>
+<script>
+(function() {
+  var zoomed = false;
+  function updateZoomUI() {
+    var img = document.getElementById("img-lightbox-img");
+    var btn = document.getElementById("img-lightbox-zoom-btn");
+    if (!img) return;
+    if (zoomed) {
+      img.style.maxWidth = "none";
+      img.style.maxHeight = "none";
+      img.style.width = "190%";
+      img.style.cursor = "zoom-out";
+      if (btn) btn.textContent = "Zoom 1×";
+    } else {
+      img.style.maxWidth = "96vw";
+      img.style.maxHeight = "84vh";
+      img.style.width = "auto";
+      img.style.cursor = "zoom-in";
+      if (btn) btn.textContent = "Zoom 2×";
+    }
+  }
+  window.openCoverLightbox = function(src, title) {
+    if (!src) return;
+    var modal = document.getElementById("img-lightbox-modal");
+    var img = document.getElementById("img-lightbox-img");
+    var ttl = document.getElementById("img-lightbox-title");
+    if (!modal || !img) return;
+    zoomed = false;
+    img.src = src;
+    img.alt = title || "";
+    if (ttl) ttl.textContent = title || "Vista ampliada";
+    updateZoomUI();
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  };
+  window.closeCoverLightbox = function() {
+    var modal = document.getElementById("img-lightbox-modal");
+    if (!modal) return;
+    modal.style.display = "none";
+    document.body.style.overflow = "";
+    zoomed = false;
+  };
+  window.toggleCoverLightboxZoom = function() {
+    zoomed = !zoomed;
+    updateZoomUI();
+  };
+  document.addEventListener("keydown", function(ev) {
+    if (ev.key === "Escape") {
+      var modal = document.getElementById("img-lightbox-modal");
+      if (modal && modal.style.display === "flex") window.closeCoverLightbox();
+    }
+  });
+})();
 </script>
 </body>
 </html>
