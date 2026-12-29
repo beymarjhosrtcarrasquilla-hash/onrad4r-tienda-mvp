@@ -5100,7 +5100,7 @@ html[data-theme="light"] .primary-btn:disabled {
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="./config.js?v=20261225a"></script>
+  <script src="./config.js?v=20261229d"></script>
   <script>
 (function () {
   const { STORE_CONFIG, COLORS_HEX, GARMENTS, SIZE_GUIDES, DESIGNS } = window.ON_RAD4R_DATA;
@@ -5638,17 +5638,12 @@ html[data-theme="light"] .primary-btn:disabled {
     let featured;
     const customFavs = activeList.filter((d) => d.featured);
     if (state.selectedBaseId) {
-      const matching = activeList.filter((d) => d.defaultBase === state.selectedBaseId);
-      const rest = activeList.filter((d) => d.defaultBase !== state.selectedBaseId);
-      featured = [...matching, ...rest].slice(0, 4);
+      const pool = customFavs.length >= 1 ? customFavs : activeList;
+      const matching = pool.filter((d) => d.defaultBase === state.selectedBaseId || (Array.isArray(d.basesPermitidas) && d.basesPermitidas.includes(state.selectedBaseId)));
+      const rest = activeList.filter((d) => !matching.some((m) => m.id === d.id));
+      featured = matching.length ? matching : rest.slice(0, 4);
     } else if (customFavs.length >= 1) {
-      const favIds = new Set(customFavs.map((d) => d.id));
-      const fallbackIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
-      const fillers = fallbackIds
-        .map((id) => activeList.find((d) => d.id === id))
-        .filter((d) => d && !favIds.has(d.id));
-      const more = activeList.filter((d) => !favIds.has(d.id) && !fillers.some((f) => f.id === d.id));
-      featured = [...customFavs, ...fillers, ...more].slice(0, 4);
+      featured = customFavs;
     } else {
       const featuredIds = ["valle-del-fin", "rei-ayanami", "luffy-gear5", "koi-dual"];
       featured = featuredIds.map((id) => activeList.find((d) => d.id === id)).filter(Boolean);
