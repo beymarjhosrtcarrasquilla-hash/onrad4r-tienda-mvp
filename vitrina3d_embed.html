@@ -1825,6 +1825,9 @@ function getLiveRackPriceInfo(item) {
       if (Number(gOv.priceFull) > 0) pFull = Number(gOv.priceFull);
     }
   } catch (_) {}
+  if (d && d.precios && typeof d.precios === "object" && Number(d.precios[storeId]) > 0) {
+    return { label: baseDef.name, price: Number(d.precios[storeId]) };
+  }
   const isSimple = d.tipo_estampado === "sencillo" || (d.frontOnly && !d.backLayers?.length);
   return { label: baseDef.name, price: isSimple ? pSimple : pFull };
 }
@@ -2077,6 +2080,7 @@ varying vec3 vWorldNorm;
 varying vec2 vUV;
 uniform sampler2D uAO;
 uniform sampler2D uAtlas;
+uniform sampler2D uTopAtlas;
 uniform vec3 uBaseCol;
 uniform float uFabricRough;
 uniform float uDim;
@@ -2117,19 +2121,40 @@ void main() {
   vec3 fabric = uBaseCol * weaveShade;
   if (!gl_FrontFacing) fabric *= 0.68;
 
-  float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.52;
+  float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.595;
   if (gl_FrontFacing && vy >= 0.0 && vy <= 1.0) {
     float ux = (vObjPos.x + 0.21) / 0.42;
     if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.208) {
-      if (vObjNorm.z > 0.28) {
+      if (vObjNorm.z > 0.10 && vObjPos.z > 0.020) {
         vec4 fArt = texture2D(uAtlas, vec2(ux * 0.5, vy * 0.5));
-        float a = fArt.a * smoothstep(0.28, 0.50, vObjNorm.z);
-        fabric = mix(fabric, fArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
-      } else if (vObjNorm.z < -0.28) {
+        float a = fArt.a * smoothstep(0.10, 0.26, vObjNorm.z);
+        fabric = mix(fabric, fArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
+      } else if (vObjNorm.z < -0.10 && vObjPos.z < 0.015) {
         vec4 bArt = texture2D(uAtlas, vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5));
-        float a = bArt.a * smoothstep(0.28, 0.50, -vObjNorm.z);
-        fabric = mix(fabric, bArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+        float a = bArt.a * smoothstep(0.10, 0.26, -vObjNorm.z);
+        fabric = mix(fabric, bArt.rgb * (0.97 + 0.03 * weaveShade), a * 0.98);
       }
+    }
+    float uz = (vObjPos.z + 0.16) / 0.32;
+    if (uz >= 0.0 && uz <= 1.0) {
+      if (vObjNorm.x > 0.35 && vObjPos.x > 0.08) {
+        vec4 lArt = texture2D(uAtlas, vec2((1.0 - uz) * 0.5, 0.5 + vy * 0.5));
+        float a = lArt.a * smoothstep(0.35, 0.58, vObjNorm.x);
+        fabric = mix(fabric, lArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+      } else if (vObjNorm.x < -0.35 && vObjPos.x < -0.08) {
+        vec4 rArt = texture2D(uAtlas, vec2(0.5 + uz * 0.5, 0.5 + vy * 0.5));
+        float a = rArt.a * smoothstep(0.35, 0.58, -vObjNorm.x);
+        fabric = mix(fabric, rArt.rgb * (0.95 + 0.05 * weaveShade), a * 0.96);
+      }
+    }
+  }
+  if (gl_FrontFacing && vObjNorm.y > 0.25 && vObjPos.y > 0.13) {
+    float tu = (vObjPos.x + 0.25) / 0.50;
+    float tv = (vObjPos.z + 0.16) / 0.32;
+    if (tu >= 0.0 && tu <= 1.0 && tv >= 0.0 && tv <= 1.0) {
+      vec4 tArt = texture2D(uTopAtlas, vec2(tu, tv));
+      float a = tArt.a * smoothstep(0.25, 0.50, vObjNorm.y);
+      fabric = mix(fabric, tArt.rgb * (0.96 + 0.04 * weaveShade), a * 0.97);
     }
   }
 
@@ -3099,9 +3124,9 @@ const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX
 
 let _atlasBuildToken = 0;
 
-function uploadCrispAtlas(tex, canvasEl) {
+function uploadCrispAtlasUnit(tex, canvasEl, unit) {
   if (!tex || tex._dead) return;
-  gl.activeTexture(gl.TEXTURE1);
+  gl.activeTexture(unit);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasEl);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -3113,10 +3138,28 @@ function uploadCrispAtlas(tex, canvasEl) {
   gl.activeTexture(gl.TEXTURE0);
 }
 
+function uploadCrispAtlas(tex, canvasEl) {
+  uploadCrispAtlasUnit(tex, canvasEl, gl.TEXTURE1);
+}
+
+const _blankTopTex = (() => {
+  const t = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE6);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+  gl.activeTexture(gl.TEXTURE0);
+  return t;
+})();
+
 function buildItemAtlas(item) {
   const myToken = ++_atlasBuildToken;
   item._atlasToken = myToken;
   if (item.atlasTex) { item.atlasTex._dead = true; }
+  if (item.topTex) { item.topTex._dead = true; }
   const ATLAS_SCALE = 4; // 2048x2048 HD (16x mas pixeles que 512x512 para maxima nitidez DTF en 3D)
   const c = document.createElement("canvas");
   c.width = 512 * ATLAS_SCALE; c.height = 512 * ATLAS_SCALE;
@@ -3124,6 +3167,11 @@ function buildItemAtlas(item) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.setTransform(ATLAS_SCALE, 0, 0, ATLAS_SCALE, 0, 0);
+  const topC = document.createElement("canvas");
+  topC.width = 512; topC.height = 512;
+  const topCtx = topC.getContext("2d");
+  topCtx.imageSmoothingEnabled = true;
+  topCtx.imageSmoothingQuality = "high";
   const tex = gl.createTexture();
   tex._dead = false;
   gl.activeTexture(gl.TEXTURE1);
@@ -3133,8 +3181,18 @@ function buildItemAtlas(item) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
+  const topTex = gl.createTexture();
+  topTex._dead = false;
+  gl.activeTexture(gl.TEXTURE6);
+  gl.bindTexture(gl.TEXTURE_2D, topTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,0]));
   gl.activeTexture(gl.TEXTURE0);
   item.atlasTex = tex;
+  item.topTex = topTex;
 
   const isLight = LIGHT_COLORS.has(item.color);
   const lo = Boolean(item.design && item.design.layersOnly);
@@ -3196,6 +3254,9 @@ function buildItemAtlas(item) {
   const designBackLayers = (Array.isArray(item.design.backLayers) && item.design.backLayers.length)
     ? item.design.backLayers
     : null;
+  const designSideLayers = (Array.isArray(item.design.sideLayers) && item.design.sideLayers.length)
+    ? item.design.sideLayers
+    : [];
   const customF = lo
     ? (designFrontLayers || [])
     : (item.backMain
@@ -3205,6 +3266,7 @@ function buildItemAtlas(item) {
     ? (designFrontLayers || [])
     : (customF && customF.length ? customF : []);
   const backSpecs = ((lo || !item.backMain) && designBackLayers) ? designBackLayers : [];
+  const sideSpecs = designSideLayers.filter(s => s && s.img);
 
   const mainImg = new Image();
   mainImg.crossOrigin = "anonymous";
@@ -3218,25 +3280,56 @@ function buildItemAtlas(item) {
     im.crossOrigin = "anonymous";
     return { sp, im };
   });
-  const totalNeed = 1 + frontImgs.length + backImgs.length;
+  const sideImgs = sideSpecs.map(sp => {
+    const im = new Image();
+    im.crossOrigin = "anonymous";
+    return { sp, im };
+  });
+  const totalNeed = 1 + frontImgs.length + backImgs.length + sideImgs.length;
   let loaded = 0;
 
-  function drawLayerSpec(sp, im, baseX) {
+  function drawLayerSpec(sp, im, baseX, baseY, isSide) {
     if (!im.naturalWidth) return;
     const asp = im.naturalHeight / Math.max(1, im.naturalWidth);
     const sc = typeof sp.scale === "number" ? sp.scale : 0.28;
-    const halfW = 0.132 * sc;
-    const halfH = Math.min(0.205 * sc, halfW * asp);
+    const xHalf = isSide ? 0.16 : 0.21;
+    const baseHalfW = isSide ? 0.088 : 0.132;
+    const baseMaxH = isSide ? 0.145 : 0.205;
+    const halfW = baseHalfW * sc;
+    const halfH = Math.min(baseMaxH * sc, halfW * asp);
     const adjW = halfH / Math.max(0.01, asp);
-    const w = (adjW * 2 / 0.42) * 256;
-    const h = (halfH * 2 / 0.52) * 256;
-    const cx = baseX + ((typeof sp.x === "number" ? sp.x : 0) + 0.21) / 0.42 * 256;
-    const cy = (1.0 - ((typeof sp.y === "number" ? sp.y : 0.02) - (-0.30)) / 0.52) * 256;
+    const w = (adjW * 2 / (xHalf * 2)) * 256;
+    const h = (halfH * 2 / 0.595) * 256;
+    const cx = baseX + ((typeof sp.x === "number" ? sp.x : 0) + xHalf) / (xHalf * 2) * 256;
+    const cy = (baseY || 0) + (1.0 - ((typeof sp.y === "number" ? sp.y : 0.02) - (-0.30)) / 0.595) * 256;
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(baseX, baseY || 0, 256, 256);
+    ctx.clip();
     ctx.translate(cx, cy);
     if (sp.rot) ctx.rotate(sp.rot);
+    if (sp.flipX) ctx.scale(-1, 1);
     ctx.drawImage(im, -w / 2, -h / 2, w, h);
     ctx.restore();
+  }
+
+  function drawTopLayerSpec(sp, im) {
+    if (!im.naturalWidth) return;
+    const asp = im.naturalHeight / Math.max(1, im.naturalWidth);
+    const sc = typeof sp.scale === "number" ? sp.scale : 0.45;
+    const halfW = 0.132 * sc;
+    const halfH = Math.min(0.145 * sc, halfW * asp);
+    const adjW = halfH / Math.max(0.01, asp);
+    const w = (adjW * 2 / 0.50) * topC.width;
+    const h = (halfH * 2 / 0.32) * topC.height;
+    const cx = (((typeof sp.x === "number" ? sp.x : 0) + 0.25) / 0.50) * topC.width;
+    const cy = (((typeof sp.y === "number" ? sp.y : 0) + 0.16) / 0.32) * topC.height;
+    topCtx.save();
+    topCtx.translate(cx, cy);
+    if (sp.rot) topCtx.rotate(sp.rot);
+    if (sp.flipX) topCtx.scale(-1, 1);
+    topCtx.drawImage(im, -w / 2, -h / 2, w, h);
+    topCtx.restore();
   }
 
   function tryDraw() {
@@ -3244,6 +3337,7 @@ function buildItemAtlas(item) {
     if (loaded < totalNeed) return;
     if (item._atlasToken !== myToken || tex._dead) return;
     ctx.clearRect(0, 0, 512, 512);
+    topCtx.clearRect(0, 0, topC.width, topC.height);
     const sc = item.artScale || 1.0;
     const ox = item.artOffsetX || (item.design && item.design.artOffsetX) || 0;
     const oy = item.artOffsetY || (item.design && item.design.artOffsetY) || 0;
@@ -3252,20 +3346,25 @@ function buildItemAtlas(item) {
     if (!item.backMain) {
       if (mainImg.naturalWidth && !lo) {
         const isFrontOnly = Boolean(item.design && item.design.frontOnly);
-        drawLayerSpec({ x: mainX, y: mainY, scale: (isFrontOnly ? 0.56 : 0.76) * sc }, mainImg, 0);
+        drawLayerSpec({ x: mainX, y: mainY, scale: (isFrontOnly ? 0.56 : 0.76) * sc }, mainImg, 0, 0, false);
       }
       if (frontImgs.length) {
-        frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
+        frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0, 0, false));
       }
-      backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
+      backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256, 0, false));
     } else {
-      frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0));
+      frontImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 0, 0, false));
       if (lo) {
-        backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256));
+        backImgs.forEach(({ sp, im }) => drawLayerSpec(sp, im, 256, 0, false));
       } else if (mainImg.naturalWidth) {
-        drawLayerSpec({ x: mainX, y: mainY, scale: 0.90 * sc }, mainImg, 256);
+        drawLayerSpec({ x: mainX, y: mainY, scale: 0.90 * sc }, mainImg, 256, 0, false);
       }
     }
+    sideImgs.forEach(({ sp, im }) => {
+      if (sp.side === "top") drawTopLayerSpec(sp, im);
+      else if (sp.side === "right") drawLayerSpec(sp, im, 256, 256, true);
+      else drawLayerSpec(sp, im, 0, 256, true);
+    });
     if (item.backMain && mainImg.naturalWidth && !lo) {
       const asp = mainImg.naturalHeight / (mainImg.naturalWidth || 1);
       const wideWing = (item.design && item.design.id === "neon-caido-alas") ? 1.32 : 1.0;
@@ -3273,6 +3372,7 @@ function buildItemAtlas(item) {
       ctx.drawImage(mainImg, 256 + 128 + ox - w/2, 118 + oy - h/2, w, h);
     }
     uploadCrispAtlas(tex, c);
+    uploadCrispAtlasUnit(topTex, topC, gl.TEXTURE6);
   }
   mainImg.onload = tryDraw; mainImg.onerror = tryDraw;
   frontImgs.forEach(({ sp, im }) => {
@@ -3280,6 +3380,10 @@ function buildItemAtlas(item) {
     im.src = sp.img;
   });
   backImgs.forEach(({ sp, im }) => {
+    im.onload = tryDraw; im.onerror = tryDraw;
+    im.src = sp.img;
+  });
+  sideImgs.forEach(({ sp, im }) => {
     im.onload = tryDraw; im.onerror = tryDraw;
     im.src = sp.img;
   });
@@ -4291,12 +4395,17 @@ function toggleTheme() {
         const dObj = {
           id: pr.id,
           name: pr.titulo || pr.title || pr.id,
-          special: Boolean(pr.specialEdition),
+          special: Boolean(pr.specialEdition || pr.special || pr.edicion_especial),
           frontMain: Boolean(pr.frontMain),
           frontOnly: Boolean(pr.frontOnly),
           layersOnly: Boolean(pr.layersOnly),
           frontLayers: Array.isArray(pr.frontLayers) ? pr.frontLayers : null,
           backLayers: Array.isArray(pr.backLayers) ? pr.backLayers : null,
+          sideLayers: Array.isArray(pr.sideLayers) ? pr.sideLayers : null,
+          precios: (pr.precios && typeof pr.precios === "object") ? pr.precios : null,
+          basesPermitidas: Array.isArray(pr.basesPermitidas) ? pr.basesPermitidas : null,
+          defaultBase: pr.defaultBase || null,
+          tipo_estampado: pr.tipo_estampado || null,
           artOffsetX: typeof pr.artOffsetX === "number" ? pr.artOffsetX : 0,
           artOffsetY: typeof pr.artOffsetY === "number" ? pr.artOffsetY : 0,
           curated: colors,
@@ -4319,6 +4428,7 @@ function toggleTheme() {
         try {
           if (it) it._atlasToken = -1;
           if (it && it.atlasTex) { it.atlasTex._dead = true; gl.deleteTexture(it.atlasTex); }
+          if (it && it.topTex) { it.topTex._dead = true; gl.deleteTexture(it.topTex); }
         } catch (_) {}
       });
       const nextItems = converted.map(makeRackItemFromDesign);
@@ -4717,6 +4827,7 @@ function drawShirt(item, M, PV, dim, poseVec, walkArm, useF03) {
   gl.uniform3fv(gl.getUniformLocation(pShirt, "uBaseCol"), hexToRgb(COLORS_HEX[item.color] || "#18181F"));
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAO); gl.uniform1i(gl.getUniformLocation(pShirt, "uAO"), 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, item.atlasTex); gl.uniform1i(gl.getUniformLocation(pShirt, "uAtlas"), 1);
+  gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, item.topTex || _blankTopTex); gl.uniform1i(gl.getUniformLocation(pShirt, "uTopAtlas"), 6);
   const lp = gl.getAttribLocation(pShirt, "aPos"), ln = gl.getAttribLocation(pShirt, "aNorm"), lu = gl.getAttribLocation(pShirt, "aUV");
   const isF03 = Boolean(useF03 && f03ShirtReady);
   gl.bindBuffer(gl.ARRAY_BUFFER, isF03 ? bF03Pos : bSPos); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 0, 0);
