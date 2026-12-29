@@ -2383,6 +2383,22 @@
                     <button type="button" class="mini-link" data-dcol-add="${d.id}" data-dcol-name="${c}" style="font-size:10px;padding:3px 7px;display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:999px;background:${COLORS_HEX[c] || "#111"};border:1px solid rgba(255,255,255,0.25);display:inline-block;"></span>+ ${c}</button>
                   `).join("")}
                 </div>
+                ${(() => {
+                  const pool = GARMENTS.filter((g) => g.active !== false);
+                  const rawAllowed = Array.isArray(ov.basesPermitidas) && ov.basesPermitidas.length
+                    ? ov.basesPermitidas
+                    : (Array.isArray(d.basesPermitidas) && d.basesPermitidas.length ? d.basesPermitidas : pool.map((g) => g.id));
+                  const allowedSet = new Set(rawAllowed);
+                  return `
+                    <div class="field-lbl" style="margin-top:6px;">Calidades / Siluetas avaladas (toca para activar o quitar en la tienda):</div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      ${pool.map((g) => {
+                        const on = allowedSet.has(g.id);
+                        return `<button type="button" class="swatch-btn ${on ? "active" : ""}" data-dbase-id="${d.id}" data-dbase-gid="${g.id}" style="min-height:30px;font-size:11px;padding:4px 9px;${on ? "" : "opacity:0.42;text-decoration:line-through;"}">${on ? "✓ " : "✕ "}${g.shortName || g.name}</button>`;
+                      }).join("")}
+                    </div>
+                  `;
+                })()}
               </div>
             ` : ""}
           </div>
@@ -2529,6 +2545,37 @@
         }
         renderInventory();
         persistOverrides(`${c} asignado al diseño`);
+      }));
+      box.querySelectorAll("[data-dbase-id]").forEach((b) => b.addEventListener("click", async () => {
+        const id = b.dataset.dbaseId, gid = b.dataset.dbaseGid;
+        const d = getAllCatalogDesigns().find((x) => x.id === id);
+        if (!d) return;
+        const pool = GARMENTS.filter((g) => g.active !== false).map((g) => g.id);
+        overrides.designs[id] = overrides.designs[id] || {};
+        const cur = Array.isArray(overrides.designs[id].basesPermitidas) && overrides.designs[id].basesPermitidas.length
+          ? overrides.designs[id].basesPermitidas.slice()
+          : (Array.isArray(d.basesPermitidas) && d.basesPermitidas.length ? d.basesPermitidas.slice() : pool.slice());
+        const set = new Set(cur);
+        const removing = set.has(gid);
+        if (removing) {
+          if (set.size <= 1) { toast("Debe quedar al menos 1 calidad avalada"); return; }
+          set.delete(gid);
+        } else {
+          set.add(gid);
+        }
+        const next = pool.filter((x) => set.has(x));
+        overrides.designs[id].basesPermitidas = next;
+        const gObj = GARMENTS.find((g) => g.id === gid);
+        const gName = (gObj && (gObj.shortName || gObj.name)) || gid;
+        renderInventory();
+        await persistOverrides(`${gName} ${removing ? "QUITADA" : "AVALADA"} en ${d.title || id}`);
+        if (d._cloud && isAdminSignedIn && window.ON_RAD4R_CLOUD?.admin?.publishDesign) {
+          try {
+            const cleanCloud = Object.assign({}, d, { basesPermitidas: next });
+            delete cleanCloud._cloud;
+            await window.ON_RAD4R_CLOUD.admin.publishDesign(cleanCloud);
+          } catch (_) {}
+        }
       }));
     }
 

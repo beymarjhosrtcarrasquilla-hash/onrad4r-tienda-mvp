@@ -5395,6 +5395,10 @@ html[data-theme="light"] .primary-btn:disabled {
     if (design && design.precios && typeof design.precios === "object" && Number(design.precios[garment.id]) > 0) {
       return Number(design.precios[garment.id]);
     }
+    if (design && (design.specialEdition || design.edicion_especial || design.special)) {
+      if (garment.id === "boxy_250") return 100000;
+      if (garment.id === "heavy_310") return 110000;
+    }
     if (isCustomFullUpgrade(customLayers)) return garment.priceFull;
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
   }
@@ -8836,48 +8840,24 @@ html[data-theme="light"] .primary-btn:disabled {
 </script>
 <div id="img-lightbox-modal" onclick="if(event.target===this||event.target.id==='img-lightbox-scroll')window.closeCoverLightbox()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(8,8,10,0.94);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;padding:16px;box-sizing:border-box;">
   <div style="position:fixed;top:14px;right:14px;left:14px;display:flex;align-items:center;justify-content:space-between;z-index:10001;pointer-events:none;">
-    <span id="img-lightbox-title" style="color:#E4E4E7;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;background:rgba(16,16,20,0.75);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;"></span>
-    <div style="display:flex;gap:8px;pointer-events:auto;">
-      <button id="img-lightbox-zoom-btn" type="button" onclick="window.toggleCoverLightboxZoom()" style="border:1px solid rgba(255,255,255,0.22);background:rgba(20,20,26,0.85);color:#F4F4F5;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;">Zoom 2×</button>
-      <button type="button" onclick="window.closeCoverLightbox()" aria-label="Cerrar imagen" style="border:1px solid rgba(255,255,255,0.22);background:rgba(20,20,26,0.85);color:#F4F4F5;border-radius:999px;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;">×</button>
-    </div>
+    <span id="img-lightbox-title" style="color:#E4E4E7;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;background:rgba(16,16,20,0.75);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;"></span>
+    <button type="button" onclick="window.closeCoverLightbox()" aria-label="Cerrar imagen" style="pointer-events:auto;border:1px solid rgba(255,255,255,0.22);background:rgba(20,20,26,0.85);color:#F4F4F5;border-radius:999px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;">×</button>
   </div>
   <div id="img-lightbox-scroll" style="width:100%;height:100%;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch;">
-    <img id="img-lightbox-img" src="" alt="" onclick="window.toggleCoverLightboxZoom()" style="max-width:96vw;max-height:84vh;object-fit:contain;border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,0.65);cursor:zoom-in;transition:transform 0.22s ease, max-width 0.22s ease, max-height 0.22s ease;" />
+    <img id="img-lightbox-img" src="" alt="" style="max-width:96vw;max-height:86vh;object-fit:contain;border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,0.65);" />
   </div>
 </div>
 <script>
 (function() {
-  var zoomed = false;
-  function updateZoomUI() {
-    var img = document.getElementById("img-lightbox-img");
-    var btn = document.getElementById("img-lightbox-zoom-btn");
-    if (!img) return;
-    if (zoomed) {
-      img.style.maxWidth = "none";
-      img.style.maxHeight = "none";
-      img.style.width = "190%";
-      img.style.cursor = "zoom-out";
-      if (btn) btn.textContent = "Zoom 1×";
-    } else {
-      img.style.maxWidth = "96vw";
-      img.style.maxHeight = "84vh";
-      img.style.width = "auto";
-      img.style.cursor = "zoom-in";
-      if (btn) btn.textContent = "Zoom 2×";
-    }
-  }
   window.openCoverLightbox = function(src, title) {
     if (!src) return;
     var modal = document.getElementById("img-lightbox-modal");
     var img = document.getElementById("img-lightbox-img");
     var ttl = document.getElementById("img-lightbox-title");
     if (!modal || !img) return;
-    zoomed = false;
     img.src = src;
     img.alt = title || "";
     if (ttl) ttl.textContent = title || "Vista ampliada";
-    updateZoomUI();
     modal.style.display = "flex";
     document.body.style.overflow = "hidden";
   };
@@ -8886,11 +8866,6 @@ html[data-theme="light"] .primary-btn:disabled {
     if (!modal) return;
     modal.style.display = "none";
     document.body.style.overflow = "";
-    zoomed = false;
-  };
-  window.toggleCoverLightboxZoom = function() {
-    zoomed = !zoomed;
-    updateZoomUI();
   };
   document.addEventListener("keydown", function(ev) {
     if (ev.key === "Escape") {

@@ -187,6 +187,10 @@
     if (design && design.precios && typeof design.precios === "object" && Number(design.precios[garment.id]) > 0) {
       return Number(design.precios[garment.id]);
     }
+    if (design && (design.specialEdition || design.edicion_especial || design.special)) {
+      if (garment.id === "boxy_250") return 100000;
+      if (garment.id === "heavy_310") return 110000;
+    }
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
   }
 
