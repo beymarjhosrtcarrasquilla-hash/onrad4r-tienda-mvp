@@ -184,7 +184,20 @@
   }
 
   function getDesignPrice(design, garment) {
+    if (design && design.precios && typeof design.precios === "object" && Number(design.precios[garment.id]) > 0) {
+      return Number(design.precios[garment.id]);
+    }
     return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
+  }
+
+  function getAllowedGarmentsForDesign(design) {
+    const active = getActiveGarments();
+    if (design && Array.isArray(design.basesPermitidas) && design.basesPermitidas.length) {
+      const allowed = new Set(design.basesPermitidas);
+      const filtered = active.filter((g) => allowed.has(g.id));
+      if (filtered.length) return filtered;
+    }
+    return active;
   }
 
   function showToast(msg) {
@@ -300,8 +313,12 @@
   }
 
   function renderDesignCard(d) {
-    const fallbackBase = getActiveGarments()[0] || GARMENTS[0];
-    const activeBase = getGarment(state.selectedBaseId || fallbackBase.id);
+    const allowedBases = getAllowedGarmentsForDesign(d);
+    const fallbackBase = allowedBases[0] || getActiveGarments()[0] || GARMENTS[0];
+    const pickedId = state.selectedBaseId && allowedBases.some((g) => g.id === state.selectedBaseId)
+      ? state.selectedBaseId
+      : fallbackBase.id;
+    const activeBase = getGarment(pickedId);
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const stampBadge = d.specialEdition
@@ -544,7 +561,11 @@
     const design = getDesign(designId);
     if (!design) return;
     state.activeDesignId = design.id;
-    state.cfg.garmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
+    const allowedGarments = getAllowedGarmentsForDesign(design);
+    const preferredGarmentId = normalizeGarmentId(state.selectedBaseId || design.defaultBase || "oversize_250");
+    state.cfg.garmentId = allowedGarments.some((g) => g.id === preferredGarmentId)
+      ? preferredGarmentId
+      : (allowedGarments.some((g) => g.id === design.defaultBase) ? design.defaultBase : allowedGarments[0].id);
     state.cfg.showAllColors = false;
     state.cfg.previewMode = "mockup";
     state.cfg.customLayers = [];
@@ -613,7 +634,7 @@
 
     // 1. Garments
     const garmentGrid = document.getElementById("cfg-garment-grid");
-    garmentGrid.innerHTML = getActiveGarments().map((g) => {
+    garmentGrid.innerHTML = getAllowedGarmentsForDesign(design).map((g) => {
       const gp = getDesignPrice(design, g);
       const isActive = g.id === garment.id;
       return `
