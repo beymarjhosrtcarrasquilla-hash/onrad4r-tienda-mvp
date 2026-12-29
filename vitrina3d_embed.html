@@ -605,9 +605,57 @@
     background: rgba(13, 13, 20, 0.84);
   }
   body.mannequin-cam .man-back-btn { display: inline-flex; }
-body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
+  body.mannequin-cam #btn-man-gender-top,
+  body.mannequin-cam #btn-man-scene-top { display: inline-flex !important; }
   body.mannequin-cam #btn-free-cam,
   body.mannequin-cam #btn-gyro { display: none; }
+  .holo-man-dock {
+    width: 100%;
+    max-width: 420px;
+    padding: 10px 12px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(196, 181, 253, 0.34) !important;
+    background: rgba(11, 11, 18, 0.86) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48) !important;
+  }
+  body.light .holo-man-dock {
+    border-color: rgba(17, 17, 20, 0.16) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+  }
+  .holo-man-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .man-q-walk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: #F4F4F5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .man-q-walk-btn.active {
+    border-color: rgba(168, 85, 247, 0.85);
+    background: rgba(168, 85, 247, 0.28);
+    color: #F5F3FF;
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+  }
+  body.light .man-q-walk-btn {
+    border-color: rgba(17, 17, 20, 0.18);
+    background: rgba(17, 17, 20, 0.06);
+    color: #18181B;
+  }
 
   .man-brand-badge {
     display: none;
@@ -832,6 +880,50 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
   }
   body.is-pulled-sales .sales-card-3d {
     display: flex;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), padding 0.22s ease, gap 0.22s ease;
+  }
+  .sc3d-grabber {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 0 0 4px;
+    margin-top: -2px;
+    border: 0;
+    background: transparent;
+    color: rgba(244, 244, 245, 0.65);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .sc3d-grabber-bar {
+    width: 34px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  body.light .sc3d-grabber {
+    color: rgba(24, 24, 27, 0.6);
+  }
+  body.light .sc3d-grabber-bar {
+    background: rgba(24, 24, 27, 0.22);
+  }
+  .sales-card-3d.is-collapsed {
+    gap: 2px !important;
+    padding-top: 8px !important;
+    padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+  }
+  .sales-card-3d.is-collapsed .sc3d-divider,
+  .sales-card-3d.is-collapsed .sc3d-row,
+  .sales-card-3d.is-collapsed .sc3d-colors-wrap,
+  .sales-card-3d.is-collapsed .sc3d-cta-pair,
+  .sales-card-3d.is-collapsed .sc3d-kicker,
+  .sales-card-3d.is-collapsed .sc3d-deposit {
+    display: none !important;
   }
   .sc3d-head {
     display: flex;
@@ -1612,7 +1704,6 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       <span>Ropero</span>
     </button>
-    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" aria-label="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><span id="lbl-man-gender-top" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="m19 5-5.4 5.4"/><path d="M15 5h4v4"/></svg></span></button>
     <button class="pill-btn cam-free-btn" id="btn-free-cam" type="button" onclick="toggleFreeCam()" title="Activar movimiento libre de cámara" aria-label="Mover cámara">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       <span id="lbl-free-cam">Cámara</span>
@@ -1636,6 +1727,11 @@ body.mannequin-cam #btn-man-gender-top { display: inline-flex !important; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
       <span id="lbl-rack-side">Espalda</span>
     </button>
+    <button class="pill-btn" id="btn-man-scene-top" type="button" onclick="cycleEnvScene()" title="Cambiar escena / estudio" aria-label="Cambiar escena / estudio" style="display:none;padding:6px 9px !important;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+      <span id="lbl-man-scene-top">Estudio</span>
+    </button>
+    <button class="pill-btn" id="btn-man-gender-top" type="button" onclick="toggleRealManModel()" title="Cambiar maniquí Hombre / Mujer" aria-label="Cambiar maniquí Hombre / Mujer" style="display:none;padding:6px 8px !important;"><span id="lbl-man-gender-top" style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="5"/><path d="m19 5-5.4 5.4"/><path d="M15 5h4v4"/></svg></span></button>
     <button class="pill-btn" id="btn-open-cat" type="button" onclick="toggleCatalog(true)" title="Ver catálogos y cambiar prendas del Ropero 3D">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
       <span id="btn-open-cat-label">Catálogo</span>
@@ -1933,6 +2029,8 @@ let pullSpinYaw = 0.0;
 let pullSpinYawCur = 0.0;
 let pullSpinPitch = 0.0;
 let pullSpinPitchCur = 0.0;
+let pullZoom = 1.0;
+let pullZoomCur = 1.0;
 let pullSpinDragging = false;
 let editDrawerOpen = false;
 let editActiveTab = "tela";
@@ -3561,8 +3659,13 @@ function renderUI() {
       const safeC = c.replace(/'/g, "\\'");
       return `<button type="button" class="sc3d-dot ${c === item.color ? "active" : ""}" style="background:${hex};" title="${c}" aria-label="${c}" onclick="setFocusColor('${safeC}')"></button>`;
     }).join("");
+    const _scCollapsed = scEl.classList.contains("is-collapsed");
     scEl.innerHTML = `
-      <div class="sc3d-head">
+      <button type="button" class="sc3d-grabber" aria-label="${_scCollapsed ? 'Subir ficha de compra' : 'Bajar ficha para ver en pantalla completa'}" onclick="const c=this.closest('.sales-card-3d');if(c){const n=c.classList.toggle('is-collapsed');this.querySelector('span:last-child').textContent=n?'▲ Subir ficha':'▼ Bajar para ver 3D';this.setAttribute('aria-label',n?'Subir ficha de compra':'Bajar ficha para ver en pantalla completa');}">
+        <span class="sc3d-grabber-bar"></span>
+        <span>${_scCollapsed ? '▲ Subir ficha' : '▼ Bajar para ver 3D'}</span>
+      </button>
+      <div class="sc3d-head" style="cursor:pointer;" onclick="const c=this.closest('.sales-card-3d');if(c&&c.classList.contains('is-collapsed')){c.classList.remove('is-collapsed');const g=c.querySelector('.sc3d-grabber span:last-child');if(g)g.textContent='▼ Bajar para ver 3D';}">
         <div class="sc3d-title-wrap">
           <div class="sc3d-kicker">ON RAD4R · DTF MATE · ${item.garment.tag || "ALGODÓN PERUANO"}</div>
           <div class="sc3d-title">${item.design.name}</div>
@@ -3649,6 +3752,8 @@ function renderUI() {
     }).join("");
     const isLightNow = document.body.classList.contains("light");
     const scLabel = ENV_SCENES[envSceneIdx] ? ENV_SCENES[envSceneIdx].name : (isLightNow ? "Claro" : "Estudio");
+    const topScLbl = document.getElementById("lbl-man-scene-top");
+    if (topScLbl) topScLbl.textContent = scLabel;
     ctaRow.innerHTML = `
       <div class="holo-man-dock" aria-label="Controles del maniquí">
         <div class="holo-man-head">
@@ -3664,7 +3769,6 @@ function renderUI() {
             </button>
             <div class="holo-col-popover" id="man-col-pop" aria-label="Colores disponibles">${swatchBtns}</div>
           </div>
-          <button type="button" class="man-q-scene-btn" onclick="cycleEnvScene()" title="Cambiar escena del fondo" style="padding:7px 10px;">${scLabel}</button>
           ${isSpecialClientLocked(item) ? '' : `<button type="button" class="holo-icon-btn ${editDrawerOpen ? 'edit-on' : ''}" onclick="toggleEditDrawer()" title="Editar prenda" aria-label="Editar prenda">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>`}
@@ -4093,6 +4197,7 @@ function toggleProtrude() {
   protruded = !protruded;
   pullSpinYaw = 0.0;
   pullSpinPitch = 0.0;
+  pullZoom = 1.0;
   // Realistic unhook lift kick when pulling out, soft settle sway when returning to rod
   RACK[activeIdx].swingVel += protruded ? -1.45 : 1.15;
   RACK.forEach((it, i) => {
@@ -4871,12 +4976,55 @@ canvas.addEventListener("wheel", e => {
   if (camMode === "mannequin") {
     sceneCfg.c2Dist = Math.max(1.0, Math.min(4.2, sceneCfg.c2Dist * zf));
     syncSceneUI();
+  } else if (protruded) {
+    pullZoom = Math.max(0.92, Math.min(1.42, pullZoom + (e.deltaY > 0 ? -0.08 : 0.08)));
   } else if (freeCamMode) {
     orbitCam1(0, 0, zf, 0, 0);
   } else {
     stepRack(e.deltaY > 0 ? 1 : -1);
   }
 }, { passive: false });
+
+// Lightweight two-finger pinch zoom on pulled-out garment (bounded 0.92x..1.42x)
+let _pullPinchDist0 = 0;
+let _pullPinchZoom0 = 1.0;
+canvas.addEventListener("touchstart", e => {
+  if (protruded && camMode === "rack" && e.touches.length === 2) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    _pullPinchDist0 = Math.hypot(dx, dy);
+    _pullPinchZoom0 = pullZoom;
+  }
+}, { passive: true });
+canvas.addEventListener("touchmove", e => {
+  if (protruded && camMode === "rack" && e.touches.length === 2 && _pullPinchDist0 > 12) {
+    const dx = e.touches[0].clientX - e.touches[1].clientX;
+    const dy = e.touches[0].clientY - e.touches[1].clientY;
+    const ratio = Math.hypot(dx, dy) / _pullPinchDist0;
+    pullZoom = Math.max(0.92, Math.min(1.42, _pullPinchZoom0 * ratio));
+  }
+}, { passive: true });
+canvas.addEventListener("touchend", e => {
+  if (e.touches.length < 2) _pullPinchDist0 = 0;
+}, { passive: true });
+
+// Touch swipe down/up on the pulled-out price sheet grabber
+let _scSwipeY0 = null;
+document.addEventListener("touchstart", e => {
+  const g = e.target && e.target.closest ? e.target.closest(".sc3d-grabber, .sales-card-3d.is-collapsed .sc3d-head") : null;
+  if (g && e.touches.length === 1) _scSwipeY0 = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener("touchend", e => {
+  if (_scSwipeY0 === null || !e.changedTouches.length) return;
+  const dy = e.changedTouches[0].clientY - _scSwipeY0;
+  _scSwipeY0 = null;
+  const card = document.querySelector(".sales-card-3d");
+  if (!card || Math.abs(dy) < 22) return;
+  const nextCollapsed = dy > 0;
+  card.classList.toggle("is-collapsed", nextCollapsed);
+  const lbl = card.querySelector(".sc3d-grabber span:last-child");
+  if (lbl) lbl.textContent = nextCollapsed ? "▲ Subir ficha" : "▼ Bajar para ver 3D";
+}, { passive: true });
 
 // ==================== DRAW HELPERS ====================
 function drawProp(buf, M, PV, col, metal, dim) {
@@ -5402,7 +5550,8 @@ function render(now) {
       const fwdZ = tgtZ - eyeZ;
       const fwdLen = Math.hypot(fwdX, fwdY, fwdZ) || 1;
       const fx = fwdX / fwdLen, fy = fwdY / fwdLen, fz = fwdZ / fwdLen;
-      const pullDist = (aspect < 0.78) ? 1.88 : 1.56;
+      pullZoomCur += (pullZoom - pullZoomCur) * 0.14;
+      const pullDist = ((aspect < 0.78) ? 1.88 : 1.56) / pullZoomCur;
       const pullGoalX = eyeX + fx * pullDist;
       const pullGoalY = eyeY + fy * pullDist + ((aspect < 0.78) ? 0.09 : 0.05);
       const pullGoalZ = eyeZ + fz * pullDist;
@@ -5470,14 +5619,14 @@ function render(now) {
       while (vSpin < -Math.PI) vSpin += Math.PI * 2;
       it._cPrevX = it.xCur; it._cPrevZ = it.zCur; it._cPrevSpin = totalSpin;
 
-      const targetLagX = Math.max(-0.075, Math.min(0.075, -vx * 2.2));
-      const targetLagZ = Math.max(-0.075, Math.min(0.075, -vz * 2.6));
-      const targetSpin = Math.max(-0.28, Math.min(0.28, -vSpin * 3.8));
-      const motionMag = Math.min(1.0, (Math.abs(vx) + Math.abs(vz)) * 18.0 + Math.abs(vSpin) * 4.5);
-      it._cLagX += (targetLagX - it._cLagX) * 0.18;
-      it._cLagZ += (targetLagZ - it._cLagZ) * 0.18;
-      it._cSpinLag += (targetSpin - it._cSpinLag) * 0.16;
-      it._cRipple += ((motionMag * 0.018) - it._cRipple) * (motionMag > it._cRipple ? 0.25 : 0.08);
+      const targetLagX = Math.max(-0.088, Math.min(0.088, -vx * 2.5));
+      const targetLagZ = Math.max(-0.088, Math.min(0.088, -vz * 2.9));
+      const targetSpin = Math.max(-0.34, Math.min(0.34, -vSpin * 4.4));
+      const motionMag = Math.min(1.0, (Math.abs(vx) + Math.abs(vz)) * 20.0 + Math.abs(vSpin) * 5.2);
+      it._cLagX += (targetLagX - it._cLagX) * 0.14;
+      it._cLagZ += (targetLagZ - it._cLagZ) * 0.14;
+      it._cSpinLag += (targetSpin - it._cSpinLag) * 0.12;
+      it._cRipple += ((motionMag * 0.022) - it._cRipple) * (motionMag > it._cRipple ? 0.22 : 0.06);
       const lc = Math.cos(-totalSpin), ls = Math.sin(-totalSpin);
       const localLagX = it._cLagX * lc - it._cLagZ * ls;
       const localLagZ = it._cLagX * ls + it._cLagZ * lc;
@@ -5499,6 +5648,9 @@ function render(now) {
   const walkLean = Math.cos(walkPhase) * 0.06 * walkAmpCur;
   const walkArm = Math.sin(walkPhase) * walkAmpCur;
   const idleBreath = Math.sin(now * 0.0018) * 0.004 * (1.0 - walkAmpCur);
+  const idleTwist = (0.052 + Math.sin(now * 0.00085) * 0.018) * (1.0 - walkAmpCur);
+  const idleLean = (0.016 + Math.cos(now * 0.00072) * 0.006) * (1.0 - walkAmpCur);
+  const idleChest = Math.sin(now * 0.0014) * 0.006 * (1.0 - walkAmpCur);
 
   // In Camera 1: manYaw angles the mannequin toward the viewer; in Camera 2: faces -Z directly toward Camera 2!
   const manYawC1 = sceneCfg.manYaw * Math.PI / 180;
@@ -5510,9 +5662,9 @@ function render(now) {
     mul4(rotY4(manYawCur), scale4(ms, ms, ms))
   );
   const manDim = (0.90 * (1.0 - activePull * 0.52 * (1.0 - b))) + b * 0.14;
-  const manPose = [walkTwist, walkLean, walkAmpCur * 0.04];
+  const manPose = [walkTwist + idleTwist, walkLean + idleLean, walkAmpCur * 0.04 + idleChest];
 
-  drawShirt(actItem, M_man, PV, manDim, manPose, walkArm, activeRealManId === "f03", [0, 0, walkTwist * 0.18, 0.002 + walkAmpCur * 0.008]);
+  drawShirt(actItem, M_man, PV, manDim, manPose, walkArm, activeRealManId === "f03", [0, 0, manPose[0] * 0.14, 0.0022 + walkAmpCur * 0.008]);
 
   if (realManReady) {
     drawRealMannequin(M_man, PV, manDim, manPose);
