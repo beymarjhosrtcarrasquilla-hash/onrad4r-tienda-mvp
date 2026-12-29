@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T18:10:00-05:00",
+  "updatedAt": "2026-12-29T12:35:41-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,96 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "mukade-360",
+      "code": "46",
+      "fecha": "2026-12-29",
+      "titulo": "Mukade 360° — Edición Especial",
+      "subcollection": "Oriental Dark · Edición Especial 360°",
+      "story": "Edición Especial envolvente 360° con ciempiés Mukade en espalda completa, cabeza sobre el hombro superior, curva lateral derecha, cola bifurcada izquierda y flor Higanbana centrada en el pecho.",
+      "tendenciaCali": "Pieza premium de alto impacto visual en Boxy Fit 250g (\\.000) y Heavyweight 310g (\\.000).",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "edicion_especial": true,
+      "special": true,
+      "layersOnly": true,
+      "frontMain": false,
+      "defaultBase": "boxy_250",
+      "basesPermitidas": [
+        "boxy_250",
+        "heavy_310"
+      ],
+      "precios": {
+        "boxy_250": 105000,
+        "heavy_310": 115000
+      },
+      "curatedColors": [
+        "Negro"
+      ],
+      "previewUrl": "./assets/redes/feed_46_mukade_360.jpg",
+      "artUrl": "./assets/artes_web/arte_46_mukade_360_espalda.png",
+      "promoUrl": "./assets/redes/story_poster_46_mukade_360.jpg",
+      "backLayers": [
+        {
+          "id": "pieza-espalda",
+          "name": "Espalda Mukade",
+          "img": "./assets/artes_web/arte_46_mukade_360_espalda.png",
+          "x": 0,
+          "y": -0.0037,
+          "scale": 1.2927,
+          "rot": 0.0153,
+          "flipX": false
+        }
+      ],
+      "frontLayers": [
+        {
+          "id": "pieza-flor",
+          "name": "Flor Higanbana",
+          "img": "./assets/artes_frente/arte_46_mukade_360_pecho_flor.png",
+          "x": 0,
+          "y": 0.0906,
+          "scale": 0.2,
+          "rot": -0.0073,
+          "flipX": false
+        }
+      ],
+      "sideLayers": [
+        {
+          "id": "pieza-cabeza",
+          "name": "Cabeza Hombro",
+          "side": "top",
+          "img": "./assets/artes_frente/arte_46_mukade_360_hombro_cabeza.png",
+          "x": 0.1257,
+          "y": 0.0126,
+          "scale": 0.4632,
+          "rot": 0.0178,
+          "flipX": false
+        },
+        {
+          "id": "pieza-curva",
+          "name": "Curva Lateral",
+          "side": "right",
+          "img": "./assets/artes_frente/arte_46_mukade_360_costado_der.png",
+          "x": 0.0184,
+          "y": -0.0945,
+          "scale": 0.7455,
+          "rot": 0.0595,
+          "flipX": false
+        },
+        {
+          "id": "pieza-cola",
+          "name": "Cola Bifurcada",
+          "side": "left",
+          "img": "./assets/artes_frente/arte_46_mukade_360_costado_izq.png",
+          "x": -0.0311,
+          "y": -0.1699,
+          "scale": 0.9356,
+          "rot": 0.1022,
+          "flipX": false
+        }
+      ]
+    },
     {
       "id": "senal-nocturna-mangas",
       "code": "31",
