@@ -2598,6 +2598,10 @@
         frontLayers: Array.isArray(p.frontLayers) ? p.frontLayers : [],
         backLayers: Array.isArray(p.backLayers) ? p.backLayers : [],
         sideLayers: Array.isArray(p.sideLayers) ? p.sideLayers : [],
+        specialEdition: Boolean(p.specialEdition || p.special || p.edicion_especial),
+        edicion_especial: Boolean(p.specialEdition || p.special || p.edicion_especial),
+        precios: (p.precios && typeof p.precios === "object") ? p.precios : null,
+        basesPermitidas: Array.isArray(p.basesPermitidas) ? p.basesPermitidas : null,
         defaultColor: p.defaultColor || colors[0],
         recommendedColors: colors,
         defaultBase: p.defaultBase || "oversize_250"
@@ -2959,10 +2963,10 @@
       if (!id) { resetUpdBtn(); toast("Abre una propuesta desde el Ropero 3D o Inventario para actualizarla"); return; }
       const allL = Array.isArray(msg.savedLayers) ? msg.savedLayers : [];
       if (!allL.length) { resetUpdBtn(); toast("El diseño no tiene capas para guardar"); return; }
-      const toL = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65, rot: l.rot || 0 });
+      const toL = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65, rot: l.rot || 0, flipX: Boolean(l.flipX) });
       const frontLayers = allL.filter((l) => l.side === "front").map(toL);
       const backLayers = allL.filter((l) => l.side === "back").map(toL);
-      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map((l) => Object.assign(toL(l), { side: l.side }));
+      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right" || l.side === "top").map((l) => Object.assign(toL(l), { side: l.side }));
       const onlyFront = frontLayers.length > 0 && backLayers.length === 0;
       const maxScale = allL.reduce((m, l) => Math.max(m, l.scale || 0), 0);
       const editorToStoreBase = { basica_190: "clasica_250", algodon_310: "heavy_310" };
@@ -3279,10 +3283,10 @@
       const colors = Array.from(diySelectedColors);
       const edLabels = { anime: "Anime & Manga", urbano: "Urbano / Oriental & Cyber", pop: "Cultura Pop & Retro", musica: "Música, Hip-Hop & Calle", minimalista: "Minimalista, Culto & Frases" };
       const allL = Array.isArray(msg.savedLayers) ? msg.savedLayers : [];
-      const toPropLayer = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65 });
+      const toPropLayer = (l) => ({ name: l.name || "Capa", img: l.src || "", x: l.x || 0, y: l.y || 0, scale: l.scale || 0.65, rot: l.rot || 0, flipX: Boolean(l.flipX) });
       const frontLayers = allL.filter((l) => l.side === "front").map(toPropLayer);
       const backLayers = allL.filter((l) => l.side === "back").map(toPropLayer);
-      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right").map(toPropLayer);
+      const sideLayers = allL.filter((l) => l.side === "left" || l.side === "right" || l.side === "top").map((l) => Object.assign(toPropLayer(l), { side: l.side }));
       const propId = "diy-" + Date.now();
       const propObj = {
         id: propId,
