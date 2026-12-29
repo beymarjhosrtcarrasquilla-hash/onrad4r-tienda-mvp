@@ -3468,13 +3468,26 @@
 
     // ==================== 5B. CONTROL DE CLIENTES (CRM) ====================
     function normalizeCustomerKey(order) {
-      const contact = String(order.customerContact || "").replace(/[^\w@]/g, "").toLowerCase();
+      const raw = String((order && order.customerContact) || "").trim();
+      const lower = raw.toLowerCase();
+      const digits = raw.replace(/\D/g, "");
+      if (digits.length >= 10) {
+        return "c_" + digits.slice(-10);
+      }
+      if (lower.includes("@") && lower.length >= 5) {
+        return "c_" + lower.replace(/\s+/g, "").replace(/[^\w.@+-]/g, "").slice(0, 60);
+      }
+      if (digits.length >= 7) {
+        return "c_" + digits;
+      }
+      const contact = lower.replace(/[^\w@]/g, "");
       if (contact.length >= 5) return "c_" + contact.slice(0, 60);
-      const name = String(order.customerName || "cliente").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
+      const name = String((order && order.customerName) || "cliente").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
       return "n_" + (name || "anonimo");
     }
 
     function buildCustomersList() {
+      const tagRank = { Regular: 1, Frecuente: 2, Mayorista: 3, VIP: 4 };
       const map = new Map();
       cloudOrders.forEach((o) => {
         const key = normalizeCustomerKey(o);
@@ -3507,8 +3520,12 @@
 
       Object.keys(cloudCustomers || {}).forEach((k) => {
         const prof = cloudCustomers[k] || {};
-        const cur = map.get(k) || {
-          key: k,
+        const fallbackContact = prof.contact || (k.startsWith("c_") ? k.slice(2) : "");
+        const canonicalKey = fallbackContact
+          ? normalizeCustomerKey({ customerContact: fallbackContact, customerName: prof.name })
+          : k;
+        const cur = map.get(canonicalKey) || {
+          key: canonicalKey,
           name: prof.name || "Cliente",
           contact: prof.contact || "",
           address: prof.address || "",
@@ -3518,12 +3535,24 @@
           totalItems: 0,
           lastOrderIso: ""
         };
-        cur.tag = prof.tag || (cur.orders.length >= 2 ? "Frecuente" : "Regular");
-        cur.notes = prof.notes || "";
-        if (prof.name) cur.name = prof.name;
-        if (prof.contact) cur.contact = prof.contact;
-        if (prof.address) cur.address = prof.address;
-        map.set(k, cur);
+        const nextTag = prof.tag || (cur.orders.length >= 2 ? "Frecuente" : "Regular");
+        if (!cur.tag || (tagRank[nextTag] || 0) > (tagRank[cur.tag] || 0)) {
+          cur.tag = nextTag;
+        }
+        const nextNotes = String(prof.notes || "").trim();
+        if (nextNotes) {
+          if (!cur.notes) {
+            cur.notes = nextNotes;
+          } else if (!cur.notes.includes(nextNotes)) {
+            cur.notes = cur.notes + "\n" + nextNotes;
+          }
+        } else if (!cur.notes) {
+          cur.notes = "";
+        }
+        if (prof.name && (!cur.name || cur.name === "Cliente Web" || cur.name === "Cliente")) cur.name = prof.name;
+        if (prof.contact && !cur.contact) cur.contact = prof.contact;
+        if (prof.address && !cur.address) cur.address = prof.address;
+        map.set(canonicalKey, cur);
       });
 
       return Array.from(map.values()).map((c) => {
