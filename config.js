@@ -76,8 +76,8 @@ window.ON_RAD4R_DATA = {
       badge: "★ FRESCA & LIVIANA",
       fabric: "100% Algodón · Suelta clásica y fresca",
       description: "100% algodón cómodo de uso diario en Cali con acabado DTF mate.",
-      priceSencilla: 55000,
-      priceFull: 62000,
+      priceSencilla: 49000,
+      priceFull: 55000,
       colorNote: "14 tonos disponibles según stock diario",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "oversize_esencial" },
@@ -141,8 +141,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★★ STREETWEAR",
       fabric: "100% Algodón Peruano 250g · Ancha y corta",
       description: "Corte cuadrado contemporáneo más ancho y ligeramente más corto en algodón peruano.",
-      priceSencilla: 78000,
-      priceFull: 85000,
+      priceSencilla: 70000,
+      priceFull: 75000,
       colorNote: "5 tonos esenciales en corte Boxy",
       cuts: [
         { id: "boxy", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "boxy_250" },
@@ -160,8 +160,8 @@ window.ON_RAD4R_DATA = {
       badge: "★★★★ TOP PREMIUM",
       fabric: "100% Algodón Peruano 310g · Edición Pro",
       description: "Nuestro máximo grosor de colección en 100% algodón peruano: estructura firme y presencia premium.",
-      priceSencilla: 88000,
-      priceFull: 95000,
+      priceSencilla: 85000,
+      priceFull: 90000,
       colorNote: "4 tonos esenciales de colección Heavyweight",
       cuts: [
         { id: "unisex", label: "Hombre / Unisex", sizes: ["S", "M", "L", "XL"], guideKey: "heavy_310" },
