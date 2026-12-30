@@ -28,6 +28,70 @@
   },
   "propuestas": [
     {
+      "id": "luffy-frente",
+      "code": "49",
+      "fecha": "2026-12-29",
+      "titulo": "Luffy // Frente Costado",
+      "subcollection": "Anime Stencil · Frente Protagonista",
+      "story": "Silueta stencil en dos tintas planas (blanco hueso y rojo carmesí) en el costado frontal izquierdo sobre negro profundo. Espalda limpia con kanji 麦 carmesí en la nuca.",
+      "tendenciaCali": "Estética minimalista de dos tintas planas sobre algodón negro profundo Oversize 230g.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": true,
+      "frontLayers": [],
+      "backLayers": [
+        {
+          "name": "Kanji Nuca 麦",
+          "img": "./assets/artes_frente/back_49_luffy_nuca.png",
+          "x": 0,
+          "y": -0.24,
+          "scale": 0.11
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_49_luffy_frente.jpg",
+      "artUrl": "./assets/artes_web/arte_49_luffy_frente.png",
+      "promoUrl": "./assets/redes/story_poster_49_luffy_frente.jpg"
+    },
+    {
+      "id": "roshi-frente",
+      "code": "50",
+      "fecha": "2026-12-29",
+      "titulo": "Roshi // Frente Costado",
+      "subcollection": "Anime Stencil · Frente Protagonista",
+      "story": "Retrato stencil de alto contraste en blanco hueso y naranja en el costado frontal derecho sobre negro profundo. Espalda limpia con kanji 亀 naranja en la nuca.",
+      "tendenciaCali": "Tinta plana mate de alto impacto visual sobre Oversize 230g negra profunda.",
+      "edition": "anime",
+      "editionLabel": "Anime & Manga",
+      "tipo_estampado": "full",
+      "frontMain": true,
+      "frontLayers": [],
+      "backLayers": [
+        {
+          "name": "Kanji Nuca 亀",
+          "img": "./assets/artes_frente/back_50_roshi_nuca.png",
+          "x": 0,
+          "y": -0.24,
+          "scale": 0.11
+        }
+      ],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_50_roshi_frente.jpg",
+      "artUrl": "./assets/artes_web/arte_50_roshi_frente.png",
+      "promoUrl": "./assets/redes/story_poster_50_roshi_frente.jpg"
+    },
+    {
       "id": "oni-blossom",
       "code": "47",
       "fecha": "2026-12-29",
