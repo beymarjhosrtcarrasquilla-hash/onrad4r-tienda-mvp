@@ -28,6 +28,70 @@
   },
   "propuestas": [
     {
+      "id": "oni-blossom",
+      "code": "47",
+      "fecha": "2026-12-29",
+      "titulo": "Oni Blossom // Akuma",
+      "subcollection": "Oriental Dark · Drop Negro Puro",
+      "story": "Máscara Hannya Oni en blanco hueso y carmesí con katanas cruzadas, flores de cerezo y kanji 悪魔 en espalda protagonista sobre negro profundo. Pecho izquierdo con sello circular carmesí 悪魔.",
+      "tendenciaCali": "Gráfica japonesa de alto contraste sobre algodón negro profundo Oversize 230g.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Sello Carmesí Akuma",
+          "img": "./assets/artes_frente/front_47_oni_blossom.png",
+          "x": 0.14,
+          "y": -0.14,
+          "scale": 0.14
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_47_oni_blossom.jpg",
+      "artUrl": "./assets/artes_web/arte_47_oni_blossom.png",
+      "promoUrl": "./assets/redes/story_poster_47_oni_blossom.jpg"
+    },
+    {
+      "id": "enso-caligrafia",
+      "code": "48",
+      "fecha": "2026-12-29",
+      "titulo": "Enso // Caligrafía Roja",
+      "subcollection": "Oriental Dark · Drop Negro Puro",
+      "story": "Trazo puro de pincelada seca con círculo ensō carmesí y caligrafía vertical 恭喜發財 en espalda protagonista sobre negro profundo. Pecho izquierdo con sello circular carmesí 財.",
+      "tendenciaCali": "Minimalismo de 2 tintas planas (blanco y carmesí) de acabado mate sobre Oversize 230g negra.",
+      "edition": "urbano",
+      "editionLabel": "Urbano / Oriental & Cyber",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Sello Carmesí Enso",
+          "img": "./assets/artes_frente/front_48_enso_caligrafia.png",
+          "x": 0.14,
+          "y": -0.14,
+          "scale": 0.14
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro",
+        "Hueso"
+      ],
+      "previewUrl": "./assets/redes/feed_48_enso_caligrafia.jpg",
+      "artUrl": "./assets/artes_web/arte_48_enso_caligrafia.png",
+      "promoUrl": "./assets/redes/story_poster_48_enso_caligrafia.jpg"
+    },
+    {
       "id": "mukade-360",
       "code": "46",
       "fecha": "2026-12-29",
