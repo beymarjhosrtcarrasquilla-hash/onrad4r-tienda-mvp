@@ -2367,11 +2367,14 @@ void main() {
   float inkAlphaMax = 0.0;
   float vy = 1.0 - (vObjPos.y - (-0.30)) / 0.595;
   if (gl_FrontFacing && vy >= 0.0 && vy <= 1.0) {
-    float ux = (vObjPos.x + 0.21) / 0.42;
-    if (ux >= 0.0 && ux <= 1.0 && abs(vObjPos.x) < 0.212) {
+    float flatUx = (vObjPos.x + 0.21) / 0.42;
+    if (flatUx >= 0.0 && flatUx <= 1.0 && abs(vObjPos.x) < 0.212) {
+      float edgeW = smoothstep(0.32, 0.92, abs(vObjPos.x) / 0.21);
       float wf = smoothstep(0.02, 0.30, vObjNorm.z) * smoothstep(-0.008, 0.030, vObjPos.z);
       if (wf > 0.001) {
-        vec4 fArt = texture2D(uAtlas, vec2(ux * 0.5, vy * 0.5));
+        float cylUxF = 0.5 + atan(vObjPos.x / 0.21, max(0.0, vObjPos.z) / 0.125) / 3.14159265;
+        float uxF = mix(flatUx, cylUxF, edgeW * 0.80);
+        vec4 fArt = texture2D(uAtlas, vec2(uxF * 0.5, vy * 0.5));
         float a = fArt.a * wf;
         inkAccum += fArt.rgb * a;
         inkW += a;
@@ -2379,7 +2382,9 @@ void main() {
       }
       float wb = smoothstep(0.02, 0.30, -vObjNorm.z) * smoothstep(0.030, -0.008, vObjPos.z);
       if (wb > 0.001) {
-        vec4 bArt = texture2D(uAtlas, vec2(0.5 + (1.0 - ux) * 0.5, vy * 0.5));
+        float cylUxB = 0.5 + atan(vObjPos.x / 0.21, max(0.0, -vObjPos.z) / 0.125) / 3.14159265;
+        float uxB = mix(flatUx, cylUxB, edgeW * 0.80);
+        vec4 bArt = texture2D(uAtlas, vec2(0.5 + (1.0 - uxB) * 0.5, vy * 0.5));
         float a = bArt.a * wb;
         inkAccum += bArt.rgb * a;
         inkW += a;
