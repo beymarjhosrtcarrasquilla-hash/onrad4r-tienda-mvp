@@ -55,9 +55,9 @@
         "Gris Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_49_luffy_frente.jpg",
+      "previewUrl": "./assets/redes/feed_49_luffy_frente.jpg?v=20261230b",
       "artUrl": "./assets/artes_web/arte_49_luffy_frente.png",
-      "promoUrl": "./assets/redes/story_poster_49_luffy_frente.jpg"
+      "promoUrl": "./assets/redes/story_poster_49_luffy_frente.jpg?v=20261230b"
     },
     {
       "id": "oni-blossom",
@@ -87,9 +87,9 @@
         "Gris Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_47_oni_blossom.jpg",
+      "previewUrl": "./assets/redes/feed_47_oni_blossom.jpg?v=20261230b",
       "artUrl": "./assets/artes_web/arte_47_oni_blossom.png",
-      "promoUrl": "./assets/redes/story_poster_47_oni_blossom.jpg"
+      "promoUrl": "./assets/redes/story_poster_47_oni_blossom.jpg?v=20261230b"
     },
     {
       "id": "enso-caligrafia",
@@ -119,9 +119,9 @@
         "Gris Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_48_enso_caligrafia.jpg",
+      "previewUrl": "./assets/redes/feed_48_enso_caligrafia.jpg?v=20261230b",
       "artUrl": "./assets/artes_web/arte_48_enso_caligrafia.png",
-      "promoUrl": "./assets/redes/story_poster_48_enso_caligrafia.jpg"
+      "promoUrl": "./assets/redes/story_poster_48_enso_caligrafia.jpg?v=20261230b"
     },
     {
       "id": "mukade-360",
