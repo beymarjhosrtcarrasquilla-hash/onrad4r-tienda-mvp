@@ -440,24 +440,24 @@
         {
           "id": "pieza-pecho-37",
           "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
-          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102i",
+          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102j",
           "x": 0.0,
           "y": 0.105,
           "scale": 0.22
         },
         {
-          "name": "Espina Tribal Glitch Costado Izq.",
-          "img": "./assets/artes_frente/front_37_side_thorn.png?v=20270102i",
+          "name": "Columna Cyber Lace Izq. (Exclusiva #37)",
+          "img": "./assets/artes_frente/front_37_side_thorn.png?v=20270102j",
           "x": -0.15,
-          "y": -0.15,
-          "scale": 0.18
+          "y": -0.14,
+          "scale": 0.23
         },
         {
-          "name": "Espina Tribal Glitch Costado Der.",
-          "img": "./assets/artes_frente/front_37_side_thorn_r.png?v=20270102i",
+          "name": "Columna Cyber Lace Der. (Exclusiva #37)",
+          "img": "./assets/artes_frente/front_37_side_thorn_r.png?v=20270102j",
           "x": 0.15,
-          "y": -0.15,
-          "scale": 0.18
+          "y": -0.14,
+          "scale": 0.23
         }
       ],
       "backLayers": [],
@@ -468,9 +468,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102i",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102j",
       "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102i",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102j",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
