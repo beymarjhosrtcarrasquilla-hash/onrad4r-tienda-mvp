@@ -430,7 +430,7 @@
       "fecha": "2026-12-21",
       "titulo": "Neón Caído (Alas · Semitonos)",
       "subcollection": "Anime Cyber · Drop Negro Puro",
-      "story": "Ilustración original de personaje alado con sus alas completas en semitonos neón sobre negro profundo. Frente con sigilo neo-tribal glitch centrado y flancos cybersigil A2 sutiles en los bordes.",
+      "story": "Ilustración original de personaje alado con sus alas completas en semitonos neón sobre negro profundo. Frente con sigilo neo-tribal glitch centrado, flancos cybersigil A2 sutiles y daga asimétrica en manga.",
       "tendenciaCali": "Alto contraste neón verde y negro para público anime/cyber en Oversize 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -440,24 +440,31 @@
         {
           "id": "pieza-pecho-37",
           "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
-          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102p",
+          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102q",
           "x": 0.0,
           "y": 0.105,
           "scale": 0.22
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Izq.",
-          "img": "./assets/artes_frente/front_37_quill_a2_l.png?v=20270102p",
+          "img": "./assets/artes_frente/front_37_quill_a2_l.png?v=20270102q",
           "x": -0.185,
           "y": -0.145,
           "scale": 0.36
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Der.",
-          "img": "./assets/artes_frente/front_37_quill_a2_r.png?v=20270102p",
+          "img": "./assets/artes_frente/front_37_quill_a2_r.png?v=20270102q",
           "x": 0.185,
           "y": -0.145,
           "scale": 0.36
+        },
+        {
+          "name": "Daga Asimétrica Manga Izq.",
+          "img": "./assets/artes_frente/front_37_sleeve_dagger.png?v=20270102q",
+          "x": -0.34,
+          "y": 0.04,
+          "scale": 0.12
         }
       ],
       "backLayers": [],
@@ -468,9 +475,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102p",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102q",
       "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102p",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102q",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
