@@ -45,21 +45,21 @@
           "img": "./assets/artes_frente/front_51_cyber_crimson_crest.png?v=20270102h",
           "x": 0.0,
           "y": 0.105,
-          "scale": 0.23
+          "scale": 0.46
         },
         {
           "name": "Espina Tribal Costado Izq.",
           "img": "./assets/artes_frente/front_51_side_thorn.png?v=20270102h",
-          "x": -0.15,
-          "y": -0.15,
-          "scale": 0.18
+          "x": -0.155,
+          "y": -0.13,
+          "scale": 0.44
         },
         {
           "name": "Espina Tribal Costado Der.",
           "img": "./assets/artes_frente/front_51_side_thorn_r.png?v=20270102h",
-          "x": 0.15,
-          "y": -0.15,
-          "scale": 0.18
+          "x": 0.155,
+          "y": -0.13,
+          "scale": 0.44
         }
       ],
       "backLayers": [],
@@ -91,7 +91,7 @@
           "img": "./assets/artes_frente/front_52_star_cyber.png?v=20270102b",
           "x": 0.0,
           "y": 0.105,
-          "scale": 0.18
+          "scale": 0.36
         }
       ],
       "backLayers": [],
@@ -123,7 +123,7 @@
           "img": "./assets/artes_web/arte_49_luffy_frente.png",
           "x": -0.11,
           "y": -0.11,
-          "scale": 0.5
+          "scale": 0.64
         }
       ],
       "backLayers": [
@@ -164,7 +164,7 @@
           "img": "./assets/artes_frente/front_48_enso_caligrafia.png?v=20261230c",
           "x": 0.0,
           "y": 0.095,
-          "scale": 0.3
+          "scale": 0.48
         }
       ],
       "backLayers": [],
@@ -227,7 +227,7 @@
           "img": "./assets/artes_frente/arte_46_mukade_360_pecho_flor.png",
           "x": 0,
           "y": 0.0906,
-          "scale": 0.2,
+          "scale": 0.34,
           "rot": -0.0073,
           "flipX": false
         }
@@ -326,7 +326,7 @@
           "img": "./assets/artes_web/arte_32_oni_varsity.png",
           "x": 0.095,
           "y": -0.04,
-          "scale": 0.44
+          "scale": 0.58
         }
       ],
       "backLayers": [],
@@ -359,7 +359,7 @@
           "img": "./assets/artes_frente/front_33_sigilo_gotico.png?v=20270102b",
           "x": 0.0,
           "y": 0.105,
-          "scale": 0.24
+          "scale": 0.42
         }
       ],
       "backLayers": [],
@@ -443,21 +443,21 @@
           "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102q",
           "x": 0.0,
           "y": 0.105,
-          "scale": 0.22
+          "scale": 0.44
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Izq.",
           "img": "./assets/artes_frente/front_37_quill_a2_l.png?v=20270102q",
-          "x": -0.185,
-          "y": -0.145,
-          "scale": 0.36
+          "x": -0.165,
+          "y": -0.12,
+          "scale": 0.56
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Der.",
           "img": "./assets/artes_frente/front_37_quill_a2_r.png?v=20270102q",
-          "x": 0.185,
-          "y": -0.145,
-          "scale": 0.36
+          "x": 0.165,
+          "y": -0.12,
+          "scale": 0.56
         },
         {
           "name": "Daga Asimétrica Manga Izq.",
@@ -512,7 +512,7 @@
           "img": "./assets/artes_frente/front_45_south_park_escena.png",
           "x": -0.105,
           "y": -0.215,
-          "scale": 0.22
+          "scale": 0.36
         }
       ],
       "backLayers": [
@@ -554,7 +554,7 @@
           "img": "./assets/artes_frente/front_44_sakura_kanji_borde.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.24
+          "scale": 0.36
         }
       ],
       "backLayers": [
@@ -595,7 +595,7 @@
           "img": "./assets/artes_frente/front_43_nerv_pecho.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.23
+          "scale": 0.34
         }
       ],
       "backLayers": []
@@ -618,7 +618,7 @@
           "img": "./assets/artes_frente/front_50_eva_wing_logo.png?v=20270102g",
           "x": 0.0,
           "y": 0.115,
-          "scale": 0.37
+          "scale": 0.56
         }
       ],
       "backLayers": [],
@@ -662,14 +662,14 @@
           "img": "./assets/artes_frente/arte_27_bonsai_pecho.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.24
+          "scale": 0.34
         },
         {
           "name": "Olas Verticales Transparentes (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_42_koi_olas_limpias.png",
           "x": -0.115,
           "y": -0.135,
-          "scale": 0.28
+          "scale": 0.48
         }
       ],
       "backLayers": [
@@ -712,14 +712,14 @@
           "img": "./assets/artes_web/arte_41_garfield_cruzado.png",
           "x": -0.105,
           "y": -0.145,
-          "scale": 0.36
+          "scale": 0.56
         },
         {
           "name": "Logo GARFIELD Rojo (Pecho Der.)",
           "img": "./assets/artes_frente/front_41_garfield_logo.png",
           "x": 0.115,
           "y": 0.12,
-          "scale": 0.22
+          "scale": 0.38
         },
         {
           "name": "Isotipo Borde ON RAD4R Naranja",
@@ -761,14 +761,14 @@
           "img": "./assets/artes_frente/front_40_luffy_sombrero.png",
           "x": 0.115,
           "y": 0.115,
-          "scale": 0.24
+          "scale": 0.34
         },
         {
           "name": "Nube Nika (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_40_luffy_nube.png",
           "x": -0.105,
           "y": -0.185,
-          "scale": 0.3
+          "scale": 0.42
         }
       ],
       "backLayers": [
@@ -841,14 +841,14 @@
           "img": "./assets/artes_frente/front_38_lain_pecho.png",
           "x": -0.02,
           "y": 0.095,
-          "scale": 0.3
+          "scale": 0.46
         },
         {
           "name": "Boceto Lain Cables (Frente Inf. Der.)",
           "img": "./assets/artes_frente/front_38_lain_cables.png",
           "x": 0.088,
           "y": -0.145,
-          "scale": 0.4
+          "scale": 0.48
         }
       ],
       "backLayers": [
@@ -971,7 +971,7 @@
           "img": "./assets/artes_frente/hem_27_kuma_tag.png",
           "x": -0.105,
           "y": -0.185,
-          "scale": 0.22
+          "scale": 0.28
         }
       ],
       "defaultBase": "oversize_250",
