@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T01:14:30-05:00",
+  "updatedAt": "2027-01-02T01:45:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -571,19 +571,26 @@
       "fecha": "2027-01-02",
       "titulo": "EVA-01 — Berserk",
       "subcollection": "Anime · Cult 90s Drop",
-      "story": "EVA-01 en silueta morado/verde ácido en la espalda completa, y cabeza EVA-01 Berserk blanca en el costado derecho delantero mirando hacia el centro (sin logo NERV).",
+      "story": "Composición monocroma blanca solo al frente: silueta EVA-01 espejada en el costado inferior izquierdo y cabeza EVA-01 Berserk pequeña en pecho superior derecho.",
       "tendenciaCali": "Anime Culto 90s · Streetwear Monocromo",
       "edition": "anime",
       "editionLabel": "Anime · Cult 90s",
       "tipo_estampado": "full",
-      "frontMain": false,
+      "frontMain": true,
       "frontLayers": [
         {
-          "name": "EVA-01 Berserk (Frente Der.)",
+          "name": "Silueta EVA-01 Blanca (Frente Inf. Izq.)",
+          "img": "./assets/artes_frente/front_50_eva01_silueta_blanca.png?v=20270102e",
+          "x": -0.1,
+          "y": -0.13,
+          "scale": 0.34
+        },
+        {
+          "name": "EVA-01 Berserk (Pecho Der.)",
           "img": "./assets/artes_frente/front_43_eva01_berserk.png",
-          "x": 0.085,
-          "y": -0.125,
-          "scale": 0.35
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.14
         }
       ],
       "backLayers": [],
@@ -592,9 +599,9 @@
         "Negro",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/redes/feed_50_eva01_berserk.jpg?v=20270102d",
-      "artUrl": "./assets/artes_web/arte_50_eva01_purple_green.png?v=20270102d",
-      "promoUrl": "./assets/redes/story_poster_50_eva01_berserk.jpg?v=20270102d",
+      "previewUrl": "./assets/redes/feed_50_eva01_berserk.jpg?v=20270102e",
+      "artUrl": "./assets/artes_frente/front_50_eva01_silueta_blanca.png?v=20270102e",
+      "promoUrl": "./assets/redes/story_poster_50_eva01_berserk.jpg?v=20270102e",
       "layersOnly": false
     },
     {
