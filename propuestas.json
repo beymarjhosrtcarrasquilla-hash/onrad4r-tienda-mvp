@@ -571,38 +571,30 @@
       "fecha": "2027-01-02",
       "titulo": "EVA-01 — Berserk",
       "subcollection": "Anime · Cult 90s Drop",
-      "story": "Unidad EVA-01 en modo Berserk al costado derecho mirando hacia el centro, con emblema NERV rojo minimalista en la nuca.",
+      "story": "EVA-01 en silueta morado/verde ácido en la espalda completa, y cabeza EVA-01 Berserk blanca en el costado derecho delantero mirando hacia el centro (sin logo NERV).",
       "tendenciaCali": "Anime Culto 90s · Streetwear Monocromo",
       "edition": "anime",
       "editionLabel": "Anime · Cult 90s",
       "tipo_estampado": "full",
-      "frontMain": true,
+      "frontMain": false,
       "frontLayers": [
         {
           "name": "EVA-01 Berserk (Frente Der.)",
           "img": "./assets/artes_frente/front_43_eva01_berserk.png",
-          "x": 0.125,
-          "y": -0.09,
-          "scale": 0.38
+          "x": 0.085,
+          "y": -0.125,
+          "scale": 0.35
         }
       ],
-      "backLayers": [
-        {
-          "name": "Emblema NERV Rojo (Nuca)",
-          "img": "./assets/artes_frente/front_43_nerv_pecho.png",
-          "x": 0.0,
-          "y": 0.23,
-          "scale": 0.12
-        }
-      ],
+      "backLayers": [],
       "defaultBase": "oversize_250",
       "curatedColors": [
         "Negro",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/redes/feed_50_eva01_berserk.jpg?v=20270102c",
-      "artUrl": "./assets/artes_frente/front_43_eva01_berserk.png?v=20270102a",
-      "promoUrl": "./assets/redes/story_poster_50_eva01_berserk.jpg?v=20270102c",
+      "previewUrl": "./assets/redes/feed_50_eva01_berserk.jpg?v=20270102d",
+      "artUrl": "./assets/artes_web/arte_50_eva01_purple_green.png?v=20270102d",
+      "promoUrl": "./assets/redes/story_poster_50_eva01_berserk.jpg?v=20270102d",
       "layersOnly": false
     },
     {
