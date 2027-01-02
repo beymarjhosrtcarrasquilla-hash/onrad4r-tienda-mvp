@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T00:56:00-05:00",
+  "updatedAt": "2027-01-02T01:14:30-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -27,6 +27,70 @@
     "modelUrl": "./assets/models/..."
   },
   "propuestas": [
+    {
+      "id": "cyber-sigil-crimson",
+      "code": "51",
+      "fecha": "2027-01-02",
+      "titulo": "Cyber Sigil — Crimson",
+      "subcollection": "Cybersigilism · Neo-Tribal Y2K",
+      "story": "Sigilo alado en rojo carmesí sólido sobre espalda completa en negro puro, con emblema minimalista en pecho izquierdo.",
+      "tendenciaCali": "Cybersigilism / Neo-Tribal · DTF Sólido o Bordado",
+      "edition": "urbano",
+      "editionLabel": "Cybersigilism Y2K",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Sigilo Crimson (Pecho Izq.)",
+          "img": "./assets/artes_frente/front_51_cyber_crimson.png?v=20270102b",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.16
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_51_cyber_crimson.jpg?v=20270102b",
+      "artUrl": "./assets/artes_web/arte_51_cyber_crimson.png?v=20270102b",
+      "promoUrl": "./assets/redes/story_poster_51_cyber_crimson.jpg?v=20270102b",
+      "layersOnly": false
+    },
+    {
+      "id": "neotribal-glitch-chrome",
+      "code": "52",
+      "fecha": "2027-01-02",
+      "titulo": "Neo-Tribal — Glitch Chrome",
+      "subcollection": "Cybersigilism · Neo-Tribal Y2K",
+      "story": "Alas neo-tribales blancas con sutil aberración cromática cian/magenta cruzando la espalda, y estrella afilada centrada en el pecho.",
+      "tendenciaCali": "Cybersigilism / Neo-Tribal · Glitch ON RAD4R",
+      "edition": "urbano",
+      "editionLabel": "Cybersigilism Y2K",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
+        {
+          "name": "Estrella Afilada (Pecho Centro)",
+          "img": "./assets/artes_frente/front_52_star_cyber.png?v=20270102b",
+          "x": 0.0,
+          "y": 0.105,
+          "scale": 0.18
+        }
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_52_neotribal_glitch.jpg?v=20270102b",
+      "artUrl": "./assets/artes_web/arte_52_neotribal_glitch.png?v=20270102b",
+      "promoUrl": "./assets/redes/story_poster_52_neotribal_glitch.jpg?v=20270102b",
+      "layersOnly": false
+    },
     {
       "id": "luffy-frente",
       "code": "49",
@@ -277,11 +341,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Caligrafía Black Soul (Pecho Centro)",
-          "img": "./assets/artes_frente/front_33_alma_caligrafia.png?v=20270101b",
+          "name": "Sigilo Gótico (Pecho Centro)",
+          "img": "./assets/artes_frente/front_33_sigilo_gotico.png?v=20270102b",
           "x": 0.0,
-          "y": 0.11,
-          "scale": 0.3
+          "y": 0.105,
+          "scale": 0.24
         }
       ],
       "backLayers": [],
@@ -292,9 +356,9 @@
         "Beige",
         "Gris Jaspe"
       ],
-      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg?v=20270101b",
+      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg?v=20270102b",
       "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
-      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg?v=20270101b"
+      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg?v=20270102b"
     },
     {
       "id": "espiritu-del-rio",
