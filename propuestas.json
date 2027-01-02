@@ -430,7 +430,7 @@
       "fecha": "2026-12-21",
       "titulo": "Neón Caído (Alas · Semitonos)",
       "subcollection": "Anime Cyber · Drop Negro Puro",
-      "story": "Ilustración original de personaje alado con sus alas originales completadas, tratamiento de semitonos a 45° y desvanecido inferior para mayor transpirabilidad sobre negro profundo, más emblema centrado 堕天使 en el pecho.",
+      "story": "Ilustración original de personaje alado con sus alas completas en semitonos neón sobre negro profundo. Frente con sigilo neo-tribal glitch centrado y flancos cybersigil A2 (Recta Editorial) paralelos a las costuras.",
       "tendenciaCali": "Alto contraste neón verde y negro para público anime/cyber en Oversize 250g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
@@ -440,24 +440,24 @@
         {
           "id": "pieza-pecho-37",
           "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
-          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102j",
+          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102n",
           "x": 0.0,
           "y": 0.105,
           "scale": 0.22
         },
         {
-          "name": "Columna Cyber Lace Izq. (Exclusiva #37)",
-          "img": "./assets/artes_frente/front_37_side_thorn.png?v=20270102j",
-          "x": -0.15,
-          "y": -0.14,
-          "scale": 0.23
+          "name": "Pluma Cybersigil A2 Izq. (Recta Editorial)",
+          "img": "./assets/artes_frente/front_37_quill_a2_l.png?v=20270102n",
+          "x": -0.175,
+          "y": -0.13,
+          "scale": 0.44
         },
         {
-          "name": "Columna Cyber Lace Der. (Exclusiva #37)",
-          "img": "./assets/artes_frente/front_37_side_thorn_r.png?v=20270102j",
-          "x": 0.15,
-          "y": -0.14,
-          "scale": 0.23
+          "name": "Pluma Cybersigil A2 Der. (Recta Editorial)",
+          "img": "./assets/artes_frente/front_37_quill_a2_r.png?v=20270102n",
+          "x": 0.175,
+          "y": -0.13,
+          "scale": 0.44
         }
       ],
       "backLayers": [],
@@ -468,9 +468,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102j",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102n",
       "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102j",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102n",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
