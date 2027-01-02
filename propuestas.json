@@ -44,21 +44,21 @@
           "name": "Emblema Circular Crimson (Pecho Centro)",
           "img": "./assets/artes_frente/front_51_cyber_crimson_crest.png?v=20270102h",
           "x": 0.0,
-          "y": 0.105,
+          "y": 0.125,
           "scale": 0.46
         },
         {
           "name": "Espina Tribal Costado Izq.",
           "img": "./assets/artes_frente/front_51_side_thorn.png?v=20270102h",
-          "x": -0.155,
-          "y": -0.13,
+          "x": -0.16,
+          "y": -0.12,
           "scale": 0.44
         },
         {
           "name": "Espina Tribal Costado Der.",
           "img": "./assets/artes_frente/front_51_side_thorn_r.png?v=20270102h",
-          "x": 0.155,
-          "y": -0.13,
+          "x": 0.16,
+          "y": -0.12,
           "scale": 0.44
         }
       ],
@@ -90,7 +90,7 @@
           "name": "Estrella Afilada (Pecho Centro)",
           "img": "./assets/artes_frente/front_52_star_cyber.png?v=20270102b",
           "x": 0.0,
-          "y": 0.105,
+          "y": 0.125,
           "scale": 0.36
         }
       ],
@@ -121,8 +121,8 @@
         {
           "name": "Luffy Stencil (Frente Izq.)",
           "img": "./assets/artes_web/arte_49_luffy_frente.png",
-          "x": -0.11,
-          "y": -0.11,
+          "x": -0.105,
+          "y": -0.145,
           "scale": 0.64
         }
       ],
@@ -163,7 +163,7 @@
           "name": "Emblema Enso 發財 (Pecho Centro)",
           "img": "./assets/artes_frente/front_48_enso_caligrafia.png?v=20261230c",
           "x": 0.0,
-          "y": 0.095,
+          "y": 0.115,
           "scale": 0.48
         }
       ],
@@ -282,18 +282,11 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Manga Izquierda Señal Nocturna",
-          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png",
-          "x": -0.32,
-          "y": 0.04,
-          "scale": 0.22
-        },
-        {
-          "name": "Manga Derecha Señal Nocturna",
-          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png",
-          "x": 0.32,
-          "y": 0.04,
-          "scale": 0.22
+          "name": "Radar Táctico (Pecho Der.)",
+          "img": "./assets/artes_frente/front_31_senal_pecho.png",
+          "x": 0.105,
+          "y": 0.135,
+          "scale": 0.26
         }
       ],
       "backLayers": [],
@@ -306,7 +299,25 @@
       ],
       "previewUrl": "./assets/redes/feed_31_senal_nocturna.jpg",
       "artUrl": "./assets/artes_web/arte_31_senal_nocturna_espalda.png",
-      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg"
+      "promoUrl": "./assets/redes/story_poster_31_senal_nocturna.jpg",
+      "sideLayers": [
+        {
+          "name": "Manga Izquierda Señal Nocturna",
+          "side": "left",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_izq.png",
+          "x": 0.0,
+          "y": 0.04,
+          "scale": 0.42
+        },
+        {
+          "name": "Manga Derecha Señal Nocturna",
+          "side": "right",
+          "img": "./assets/artes_frente/sleeve_31_senal_nocturna_der.png",
+          "x": 0.0,
+          "y": 0.04,
+          "scale": 0.42
+        }
+      ]
     },
     {
       "id": "oni-varsity-01",
@@ -322,11 +333,18 @@
       "frontMain": true,
       "frontLayers": [
         {
-          "name": "Oni Varsity Costado Lateral",
+          "name": "Oni Varsity Costado Izq.",
           "img": "./assets/artes_web/arte_32_oni_varsity.png",
-          "x": 0.095,
-          "y": -0.04,
+          "x": -0.095,
+          "y": -0.115,
           "scale": 0.58
+        },
+        {
+          "name": "Parche Oni Varsity 01 (Pecho Der.)",
+          "img": "./assets/artes_frente/front_32_oni_icon.png",
+          "x": 0.105,
+          "y": 0.135,
+          "scale": 0.28
         }
       ],
       "backLayers": [],
@@ -358,7 +376,7 @@
           "name": "Sigilo Gótico (Pecho Centro)",
           "img": "./assets/artes_frente/front_33_sigilo_gotico.png?v=20270102b",
           "x": 0.0,
-          "y": 0.105,
+          "y": 0.125,
           "scale": 0.42
         }
       ],
@@ -442,29 +460,22 @@
           "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
           "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102q",
           "x": 0.0,
-          "y": 0.105,
+          "y": 0.125,
           "scale": 0.44
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Izq.",
           "img": "./assets/artes_frente/front_37_quill_a2_l.png?v=20270102q",
           "x": -0.165,
-          "y": -0.12,
+          "y": -0.125,
           "scale": 0.56
         },
         {
           "name": "Pluma Cybersigil A2 Sutil Der.",
           "img": "./assets/artes_frente/front_37_quill_a2_r.png?v=20270102q",
           "x": 0.165,
-          "y": -0.12,
+          "y": -0.125,
           "scale": 0.56
-        },
-        {
-          "name": "Daga Asimétrica Manga Izq.",
-          "img": "./assets/artes_frente/front_37_sleeve_dagger.png?v=20270102q",
-          "x": -0.34,
-          "y": 0.04,
-          "scale": 0.12
         }
       ],
       "backLayers": [],
@@ -480,7 +491,17 @@
       "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102q",
       "edicion_especial": true,
       "special": true,
-      "layersOnly": false
+      "layersOnly": false,
+      "sideLayers": [
+        {
+          "name": "Daga Asimétrica Manga Izq.",
+          "side": "left",
+          "img": "./assets/artes_frente/front_37_sleeve_dagger.png?v=20270102q",
+          "x": 0.0,
+          "y": 0.06,
+          "scale": 0.34
+        }
+      ]
     },
     {
       "id": "south-park-classic-pop",
@@ -511,7 +532,7 @@
           "name": "Escena Cartel + Kenny (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_45_south_park_escena.png",
           "x": -0.105,
-          "y": -0.215,
+          "y": -0.155,
           "scale": 0.36
         }
       ],
@@ -552,8 +573,8 @@
         {
           "name": "Kanji Sakura + Petalos (Pecho Izq.)",
           "img": "./assets/artes_frente/front_44_sakura_kanji_borde.png",
-          "x": 0.115,
-          "y": 0.115,
+          "x": 0.11,
+          "y": 0.14,
           "scale": 0.36
         }
       ],
@@ -593,8 +614,8 @@
         {
           "name": "Emblema NERV Rojo (Pecho Izq.)",
           "img": "./assets/artes_frente/front_43_nerv_pecho.png",
-          "x": 0.115,
-          "y": 0.115,
+          "x": 0.11,
+          "y": 0.14,
           "scale": 0.34
         }
       ],
@@ -617,7 +638,7 @@
           "name": "Logo EVANGELION Alado (Pecho Centro)",
           "img": "./assets/artes_frente/front_50_eva_wing_logo.png?v=20270102g",
           "x": 0.0,
-          "y": 0.115,
+          "y": 0.135,
           "scale": 0.56
         }
       ],
@@ -660,15 +681,15 @@
         {
           "name": "Bonsai Rombo (Pecho Izq.)",
           "img": "./assets/artes_frente/arte_27_bonsai_pecho.png",
-          "x": 0.115,
-          "y": 0.115,
+          "x": 0.11,
+          "y": 0.14,
           "scale": 0.34
         },
         {
           "name": "Olas Verticales Transparentes (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_42_koi_olas_limpias.png",
           "x": -0.115,
-          "y": -0.135,
+          "y": -0.115,
           "scale": 0.48
         }
       ],
@@ -711,14 +732,14 @@
           "name": "Garfield Brazos Cruzados (Frente Inf. Izq.)",
           "img": "./assets/artes_web/arte_41_garfield_cruzado.png",
           "x": -0.105,
-          "y": -0.145,
+          "y": -0.135,
           "scale": 0.56
         },
         {
           "name": "Logo GARFIELD Rojo (Pecho Der.)",
           "img": "./assets/artes_frente/front_41_garfield_logo.png",
-          "x": 0.115,
-          "y": 0.12,
+          "x": 0.11,
+          "y": 0.14,
           "scale": 0.38
         },
         {
@@ -759,15 +780,15 @@
         {
           "name": "Sombrero de Paja (Pecho Izq.)",
           "img": "./assets/artes_frente/front_40_luffy_sombrero.png",
-          "x": 0.115,
-          "y": 0.115,
+          "x": 0.11,
+          "y": 0.14,
           "scale": 0.34
         },
         {
           "name": "Nube Nika (Frente Inf. Izq.)",
           "img": "./assets/artes_frente/front_40_luffy_nube.png",
-          "x": -0.105,
-          "y": -0.185,
+          "x": -0.11,
+          "y": -0.155,
           "scale": 0.42
         }
       ],
@@ -839,15 +860,15 @@
         {
           "name": "Logo Oficial Serial Experiments Lain (Pecho)",
           "img": "./assets/artes_frente/front_38_lain_pecho.png",
-          "x": -0.02,
-          "y": 0.095,
+          "x": 0.0,
+          "y": 0.135,
           "scale": 0.46
         },
         {
           "name": "Boceto Lain Cables (Frente Inf. Der.)",
           "img": "./assets/artes_frente/front_38_lain_cables.png",
-          "x": 0.088,
-          "y": -0.145,
+          "x": 0.105,
+          "y": -0.135,
           "scale": 0.48
         }
       ],
