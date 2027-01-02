@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T12:35:41-05:00",
+  "updatedAt": "2027-01-02T00:56:00-05:00",
   "note": "Bandeja de propuestas listas con mockup 9:16 integrado, artes DTF multi-zona (frente/dobladillo/espalda) e historia oficial 1080x1920. Nada pasa al catálogo público hasta que Beymar pulse Aprobar y Publicar en admin.html.",
   "schema": {
     "id": "slug-unico",
@@ -487,9 +487,9 @@
         "Negro",
         "Gris Medio"
       ],
-      "previewUrl": "./assets/redes/feed_43_rei_ayanami.jpg",
-      "artUrl": "./assets/artes_web/arte_43_rei_ayanami_dtf.png",
-      "promoUrl": "./assets/redes/story_poster_43_rei_ayanami.jpg",
+      "previewUrl": "./assets/redes/feed_43_rei_ayanami.jpg?v=20270102a",
+      "artUrl": "./assets/artes/arte_24_rei_ayanami.png?v=20270102a",
+      "promoUrl": "./assets/redes/story_poster_43_rei_ayanami.jpg?v=20270102a",
       "frontLayers": [
         {
           "name": "Emblema NERV Rojo (Pecho Izq.)",
@@ -497,24 +497,41 @@
           "x": 0.115,
           "y": 0.115,
           "scale": 0.23
-        },
-        {
-          "name": "EVA-01 Berserk (Frente Inf. Izq.)",
-          "img": "./assets/artes_frente/front_43_eva01_berserk.png",
-          "x": -0.105,
-          "y": -0.175,
-          "scale": 0.28
         }
       ],
-      "backLayers": [
+      "backLayers": []
+    },
+    {
+      "id": "eva01-berserk",
+      "code": "50",
+      "fecha": "2027-01-02",
+      "titulo": "EVA-01 — Berserk",
+      "subcollection": "Anime · Cult 90s Drop",
+      "story": "Unidad EVA-01 en modo Berserk a tinta manga blanco/negro sobre espalda completa, con emblema NERV rojo minimalista en pecho izquierdo.",
+      "tendenciaCali": "Anime Culto 90s · Streetwear Monocromo",
+      "edition": "anime",
+      "editionLabel": "Anime · Cult 90s",
+      "tipo_estampado": "full",
+      "frontMain": false,
+      "frontLayers": [
         {
-          "name": "Isotipo Borde ON RAD4R",
-          "img": "./assets/logos/isotipo_radar.png",
-          "x": 0.0,
-          "y": -0.325,
-          "scale": 0.07
+          "name": "Emblema NERV Rojo (Pecho Izq.)",
+          "img": "./assets/artes_frente/front_43_nerv_pecho.png",
+          "x": 0.115,
+          "y": 0.115,
+          "scale": 0.23
         }
-      ]
+      ],
+      "backLayers": [],
+      "defaultBase": "oversize_250",
+      "curatedColors": [
+        "Negro",
+        "Gris Oscuro"
+      ],
+      "previewUrl": "./assets/redes/feed_50_eva01_berserk.jpg?v=20270102a",
+      "artUrl": "./assets/artes_frente/front_43_eva01_berserk.png?v=20270102a",
+      "promoUrl": "./assets/redes/story_poster_50_eva01_berserk.jpg?v=20270102a",
+      "layersOnly": false
     },
     {
       "id": "koi-dual-edition",
