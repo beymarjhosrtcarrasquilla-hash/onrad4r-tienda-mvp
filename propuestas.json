@@ -33,7 +33,7 @@
       "fecha": "2027-01-02",
       "titulo": "Cyber Sigil — Crimson",
       "subcollection": "Cybersigilism · Neo-Tribal Y2K",
-      "story": "Sigilo alado en rojo carmesí sólido sobre espalda completa en negro puro, con emblema minimalista en pecho izquierdo.",
+      "story": "Sigilo alado rojo carmesí ajustado en espalda alta, nuevo emblema circular dragón/espinas centrado en el pecho y detalles tribales simétricos sutiles a los costados.",
       "tendenciaCali": "Cybersigilism / Neo-Tribal · DTF Sólido o Bordado",
       "edition": "urbano",
       "editionLabel": "Cybersigilism Y2K",
@@ -41,11 +41,25 @@
       "frontMain": false,
       "frontLayers": [
         {
-          "name": "Sigilo Crimson (Pecho Izq.)",
-          "img": "./assets/artes_frente/front_51_cyber_crimson.png?v=20270102b",
-          "x": 0.115,
-          "y": 0.115,
-          "scale": 0.16
+          "name": "Emblema Circular Crimson (Pecho Centro)",
+          "img": "./assets/artes_frente/front_51_cyber_crimson_crest.png?v=20270102h",
+          "x": 0.0,
+          "y": 0.105,
+          "scale": 0.23
+        },
+        {
+          "name": "Espina Tribal Costado Izq.",
+          "img": "./assets/artes_frente/front_51_side_thorn.png?v=20270102h",
+          "x": -0.15,
+          "y": -0.15,
+          "scale": 0.18
+        },
+        {
+          "name": "Espina Tribal Costado Der.",
+          "img": "./assets/artes_frente/front_51_side_thorn_r.png?v=20270102h",
+          "x": 0.15,
+          "y": -0.15,
+          "scale": 0.18
         }
       ],
       "backLayers": [],
@@ -54,9 +68,9 @@
         "Negro",
         "Gris Oscuro"
       ],
-      "previewUrl": "./assets/redes/feed_51_cyber_crimson.jpg?v=20270102b",
+      "previewUrl": "./assets/redes/feed_51_cyber_crimson.jpg?v=20270102h",
       "artUrl": "./assets/artes_web/arte_51_cyber_crimson.png?v=20270102b",
-      "promoUrl": "./assets/redes/story_poster_51_cyber_crimson.jpg?v=20270102b",
+      "promoUrl": "./assets/redes/story_poster_51_cyber_crimson.jpg?v=20270102h",
       "layersOnly": false
     },
     {
@@ -440,9 +454,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270101i",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102h",
       "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270101i",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102h",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
