@@ -291,7 +291,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-01",
       category: "Historia Base 01",
-      title: "01 · Oversize Esencial ($55k / $62k)",
+      title: "01 · Oversize Esencial ($43k / $49k)",
       sizeLabel: "1080 × 1920 px · Mejor Precio",
       thumbUrl: "./media/thumbs/01_historia_piel_durazno.jpg",
       url: "./media/historias/01_historia_piel_durazno.png",
@@ -300,7 +300,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-02",
       category: "Historia Base 02",
-      title: "02 · Clásica 250g / Dama ($58k / $66k)",
+      title: "02 · Clásica Regular / Dama ($49k / $58k)",
       sizeLabel: "1080 × 1920 px · 100% Algodón Peruano",
       thumbUrl: "./media/thumbs/02_historia_basica_190g.jpg",
       url: "./media/historias/02_historia_basica_190g.png",
@@ -309,8 +309,8 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-03",
       category: "Historia Base 03",
-      title: "03 · Oversize 250g ($65k / $75k)",
-      sizeLabel: "1080 × 1920 px · Más Pedida · RIB 2.5 cm",
+      title: "03 · Oversize 230g ($51k / $59k)",
+      sizeLabel: "1080 × 1920 px · Más Pedida · 100% Algodón",
       thumbUrl: "./media/thumbs/03_historia_oversize_280g.jpg",
       url: "./media/historias/03_historia_oversize_280g.png",
       filename: "03_historia_oversize_280g.png"
@@ -318,7 +318,7 @@ window.ON_RAD4R_DATA = {
     {
       id: "story-04",
       category: "Historia Base 04",
-      title: "04 · Boxy Fit 250g ($78k / $85k) & Heavy 310g ($88k / $95k)",
+      title: "04 · Boxy Fit 250g ($62k / $75k) & Heavy 310g ($80k / $90k)",
       sizeLabel: "1080 × 1920 px · Streetwear & Edición Pro",
       thumbUrl: "./media/thumbs/04_historia_algodon_310g.jpg",
       url: "./media/historias/04_historia_algodon_310g.png",

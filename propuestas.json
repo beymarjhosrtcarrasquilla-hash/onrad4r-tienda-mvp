@@ -69,38 +69,6 @@
       "layersOnly": true
     },
     {
-      "id": "oni-blossom",
-      "code": "47",
-      "fecha": "2026-12-29",
-      "titulo": "Oni Blossom // Akuma",
-      "subcollection": "Oriental Dark · Drop Negro Puro",
-      "story": "Máscara Hannya Oni en blanco hueso y carmesí con katanas cruzadas, flores de cerezo y kanji 悪魔 en espalda protagonista sobre negro profundo. Pecho izquierdo con sello circular carmesí 悪魔.",
-      "tendenciaCali": "Gráfica japonesa de alto contraste sobre algodón negro profundo Oversize 230g.",
-      "edition": "urbano",
-      "editionLabel": "Urbano / Oriental & Cyber",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [
-        {
-          "name": "Sello Carmesí Akuma (Pecho Izq.)",
-          "img": "./assets/artes_frente/front_47_oni_blossom.png",
-          "x": 0.115,
-          "y": 0.115,
-          "scale": 0.14
-        }
-      ],
-      "backLayers": [],
-      "defaultBase": "oversize_250",
-      "curatedColors": [
-        "Negro",
-        "Gris Oscuro",
-        "Hueso"
-      ],
-      "previewUrl": "./assets/redes/feed_47_oni_blossom.jpg?v=20261230c",
-      "artUrl": "./assets/artes_web/arte_47_oni_blossom.png",
-      "promoUrl": "./assets/redes/story_poster_47_oni_blossom.jpg?v=20261230c"
-    },
-    {
       "id": "enso-caligrafia",
       "code": "48",
       "fecha": "2026-12-29",
@@ -307,7 +275,15 @@
       "editionLabel": "Urbano / Oriental & Cyber",
       "tipo_estampado": "full",
       "frontMain": false,
-      "frontLayers": [],
+      "frontLayers": [
+        {
+          "name": "Caligrafía Black Soul (Pecho Centro)",
+          "img": "./assets/artes_frente/front_33_alma_caligrafia.png?v=20270101b",
+          "x": 0.0,
+          "y": 0.11,
+          "scale": 0.3
+        }
+      ],
       "backLayers": [],
       "defaultBase": "oversize_250",
       "curatedColors": [
@@ -316,9 +292,9 @@
         "Beige",
         "Gris Jaspe"
       ],
-      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg",
+      "previewUrl": "./assets/redes/feed_33_alma_tinta.jpg?v=20270101b",
       "artUrl": "./assets/artes_web/arte_33_alma_tinta.png",
-      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg"
+      "promoUrl": "./assets/redes/story_poster_33_alma_tinta.jpg?v=20270101b"
     },
     {
       "id": "espiritu-del-rio",
@@ -344,31 +320,6 @@
       "previewUrl": "./assets/redes/feed_34_espiritu_rio.jpg",
       "artUrl": "./assets/artes_web/arte_34_espiritu_rio.png",
       "promoUrl": "./assets/redes/story_poster_34_espiritu_rio.jpg"
-    },
-    {
-      "id": "refugio-en-la-lluvia",
-      "code": "35",
-      "fecha": "2026-12-21",
-      "titulo": "Refugio en la Lluvia (Sumi-e)",
-      "subcollection": "Minimalista Culto · Drop 03",
-      "story": "Ilustración sumi-e original con bordes suavizados para fundirse orgánicamente sobre prenda hueso o crema en espalda completa.",
-      "tendenciaCali": "Pieza de colección sobre Heavy 310g Hueso con estética tinta japonesa y acento carmesí.",
-      "edition": "minimalista",
-      "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "full",
-      "frontMain": false,
-      "frontLayers": [],
-      "backLayers": [],
-      "defaultBase": "heavy_310",
-      "curatedColors": [
-        "Hueso",
-        "Blanco",
-        "Beige",
-        "Negro"
-      ],
-      "previewUrl": "./assets/redes/feed_35_refugio_lluvia.jpg",
-      "artUrl": "./assets/artes_web/arte_35_refugio_lluvia.png",
-      "promoUrl": "./assets/redes/story_poster_35_refugio_lluvia.jpg"
     },
     {
       "id": "peace-was-never-an-option",
@@ -410,11 +361,11 @@
       "frontLayers": [
         {
           "id": "pieza-pecho-37",
-          "name": "Emblema 堕天使 (Pecho Centro)",
-          "img": "./assets/artes_frente/front_37_neon_caido.png?v=20261230e",
+          "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
+          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270101h",
           "x": 0.0,
           "y": 0.105,
-          "scale": 0.3
+          "scale": 0.22
         }
       ],
       "backLayers": [],
@@ -425,9 +376,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20261230g",
-      "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20261230g",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20261230g",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270101h",
+      "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101h",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270101h",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
@@ -453,9 +404,9 @@
         "Arena",
         "Gris Medio"
       ],
-      "previewUrl": "./assets/redes/feed_45_south_park_pop.jpg",
+      "previewUrl": "./assets/redes/feed_45_south_park_pop.jpg?v=20270101b",
       "artUrl": "./assets/artes_web/arte_45_south_park_pop_dtf.png",
-      "promoUrl": "./assets/redes/story_poster_45_south_park_pop.jpg",
+      "promoUrl": "./assets/redes/story_poster_45_south_park_pop.jpg?v=20270101b",
       "frontLayers": [
         {
           "name": "Escena Cartel + Kenny (Frente Inf. Izq.)",
@@ -586,9 +537,9 @@
         "Arena",
         "Gris Medio"
       ],
-      "previewUrl": "./assets/redes/feed_42_koi_dual.jpg",
-      "artUrl": "./assets/artes_web/arte_42_koi_espalda_dtf.png",
-      "promoUrl": "./assets/redes/story_poster_42_koi_dual.jpg",
+      "previewUrl": "./assets/redes/feed_42_koi_dual.jpg?v=20270101b",
+      "artUrl": "./assets/artes_web/arte_42_koi_espalda_clean.png?v=20270101b",
+      "promoUrl": "./assets/redes/story_poster_42_koi_dual.jpg?v=20270101b",
       "frontLayers": [
         {
           "name": "Bonsai Rombo (Pecho Izq.)",
@@ -625,7 +576,7 @@
       "tendenciaCali": "Retro pop limpio y combinable sobre algodon Hueso 250g.",
       "edition": "pop",
       "editionLabel": "Cultura Pop & Retro",
-      "tipo_estampado": "sencilla",
+      "tipo_estampado": "full",
       "frontMain": true,
       "frontOnly": true,
       "defaultBase": "oversize_250",
@@ -724,7 +675,7 @@
       "tendenciaCali": "Grafica urbana multicolor de alto contraste sobre algodon blanco 250g.",
       "edition": "urbano",
       "editionLabel": "Urbano / Oriental & Cyber",
-      "tipo_estampado": "sencilla",
+      "tipo_estampado": "full",
       "frontMain": true,
       "frontOnly": true,
       "defaultBase": "oversize_250",
@@ -855,7 +806,7 @@
       "tendenciaCali": "Estética skate/graffiti con acentos morado ON RAD4R que resalta brutal sobre algodón Blanco y Hueso.",
       "edition": "pop",
       "editionLabel": "Cultura Pop & Retro",
-      "tipo_estampado": "sencilla",
+      "tipo_estampado": "full",
       "frontMain": true,
       "frontOnly": true,
       "backLayers": [],
@@ -1067,7 +1018,7 @@
       "tendenciaCali": "Abre el ticket de entrada Sencillo ($55k–$70k) para clientes que buscan algo limpio.",
       "edition": "minimalista",
       "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "sencillo",
+      "tipo_estampado": "full",
       "defaultBase": "oversize_esencial",
       "curatedColors": [
         "Negro",
@@ -1089,7 +1040,7 @@
       "tendenciaCali": "Diseño Sencillo ideal para uso diario en Clásica 200g y Oversize Esencial.",
       "edition": "minimalista",
       "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "sencillo",
+      "tipo_estampado": "full",
       "defaultBase": "clasica_250",
       "curatedColors": [
         "Negro",
@@ -1111,7 +1062,7 @@
       "tendenciaCali": "Conecta con escena rap/freestyle de Cali en precio de entrada Sencillo.",
       "edition": "musica",
       "editionLabel": "Música, Hip-Hop & Calle",
-      "tipo_estampado": "sencillo",
+      "tipo_estampado": "full",
       "defaultBase": "oversize_esencial",
       "curatedColors": [
         "Negro",
@@ -1177,7 +1128,7 @@
       "tendenciaCali": "Estética intelectual/indie muy buscada en tonos hueso, blanco y negro.",
       "edition": "minimalista",
       "editionLabel": "Minimalista, Culto & Frases",
-      "tipo_estampado": "sencillo",
+      "tipo_estampado": "full",
       "defaultBase": "clasica_250",
       "curatedColors": [
         "Hueso",

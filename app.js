@@ -199,7 +199,8 @@
       if (garment.id === "boxy_250") return 100000;
       if (garment.id === "heavy_310") return 125000;
     }
-    return design.tipo_estampado === "sencillo" ? garment.priceSencilla : garment.priceFull;
+    const stampType = String(design && design.tipo_estampado || "").trim().toLowerCase();
+    return stampType === "sencillo" || stampType === "sencilla" ? garment.priceSencilla : garment.priceFull;
   }
 
   function getAllowedGarmentsForDesign(design) {
@@ -339,9 +340,9 @@
     const price = getDesignPrice(d, activeBase);
     const pricePrefix = state.selectedBaseId ? "" : "<span>Desde </span>";
     const stampBadge = d.specialEdition
-      ? (d.tipo_estampado === "sencillo" ? "★ SENCILLO" : "★ ESPECIAL")
-      : (d.tipo_estampado === "sencillo" ? "SENCILLO" : "FULL ESPALDA");
-    const stampClass = d.specialEdition || d.tipo_estampado === "sencillo" ? "is-sencillo" : "";
+      ? (d.tipo_estampado === "sencillo" || d.tipo_estampado === "sencilla" ? "★ SENCILLO" : "★ ESPECIAL")
+      : (d.tipo_estampado === "sencillo" || d.tipo_estampado === "sencilla" ? "SENCILLO" : (d.frontMain ? "FULL FRENTE" : "FULL ESPALDA"));
+    const stampClass = d.specialEdition || d.tipo_estampado === "sencillo" || d.tipo_estampado === "sencilla" ? "is-sencillo" : "";
     const metaLine = state.selectedBaseId ? `${activeBase.shortName} · ${d.subcollection}` : d.subcollection;
 
     return `
@@ -611,7 +612,7 @@
     document.getElementById("cfg-stamp-badge").textContent =
       (state.cfg.customLayers && state.cfg.customLayers.length > 1)
         ? `${state.cfg.customLayers.length} ESTAMPADOS 3D`
-        : (design.tipo_estampado === "sencillo" ? "SENCILLO · PECHO" : "FULL · ESPALDA");
+        : (design.tipo_estampado === "sencillo" || design.tipo_estampado === "sencilla" ? "SENCILLO · PECHO" : (design.frontMain ? "FULL · FRENTE" : "FULL · ESPALDA"));
     document.getElementById("cfg-design-story").textContent = design.story;
 
     // Preview stage: Prenda (Flat-lay) vs En Modelo vs Vista 3D
@@ -1107,7 +1108,7 @@
       }
       const cut = garment.cuts.find((c) => c.id === state.cfg.cutId) || garment.cuts[0];
       const unitPrice = getDesignPrice(design, garment);
-      let stampLabel = design.tipo_estampado === "sencillo" ? "Sencillo (Pecho)" : "Full (Espalda)";
+      let stampLabel = design.tipo_estampado === "sencillo" || design.tipo_estampado === "sencilla" ? "Sencillo (Pecho)" : (design.frontMain ? "Full (Frente)" : "Full (Espalda)");
       let cmSpecs = "";
       if (state.cfg.customLayers && state.cfg.customLayers.length >= 1) {
         const sideMap = { front: "Frente", back: "Espalda", left: "Costado Izq", right: "Costado Der" };
