@@ -362,7 +362,7 @@
         {
           "id": "pieza-pecho-37",
           "name": "Sigilo Neo-Tribal Glitch (Pecho Centro)",
-          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270101h",
+          "img": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270101i",
           "x": 0.0,
           "y": 0.105,
           "scale": 0.22
@@ -376,9 +376,9 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270101h",
-      "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101h",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270101h",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270101i",
+      "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270101i",
       "edicion_especial": true,
       "special": true,
       "layersOnly": false
