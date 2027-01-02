@@ -446,14 +446,14 @@
       "id": "neon-caido-alas",
       "code": "37",
       "fecha": "2026-12-21",
-      "titulo": "Neón Caído (Alas · Semitonos)",
-      "subcollection": "Anime Cyber · Drop Negro Puro",
-      "story": "Ilustración original de personaje alado con sus alas completas en semitonos neón sobre negro profundo. Frente con sigilo neo-tribal glitch centrado, flancos cybersigil A2 sutiles y daga asimétrica en manga.",
-      "tendenciaCali": "Alto contraste neón verde y negro para público anime/cyber en Oversize 250g.",
+      "titulo": "Neón Caído — Cybersigil Frente",
+      "subcollection": "Cybersigilism · Drop Negro Puro",
+      "story": "Edición frontal sobre negro profundo: sigilo neo-tribal glitch centrado, flancos cybersigil A2 sutiles y daga asimétrica en manga izquierda. (Espalda de la chica alada guardada en archivo).",
+      "tendenciaCali": "Estética cybersigilism / Y2K en negro puro Oversize 230g.",
       "edition": "anime",
       "editionLabel": "Anime & Manga",
       "tipo_estampado": "full",
-      "frontMain": false,
+      "frontMain": true,
       "frontLayers": [
         {
           "id": "pieza-pecho-37",
@@ -486,12 +486,12 @@
         "Azul Oscuro",
         "Hueso"
       ],
-      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102q",
-      "artUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i",
-      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102q",
+      "previewUrl": "./assets/redes/feed_37_neon_caido.jpg?v=20270102r",
+      "artUrl": "./assets/artes_frente/front_37_sigilo_cyber_b.png?v=20270102q",
+      "promoUrl": "./assets/redes/story_poster_37_neon_caido.jpg?v=20270102r",
       "edicion_especial": true,
       "special": true,
-      "layersOnly": false,
+      "layersOnly": true,
       "sideLayers": [
         {
           "name": "Daga Asimétrica Manga Izq.",
@@ -501,7 +501,9 @@
           "y": 0.06,
           "scale": 0.34
         }
-      ]
+      ],
+      "frontOnly": true,
+      "savedBackArtUrl": "./assets/artes_web/arte_37_neon_caido_360_espalda.png?v=20270101i"
     },
     {
       "id": "south-park-classic-pop",
